@@ -6,7 +6,7 @@ window.XP_IME = (() => {
   const dict = window.XP_IME_DICT || {chars: {}, words: {}};
   const SKINS = ['default', 'miku', 'haruhi', 'usagi'];
   const STORE_KEY = 'windows-xp-ime';
-  const CAND_WIDTH = 430; // 候选框固定宽度，候选词按宽度铺满一整行
+  const CAND_WIDTH = 340; // 候选框固定宽度（约 5 个两字词），候选词按宽度铺满一整行
   let pageSize = 5;       // 每页实际显示个数，renderCand 里按宽度算
 
   const state = {enabled: true, mode: 'zh', skin: 'miku', fullWidth: false, cnPunct: true};
@@ -156,13 +156,13 @@ window.XP_IME = (() => {
   let assoc = null; // 上屏后联想 {base, el}
   function itemWidth(text) {
     // 15px 字号：数字序号约 14px，每字约 15px，内边距+间距约 18px。
-    return 10 + [...text].length * 15 + 14;
+    return 8 + [...text].length * 15 + 12;
   }
   function renderCand() {
     if (!comp && !assoc) { cand.hidden = true; return; }
     cand.dataset.skin = state.skin;
     // 按候选框宽度铺满一行：从当前页起点往后塞，塞满为止（最多 9 个）。
-    const avail = CAND_WIDTH - 28 - 48; // 内边距 + 翻页指示
+    const avail = CAND_WIDTH - 28 - 40; // 内边距 + 翻页指示
     let used = 0;
     pageSize = 0;
     for (let i = page * 9; i < candidates.length && pageSize < 9; i++) {

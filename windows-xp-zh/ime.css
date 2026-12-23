@@ -13,7 +13,7 @@
 #ime-bar[data-skin="haruhi"]{background:linear-gradient(180deg,#ffd94d,#f5a623 55%,#e07b00);border:2px solid #b85c00}
 #ime-bar[data-skin="usagi"]{background:linear-gradient(180deg,#ffb7d1,#ff7fa8 55%,#f2548a);border:2px solid #d13a74}
 
-#ime-cand{position:fixed;width:430px;max-width:calc(100vw - 110px);box-sizing:border-box;z-index:14001;border-radius:12px;padding:6px 14px;line-height:1.8;
+#ime-cand{position:fixed;width:340px;max-width:calc(100vw - 110px);box-sizing:border-box;z-index:14001;border-radius:12px;padding:6px 14px;line-height:1.8;
   box-shadow:2px 3px 8px rgba(0,0,0,.35);font-size:15px;color:#111;
   font-family:"WinXP SimSun Pixel",SimSun,Tahoma,sans-serif}
 #ime-cand[hidden]{display:none}
