@@ -14,3 +14,10 @@ body:not([data-theme=classic]) .tray .tray-toggle::before{content:none}
 body:not([data-theme=classic]) .tray .tray-toggle[aria-expanded=true]{--tray-chevron-x:-19px}
 body:not([data-theme=classic]) .tray .tray-toggle:hover{--tray-chevron-y:-20px}
 body:not([data-theme=classic]) .tray .tray-toggle:active{--tray-chevron-y:-40px}
+
+/* 千千静听常驻托盘图标：点击打开/聚焦播放器（data-tray 走 start.js 的 XP.open）。 */
+.tray>button.tray-ttplayer{flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.tray>button.tray-ttplayer img{display:block}
+.tray>button.tray-ttplayer:hover{outline:1px solid #95b5ef;background:#fff2}
+/* 手机宽度下 styles.css 会隐藏托盘图标，千千静听保留可见可点。 */
+@media(max-width:700px){.tray>button.tray-ttplayer{display:flex}}
