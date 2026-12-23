@@ -30,6 +30,78 @@
     {title:'有多少爱可以重来 - 迪克牛仔',dur:293}
   ];
   const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  // --- Lightweight ID3v2 tag reader (TIT2 title / TPE1 artist) ---
+  // Lets the playlist follow whatever mp3 actually sits in assets/music/:
+  // swap the file in the repo and the name/artist/duration update on open.
+  function decodeTagText(bytes){
+    if(!bytes.length)return '';
+    const enc=bytes[0],body=bytes.subarray(1);
+    let text='';
+    try{
+      if(enc===1){ // UTF-16 with BOM
+        const be=body.length>=2&&body[0]===0xFE&&body[1]===0xFF;
+        text=new TextDecoder(be?'utf-16be':'utf-16le').decode(body);
+      }else if(enc===2){text=new TextDecoder('utf-16be').decode(body);}
+      else if(enc===3){text=new TextDecoder('utf-8').decode(body);}
+      else{ // 0 = ISO-8859-1 per spec, but Chinese/Korean tags are often GBK/EUC-KR bytes here
+        if(body.every(b=>b<0x80))text=new TextDecoder('iso-8859-1').decode(body);
+        else{
+          try{text=new TextDecoder('utf-8',{fatal:true}).decode(body);}
+          catch{try{text=new TextDecoder('gbk').decode(body);}catch{text=new TextDecoder('iso-8859-1').decode(body);}}
+        }
+      }
+    }catch{return '';}
+    return text.split('\0').map(s=>s.trim()).filter(Boolean)[0]||'';
+  }
+  function parseID3(buf){
+    const d=new Uint8Array(buf);
+    if(d.length<10||d[0]!==0x49||d[1]!==0x44||d[2]!==0x33)return null; // "ID3"
+    const ver=d[3],flags=d[5];
+    const tagSize=((d[6]&0x7F)<<21)|((d[7]&0x7F)<<14)|((d[8]&0x7F)<<7)|(d[9]&0x7F);
+    let tag=d.subarray(10,Math.min(d.length,10+tagSize));
+    if(flags&0x80){ // unsynchronisation: FF 00 -> FF
+      const out=[];for(let i=0;i<tag.length;i++){out.push(tag[i]);if(tag[i]===0xFF&&tag[i+1]===0x00)i++;}
+      tag=new Uint8Array(out);
+    }
+    let p=0;
+    if(flags&0x40&&ver===3&&tag.length>=4)p=4+((tag[0]<<24)|(tag[1]<<16)|(tag[2]<<8)|tag[3]); // extended header
+    else if(flags&0x40&&ver===4&&tag.length>=4)p=((tag[0]&0x7F)<<21)|((tag[1]&0x7F)<<14)|((tag[2]&0x7F)<<7)|(tag[3]&0x7F);
+    const out={};
+    while(p+10<=tag.length){
+      let id,size,head;
+      if(ver===2){id=String.fromCharCode(tag[p],tag[p+1],tag[p+2]);size=(tag[p+3]<<16)|(tag[p+4]<<8)|tag[p+5];head=6;
+        id={TT2:'TIT2',TP1:'TPE1'}[id]||id;}
+      else{
+        id=String.fromCharCode(tag[p],tag[p+1],tag[p+2],tag[p+3]);head=10;
+        size=ver===4?((tag[p+4]&0x7F)<<21)|((tag[p+5]&0x7F)<<14)|((tag[p+6]&0x7F)<<7)|(tag[p+7]&0x7F)
+                     :((tag[p+4]<<24)|(tag[p+5]<<16)|(tag[p+6]<<8)|tag[p+7])>>>0;
+      }
+      if(!/^[A-Z0-9]{4}$/.test(id)||size<=0||p+head+size>tag.length+0&&id!=='TIT2'&&id!=='TPE1')break;
+      const frame=tag.subarray(p+head,Math.min(tag.length,p+head+size));
+      if(id==='TIT2'&&!out.title)out.title=decodeTagText(frame);
+      if(id==='TPE1'&&!out.artist)out.artist=decodeTagText(frame);
+      if(out.title&&out.artist)break;
+      p+=head+size;
+    }
+    return (out.title||out.artist)?out:null;
+  }
+  async function fetchID3(url){
+    // Range-request only the file head (ID3 lives there); cap the read at
+    // 256KB even if the server ignores Range and streams the whole file.
+    const res=await fetch(url,{headers:{Range:'bytes=0-262143'}});
+    if(!res.ok&&res.status!==206)return null;
+    if(!res.body||!res.body.getReader)return parseID3(await res.arrayBuffer());
+    const reader=res.body.getReader(),chunks=[];let total=0;
+    while(total<262144){
+      const {done,value}=await reader.read();
+      if(done)break;
+      chunks.push(value);total+=value.length;
+    }
+    try{await reader.cancel();}catch{}
+    const buf=new Uint8Array(Math.min(total,262144));let off=0;
+    for(const c of chunks){buf.set(c.subarray(0,buf.length-off),off);off+=c.length;if(off>=buf.length)break;}
+    return parseID3(buf.buffer);
+  }
   XP.register('ttplayer',()=>{
     if(XP.singleton('ttplayer'))return;
     const saved=state.ttplayer||{};
@@ -276,6 +348,27 @@
     bandsEl.addEventListener('input',e=>{const i=+e.target.dataset.eq;eq[i]=+e.target.value;applyEq();save();});
     $('[data-balance]',shell).addEventListener('input',e=>{balance=+e.target.value;if(panner)panner.pan.value=balance/50;save();});
     $('[data-surround]',shell).addEventListener('input',e=>{surround=+e.target.value;save();});
+    // Built-in tracks: read real title/artist (ID3) + duration (metadata)
+    // from the file itself, so replacing assets/music/*.mp3 in the repo
+    // updates the playlist automatically. Failures keep the baked-in text.
+    function refreshTrackMeta(track,source){
+      const apply=tag=>{
+        if(disposed||!tag||!tracks.includes(track))return;
+        const name=[tag.title,tag.artist].filter(Boolean).join(' - ');
+        if(name&&name!==track.title){track.title=name;sync();}
+      };
+      if(source instanceof Blob)source.slice(0,262144).arrayBuffer().then(b=>apply(parseID3(b))).catch(()=>{});
+      else if(typeof source==='string')fetchID3(source).then(apply).catch(()=>{});
+      const probe=document.createElement('audio');probe.preload='metadata';
+      probe.addEventListener('loadedmetadata',()=>{
+        if(!disposed&&tracks.includes(track)&&Number.isFinite(probe.duration)&&probe.duration>0){
+          track.dur=probe.duration;renderList();syncClock();
+        }
+        probe.removeAttribute('src');
+      });
+      probe.addEventListener('error',()=>probe.removeAttribute('src'));
+      probe.src=track.url;
+    }
     function addFiles(fileList){
       const files=[...fileList].filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name));
       if(!files.length){XP.notify('千千静听','没有选到音乐文件，选 mp3 / m4a / wav 等音频文件。');return;}
@@ -284,8 +377,7 @@
         const url=URL.createObjectURL(f);urls.push(url);
         const track={title:f.name.replace(/\.[^.]+$/,''),dur:0,url,file:true};
         tracks.push(track);
-        const probe=document.createElement('audio');probe.preload='metadata';probe.src=url;
-        probe.addEventListener('loadedmetadata',()=>{if(Number.isFinite(probe.duration)){track.dur=probe.duration;renderList();}});
+        refreshTrackMeta(track,f);
       });
       renderList();load(firstNew,true);
     }
@@ -296,5 +388,6 @@
     w.onPark=()=>{if(playing)pausePlayback();};
     w.cleanup.push(()=>{disposed=true;stopSynth();cancelAnimationFrame(raf);if(mediaEl)mediaEl.pause();urls.forEach(u=>URL.revokeObjectURL(u));if(ctx)ctx.close();});
     renderList();renderLyrics();sync();drawSpectrum();
+    tracks.filter(t=>t.builtin&&t.url).forEach(t=>refreshTrackMeta(t,t.url));
   });
 })();
