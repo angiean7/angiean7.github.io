@@ -19,27 +19,116 @@ const pages=[
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function search(q){const terms=normalize(q).split(/\s+/).filter(Boolean);return pages.map(p=>({p,score:terms.reduce((s,t)=>s+(normalize(p.title).includes(t)?4:0)+(normalize(p.keywords).includes(t)?3:0)+(normalize(p.description).includes(t)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.p);}
 XP.webPages=pages;XP.searchWeb=search;
+// 2009 年中文常用站默认进收藏夹，只种子一次，删了不会回来。
+if(!state.favoritesSeeded2009){
+  const seed=[['hao123网址之家','www.hao123.com'],['百度','www.baidu.com'],
+    ['百度贴吧','tieba.baidu.com'],['天涯社区','www.tianya.cn'],
+    ['新浪网','www.sina.com.cn'],['网易163','www.163.com']];
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  for(const [title,url] of seed)
+    if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
+  state.favoritesSeeded2009=true;persist();
+}
+// QQ空间收藏种子：已种子过 2009 站的用户也能拿到，只加一次。
+if(!state.favoritesSeededQzone){
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  if(!state.favorites.some(f=>f.url==='qzone.qq.com'))
+    state.favorites.push({title:'QQ空间',url:'qzone.qq.com'});
+  state.favoritesSeededQzone=true;persist();
+}
+// QQ邮箱收藏种子：只加一次。
+if(!state.favoritesSeededMail){
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  if(!state.favorites.some(f=>f.url==='mail.qq.com'))
+    state.favorites.push({title:'QQ邮箱',url:'mail.qq.com'});
+  state.favoritesSeededMail=true;persist();
+}
 register('ie',(initial)=>{
 const w=createWindow({title:t("text_google_microsoft_internet_explorer"),icon:'ie',app:'ie',width:920,height:Math.min(660,innerHeight-130)});
 let history=[],pos=-1,current={kind:'home'},favoriteOpen=false;
+// 标签页：每标签独立 history/pos/current，切换时存取。
+let tabs=[{history,pos,current,title:'',address:''}],activeTab=0;
+function saveTab(){const tb=tabs[activeTab];tb.history=history;tb.pos=pos;tb.current=current;tb.address=address.value;}
+function loadTab(i){activeTab=i;const tb=tabs[i];history=tb.history;pos=tb.pos;current=tb.current;render();}
+function titleFor(entry){
+  if(!entry)return '新标签页';
+  if(entry.kind==='home')return 'Google';
+  if(entry.kind==='newtab')return '新标签页';
+  if(entry.kind==='search')return entry.query+' - Google 搜索';
+  if(entry.kind==='error')return '无法显示该网页';
+  return pages.find(p=>p.id===entry.id)?.title||'网页';
+}
+function renderTabs(){
+  const bar=$('.ie-tabbar',w.body);if(!bar)return;
+  bar.innerHTML=tabs.map((tb,i)=>`<div class="ie-tab${i===activeTab?' active':''}" data-tab="${i}" title="${esc(tb.title||titleFor(tb.current))}">${icon('ie')}<span>${esc(tb.title||titleFor(tb.current))}</span><button class="ie-tab-close" data-close-tab="${i}" title="关闭标签页 (Ctrl+W)">×</button></div>`).join('')
+    +`<button class="ie-tab-new" data-new-tab title="新建标签页 (Ctrl+T)"></button>`;
+}
+function newTab(url){
+  saveTab();
+  tabs.push({history:[],pos:-1,current:{kind:'newtab'},title:'新标签页',address:''});
+  activeTab=tabs.length-1;history=[];pos=-1;current={kind:'newtab'};
+  if(url)navigate(url);else{commit({kind:'newtab'});}
+}
+function closeTab(i){
+  if(tabs.length<=1){w.close();return;}
+  tabs.splice(i,1);
+  if(i<activeTab)activeTab--;
+  else if(i===activeTab)activeTab=Math.min(i,tabs.length-1);
+  else{renderTabs();return;}
+  loadTab(activeTab);
+}
 menubar(w,{
- [t("text_file")]:[{label:t("text_new_window"),shortcut:'Ctrl+N',action:()=>XP.open('ie')},null,{label:t("text_close"),action:()=>w.close()}],
+ [t("text_file")]:[{label:'新建标签页',shortcut:'Ctrl+T',action:()=>newTab()},{label:t("text_new_window"),shortcut:'Ctrl+N',action:()=>XP.open('ie')},null,{label:'关闭标签页',shortcut:'Ctrl+W',action:()=>closeTab(activeTab)},{label:t("text_close"),action:()=>w.close()}],
  [t("text_edit")]:[{label:t("text_find_on_this_page"),shortcut:'Ctrl+F',action:findText}],
  [t("text_view")]:[{label:t("text_refresh"),shortcut:'F5',action:()=>refreshPage()},{label:t("text_full_screen"),action:()=>XP.maximize(w)}],
  [t("text_favorites")]:()=>[{label:t("text_add_to_favorites"),action:addFavorite},null,...state.favorites.map(f=>({label:f.title,icon:'ie',action:()=>navigate(f.url)}))],
  [t("text_tools")]:[{label:t("text_internet_options_7382f1bc"),action:()=>XP.open('internetOptions')}],
  [t("text_help")]:[{label:t("text_web_directory"),action:()=>navigate('about:offline')},{label:t("text_about_internet_explorer"),action:()=>XP.dialog('Internet Explorer',t("text_microsoft_internet_explorer_6_version_6_0_2900_5512_update_versions_sp_663c99c3")) }]
 },true);
-const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML=`<button data-nav="back" title="${esc(t("text_back"))}">${icon('back')}<span class="toolbar-label">${esc(t("text_back"))}</span><span class="dropdown-triangle">▼</span></button><button data-nav="forward" title="${esc(t("text_forward"))}">${icon('forward')}</button><span class="toolbar-separator"></span><button data-nav="stop" title="${esc(t("text_stop"))}">${icon('stop')}</button><button data-nav="refresh" title="${esc(t("text_refresh"))}">${icon('refresh')}</button><button data-nav="home" title="${esc(t("text_home"))}">${icon('home')}</button><span class="toolbar-separator"></span><button data-nav="search">${icon('search')}<span class="toolbar-label">${esc(t("text_search"))}</span></button><button data-nav="favorites">${icon('favorite')}<span class="toolbar-label">${esc(t("text_favorites"))}</span></button><button data-nav="media">${icon('player')}<span class="toolbar-label">${esc(t("text_media"))}</span></button>`;w.body.append(toolbar);
+const toolbar=document.createElement('div');toolbar.className='toolbar';toolbar.innerHTML=`<button data-nav="back" title="${esc(t("text_back"))}">${icon('back')}<span class="toolbar-label">${esc(t("text_back"))}</span></button><button data-nav="back-menu" class="ie-nav-menu" title="后退历史"><span class="dropdown-triangle">▼</span></button><button data-nav="forward" title="${esc(t("text_forward"))}">${icon('forward')}</button><button data-nav="forward-menu" class="ie-nav-menu" title="前进历史"><span class="dropdown-triangle">▼</span></button><span class="toolbar-separator"></span><button data-nav="stop" title="${esc(t("text_stop"))}">${icon('stop')}</button><button data-nav="refresh" title="${esc(t("text_refresh"))}">${icon('refresh')}</button><button data-nav="home" title="${esc(t("text_home"))}">${icon('home')}</button><span class="toolbar-separator"></span><button data-nav="search">${icon('search')}<span class="toolbar-label">${esc(t("text_search"))}</span></button><button data-nav="favorites">${icon('favorite')}<span class="toolbar-label">${esc(t("text_favorites"))}</span></button><button data-nav="media">${icon('player')}<span class="toolbar-label">${esc(t("text_media"))}</span></button>`;w.body.append(toolbar);
 const addr=document.createElement('form');addr.className='address-bar';addr.innerHTML=`<label for="address-${w.id}">${esc(t("text_address"))}</label><div class="address-input">${icon('ie')}<input id="address-${w.id}" aria-label="${esc(t("text_internet_explorer_address_bar"))}" type="text" spellcheck="false" autocomplete="off"><span>▾</span></div><button class="go-button" type="submit"><b>➜</b> ${esc(t("text_go"))}</button>`;w.body.append(addr);
+const tabbar=document.createElement('div');tabbar.className='ie-tabbar';w.body.append(tabbar);
+tabbar.onclick=e=>{
+  const close=e.target.closest('[data-close-tab]');
+  if(close){closeTab(Number(close.dataset.closeTab));return;}
+  if(e.target.closest('[data-new-tab]')){newTab();return;}
+  const tb=e.target.closest('[data-tab]');
+  if(tb&&Number(tb.dataset.tab)!==activeTab){saveTab();loadTab(Number(tb.dataset.tab));}
+};
 const layout=document.createElement('div');layout.className='ie-layout';layout.innerHTML='<aside class="favorites-pane" hidden></aside><div class="internet-view"></div>';w.body.append(layout);
 const view=$('.internet-view',layout),favorites=$('.favorites-pane',layout),address=$('input',addr);
 const status=document.createElement('footer');status.className='status-bar';status.innerHTML=`${icon('ie')}<span>${esc(t("text_done"))}</span><span class="status-part">${icon('network')} ${esc(t("text_local_web"))}</span>`;w.body.append(status);
 addr.onsubmit=e=>{e.preventDefault();navigate(address.value);};
-toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];render();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];render();}if(action==='home')navigate(state.browserHome||'google.hu');if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');};
-function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;}
+let histMenu=null;
+function closeHistMenu(){if(histMenu){histMenu.remove();histMenu=null;}}
+function showHistMenu(dir,anchor){
+  closeHistMenu();
+  const items=[];
+  if(dir==='back')for(let i=pos-1;i>=0;i--)items.push(i);
+  else for(let i=pos+1;i<history.length;i++)items.push(i);
+  histMenu=document.createElement('div');histMenu.className='popup-menu ie-hist-menu';
+  histMenu.innerHTML=items.length
+    ?items.map(i=>`<button data-hist="${i}">${icon('ie')}<span class="ie-hist-title">${esc(titleFor(history[i]))}</span></button>`).join('')
+    :`<button disabled><span></span>${dir==='back'?'没有后退历史':'没有前进历史'}</button>`;
+  document.body.append(histMenu);
+  const r=anchor.getBoundingClientRect();
+  histMenu.style.left=Math.max(2,Math.min(r.left,innerWidth-histMenu.offsetWidth-2))+'px';
+  histMenu.style.top=(r.bottom+1)+'px';
+  histMenu.onclick=e=>{
+    const b=e.target.closest('[data-hist]');if(!b)return;
+    pos=Number(b.dataset.hist);current=history[pos];
+    XP.sound('navigation-start');closeHistMenu();render();
+  };
+}
+document.addEventListener('mousedown',e=>{
+  if(histMenu&&!histMenu.contains(e.target)&&!e.target.closest('[data-nav="back-menu"],[data-nav="forward-menu"]'))closeHistMenu();
+});
+toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];render();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];render();}if(action==='home')navigate(state.browserHome||'google.hu');if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');
+if(action==='back-menu')showHistMenu('back',b);
+if(action==='forward-menu')showHistMenu('forward',b);};
+function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
 function commit(page){if(pos>=0)XP.sound('navigation-start');current=page;history=history.slice(0,pos+1);history.push(page);pos++;render();state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();}
-function navigate(raw){const value=String(raw||'').trim();if(!value)return;const clean=value.replace(/^https?:\/\//i,'').replace(/\/$/,'').toLowerCase();if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const p=pages.find(p=>p.url.toLowerCase()===clean||p.url.replace(/^www\./,'').toLowerCase()===clean);if(p){commit({kind:'page',id:p.id});return;}if(!/[.:/]/.test(value)||value.includes(' ')){commit({kind:'search',query:value});return;}commit({kind:'error',url:value});}
+function navigate(raw){const value=String(raw||'').trim();if(!value)return;const clean=value.replace(/^https?:\/\//i,'').replace(/\/$/,'').toLowerCase();if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const p=pages.find(p=>p.url.toLowerCase()===clean||p.url.replace(/^www\./,'').toLowerCase()===clean||('www.'+p.url).toLowerCase()===clean);if(p){commit({kind:'page',id:p.id});return;}if(!/[.:/]/.test(value)||value.includes(' ')){commit({kind:'search',query:value});return;}commit({kind:'error',url:value});}
 function addFavorite(){const title=current.kind==='home'?'Google':current.kind==='search'?current.query:pages.find(p=>p.id===current.id)?.title||address.value;const url=address.value;if(!state.favorites.some(f=>f.url===url)){state.favorites.push({title,url});persist();}renderFavorites();notify(t("text_favorites"),t("text_title_has_been_added_to_your_favorites",{title}));}
 async function findText(){
  const q=await XP.prompt(t("text_search"),t("text_find_what"));if(!q)return;
@@ -49,14 +138,20 @@ async function findText(){
 }
 function renderFavorites(){favorites.hidden=!favoriteOpen;favorites.innerHTML=`<strong>${esc(t("text_favorites_9a7cdcf3"))}</strong>${state.favorites.map((f,i)=>`<button data-favorite="${i}" title="${esc(f.url)}">${esc(f.title)}</button><button class="favorite-remove" data-remove-favorite="${i}" aria-label="${esc(t("text_remove_title_from_favorites",{title:f.title}))}" title="${esc(t("text_delete"))}">×</button>`).join('')}<button class="xp-button" data-add-favorite>${esc(t("text_add"))}</button>`;favorites.onclick=e=>{const b=e.target.closest('[data-favorite]');if(b)navigate(state.favorites[Number(b.dataset.favorite)].url);const remove=e.target.closest('[data-remove-favorite]');if(remove){state.favorites.splice(Number(remove.dataset.removeFavorite),1);persist();renderFavorites();}if(e.target.closest('[data-add-favorite]'))addFavorite();};}
 const navHTML=()=>`<nav class="google-nav"><b>${esc(t("text_web"))}</b><button class="web-link" data-page="wallpapers">${esc(t("text_my_pictures"))}</button><button class="web-link" data-page="games">${esc(t("text_games"))}</button><button class="web-link" data-page="wiki">${esc(t("text_knowledge"))}</button><div class="right"><button class="web-link" data-page="about">${esc(t("text_web_directory"))}</button><button class="web-link" data-action="favorite">${esc(t("text_add_to_favorites_9f42c7d9"))}</button></div></nav>`;
-function render(){updateNavigation();view.scrollTop=0;const page=pages.find(p=>p.id===current.id);if(current.kind==='home'||current.id==='google'){
+function render(){updateNavigation();view.scrollTop=0;const page=pages.find(p=>p.id===current.id);
+ if(current.kind==='newtab'){
+ address.value='about:Tabs';w.setTitle('新标签页 – Microsoft Internet Explorer');
+ view.innerHTML=`<article class="offline-page"><h1>新标签页</h1><p>您已打开一个新标签页。常用网站：</p><ul>${state.favorites.map(f=>`<li><button class="web-link" data-url="${esc(f.url)}">${esc(f.title)}</button> <small>${esc(f.url)}</small></li>`).join('')}</ul><p><small>按 Ctrl+T 新建标签页，Ctrl+W 关闭标签页。</small></p></article>`;
+ }else if(current.kind==='home'||current.id==='google'){
  address.value='http://www.google.hu/';w.setTitle('Google – Microsoft Internet Explorer');view.innerHTML=navHTML()+`<section class="google-home"><img class="google-logo" src="assets/google.gif" alt="Google"><form class="google-form" data-search-form><div class="google-search-line"><input type="text" name="q" aria-label="${esc(t("text_google_search"))}" autocomplete="off"><div class="advanced-links"><button class="web-link" type="button" data-page="about">${esc(t("text_advanced_search"))}</button><br><button class="web-link" type="button" data-page="about">${esc(t("text_language_tools"))}</button></div></div><div class="google-buttons"><button class="xp-button" type="submit">${esc(t("text_google_search"))}</button><button class="xp-button" type="button" data-action="lucky">${esc(t("text_i_m_feeling_lucky"))}</button></div><div class="search-scope">${esc(t("text_search_f2e38fbf"))} <label><input type="radio" name="scope" value="web" checked> ${esc(t("text_the_web"))}</label> <label><input type="radio" name="scope" value="hu"> ${esc(t("text_pages_in_hungarian"))}</label></div></form><div class="google-footer"><div class="footer-links"><button class="web-link" data-page="xp">${esc(t("text_all_about_windows_xp"))}</button><button class="web-link" data-page="wiki">${esc(t("text_explore_the_web"))}</button><button class="web-link" data-page="about">${esc(t("text_about_google"))}</button></div><div class="copyright">© 2001 Google · <button class="web-link" data-page="about">${esc(t("text_privacy"))}</button></div><p class="google-local">${esc(t("text_a_little_time_travel_a_whole_world_on_your_desktop"))}</p></div></section>`;
  }else if(current.kind==='search'){
  const results=search(current.query);address.value=`http://www.google.hu/search?q=${encodeURIComponent(current.query)}`;w.setTitle(t("text_query_google_search",{query:current.query}));view.innerHTML=navHTML()+`<div class="search-header"><button class="web-link" data-home><img src="assets/google.gif" alt="Google"></button><form data-search-form><input name="q" type="text" aria-label="${esc(t("text_google_search"))}" value="${esc(current.query)}"><button class="xp-button">${esc(t("text_search"))}</button></form></div><div class="search-summary">${esc(t("text_count_results_for",{count:results.length}))} <b>${esc(current.query)}</b> ${esc(t("text_on_the_local_web"))}</div><div class="search-results">${results.length?results.map(p=>`<article class="search-result"><button class="web-link" data-page="${p.id}">${esc(p.title)}</button><p>${esc(p.description)}</p><span class="url">${esc(p.url)}</span> <span class="cached">${esc(t("text_local_edition"))}</span></article>`).join(''):`<p>${esc(t("text_the_search_for"))} <b>${esc(current.query)}</b> ${esc(t("text_returned_no_results"))}</p><p>${esc(t("text_try_another_keyword_or_explore_the_local_web"))}</p>${['windows xp',t("text_games_538f06c5"),'macska','recept',t("text_space_1a049ffd"),'HTML'].map(q=>`<p><button class="web-link" data-query="${q}">${q}</button></p>`).join('')}`}</div>`;
  }else if(current.kind==='error'){
  address.value=current.url;w.setTitle(t("text_the_page_cannot_be_displayed_microsoft_internet_explorer"));view.innerHTML=`<article class="offline-page"><h1>${esc(t("text_the_page_cannot_be_displayed"))}</h1><p>${esc(t("text_internet_explorer_cannot_find_the_page_you_asked_for_on_the_local_web"))}</p><p><b>${esc(current.url)}</b></p><hr><p>${esc(t("text_the_browser_reaches_the_pages_stored_on_this_computer_and_the_address_f672cbf5"))}</p><ul><li>${esc(t("text_check_the_address_you_typed"))}</li><li><button class="web-link" data-home>${esc(t("text_open_the_google_home_page"))}</button></li><li><button class="web-link" data-page="about">${esc(t("text_look_through_the_guide_to_the_pages_that_are_here"))}</button></li></ul><small>${esc(t("text_http_404_the_page_is_not_in_the_local_archive"))}</small></article>`;
- }else if(page){address.value=page.url.startsWith('about:')?page.url:'http://'+page.url;w.setTitle(page.title+' – Microsoft Internet Explorer');view.innerHTML=`<article class="offline-page">${page.render?page.render():page.body}<hr><small>${esc(t("text_local_demonstration_page"))} <button class="web-link" data-home>${esc(t("text_back_to_google"))}</button></small></article>`;}
- $('span',status).textContent=t("text_done");}
+ }else if(page){address.value=page.url.startsWith('about:')?page.url:'http://'+page.url;w.setTitle(page.title+' – Microsoft Internet Explorer');view.innerHTML=page.raw?(page.render?page.render():page.body):`<article class="offline-page">${page.render?page.render():page.body}<hr><small>${esc(t("text_local_demonstration_page"))} <button class="web-link" data-home>${esc(t("text_back_to_google"))}</button></small></article>`;}
+ $('span',status).textContent=t("text_done");
+ const tb=tabs[activeTab];if(tb){tb.title=titleFor(current);tb.current=current;tb.history=history;tb.pos=pos;tb.address=address.value;}
+ renderTabs();}
 let refreshTimer=null;
 function refreshPage(){
  if(refreshTimer)return;XP.sound('navigation-start');
@@ -73,9 +168,12 @@ function stopRefresh(){
 const pageAPI={view,navigate,refresh:refreshPage};
 for(const type of ['click','submit','change'])view.addEventListener(type,event=>{const page=pages.find(p=>p.id===current.id);if(current.kind==='page'&&page?.handle){if(type==='submit')event.preventDefault();page.handle(event,pageAPI);}});
 view.addEventListener('submit',e=>{const f=e.target.closest('[data-search-form]');if(f){e.preventDefault();const q=new FormData(f).get('q').trim();if(q)commit({kind:'search',query:q});}});
-view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){const target=pages.find(p=>p.id===b.dataset.page);if(target)navigate(target.url);}if(b.dataset.app)XP.open(b.dataset.app);if(b.hasAttribute('data-home'))navigate('google.hu');if(b.dataset.query)commit({kind:'search',query:b.dataset.query});if(b.dataset.action==='favorite')addFavorite();if(b.dataset.action==='lucky'){const q=$('[name=q]',view).value.trim(),p=q?search(q)[0]:pages[0];if(p)navigate(p.url);else commit({kind:'search',query:q});}});
-w.el.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();$('[data-nav=back]',toolbar).click();}if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();$('[data-nav=forward]',toolbar).click();}if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();address.focus();address.select();}if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();findText();}if(e.ctrlKey&&e.key.toLowerCase()==='n'){e.preventDefault();XP.open('ie',address.value);}if(e.key==='F5'){e.preventDefault();refreshPage();}});
-const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);});
+view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.page){const target=pages.find(p=>p.id===b.dataset.page);if(target)navigate(target.url);}if(b.dataset.url)navigate(b.dataset.url);if(b.dataset.app)XP.open(b.dataset.app);if(b.hasAttribute('data-home'))navigate('google.hu');if(b.dataset.query)commit({kind:'search',query:b.dataset.query});if(b.dataset.action==='favorite')addFavorite();if(b.dataset.action==='lucky'){const q=$('[name=q]',view).value.trim(),p=q?search(q)[0]:pages[0];if(p)navigate(p.url);else commit({kind:'search',query:q});}});
+w.el.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();$('[data-nav=back]',toolbar).click();}if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();$('[data-nav=forward]',toolbar).click();}if(e.ctrlKey&&e.key.toLowerCase()==='l'){e.preventDefault();address.focus();address.select();}if(e.ctrlKey&&e.key.toLowerCase()==='f'){e.preventDefault();findText();}if(e.ctrlKey&&e.key.toLowerCase()==='n'){e.preventDefault();XP.open('ie',address.value);}if(e.key==='F5'){e.preventDefault();refreshPage();}
+if(e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();newTab();}
+if(e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();closeTab(activeTab);}
+if(e.key==='Escape')closeHistMenu();});
+const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{closeHistMenu();document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);});
 navigate(initial||state.browserHome||'google.hu');return w;
 });
 })();

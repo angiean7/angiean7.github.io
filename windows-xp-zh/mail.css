@@ -1,0 +1,169 @@
+/* QQ邮箱 2009 年版内置页：浅蓝配色照用户截图吸色，点阵宋体 12px。 */
+.mail{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:18px;padding:6px 10px 18px;
+  --mb:#7fb2d9;--mbg:#e8f2fa;--mhead:#cfe6f5;--mlink:#1e5a96;--mdeep:#2f7fc1}
+.mail.skin-green{--mb:#8fbf7f;--mbg:#eef7e8;--mhead:#d9efc9;--mlink:#3d7027;--mdeep:#5da244}
+.mail.skin-pink{--mb:#e8a4c0;--mbg:#fdf0f5;--mhead:#fbdce9;--mlink:#b03a6b;--mdeep:#d96a9c}
+.mail .wrap{width:960px;max-width:100%;margin:0 auto}
+.mail button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--mlink);text-decoration:none;cursor:pointer}
+.mail button.lnk:hover{text-decoration:underline;color:#f60}
+.mail input[type=text],.mail input[type=password],.mail textarea,.mail select{font:12px "WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;background:#fff}
+.mail .btn{font:12px "WinXP SimSun Pixel",SimSun,serif;background:linear-gradient(#fdfdfd,#e3edf7);border:1px solid #8aa9c4;border-radius:3px;padding:3px 16px;cursor:pointer}
+.mail .btn:hover{background:linear-gradient(#fff,#d2e5f5)}
+.mail .gray{color:#666}.mail .red{color:#c00}
+
+/* Mail QQ邮箱 logo：文字排版，o 为彩虹圈 */
+.mail-logo{display:inline-flex;align-items:baseline;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:34px;line-height:1;vertical-align:middle}
+.mail-logo .m{color:#1b8ac8}
+.mail-logo .o{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin:0 .02em;
+  background:conic-gradient(#f6a21c 0 25%,#e33 25% 45%,#7ac74f 45% 65%,#1b8ac8 65% 85%,#f6a21c 85% 100%);
+  -webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)}
+.mail-logo .i{color:#7ac74f}.mail-logo .l{color:#1b8ac8}
+.mail-logo-txt{display:inline-block;vertical-align:middle;margin-left:4px;line-height:1.15}
+.mail-logo-txt b{font-size:20px;color:#1b8ac8;letter-spacing:2px}
+.mail-logo-txt small{display:block;font-size:11px;color:#1b8ac8;font-family:Arial,sans-serif}
+
+/* 登录页 */
+.mail-login-top{display:flex;justify-content:space-between;align-items:flex-start}
+.mail-login-links{background:var(--mbg);padding:6px 10px;margin-top:8px}
+.mail-login-links .lnk{margin:0 4px}
+.mail-login-main{display:flex;gap:30px;margin-top:26px;padding:0 26px}
+.mail-login-left{flex:1.15}
+.mail-login-illus{float:left;width:150px;height:190px;margin:0 18px 10px 0;border:1px solid #b9d4e8;position:relative;overflow:hidden;
+  background:linear-gradient(#7ec3ea 0%,#cdeefb 45%,#3f9fd8 46%,#1b6fae 100%)}
+.mail-login-illus::before{content:'';position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle,#fff 30%,rgba(255,255,255,.25) 70%,transparent)}
+.mail-login-illus::after{content:'〰〰〰\A〰〰〰〰\A〰〰〰';white-space:pre;position:absolute;left:14px;bottom:16px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.5}
+.mail-login-illus .hand{position:absolute;left:34px;top:52px;font-size:52px;color:rgba(255,255,255,.9);transform:rotate(-8deg)}
+.mail-login-left h3{margin:4px 0 12px;font-size:14px}
+.mail-login-left h3 .lnk{color:#1b4f9c;text-decoration:underline}
+.mail-login-left .poem{font-size:14px;line-height:2}
+.mail-login-left ul{clear:both;margin:16px 0 0;padding-left:16px;color:#333;line-height:1.9}
+.mail-login-box{flex:1;border:1px solid #9db8cc;background:#fbfdfe;padding:18px 26px 14px;align-self:flex-start}
+.mail-login-box h3{margin:0 0 18px;font-size:14px}
+.mail-login-box table{border-collapse:collapse}
+.mail-login-box td{padding:5px 4px;vertical-align:middle}
+.mail-login-box .acct{width:150px;height:22px}
+.mail-login-box .pwd{width:150px;height:22px}
+.mail-login-box .domain{height:24px}
+.mail-login-box .hint{color:#666;padding-left:8px}
+.mail-login-box .login-btn{font-size:13px;padding:4px 26px;letter-spacing:6px}
+.mail-login-box .safe{margin-top:26px;color:#333;line-height:1.9}
+.mail-login-box .foot-links{border-top:1px dashed #c4d6e4;margin-top:14px;padding-top:10px}
+.mail-login-box .foot-links .lnk{margin:0 6px;color:#1b4f9c;text-decoration:underline}
+.mail-login-foot{margin-top:34px;text-align:center}
+.mail-login-foot .bar{background:var(--mbg);padding:5px}
+.mail-login-foot .bar .lnk{margin:0 12px;color:#1b4f9c;text-decoration:underline}
+.mail-login-foot p{color:#333;margin:6px 0}
+
+/* 邮箱内页框架 */
+.mail-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--mb);padding-bottom:4px}
+.mail-top .who{margin-left:18px;line-height:1.7}
+.mail-top .who b{font-size:13px}
+.mail-top .tools{margin-top:6px;white-space:nowrap}
+.mail-top .tools .lnk{margin:0 3px}
+.mail-body{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.mail-side{width:172px;flex-shrink:0}
+.mail-side .big{border:1px solid var(--mb);border-radius:6px;background:linear-gradient(var(--mbg),#fff);padding:8px 12px}
+.mail-side .big button{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:14px;color:var(--mlink);padding:4px 2px;cursor:pointer}
+.mail-side .big button:hover{color:#f60}
+.mail-side .big .ico{display:inline-block;width:22px;text-align:center}
+.mail-side .folders{border:1px solid var(--mb);border-radius:6px;margin-top:8px;padding:8px 12px;background:#fff}
+.mail-side .folders button{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;color:#1b4f9c;padding:2px;cursor:pointer}
+.mail-side .folders button:hover{text-decoration:underline;color:#f60}
+.mail-side .folders button.on{font-weight:bold;color:#000}
+.mail-side .folders .cnt{color:#666}
+.mail-side .folders .clear{float:right;color:#888;font-size:11px}
+.mail-side .folders hr{border:0;border-top:1px dashed #c4d6e4;margin:6px 0}
+.mail-main{flex:1;border:1px solid var(--mb);border-radius:6px;padding:12px 16px;min-height:430px;background:#fff;min-width:0}
+.mail-notice{background:#fff8d6;border:1px solid #e8d48a;padding:5px 10px;margin-bottom:10px}
+
+/* 首页 */
+.mail-home-head{display:flex;gap:14px}
+.mail-home-hello{flex:1}
+.mail-home-hello h3{margin:0 0 4px;font-size:14px}
+.mail-festival{background:#fff3d6;border:1px solid #f0cf8a;padding:3px 8px;margin:6px 0;color:#8a5a00}
+.mail-weather{width:196px;flex-shrink:0;border:2px solid #f0a832;border-radius:10px;padding:8px 12px;background:#fffdf4}
+.mail-weather b{color:#b06a00}
+.mail-weather .row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.mail-weather .sun{font-size:26px;color:#f6a21c}
+.mail-home-cols{display:flex;gap:14px;margin-top:12px;border-top:1px solid #d7e6f2;padding-top:10px}
+.mail-home-cols .col{flex:1}
+.mail-home-cols h4{margin:0 0 6px;font-size:13px;color:var(--mlink)}
+.mail-home-cols li{margin:3px 0}
+.mail-capacity{margin-top:16px;color:#333}
+
+/* 列表/读信/写信 */
+.mail-list-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--mhead);padding-bottom:5px;margin-bottom:6px}
+.mail-list-head h3{margin:0;font-size:14px;color:var(--mlink)}
+.mail-table{width:100%;border-collapse:collapse}
+.mail-table th{background:var(--mbg);border-bottom:1px solid var(--mb);text-align:left;padding:4px 6px;font-weight:normal;color:#335}
+.mail-table td{border-bottom:1px solid #e3edf5;padding:5px 6px;vertical-align:middle}
+.mail-table tr.unread td{font-weight:bold}
+.mail-table .subj{color:#000;text-align:left}
+.mail-table tr.unread .subj{color:#1b4f9c}
+.mail-table .star{background:none;border:0;cursor:pointer;font-size:14px;color:#ccc;padding:0 2px}
+.mail-table .star.on{color:#f6a21c}
+.mail-empty{color:#888;padding:26px;text-align:center}
+.mail-read-head{border-bottom:1px solid #d7e6f2;padding-bottom:8px;line-height:1.9}
+.mail-read-head h3{margin:0 0 6px;font-size:15px}
+.mail-read-body{white-space:pre-wrap;padding:14px 4px;line-height:1.9;min-height:180px}
+.mail-compose table{border-collapse:collapse;width:100%}
+.mail-compose td{padding:5px 4px;vertical-align:top}
+.mail-compose .lab{width:64px;text-align:right;color:#335}
+.mail-compose input[type=text]{width:92%}
+.mail-compose textarea{width:96%;height:230px;line-height:1.7}
+.mail-toolbar{margin:8px 0}
+.mail-toolbar .btn{margin-right:6px}
+
+/* 设置 */
+.mail-set-tabs{display:flex;gap:2px;background:var(--mhead);padding:6px 8px 0;border-radius:4px 4px 0 0;flex-wrap:wrap}
+.mail-set-tabs button{background:none;border:0;font:inherit;font-size:13px;color:var(--mlink);padding:5px 14px;cursor:pointer}
+.mail-set-tabs button.on{background:#fff;font-weight:bold;color:#000;border-radius:4px 4px 0 0}
+.mail-set-body{padding:14px 8px;line-height:2}
+.mail-set-body h4{margin:0 0 8px;font-size:13px;border-bottom:1px solid #d7e6f2;padding-bottom:4px}
+.mail-skins{display:flex;gap:14px}
+.mail-skins button{border:2px solid #ccc;background:#fff;padding:6px;cursor:pointer;font:inherit}
+.mail-skins button.on{border-color:var(--mdeep)}
+.mail-skins .sw{width:110px;height:56px;border:1px solid #bbb;margin-bottom:4px}
+.mail-editbar{background:var(--mbg);border:1px solid #b9d4e8;border-bottom:0;padding:3px 6px;width:96%;box-sizing:border-box}
+.mail-editbar button{background:#fff;border:1px solid #b9d4e8;font:inherit;padding:1px 8px;cursor:pointer;margin-right:3px}
+.mail-editbar select{font:inherit}
+.mail-editor{width:96%;height:220px;border:1px solid #7f9db9;padding:8px;overflow-y:auto;line-height:1.8;box-sizing:border-box;background:#fff}
+
+/* 信息量加密：小盒/容量条/工具条/分页/动态 */
+.mail ul{margin:0;padding-left:15px}
+.mail .mini-box{border:1px solid #d7e6f2;background:#fbfdfe;padding:6px 10px;margin-top:8px}
+.mail .mini-box h4{margin:0 0 4px;font-size:12px;color:var(--mlink);border-bottom:1px dashed #c4d6e4;padding-bottom:3px}
+.mail .mini-box li{line-height:19px}
+.mail-side .cap{border:1px solid var(--mb);border-radius:6px;margin-top:8px;padding:7px 10px;background:#fff;line-height:18px}
+.mail-side .capbar{height:8px;border:1px solid #9db8cc;background:#eef5fb;margin:3px 0}
+.mail-side .capbar i{display:block;height:100%;background:linear-gradient(#9fd08a,#5da244)}
+.mail-side .recent{border:1px solid var(--mb);border-radius:6px;margin-top:8px;padding:7px 10px;background:#fff}
+.mail-side .recent h4{margin:0 0 3px;font-size:12px;color:var(--mlink)}
+.mail-side .recent button{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;color:#1b4f9c;padding:1px;cursor:pointer}
+.mail-side .recent button:hover{text-decoration:underline;color:#f60}
+.mail-home-grid{display:flex;gap:10px;margin-top:10px}
+.mail-home-grid .col{flex:1;min-width:0}
+.mail-friend{margin-top:12px;border-top:1px dashed #c4d6e4;padding-top:7px;color:#666;line-height:20px}
+.mail-friend .lnk{margin:0 5px}
+.mail-weather .day{border-top:1px dashed #f0cf8a;margin-top:5px;padding-top:4px;line-height:18px}
+.mail-list-tools{display:flex;gap:5px;flex-wrap:wrap;background:var(--mbg);border:1px solid #d7e6f2;padding:5px 7px;margin-bottom:6px}
+.mail-list-tools .btn{padding:2px 10px}
+.mail-pager{display:flex;justify-content:space-between;margin-top:7px;color:#666}
+.mail-table td{padding:4px 6px;line-height:18px}
+.mail-table th{padding:3px 6px}
+.mail-login-news{clear:both;margin-top:16px;border:1px solid #d7e6f2;background:#fbfdfe;padding:7px 12px}
+.mail-login-news h4{margin:0 0 4px;font-size:12px;color:#1b4f9c}
+.mail-login-news li{line-height:20px}
+.mail-login-main{margin-top:18px}
+.mail-login-left .poem{line-height:26px}
+.mail-login-left ul{line-height:20px;margin-top:12px}
+.mail-login-foot{margin-top:20px}
+.mail-home-cols{margin-top:10px;padding-top:8px}
+.mail-home-cols li{line-height:19px;margin:1px 0}
+.mail-main{padding:10px 14px}
+.mail-side .folders button{line-height:19px;padding:1px 2px}
+.mail-side .big button{padding:3px 2px}
+.mail-set-body{line-height:21px}
+.mail-read-body{line-height:21px}
+.mail-editor{line-height:20px}

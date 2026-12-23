@@ -1,0 +1,63 @@
+/* QQ空间 2009 年版内置页：点阵宋体 12px，表格感布局，无现代元素。
+   装扮素材来自 qzone2000 备份（v10101a/qzone-scrape），版权归腾讯。 */
+.qz{background-repeat:repeat;padding:0 0 26px}
+.qz-wrap{width:900px;max-width:100%;margin:0 auto;background:#fff}
+.qz-topbar{display:flex;justify-content:space-between;padding:4px 10px;border-bottom:1px solid #ddd;color:#666}
+.qz-banner{position:relative;height:210px;background-size:cover;background-position:center top}
+.qz-title{position:absolute;left:34px;top:52px;font-size:30px;font-weight:bold;color:#fff;
+  text-shadow:1px 1px 2px rgba(0,0,0,.55)}
+.qz-sign{position:absolute;left:36px;top:102px;color:#fff;text-shadow:1px 1px 2px rgba(0,0,0,.55)}
+.qz-pendant{position:absolute;right:18px;top:0;height:180px}
+.qz-floaty{position:absolute;right:110px;bottom:16px}
+.qz-titlebar{display:block;width:100%;height:52px;object-fit:cover}
+.qz-nav{display:flex;align-items:center;gap:2px;background:var(--qz-nav);padding:0 10px}
+.qz-nav button{background:none;border:0;color:#fff;font:inherit;padding:6px 16px;cursor:pointer}
+.qz-nav button:hover{text-decoration:underline}
+.qz-nav button.on{background:var(--qz-tabbg);color:#333;font-weight:bold}
+.qz-nav-r{margin-left:auto;color:#fff}
+.qz-cols{display:flex;gap:10px;padding:10px;background:var(--qz-tabbg)}
+.qz-side{width:210px;flex-shrink:0}
+.qz-main{flex:1;min-width:0}
+.qz-card,.qz-box{background:#fff;border:1px solid var(--qz-tabborder);padding:8px 10px;margin-bottom:10px}
+.qz-card h3,.qz-box h3{margin:0 0 7px;font-size:12px;color:var(--qz-nick);
+  border-bottom:1px dashed var(--qz-tabborder);padding-bottom:4px}
+.qz-avatar{width:100px;height:100px;border:1px solid #ccc;background:#fff8fc;
+  display:flex;align-items:center;justify-content:center;margin:2px auto 6px}
+.qz-avatar img{width:72px;height:72px;image-rendering:pixelated}
+.qz-nick{text-align:center;font-weight:bold;color:var(--qz-nick);font-size:14px}
+.qz-huangzuan{color:#b8860b;font-size:12px}
+.qz-meta{color:#666;line-height:1.85}
+.qz-latest{margin-top:6px;border-top:1px dashed #ddd;padding-top:5px;color:#444}
+.qz-list{margin:4px 0;padding-left:18px;line-height:1.95}
+.qz-list .meta,.qz .meta{color:#888}
+.qz-table{width:100%;border-collapse:collapse}
+.qz-table th{background:var(--qz-tabbg);border:1px solid var(--qz-tabborder);
+  padding:4px 8px;text-align:left;font-weight:normal;color:var(--qz-nick)}
+.qz-table td{border:1px solid #e3e3e3;padding:5px 8px}
+.qz-blog-body{white-space:pre-wrap;line-height:1.95;padding:8px 4px;min-height:120px}
+.qz-editor{width:100%;box-sizing:border-box;font:12px "WinXP SimSun Pixel",SimSun,serif;
+  border:1px solid #7f9db9;padding:6px;line-height:1.7;resize:vertical}
+.qz-editor-bar{display:flex;gap:14px;background:#f3f3f3;border:1px solid #ccc;
+  border-bottom:0;padding:4px 10px;color:#444}
+.qz select{font:12px "WinXP SimSun Pixel",SimSun,serif}
+.qz-album{display:flex;flex-wrap:wrap;gap:10px}
+.qz-album figure{margin:0;width:150px;text-align:center}
+.qz-album img{width:150px;height:100px;object-fit:cover;border:1px solid #ccc;background:#fff}
+.qz-album figcaption{color:#666;padding-top:2px}
+.qz-dress{display:flex;flex-wrap:wrap;gap:8px}
+.qz-item{width:118px;background:#fff;border:1px solid #ccc;padding:4px;cursor:pointer;
+  font:inherit;color:#333;display:flex;flex-direction:column;align-items:center;gap:3px}
+.qz-item img{width:108px;height:64px;object-fit:cover;background:#fafafa}
+.qz-item:hover{border-color:#f60}
+.qz-item.on{border:2px solid #f60;background:#fff8e1}
+.qz-none{display:flex;align-items:center;justify-content:center;width:108px;height:64px;
+  background:#f3f3f3;color:#999;font-size:16px}
+.qz-swatch{display:block;width:108px;height:64px;border:1px solid #ccc}
+.qz-dress-cats{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:8px}
+.qz-dress-cats button{background:#fff;border:1px solid var(--qz-tabborder);color:#333;
+  font:inherit;padding:4px 12px;cursor:pointer}
+.qz-dress-cats button.on{background:var(--qz-nav);color:#fff;font-weight:bold}
+.qz-pager{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:7px;
+  border-top:1px dashed var(--qz-tabborder)}
+.qz-pager .lnk.on{font-weight:bold;color:#f60;text-decoration:none}
+.qz-pager .lnk:disabled{color:#bbb;cursor:default;text-decoration:none}

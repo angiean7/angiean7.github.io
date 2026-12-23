@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XP 邮箱控制页</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #eef3f8; color: #222;
+    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 4px 0 8px; }
+  .hint { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px;
+    padding: 10px 14px; font-size: 14px; color: #445; margin-bottom: 14px; }
+  form, .log { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px; padding: 14px; }
+  label { display: block; font-size: 13px; color: #556; margin: 10px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input, textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid #b8c8da;
+    border-radius: 6px; background: #fbfdff; }
+  textarea { min-height: 160px; resize: vertical; }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #b8c8da;
+    background: #f2f7fc; padding: 8px 14px; }
+  .send { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; font-weight: 700;
+    background: #1b6ac9; border-color: #1b6ac9; color: #fff; }
+  .send:active { background: #155aa8; }
+  #msg { min-height: 24px; margin-top: 8px; color: #177245; font-size: 14px; }
+  .log { margin-top: 14px; }
+  .log h2 { font-size: 16px; margin: 0 0 8px; }
+  .item { border-top: 1px solid #e3ebf4; padding: 10px 0; }
+  .item:first-of-type { border-top: 0; }
+  .item .subj { font-weight: 700; }
+  .item .meta { font-size: 13px; color: #778; }
+  .item .body { font-size: 14px; color: #445; white-space: pre-wrap; word-break: break-word;
+    max-height: 72px; overflow: hidden; }
+  .item .ops { margin-top: 6px; display: flex; gap: 8px; }
+  .item .ops button { padding: 4px 12px; font-size: 13px; }
+  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #fff3d6; color: #8a6d00; }
+  .tag.done { background: #e2f4e8; color: #177245; }
+  .empty { color: #99a; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>✉️ XP 邮箱控制页</h1>
+  <div class="hint">
+    在这里写信发送，邮件会出现在 Windows XP 网页的 QQ邮箱收件箱里，就像真寄到了一样。<br>
+    用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现。<br>
+    注意：控制页和 XP 页必须在同一域名下（例如都从 angiean7.github.io 打开），换浏览器或换设备收不到。
+  </div>
+
+  <form id="f">
+    <div class="row">
+      <div>
+        <label for="from">发件人昵称</label>
+        <input id="from" placeholder="例如：妈妈" autocomplete="off">
+      </div>
+      <div>
+        <label for="fromAddr">发件人邮箱</label>
+        <input id="fromAddr" placeholder="例如：mama@qq.com" autocomplete="off">
+      </div>
+    </div>
+    <label for="to">收件人（XP 邮箱帐号）</label>
+    <input id="to" value="annie@qq.com" autocomplete="off">
+    <label for="subject">主题</label>
+    <input id="subject" placeholder="邮件主题" autocomplete="off">
+    <label for="body">正文</label>
+    <textarea id="body" placeholder="写点什么……"></textarea>
+    <button class="send" type="submit">发送到 XP 邮箱</button>
+    <div id="msg"></div>
+  </form>
+
+  <section class="log">
+    <h2>已发送记录</h2>
+    <div id="list"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const QUEUE_KEY = 'xp-mail-inject-queue';   // XP 邮箱 js/web-mail.js 读取同一键
+const LOG_KEY = 'xp-mail-control-log';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,
+  c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+function send(mail) {
+  const queue = load(QUEUE_KEY, []);
+  queue.push(mail);
+  save(QUEUE_KEY, queue);
+  const log = load(LOG_KEY, []);
+  log.unshift(mail);
+  save(LOG_KEY, log.slice(0, 100));
+}
+
+function renderLog() {
+  const log = load(LOG_KEY, []);
+  const pending = new Set(load(QUEUE_KEY, []).map(m => m.id));
+  $('list').innerHTML = log.length ? log.map(m => `
+    <div class="item">
+      <div class="subj">${esc(m.subject || '（无主题）')}
+        <span class="tag ${pending.has(m.id) ? '' : 'done'}">${pending.has(m.id) ? '待收取' : '已收取'}</span></div>
+      <div class="meta">${esc(m.from)}${m.fromAddr ? ' &lt;' + esc(m.fromAddr) + '&gt;' : ''}
+        → ${esc(m.to)}　${esc(new Date(m.time).toLocaleString())}</div>
+      <div class="body">${esc(m.body)}</div>
+      <div class="ops">
+        <button type="button" data-resend="${esc(m.id)}">重发</button>
+        <button type="button" data-del="${esc(m.id)}">删除记录</button>
+      </div>
+    </div>`).join('')
+    : '<div class="empty">还没有发送过邮件。</div>';
+}
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const mail = {
+    id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    from: $('from').value.trim(),
+    fromAddr: $('fromAddr').value.trim(),
+    to: $('to').value.trim() || 'annie@qq.com',
+    subject: $('subject').value.trim(),
+    body: $('body').value,
+    time: Date.now()
+  };
+  if (!mail.from && !mail.fromAddr) { $('msg').textContent = '请填写发件人昵称或邮箱。'; return; }
+  if (!mail.subject && !mail.body.trim()) { $('msg').textContent = '主题和正文至少填一个。'; return; }
+  send(mail);
+  $('msg').textContent = '已发送！去 XP 网页的邮箱点「收信」或打开收件箱即可收到。';
+  $('subject').value = '';
+  $('body').value = '';
+  renderLog();
+});
+
+$('list').addEventListener('click', e => {
+  const resend = e.target.closest('[data-resend]');
+  const del = e.target.closest('[data-del]');
+  const log = load(LOG_KEY, []);
+  if (resend) {
+    const m = log.find(x => x.id === resend.dataset.resend);
+    if (m) {
+      send({...m, id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), time: Date.now()});
+      $('msg').textContent = '已重发一封。';
+      renderLog();
+    }
+  } else if (del) {
+    save(LOG_KEY, log.filter(x => x.id !== del.dataset.del));
+    renderLog();
+  }
+});
+
+// XP 邮箱收取后队列会变，记录的「待收取/已收取」状态即时更新
+window.addEventListener('storage', e => { if (e.key === QUEUE_KEY) renderLog(); });
+renderLog();
+</script>
+</body>
+</html>

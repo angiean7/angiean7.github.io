@@ -1,0 +1,271 @@
+/* 2009 年中文网站内置页：表格布局感、蓝色链接、宋体点阵字，无现代元素。 */
+.ie-tabbar{display:flex;align-items:flex-end;gap:2px;padding:3px 6px 0;background:#ece9d8;border-bottom:1px solid #a8a495;flex-shrink:0;overflow-x:auto}
+.ie-tab{display:flex;align-items:center;gap:5px;max-width:190px;min-width:90px;padding:4px 6px 5px;background:#f3f1e4;border:1px solid #aca899;border-bottom:0;border-radius:5px 5px 0 0;font-size:12px;cursor:pointer;white-space:nowrap}
+.ie-tab img{width:16px;height:16px;flex-shrink:0}
+.ie-tab span{overflow:hidden;text-overflow:ellipsis;flex:1}
+.ie-tab.active{background:#fff;border-color:#8a8776;box-shadow:inset 0 2px 0 #f8b500;position:relative;top:1px}
+.ie-tab-close{background:none;border:0;padding:0 2px;font-size:13px;line-height:1;color:#666;cursor:pointer;flex-shrink:0}
+.ie-tab-close:hover{color:#c00;font-weight:bold}
+.ie-tab-new{width:26px;height:20px;margin-bottom:2px;background:#f3f1e4;border:1px solid #aca899;border-radius:3px;cursor:pointer;position:relative;flex-shrink:0}
+.ie-tab-new::before{content:'★';color:#7a9a2e;font-size:11px}
+.ie-tab-new:hover{background:#fff8d6}
+.toolbar .ie-nav-menu{padding:4px 1px;min-width:14px}
+.ie-hist-menu{min-width:230px;max-width:340px}
+.ie-hist-menu .ie-hist-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.w09{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:1.6;padding:8px 10px 30px}
+.w09 .wrap{width:960px;max-width:100%;margin:0 auto}
+.w09 button.lnk{background:none;border:0;padding:0;font:inherit;color:#00c;text-decoration:underline;cursor:pointer}
+.w09 button.lnk:hover{color:#f60}
+.w09 button.lnk:visited{color:#551a8b}
+.w09 .red{color:#c00}.w09 .gray{color:#666}.w09 .green{color:#008000}
+.w09 table{border-collapse:collapse;width:100%}
+.w09 input[type=text]{font:12px "WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;height:20px}
+.w09 .btn09{font:12px "WinXP SimSun Pixel",SimSun,serif;background:#ece9d8;border:1px solid #aca899;padding:3px 14px;cursor:pointer}
+.w09 .btn09:active{background:#dedacc}
+.w09 .topbar{display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:3px;margin-bottom:8px}
+.w09 .foot{text-align:center;color:#666;border-top:1px solid #ccc;margin-top:18px;padding-top:8px;line-height:1.9}
+
+/* hai123（2009 hao123 版式复刻） */
+.hai .wrap{width:980px}
+.hai button.lnk{color:#000;text-decoration:none}
+.hai button.lnk:hover{color:#f60;text-decoration:underline}
+.hai button.lnk.hai-r{color:#e60012}.hai button.lnk.hai-g{color:#009a44}.hai button.lnk.hai-b{color:#00c}
+.hai-top{text-align:right;color:#555;padding:2px 4px 6px}
+.hai-head{display:flex;gap:14px;align-items:stretch}
+.hai-logo{width:190px;flex-shrink:0}
+.hai-logo-cn{font-size:38px;font-weight:bold;color:#009a44;letter-spacing:2px;line-height:1.1;
+  font-family:"WinXP SimSun Pixel",SimSun,serif}
+.hai-logo-url{font-size:17px;color:#f60;font-weight:bold}
+.hai-logo-url b{color:#e60012}
+.hai-mail{display:flex;flex-direction:column;gap:3px;color:#333;justify-content:center}
+.hai-mail input{width:118px;height:17px;border:1px solid #9db8d2;padding:1px 3px;font:12px "WinXP SimSun Pixel",SimSun,serif}
+.hai-mail select{width:126px;height:19px;font:12px "WinXP SimSun Pixel",SimSun,serif}
+.hai-login{background:#2e8be6;color:#fff;border:1px solid #1b6fc4;border-radius:8px;padding:1px 12px;cursor:pointer;font:12px "WinXP SimSun Pixel",SimSun,serif}
+.hai-ad{border:1px solid #b5d99a;padding:5px 9px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.hai-ad i{font-style:normal;color:#666}
+.hai-ad1 b{color:#e47911;font-size:19px}.hai-ad1 b span{color:#146eb4;font-size:13px}
+.hai-ad2{background:#eaf7e0}.hai-ad2 b{color:#009a44}.hai-ad2 strong{color:#009a44;font-size:16px;line-height:1.35}
+.hai-ad3 b{color:#a10000;font-size:16px;letter-spacing:2px}.hai-ad3 strong{color:#333;font-size:14px}
+.hai-searchbar{border:1px solid #7bb342;margin-top:8px;padding:0 0 8px}
+.hai-tabs{background:linear-gradient(180deg,#f4fbf0,#e2f2d4);border-bottom:1px solid #b5d99a;
+  padding:3px 12px;display:flex;gap:26px;align-items:center}
+.hai-tabs b{background:#5da423;color:#fff;padding:1px 14px;font-weight:normal}
+.hai-tabs em{margin-left:auto;font-style:normal;color:#555}
+.hai-search{display:flex;align-items:center;gap:10px;padding:9px 26px 0}
+.hai-baidu{flex:none}
+.hai-search input[type=text]{flex:0 0 430px;height:24px;border:1px solid #6fa8dc;padding:2px 5px;font-size:14px}
+.hai-search button,.hai-kw button{background:#3385ff;color:#fff;border:1px solid #2d78f4;
+  border-radius:11px;padding:4px 22px;cursor:pointer;font:13px "WinXP SimSun Pixel",SimSun,serif}
+.hai-search-side{margin-left:auto;color:#333;white-space:nowrap}
+.hai-main{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+.hai-left{width:196px;flex-shrink:0;border:1px solid #7bb342;padding:6px 10px;background:#fbfff7}
+.hai-left h3{color:#5da423;font-size:13px;margin:9px 0 3px;font-weight:normal}
+.hai-left h3:first-child{margin-top:2px}
+.hai-left p{margin:0;line-height:2.05;display:flex;justify-content:space-between}
+.hai-right{flex:1;min-width:0}
+.hai-famous{border:1px solid #7bb342}
+.hai-famous td{text-align:center;padding:6px 2px;font-size:14px;white-space:nowrap}
+.hai-ads{border:1px solid #7bb342;border-top:0;padding:7px 10px;font-size:16px;
+  display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center}
+.hai-cats{border:1px solid #7bb342;margin-top:8px}
+.hai-cats td{padding:4px 8px;white-space:nowrap}
+.hai-cats tr.alt{background:#f2f8ec}
+.hai-cats td.cat{width:44px;color:#5da423;text-align:center}
+.hai-cats td.more{width:44px;text-align:right;color:#333}
+.hai-cats button.lnk{margin-right:17px}
+.hai-bottom{border:1px solid #7bb342;margin-top:8px;padding:9px 16px;font-size:14px}
+.hai-bottom p{margin:5px 0;line-height:1.9}
+.hai-bottom b{color:#2e7d1e;font-weight:normal}
+.hai-bottom button.lnk{margin-right:17px}
+.hai-kw{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:12px}
+.hai-kw input[type=text]{width:280px;height:21px;border:1px solid #bbb;padding:2px 5px}
+.hai-foot{text-align:center;padding:14px 0 4px;font-size:14px;color:#333}
+
+/* baidu */
+.baidu-home{text-align:center;padding-top:64px}
+.baidu-logo{font-size:52px;font-weight:bold;letter-spacing:2px}
+.baidn-logo{display:block;height:auto}
+.baidu-home .baidn-logo{margin:0 auto}
+.baidu-nav{margin:16px 0 12px}
+.baidu-nav button.lnk{margin:0 9px;font-size:14px}
+.baidu-nav b{margin:0 9px;font-size:14px}
+.baidu-form{display:flex;justify-content:center;gap:6px}
+.baidu-form input{width:420px;height:28px;font-size:15px}
+.baidu-form .btn09{height:30px;padding:0 18px}
+.baidu-hot{margin-top:26px;color:#666}
+.baidu-hot button.lnk{margin:0 7px}
+.baidu-foot{margin-top:70px;color:#666;line-height:2}
+.bd-result{margin:0 0 18px;max-width:640px}
+.bd-result button.lnk{font-size:15px}
+.bd-result p{margin:2px 0;color:#333}
+.bd-result .u{color:#008000}
+
+/* tieba */
+.tieba-head{display:flex;align-items:center;gap:18px;border-bottom:2px solid #2d64b3;padding-bottom:6px}
+.tieba-logo{font-size:26px;font-weight:bold;color:#2d64b3}
+.tieba-logo span{color:#de0f17}
+.tieba-bars{border:1px solid #c9d7f1;background:#f4f8ff;padding:7px 10px;margin:8px 0}
+.tieba-bars button.lnk{margin-right:15px}
+.tieba-list th{background:#eef3fb;border:1px solid #c9d7f1;padding:4px 8px;text-align:left;font-weight:normal;color:#2d64b3}
+.tieba-list td{border:1px solid #dde6f5;padding:5px 8px}
+.tieba-list td.n{text-align:center;color:#666;width:56px}
+.tieba-list td.a{width:150px;color:#666}
+.tieba-floor{border:1px solid #c9d7f1;margin-bottom:8px}
+.tieba-floor .fh{background:#eef3fb;padding:4px 10px;color:#2d64b3;display:flex;justify-content:space-between}
+.tieba-floor .fb{padding:10px 14px;white-space:pre-wrap;min-height:44px}
+.tieba-floor .ff{padding:3px 10px;color:#888;border-top:1px dashed #dde6f5;text-align:right}
+
+/* tianya */
+.tianya-head{background:#1b5fae;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:22px}
+.tianya-logo{font-size:26px;font-weight:bold}
+.tianya-head button.lnk{color:#fff}
+.tianya-cols{display:flex;gap:10px;margin-top:10px}
+.tianya-side{width:190px;flex-shrink:0;border:1px solid #b9d2ee}
+.tianya-side h3{background:#e8f1fc;margin:0;padding:5px 9px;font-size:12px;color:#1b5fae}
+.tianya-side div{padding:6px 10px;line-height:2}
+.tianya-main{flex:1;border:1px solid #b9d2ee}
+.tianya-main h3{background:#e8f1fc;margin:0;padding:5px 9px;font-size:12px;color:#1b5fae}
+.tianya-main ul{margin:6px 0;padding-left:22px;line-height:1.95}
+.tianya-main .meta{color:#888}
+
+/* sina / 163 门户 */
+.portal-nav{padding:6px 10px;color:#fff;display:flex;gap:14px;flex-wrap:wrap}
+.portal-nav button.lnk{color:#fff;text-decoration:none}
+.portal-nav button.lnk:hover{text-decoration:underline;color:#ff0}
+.sina .portal-nav{background:#c00}
+.sina-logo{font-size:30px;font-weight:bold;color:#c00}
+.netease .portal-nav{background:#1b5fae}
+.netease-logo{font-size:30px;font-weight:bold;color:#c00}
+.netease-logo span{color:#1b5fae}
+.portal-head{display:flex;align-items:center;gap:24px;padding:8px 2px}
+.portal-cols{display:flex;gap:12px;margin-top:10px}
+.portal-main{flex:1}
+.portal-side{width:280px;flex-shrink:0}
+.portal-box{border:1px solid #ccc;margin-bottom:10px}
+.portal-box h3{margin:0;padding:5px 9px;font-size:12px;background:#f3f3f3;border-bottom:1px solid #ccc}
+.sina .portal-box h3{color:#c00}
+.netease .portal-box h3{color:#1b5fae}
+.portal-box ul{margin:6px 0;padding-left:22px;line-height:1.9}
+.portal-headline{text-align:center;border-bottom:1px dashed #ccc;padding:8px 0 10px;margin-bottom:8px}
+.portal-headline .big{font-size:19px;font-weight:bold}
+.portal-headline button.lnk{margin:0 8px}
+
+/* 原版快照校准（2008-2009） */
+.baidu-home{width:650px;padding-top:30px}
+.baidu-login{text-align:right;line-height:19px;margin-bottom:6px}
+.baidu-nav{margin:14px 0 10px}
+.baidu-form{align-items:flex-start}
+.baidu-form input{width:420px;height:1.78em;font:16px Verdana,sans-serif;padding-top:2px}
+.baidu-submit{height:2em;width:5.6em;font-size:14px;padding:0}
+.baidu-adv{text-align:left;line-height:1.5;margin-left:2px}
+.baidu-km{margin:18px 0 8px}
+.baidu-foot{margin-top:46px;line-height:1.9}
+.baidu-foot p{margin:6px 0}
+.baidu-copy{color:#77c}
+.tieba-topnav{display:flex;gap:18px;align-items:center;padding:4px 2px}
+.tieba-topnav .tieba-login{margin-left:auto}
+.tieba-home-cols{display:flex;gap:10px;margin-top:10px}
+.tieba-home-main{flex:1;min-width:0}
+.tieba-home-side{width:300px;flex-shrink:0}
+.tieba-box{border:1px solid #c9d7f1;margin-bottom:10px;padding:0 10px 8px}
+.tieba-box h3{background:#eef3fb;margin:0 -10px 6px;padding:5px 10px;font-size:12px;color:#2d64b3}
+.tieba-box ul{margin:4px 0;padding-left:18px;line-height:1.95}
+.tieba-box p{margin:5px 0}
+.tieba-topic h3{background:#fff4e5;color:#c00}
+.tieba-dir td{border-bottom:1px dashed #dde6f5;padding:4px 8px}
+.tieba-dir td.cat{width:110px;background:#f4f8ff}
+.tianya-shell{border:1px solid #b9d2ee;background:#f4f9ff;padding:7px 10px;margin-bottom:10px;line-height:2}
+.tianya-login{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tianya-login input[type=text],.tianya-login input[type=password]{width:110px}
+.portal-nav{flex-direction:column;gap:3px}
+.portal-nav-row{display:flex;gap:13px;flex-wrap:wrap}
+.portal-mail button.lnk{margin-right:10px}
+.portal-tabs{display:flex;gap:14px;justify-content:center;border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:8px;flex-wrap:wrap}
+.portal-lead{text-align:left;margin:8px 0 0;padding-left:22px;line-height:1.95;columns:2}
+.portal-box ul{line-height:1.85}
+.baidu-submit{white-space:nowrap;width:auto;min-width:5.6em}
+.sina-logo,.netease-logo{white-space:nowrap}
+.portal-head .gray{white-space:nowrap}
+.portal-mail{flex:1}
+
+/* 贴吧 2009 年初首页：参数取自用户压缩包内 2009-01-03 贴吧首页原始 CSS
+   （版心 984、主栏 760/侧栏 194、12px/18px、链接 #0062F7、标题条 31px 等） */
+.tb09{font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:18px;padding:0 0 10px}
+.tb09 .wrap{width:984px}
+.tb09 button.lnk{color:#0062f7;text-decoration:underline}
+.tb09 button.lnk:hover{color:#0062f7}
+.tb09-head{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;padding-top:4px}
+.tb09-logo{display:flex!important;align-items:flex-end;gap:2px;text-decoration:none!important}
+.tb09-headmain{flex:1;min-width:0}
+.tb09-nav{display:flex;gap:18px;align-items:baseline;height:21px;font-size:14px;line-height:21px}
+.tb09-nav button.lnk{color:#00c}
+.tb09-nav .tb09-login{margin-left:auto;font-size:12px;line-height:19px}
+.tb09-search{margin-top:2px}
+.tb09-search input[type=text]{width:430px;height:28px;font-size:16px;font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:2px 4px;vertical-align:middle}
+.tb09-go{background:linear-gradient(180deg,#5ea9f7,#2b7de0);color:#fff;border:1px solid #1b5fb8;border-radius:11px;padding:3px 18px;font-size:12px;cursor:pointer;margin:0 8px;vertical-align:middle}
+.tb09-radios{margin-top:5px;font-size:14px;display:flex;gap:22px;line-height:22px}
+.tb09-radios input{width:14px;height:14px;vertical-align:-2px}
+.tb09-body{background:#dadada;border-radius:6px;padding:4px 10px;display:flex;gap:10px;align-items:flex-start}
+.tb09-main{width:760px;flex-shrink:0;min-width:0}
+.tb09-side{width:194px;flex-shrink:0;background:#fff;border-right:2px solid #c0c0c0;padding-bottom:8px}
+.tb09-box{background:#fff;border-right:2px solid #c0c0c0;border-radius:8px;margin:10px 0;overflow:hidden}
+.tb09-box h3{margin:0;height:31px;padding:0 0 0 12px;font:700 14px/31px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#185000;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-focus{background:#93d076;border-right:2px solid #c0c0c0}
+.tb09-focus h3{height:33px;line-height:33px;color:#fff;font-size:16px;background:#93d076}
+.tb09-focus-in{display:flex;background:#93d076;padding:0 8px 8px}
+.tb09-focus-list{list-style:none;margin:0;padding:0;width:194px;flex-shrink:0}
+.tb09-focus-list li{height:54px;box-sizing:border-box;padding:6px 0 0 25px;border-bottom:2px solid #93d076;border-right:2px solid #93d076;background:#eff8e7;color:#1f4c07;font-size:14px;line-height:22px;overflow:hidden}
+.tb09-focus-list li.on{background:#fff;border-right:0}
+.tb09-focus-list b{display:block;font-size:14px;text-decoration:underline}
+.tb09-focus-list li.on b{color:#000;text-decoration:none}
+.tb09-focus-list span{color:#5e5e5e;font-size:12px;line-height:20px}
+.tb09-focus-art{flex:1;display:flex;gap:10px;padding:10px 10px 0 30px;min-width:0;background:#fff}
+.tb09-focus-text{width:205px;flex-shrink:0;min-width:0}
+.tb09-focus-title{font-size:18px;line-height:30px}
+.tb09-focus-text p{margin:0;color:#5e5e5e;text-indent:2em;line-height:18px}
+.tb09-focus-text p+ p{text-indent:0;margin-top:10px}
+.tb09-focus-text ul{margin:0;padding:0;list-style:none;line-height:20px}
+.tb09-focus-img{width:270px;flex-shrink:0;position:relative;border:1px solid #e0b978;min-height:200px;overflow:hidden}
+.tb09-focus-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tb09-focus-img span{position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#c0392b;font-weight:bold;font-size:14px;background:rgba(255,255,255,.8);padding:1px 8px;white-space:nowrap}
+.tb09-banner{background:linear-gradient(90deg,#d81b60,#f48fb1 55%,#e91e63);color:#fff;border-radius:4px;padding:8px 14px;margin:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;overflow:hidden}
+.tb09-banner img{width:150px;height:64px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
+.tb09-banner b{font-size:19px;line-height:1.5;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
+.tb09-banner span{font-weight:bold;font-size:16px;white-space:nowrap}
+.tb09-watch{display:grid;grid-template-columns:219px 219px 219px;column-gap:15px;padding:5px 0 0 30px}
+.tb09-watch>div{padding:3px 0 6px;margin-bottom:4px;border-bottom:1px dashed #ccc;line-height:18px}
+.tb09-watch p{margin:0}
+.tb09-watch p button.lnk{color:#5e5e5e}
+.tb09-dir{margin:0}
+.tb09-box:has(.tb09-dir){padding-bottom:5px}
+.tb09-dir td{padding:4px 0;width:50%;line-height:18px}
+.tb09-dir tr:nth-child(even) td{background:#f6f9fe}
+.tb09-dir td:first-child{padding-left:20px}
+.tb09-dir button.lnk{margin-right:.5em}
+.tb09-cat{color:#0062f7;font-weight:bold}
+.tb09-more{float:right;margin-right:10px}
+.tb09-more button.lnk{color:#5e5e5e}
+.tb09-zhidao{background:linear-gradient(90deg,#fff3b0,#ffd54d 60%,#ffb300);border-radius:4px;padding:10px 18px;margin:10px 0;display:flex;gap:14px;align-items:center;overflow:hidden}
+.tb09-zhidao img{margin-left:auto;width:130px;height:56px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
+.tb09-zhidao b{color:#e65100;font-size:22px}
+.tb09-zhidao span{color:#e65100}
+.tb09-zhidao i{color:#bf360c}
+.tb09-sidebox{background:#fff;margin-bottom:0;overflow:hidden;padding:0 10px 10px}
+.tb09-sidebox h3{margin:0 -10px 0;height:31px;padding:0 0 0 30px;font:700 14px/31px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#2c5400;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-sidebox ul{margin:0;padding:10px 0;list-style:none;line-height:21px}
+.tb09-sidebox p{margin:0;padding-top:5px;line-height:18px}
+.tb09-hi{padding:0 3px 10px 5px}
+.tb09-hi h3{margin:0 -3px 0 -5px;height:49px;line-height:49px;padding-left:30px;background:linear-gradient(180deg,#f2fae5,#e4f3d2 55%,#d5f0b4)}
+.tb09-hiicon{color:#1a73e8;font-style:italic}
+.tb09-dl{display:block;margin:12px auto 2px;background:linear-gradient(180deg,#a8d95e,#5da423);color:#fff;border:1px solid #4c8a1d;border-radius:5px;padding:6px 42px;font-size:15px;font-weight:bold;cursor:pointer}
+.tb09-right{float:right}
+.tb09-fengyun{background:linear-gradient(180deg,#c62828,#8e0000);color:#fff;text-align:center;padding:14px 8px;margin:10px;border-radius:4px;font-size:15px;line-height:1.7}
+.tb09-hot{background:#e65100;color:#fff;padding:0 3px;font-size:11px}
+.tb09-center{text-align:center;padding:10px 0 0}
+.tb09-big{font-size:14px;font-weight:bold}
+.tb09-foot{clear:both;text-align:center;margin-top:5px;padding:2px 0 10px;line-height:18px;font-size:12px;color:#666}
+.tb09-foot button.lnk{color:#77c}
+
+.tb09-watch-img{float:left;width:72px;height:44px;object-fit:cover;display:block;margin:2px 8px 2px 0;border:1px solid #ddd}
+.tb09-side-img{width:100%;height:104px;object-fit:cover;display:block;margin-top:10px;border:1px solid #ddd}
