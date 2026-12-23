@@ -1,0 +1,44 @@
+/* 搜狗拼音输入法：状态条、候选框、语言栏。皮肤：默认蓝/初音未来/凉宫春日/美少女战士。 */
+#ime-bar{position:fixed;right:10px;bottom:38px;z-index:14000;display:flex;align-items:center;gap:2px;
+  padding:3px 10px;border-radius:14px;color:#fff;font-size:12px;user-select:none;cursor:move;
+  box-shadow:1px 2px 5px rgba(0,0,0,.35);font-family:"WinXP SimSun Pixel",SimSun,Tahoma,sans-serif}
+#ime-bar[hidden]{display:none}
+#ime-bar .ime-logo{font-weight:bold;margin-right:6px;text-shadow:1px 1px 1px rgba(0,0,0,.35);white-space:nowrap}
+#ime-bar .ime-mini{height:40px;margin:-14px 2px -6px -6px;pointer-events:none}
+#ime-bar button{width:24px;height:20px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.35);border:0;border-radius:6px;color:#fff;font:inherit;cursor:pointer;padding:0}
+#ime-bar button:hover{background:rgba(255,255,255,.55)}
+#ime-bar[data-skin="default"]{background:linear-gradient(180deg,#7fb2f0,#3d7bdb 45%,#2b5cab);border:2px solid #1d4e9e}
+#ime-bar[data-skin="miku"]{background:linear-gradient(180deg,#5fe0d2,#17a99e 55%,#0e8c84);border:2px solid #0b6e68}
+#ime-bar[data-skin="haruhi"]{background:linear-gradient(180deg,#ffd94d,#f5a623 55%,#e07b00);border:2px solid #b85c00}
+#ime-bar[data-skin="usagi"]{background:linear-gradient(180deg,#ffb7d1,#ff7fa8 55%,#f2548a);border:2px solid #d13a74}
+
+#ime-cand{position:fixed;min-width:250px;z-index:14001;border-radius:12px;padding:6px 14px;line-height:1.8;
+  box-shadow:2px 3px 8px rgba(0,0,0,.35);font-size:15px;color:#111;
+  font-family:"WinXP SimSun Pixel",SimSun,Tahoma,sans-serif}
+#ime-cand[hidden]{display:none}
+#ime-cand .ime-py{display:block;font-family:Tahoma,sans-serif;font-size:13px;line-height:1.5}
+#ime-cand .ime-list{display:flex;gap:12px;align-items:center;white-space:nowrap}
+#ime-cand .ime-item{cursor:pointer;padding:0 3px;border-radius:4px}
+#ime-cand .ime-item.sel{color:#fff}
+#ime-cand .ime-page{color:#888;font-size:11px}
+#ime-cand .ime-chara{position:absolute;right:-66px;top:-92px;height:138px;pointer-events:none;
+  filter:drop-shadow(2px 2px 2px rgba(0,0,0,.3))}
+#ime-cand[data-skin="default"]{background:linear-gradient(180deg,#fff,#eaf2fe);border:2px solid #5b8def}
+#ime-cand[data-skin="default"] .ime-py{color:#2b5cab;border-bottom:1px dashed #5b8def}
+#ime-cand[data-skin="default"] .ime-item.sel{background:#3d7bdb}
+#ime-cand[data-skin="miku"]{background:linear-gradient(180deg,#f2fffc,#d9f7ef);border:2px solid #39c5bb}
+#ime-cand[data-skin="miku"] .ime-py{color:#0e8c84;border-bottom:1px dashed #39c5bb}
+#ime-cand[data-skin="miku"] .ime-item.sel{background:#39c5bb}
+#ime-cand[data-skin="haruhi"]{background:linear-gradient(180deg,#fffdf2,#fff3c4);border:2px solid #e8a812}
+#ime-cand[data-skin="haruhi"] .ime-py{color:#b87700;border-bottom:1px dashed #e8a812}
+#ime-cand[data-skin="haruhi"] .ime-item.sel{background:#e8380d}
+#ime-cand[data-skin="usagi"]{background:linear-gradient(180deg,#fff7fa,#ffe3ee);border:2px solid #ff8fb5}
+#ime-cand[data-skin="usagi"] .ime-py{color:#d94f83;border-bottom:1px dashed #ff8fb5}
+#ime-cand[data-skin="usagi"] .ime-item.sel{background:#ff8fb5}
+
+#ime-menu{z-index:14002}
+#ime-lang{background:#fff;color:#003399;border:1px solid #7f9db9;padding:0 3px;margin:0 2px;
+  font-family:Tahoma,sans-serif;font-size:11px;line-height:15px;cursor:pointer;border-radius:2px}
+#ime-lang:hover{background:#dce8fa}
+.ime-mirror{position:fixed;visibility:hidden;white-space:pre-wrap;word-wrap:break-word;overflow:hidden;pointer-events:none;z-index:-1}

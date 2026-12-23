@@ -1864,5 +1864,13 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {zh: {
   "text_device_disconnect": "设备断开",
   "text_battery_low": "电池电量低",
   "text_battery_critical": "电池电量严重不足",
-  "text_completion_tada": "完成 (Tada)"
+  "text_completion_tada": "完成 (Tada)",
+  "text_ime_name": "搜狗拼音输入法",
+  "text_ime_change_skin": "更换皮肤",
+  "text_ime_close": "关闭输入法",
+  "text_ime_skin_default": "默认蓝",
+  "text_ime_skin_miku": "初音未来",
+  "text_ime_skin_haruhi": "凉宫春日",
+  "text_ime_skin_usagi": "美少女战士",
+  "text_ime_language_bar": "语言栏"
 }});

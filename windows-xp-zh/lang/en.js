@@ -1864,5 +1864,13 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {en: {
   "text_device_disconnect": "Device Disconnect",
   "text_battery_low": "Low Battery",
   "text_battery_critical": "Critical Battery",
-  "text_completion_tada": "Completion (Tada)"
+  "text_completion_tada": "Completion (Tada)",
+  "text_ime_name": "Sogou Pinyin IME",
+  "text_ime_change_skin": "Change skin",
+  "text_ime_close": "Close IME",
+  "text_ime_skin_default": "Default blue",
+  "text_ime_skin_miku": "Hatsune Miku",
+  "text_ime_skin_haruhi": "Haruhi Suzumiya",
+  "text_ime_skin_usagi": "Sailor Moon",
+  "text_ime_language_bar": "Language bar"
 }});

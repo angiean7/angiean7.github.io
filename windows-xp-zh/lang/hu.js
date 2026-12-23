@@ -1864,5 +1864,13 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {hu: {
   "text_device_disconnect": "Eszköz leválasztva",
   "text_battery_low": "Alacsony akkumulátorszint",
   "text_battery_critical": "Kritikus akkumulátorszint",
-  "text_completion_tada": "Befejezés (Tada)"
+  "text_completion_tada": "Befejezés (Tada)",
+  "text_ime_name": "Sogou Pinyin beviteli mód",
+  "text_ime_change_skin": "Bőr cseréje",
+  "text_ime_close": "Beviteli mód bezárása",
+  "text_ime_skin_default": "Alapértelmezett kék",
+  "text_ime_skin_miku": "Hatsune Miku",
+  "text_ime_skin_haruhi": "Suzumiya Haruhi",
+  "text_ime_skin_usagi": "Sailor Moon",
+  "text_ime_language_bar": "Nyelvi sáv"
 }});
