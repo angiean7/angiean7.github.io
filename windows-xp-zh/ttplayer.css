@@ -13,11 +13,41 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.8);
   font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;text-shadow:0 1px 2px #000}
 .tt-window.inactive .title-bar{background:linear-gradient(180deg,#2c2c40,#14141f);color:#b9b6d4}
-.tt-window .window-control{width:18px;height:16px;border:1px solid #55566e;border-radius:3px;
+.tt-window .window-controls{gap:3px;transform:none}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control,
+.tt-window .window-control{position:relative;width:18px;height:16px;min-width:18px;flex-shrink:0;
+  margin:0;padding:0;border:1px solid #6a6b84;border-radius:3px;font-size:0;
   background:linear-gradient(180deg,#4a4b63,#23233a 55%,#151524)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
-.tt-window .window-control:hover{filter:brightness(1.4)}
-.tt-window .window-control.close{background:linear-gradient(180deg,#5a4a63,#33233a 55%,#1d1524)!important}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.7)}
+.tt-window .window-control:hover{filter:brightness(1.45)}
+.tt-window .window-control:active{filter:brightness(.85)}
+.tt-window .window-control.close{margin-left:0;
+  background:linear-gradient(180deg,#5a4a63,#33233a 55%,#1d1524)!important}
+/* White caption glyphs drawn in the skin itself (— / □ / ×), like the
+   reference. Specificity must beat caption-controls.css, whose Luna
+   sprite rules set ::before/::after{content:none} on window controls. */
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control::before,body:not([data-theme=classic]) .window.tt-window .window-controls .window-control::after,
+.tt-window .window-controls .window-control::before,
+.tt-window .window-controls .window-control::after{
+  content:'';position:absolute;background:#fff;box-shadow:1px 1px 1px rgba(0,0,0,.8)}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.minimize::before,.tt-window .window-controls .window-control.minimize::before{content:none}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.minimize::after,.tt-window .window-controls .window-control.minimize::after{
+  left:50%;top:50%;width:8px;height:2px;transform:translate(-50%,-50%)}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.maximize::before,.tt-window .window-controls .window-control.maximize::before{content:none}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.maximize::after,.tt-window .window-controls .window-control.maximize::after{
+  left:50%;top:50%;width:8px;height:7px;transform:translate(-50%,-50%);background:transparent;
+  border:1px solid #fff;border-top-width:2px;box-shadow:1px 1px 1px rgba(0,0,0,.8)}
+body:not([data-theme=classic]) .window.tt-window.maximized .window-controls .window-control.maximize::after,
+.tt-window.maximized .window-controls .window-control.maximize::after{
+  left:50%;top:50%;width:7px;height:6px;transform:translate(-65%,-35%);
+  box-shadow:3px -3px 0 -1px #23233a,3px -3px 0 0 #fff,1px 1px 1px rgba(0,0,0,.8)}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.close::before,body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.close::after,
+.tt-window .window-controls .window-control.close::before,
+.tt-window .window-controls .window-control.close::after{
+  left:50%;top:50%;width:10px;height:2px}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.close::before,.tt-window .window-controls .window-control.close::before{transform:translate(-50%,-50%) rotate(45deg)}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.close::after,.tt-window .window-controls .window-control.close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.tt-window.inactive .window-control{opacity:.75}
 .tt-window .window-content{padding:0;background:transparent}
 .tt-shell button,.tt-shell input{font-family:inherit}
 .tt-shell{position:relative;display:flex;flex-direction:column;height:100%;overflow:auto;gap:0;padding:0;
