@@ -121,10 +121,14 @@
     let playing=false,position=0,mode=saved.mode||1,volume=saved.volume??.8;
     let eq=Array.isArray(saved.eq)&&saved.eq.length===11?saved.eq.slice():Array(11).fill(0);
     let balance=saved.balance||0,surround=saved.surround||0,eqOn=saved.eqOn!==false,presetIdx=0;
-    let showList=saved.showList!==false,showEq=saved.showEq!==false,showLrc=!!saved.showLrc;
+    // Pane visibility is session-only: closing EQ/playlist/lyrics with ✕
+    // must not persist, otherwise a refresh leaves the pane gone for good
+    // and users can't find how to bring it back. Every fresh open starts
+    // with playlist + EQ shown, lyrics hidden; PL/EQ/LRC toggle in-session.
+    let showList=true,showEq=true,showLrc=false;
     let ctx,analyser,master,preamp,filters=[],panner,mediaEl,mediaSrc,synthTimer=null,noteIdx=0,raf=0,lastTick=0,disposed=false,pendingSeek=null;
     const urls=[];
-    const save=()=>{state.ttplayer={current:Math.min(current,tracks.length-1),mode,volume,eq,balance,surround,eqOn,showList,showEq,showLrc};XP.persist();};
+    const save=()=>{state.ttplayer={current:Math.min(current,tracks.length-1),mode,volume,eq,balance,surround,eqOn};XP.persist();};
     const shell=document.createElement('div');shell.className='tt-shell';
     shell.innerHTML=`
     <section class="tt-pane tt-main">
