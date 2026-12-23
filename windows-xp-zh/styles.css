@@ -1,0 +1,527 @@
+@font-face{font-family:'WinXP SimSun Pixel';src:url('assets/fonts/simsun-12px.otf.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'WinXP SimSun Pixel Large';src:url('assets/fonts/simsun-16px.otf.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{font:12px "WinXP SimSun Pixel","WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;color:#111;background:#3a6ea5;user-select:none}button,input,select,textarea{font:inherit;color:inherit}button{cursor:default}button img{pointer-events:none}img{object-fit:contain}button:focus-visible,a:focus-visible{outline:1px dotted #111;outline-offset:-4px}button:disabled{color:#8a887f;filter:grayscale(1);opacity:.6}[hidden]{display:none!important}button{border:0}input,textarea{user-select:text}input[type=text],input[type=search],input[type=number],textarea{border:1px solid #7f9db9;background:#fff;border-radius:0;padding:3px 5px}input:focus,textarea:focus{outline:none}input:focus-visible,textarea:focus-visible{border-color:#316ac5}#desktop{position:absolute;inset:0 0 30px;background:#3a6ea5 url('assets/wallpapers/bliss-hd.jpg') center center/cover no-repeat;overflow:hidden}#desktop-icons{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;pointer-events:auto;scrollbar-width:thin}.desktop-icon{position:absolute;width:84px;height:80px;overflow:hidden;padding:4px 3px;border:1px solid transparent;background:none;color:#fff;text-align:center;pointer-events:auto;touch-action:none}.desktop-icon img{display:block;width:32px;height:32px;margin:0 auto 6px;filter:drop-shadow(1px 2px 1px #0003)}.desktop-icon .icon-label{line-height:14px;display:inline;padding:1px 2px;text-shadow:1px 1px 2px #132741,-1px 0 2px #132741;overflow-wrap:anywhere}.desktop-icon.selected{background:#235bc522;border:1px dotted #dcecff}.desktop-icon.selected .icon-label{background:#0b61cf}.desktop-icon.selected img{filter:sepia(.2) saturate(1.5) drop-shadow(0 0 1px #125bbb)}#selection-box{position:absolute;background:#316ac52b;border:1px dotted #fff;pointer-events:none}#windows{position:absolute;inset:0;pointer-events:none}
+#taskbar{height:30px;position:absolute;bottom:0;left:0;right:0;z-index:9000;display:flex;background:linear-gradient(#3168d5 0%,#3888e9 5%,#4993e6 8.3%,#307be5 11.7%,#245dd7 18.3%,#2359d6 21.7%,#2157d7 35%,#2663e0 85%,#235bd9 91.7%,#1941a5 100%);color:white}#start-button{width:106px;min-width:106px;height:30px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 12px 2px 4px;color:#fff;background:linear-gradient(#68ae65,#358b32 15%,#429f3a 45%,#328c2b 78%,#216320);border-radius:0 11px 13px 0;box-shadow:inset 2px 1px 3px #a5d5a1,inset -2px 0 4px #174d17,1px 0 2px #163da3;text-shadow:1px 2px 2px #12490c;font:bold italic 20px "WinXP SimSun Pixel",Tahoma,sans-serif}#start-button img{width:24px;height:24px}#start-button:hover{filter:brightness(1.1)}#start-button.active{filter:brightness(.86) saturate(1.1)}.quick-launch{display:flex;gap:1px;align-items:center;padding:0 8px 0 7px;flex-shrink:0}.tray .tray-toggle{width:19px;height:19px;min-width:19px;padding:0;margin:0 6px 0 -18px;position:relative;z-index:1;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:linear-gradient(90deg,#4dbdf0 0%,#17a3e5 52%,#0986cb 100%);box-shadow:inset 1px 1px 2px #04366899,inset -1px -1px 2px #dcf3ff8c}
+.tray .tray-toggle:hover{filter:brightness(1.1)}
+.tray .tray-toggle:before{content:'';width:6px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);margin-left:2px}
+.tray .tray-toggle[aria-expanded=true]:before{transform:rotate(-135deg);margin:0 2px 0 0}
+.tray-hidden{display:flex;align-items:center;gap:1px}
+.tray-hidden[hidden]{display:none}.quick-launch button,.tray button{background:none;padding:3px;height:26px;color:white}.quick-launch button:hover{outline:1px solid #95b5ef;background:#fff2}.quick-launch img{width:16px;height:16px}#task-buttons{display:flex;gap:3px;flex:1;align-items:center;overflow:hidden;padding:3px 16px 3px 0}.task-button{min-width:45px;max-width:170px;width:170px;display:flex;align-items:center;gap:5px;height:24px;color:#fff;text-align:left;border-radius:3px;border:1px solid #306fd9;border-bottom-color:#2652bc;background:linear-gradient(#4892f7 0%,#488cf6 8.8%,#3d81f3 20.6%,#397df3 32.4%,#3a80f3 44.1%,#397df3 50%,#3980f4 55.9%,#3980f4 79.4%,#377bf6 85.3%,#3980f4 91.2%,#316fe8 100%);padding:2px 8px;overflow:hidden;white-space:nowrap}.task-button span{overflow:hidden;text-overflow:ellipsis}.task-button img{width:16px;height:16px}.task-button.active{background:linear-gradient(#123d94 0%,#184aa6 8.8%,#1951b9 14.7%,#1a50b8 79.4%,#2156b7 100%);border-color:#1c62d2;border-bottom-color:#0c3cae}.task-button:hover{filter:brightness(1.12)}.tray{margin-left:auto;display:flex;align-items:center;gap:1px;flex-shrink:0;padding:0 10px 0 8px;background:linear-gradient(#095bc9 0%,#16adf0 5%,#19b9f3 8.3%,#149eec 11.7%,#1290e8 18.3%,#0d8dea 61.7%,#0d9df0 78.3%,#0f9eee 85%,#1393e5 91.7%,#1580d9 95%,#095bc9 100%);border-left:1px solid #0a2e52}.tray img{width:16px;height:16px}#clock{min-width:48px;font-size:11px;padding-left:8px}
+.window{position:absolute;background:#ece9d8;border:3px solid #0e51e2;border-top:0;border-radius:5px 5px 0 0;box-shadow:1px 3px 6px #0005;display:flex;flex-direction:column;pointer-events:auto;min-width:260px;min-height:130px;overflow:visible}.title-bar{height:29px;flex-shrink:0;margin:0 -3px;border-radius:5px 5px 0 0;display:flex;align-items:center;gap:5px;padding:3px 6px 3px 7px;color:#fff;background:linear-gradient(#0058ee 0%,#3f97ff 5.2%,#2b90ff 8.6%,#0372ff 12.1%,#0365f1 15.5%,#005ce9 19%,#0054e3 25.9%,#0055e5 46.6%,#0055ea 53.4%,#005bf2 60.3%,#005af5 63.8%,#026afe 74.1%,#026afe 84.5%,#0060fc 91.4%,#004de3 94.8%,#0043cf 100%);font:bold 12px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:default;touch-action:none}.title-bar>img{width:16px;height:16px}.window-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-shadow:1px 1px #0a1883;flex:1}.window-controls{display:flex;gap:1px}.window-control{width:21px;height:21px;border:1px solid #fff;border-radius:2.5px;box-shadow:inset 0 1px 0 #b7d8ff,inset 1px 0 0 #92befc;background:linear-gradient(#63a3fa 0%,#3b84f1 16%,#1e6ae2 48%,#1058ca 76%,#2c78e8 93%,#4d94f7 100%);position:relative;padding:0;font-size:0}.window-control:hover{filter:brightness(1.23)}.window-control.close{margin-left:1px;background:linear-gradient(#f6b79c 0%,#ef8b63 16%,#e45f38 48%,#cf461c 76%,#e56c3c 93%,#f09873 100%);box-shadow:inset 0 1px 0 #ffd9c8,inset 1px 0 0 #ffc0a5}.window-control.minimize:after{content:'';position:absolute;width:6px;height:2px;background:#fff;left:6px;bottom:5px;box-shadow:1px 1px #0b3a8759}.window-control.maximize:after{content:'';position:absolute;width:9px;height:8px;border:1px solid #fff;border-top-width:2px;left:5px;top:5px;box-shadow:1px 1px #0b3a8759}
+.window-control.close:before,.window-control.close:after{content:'';position:absolute;left:5px;top:9px;width:11px;height:2px;background:#fff}
+.window-control.close:before{transform:rotate(45deg);box-shadow:1.4px 0 #8a2c0f59}
+.window-control.close:after{transform:rotate(-45deg);box-shadow:0 1.4px #8a2c0f59}.window.maximized .window-control.maximize:after{width:7px;height:7px;left:5px;top:7px;box-shadow:2px -2px 0 -1px #2069dd,3px -3px #fff}.window.inactive{border-color:#7488dc}.window.inactive .title-bar{background:linear-gradient(#688de0 0%,#98b2e8 5.2%,#9db9eb 8.6%,#8aace7 12.1%,#7ea2e4 15.5%,#7b9de1 19%,#7996de 25.9%,#7a96e0 43.1%,#7d9be3 60.3%,#80a5e7 70.7%,#82a9e9 81%,#80a5e7 87.9%,#7a93df 94.8%,#7a93df 100%)}.window.inactive .window-control{opacity:.7}.window.inactive .window-title{text-shadow:none;color:#e9effb}.window-content{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}.resize-handle{position:absolute;right:0;bottom:0;width:15px;height:15px;cursor:nwse-resize;touch-action:none;z-index:5;background:repeating-linear-gradient(135deg,transparent 0 3px,#888 3px 4px,white 4px 5px,transparent 5px 6px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.resize-edge{position:absolute;z-index:4;touch-action:none}
+.resize-n{top:-3px;left:8px;right:8px;height:7px;cursor:ns-resize}
+.resize-s{bottom:-3px;left:8px;right:8px;height:7px;cursor:ns-resize}
+.resize-w{left:-3px;top:8px;bottom:8px;width:7px;cursor:ew-resize}
+.resize-e{right:-3px;top:8px;bottom:8px;width:7px;cursor:ew-resize}
+.resize-nw{top:-3px;left:-3px;width:11px;height:11px;cursor:nwse-resize}
+.resize-ne{top:-3px;right:-3px;width:11px;height:11px;cursor:nesw-resize}
+.resize-sw{bottom:-3px;left:-3px;width:11px;height:11px;cursor:nesw-resize}
+.resize-se{bottom:-3px;right:-3px;width:11px;height:11px;cursor:nwse-resize}
+.window.maximized .resize-edge,.window.maximized .resize-handle{display:none}.menu-bar{height:23px;min-height:23px;display:flex;align-items:center;padding:1px 3px;border-bottom:1px solid #d6d2c2;gap:0}.menu-bar button{height:20px;background:transparent;padding:2px 8px}.menu-bar button:hover,.menu-bar button.menu-active{background:#316ac5;color:#fff}.menu-bar .toolbar-logo{margin-left:auto;background:white;width:35px;height:22px;border-left:1px solid #d3d0c3;display:flex;justify-content:center}.toolbar-logo img{width:21px;height:20px}.toolbar{display:flex;align-items:center;min-height:43px;border-top:1px solid #fff;border-bottom:1px solid #c3bfb1;padding:2px 5px;gap:2px;background:#ece9d8;flex-shrink:0}.toolbar button{background:transparent;display:flex;align-items:center;gap:5px;padding:4px 6px;border:1px solid transparent;border-radius:3px;height:34px;white-space:nowrap}.toolbar button:hover{background:#f9f7eb;border-color:#b9b7ac}.toolbar button img{width:24px;height:24px}.toolbar .toolbar-small img{width:20px;height:20px}.toolbar-separator{height:28px;border-left:1px solid #bdb9a9;border-right:1px solid white;margin:0 3px}.dropdown-triangle{font-size:8px;margin-left:2px}.address-bar{display:flex;align-items:center;gap:7px;padding:3px 5px;min-height:28px;border-top:1px solid #fff;border-bottom:1px solid #b3b0a4;color:#666}.address-input{display:flex;background:#fff;border:1px solid #7f9db9;flex:1;min-width:30px;height:22px;align-items:center;padding:0 3px;gap:3px}.address-input img{width:16px;height:16px}.address-input input{min-width:20px;flex:1;border:0;padding:2px;color:#111}.go-button{display:flex;align-items:center;gap:4px;background:none;white-space:nowrap}.go-button b{width:18px;height:18px;background:linear-gradient(#91dc7c,#36a828);color:white;border:1px solid #258716;box-shadow:inset 1px 1px #c7f5b4;font:17px Arial;border-radius:2px}.status-bar{height:22px;min-height:22px;padding:2px 3px;display:flex;align-items:center;gap:5px;border-top:1px solid #a8a495;box-shadow:inset 0 1px #fff;background:#ece9d8;color:#222}.status-bar>span:first-of-type{flex:1}.status-bar img{height:16px;width:16px}.status-part{min-width:130px;padding:1px 8px;border-left:1px solid #aca899;box-shadow:inset 1px 0 white}.xp-button{min-width:75px;min-height:24px;padding:3px 12px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(white 0,#f6f5ef 45%,#eae7d8 90%,#d6d1ba 100%);box-shadow:inset 1px 1px white}.xp-button:hover{box-shadow:inset 0 0 0 2px #f8d779}.xp-button:active{background:#dedacc;box-shadow:inset 1px 1px #aaa}.xp-button.primary{box-shadow:inset 0 0 0 2px #b8d4f7}.button-row{display:flex;justify-content:flex-end;gap:8px;padding:10px}.popup-menu{position:fixed;z-index:15000;min-width:190px;background:#fff;border:1px solid #aca899;box-shadow:2px 3px 3px #0005;padding:2px;color:#111}.popup-menu button{display:flex;align-items:center;width:100%;background:none;text-align:left;min-height:25px;padding:3px 20px 3px 9px;gap:9px;position:relative}.popup-menu button:hover:not(:disabled){background:#316ac5;color:white}.popup-menu button img{width:16px;height:16px}.popup-menu button span:first-child{width:16px;flex-shrink:0}.popup-menu kbd{margin-left:auto;font:inherit;color:#777;padding-left:15px}.popup-menu button:hover kbd{color:white}.popup-menu hr{border:0;border-top:1px solid #d1cec2;margin:3px 2px}.dialog-body{padding:22px 17px 12px;display:flex;gap:15px;line-height:1.6;flex:1;min-height:0;overflow:auto}.dialog-body>img{width:32px;height:32px;flex-shrink:0}.dialog-body p{margin:0 0 12px}.dialog-body input{width:100%}.dialog-copy{flex:1;min-width:0}.modal-shade{position:absolute;inset:0;background:#0002;z-index:9999;pointer-events:auto}.dialog-window{z-index:10000!important}
+#start-menu{position:absolute;bottom:30px;left:0;width:390px;z-index:10000;border:2px solid #1854c2;border-top-width:1px;border-radius:7px 7px 0 0;box-shadow:3px 0 7px #0005;overflow:visible}.start-header{height:66px;position:relative;display:flex;align-items:center;padding:8px 10px;border-radius:5px 5px 0 0;background:linear-gradient(#66a2e7 0%,#74abe8 2.3%,#3980d9 3.8%,#1a69d2 5.4%,#1666ce 6.9%,#0c5fcb 16.2%,#0f61cc 25.4%,#1a6cd2 43.8%,#2173da 56.2%,#3383e5 76.2%,#4690ea 93.1%,#4792ec 100%);color:white;font:bold 18px "WinXP SimSun Pixel",Tahoma;text-shadow:1px 2px #114391}
+.start-header:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#fc8d2500 0,#fc8d25 9%,#fc8d25 80%,#f59c49 92%,#fc8d2500 100%);clip-path:polygon(0 62%,9% 0,80% 0,100% 62%,100% 100%,0 100%)}
+.start-user{display:flex;align-items:center;gap:11px;width:100%;padding:3px 4px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-shadow:inherit;text-align:left;cursor:pointer}
+.start-user:hover{background:#ffffff26}
+.start-user:hover span{text-decoration:underline}.start-avatar{height:48px;width:48px;border:2px solid white;border-radius:4px;box-shadow:1px 1px 3px #123c80;background:#cfe7f7}.start-columns{display:grid;grid-template-columns:1fr 1fr;min-height:360px;background:#fff}.start-left{padding:8px 5px}.start-right{padding:7px 4px;background:#d3e5fa;border-left:1px solid #a6c2e4;color:#11386a}.start-item{display:flex;align-items:center;gap:7px;padding:6px;width:100%;min-height:38px;background:none;text-align:left;line-height:15px}.start-item img{width:30px;height:30px;flex-shrink:0}.start-item small{display:block;color:#888;font-size:11px}.start-item:hover{background:#316ac5;color:white}.start-item:hover small{color:white}.start-right .start-item{min-height:34px;padding:5px;font-weight:bold}.start-right .start-item img{width:25px;height:25px}.start-right .start-item.minor{font-weight:normal}.start-separator{height:1px;background:linear-gradient(90deg,transparent,#aca899,transparent);margin:5px 8px}.all-programs{font-weight:bold;justify-content:center}.all-programs b{color:#388a35;font-size:22px;margin-left:8px;text-shadow:1px 1px #23491c}.start-footer{padding:7px 9px;background:linear-gradient(#438be3 0%,#438be3 12.5%,#408ae3 17%,#438be4 19.3%,#307fe3 44.3%,#2577df 53.4%,#186ddb 71.6%,#1062cf 92%,#0c56c0 100%);color:white;display:flex;justify-content:flex-end;gap:12px;height:44px}.start-footer button{display:flex;align-items:center;gap:5px;color:white;background:transparent;padding:2px}.start-footer img{width:25px;height:25px}.start-footer button:hover{background:#1356b9}.programs-menu{position:absolute;bottom:45px;left:185px;width:210px;border-left:5px solid #2164c6}.programs-menu button{min-height:31px}.programs-menu img{width:24px!important;height:24px!important}#balloon{position:fixed;bottom:46px;right:16px;z-index:9200;width:290px;background:#ffffe1;border:1px solid #111;border-radius:7px;padding:13px 26px 13px 14px;box-shadow:2px 2px 5px #0003;line-height:16px}#balloon:after{content:'';position:absolute;bottom:-10px;right:55px;border-width:10px 10px 0 0;border-style:solid;border-color:#ffffe1 transparent transparent transparent;filter:drop-shadow(0 1px #111)}#balloon strong{display:block;padding-bottom:5px}#balloon button{position:absolute;right:5px;top:5px;color:#888;background:none;font-size:15px}
+.full-screen{position:fixed;inset:0;z-index:20000}#boot-screen{color:white;background:#000;display:flex;align-items:center;justify-content:center}.boot-center{margin-top:31px;text-align:center}.windows-brand{position:relative;display:inline-block;text-align:left;font-size:44px;line-height:1;padding-top:1.78em;margin-left:20px}.windows-brand>img{position:absolute;top:0;right:.74em;width:2.05em;height:2.05em}.windows-brand small{display:block;font:.36em/1 Arial,sans-serif;margin-bottom:.28em}.windows-brand strong{display:block;font:bold 1em/1 Arial,sans-serif;letter-spacing:-.02em;white-space:nowrap}.windows-brand strong i{font:normal .21em/1 Arial,sans-serif;letter-spacing:0;vertical-align:.44em}.windows-brand strong span{position:relative;color:#f96524;font-size:.62em;letter-spacing:-.03em;vertical-align:.38em}.windows-brand strong span em{position:absolute;left:-.4em;top:-.62em;font:normal .3em/1 Arial,sans-serif;color:#fff}.windows-brand p{font:.57em/1 Arial,sans-serif;margin:.28em 0 0 .17em}.boot-loader{border:1px solid #9a9a9a;border-radius:3px;width:120px;height:14px;margin:58px auto 10px;display:flex;align-items:center;gap:2px;padding:2px;overflow:hidden}.boot-loader span{height:8px;min-width:8px;background:linear-gradient(#92b5ff,#3765d5,#2247c0);animation:loading 1.7s linear infinite}.boot-caption{font-size:11px;color:#9c9c9c;margin-top:18px}.boot-bottom{position:absolute;bottom:35px;left:40px;right:40px;display:flex;align-items:center;justify-content:space-between;color:#ccc;font-size:12px}.boot-bottom em{font:bold italic 23px Arial;color:#fff}#skip-boot{position:absolute;bottom:80px;background:none;color:#777;font-size:11px}#welcome-screen{background:#597fda;color:#fff;display:flex;flex-direction:column}.welcome-top{height:10.5%;min-height:34px;position:relative;background:#00309c}
+.welcome-top:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#dbe8ff00 0,#dbe8ffd9 13%,#dbe8ffd9 87%,#dbe8ff00 100%)}.welcome-center{flex:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 25% 10%,#9ebcff,transparent 58%)}.welcome-center>span{font:bold italic 46px Arial;text-shadow:2px 3px #3159ad}.welcome-bottom{height:12.5%;min-height:58px;position:relative;background:#00309c;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 24px}
+.welcome-bottom:before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:linear-gradient(90deg,#f0c47700 0,#f0c477 13%,#f0c477 87%,#f0c47700 100%)}
+.welcome-power{display:flex;align-items:center;gap:9px;background:none;border:0;padding:4px;color:#fff;font:12px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:pointer;border-radius:3px}
+.welcome-power img{width:26px;height:26px}
+.welcome-power:hover{background:#ffffff1f;text-decoration:underline}
+.welcome-note{margin:0;text-align:right;font:11px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#c9d9f5;line-height:1.5}#off-screen{background:#000;color:white;display:flex;flex-direction:column;gap:30px;justify-content:center;align-items:center}#off-screen>p{color:#eaa35d;font-size:14px}#off-screen .xp-button{color:#111}@keyframes loading{from{transform:translateX(-40px)}to{transform:translateX(160px)}}
+.internet-view{flex:1;min-height:0;background:white;overflow:auto;user-select:text;font-family:Arial,sans-serif;font-size:13px}
+.internet-view.ie-refreshing{background:#fff;cursor:progress}.internet-view.ie-refreshing>*{visibility:hidden}.google-nav{height:27px;padding:6px 9px;border-bottom:1px solid #c9d7f1;display:flex;gap:15px;align-items:center;font-size:12px}.web-link{border:0;background:none;color:#00c;text-decoration:underline;padding:0;font:inherit;cursor:pointer}.google-nav .right{margin-left:auto;display:flex;gap:13px}.google-home{display:flex;flex-direction:column;align-items:center;padding:57px 20px 35px;min-height:390px}.google-logo{width:276px;height:110px;object-fit:contain;margin-bottom:24px}.google-form{width:min(560px,95%);text-align:center}.google-search-line{display:flex;align-items:center;gap:7px;position:relative}.google-search-line input{height:28px;font:17px Arial;min-width:0;flex:1;border:1px solid #879dcc;box-shadow:inset 0 1px 2px #0002}.advanced-links{font-size:10px;position:absolute;left:calc(100% + 7px);text-align:left;white-space:nowrap;line-height:15px}.google-buttons{display:flex;justify-content:center;gap:8px;margin:13px 0 11px}.google-buttons button{font-size:13px;min-height:25px;padding:3px 10px}.search-scope{font-size:12px;display:flex;align-items:center;justify-content:center;gap:5px}.search-scope input{margin:0 2px 0 8px;accent-color:#316ac5}.google-footer{text-align:center;margin-top:46px;font-size:12px;line-height:24px}.google-footer .footer-links{display:flex;gap:19px;flex-wrap:wrap;justify-content:center}.google-footer .copyright{font-size:11px}.google-local{color:#777;font-size:11px;margin-top:14px}.search-header{display:flex;align-items:center;padding:18px 20px 12px;gap:22px}.search-header img{width:130px;height:52px}.search-header form{display:flex;gap:7px;width:min(600px,80%)}.search-header input{flex:1;min-width:0;font-size:15px}.search-summary{background:#e5ecf9;border-top:1px solid #6b90da;padding:6px 20px;text-align:right;font-size:12px}.search-results{padding:20px 25px;max-width:780px}.search-result{margin-bottom:25px;font-size:13px;line-height:19px}.search-result>.web-link{font-size:18px}.search-result p{margin:3px 0}.search-result .url{color:green}.search-result .cached{color:#777;font-size:11px}.offline-page{max-width:850px;margin:0 auto;padding:32px;line-height:1.7;font-size:14px}.offline-page h1{font:28px Georgia,serif;color:#234b87;border-bottom:1px solid #adc0db;padding-bottom:13px}.offline-page h2{font-size:18px;color:#234b87}.offline-page .page-header{background:#e8eef7;border:1px solid #9eafd1;padding:10px;color:#234b87}.offline-page .wiki-logo{font:32px Georgia}.offline-page img.wallpaper-thumb{width:180px;margin:6px;border:1px solid #aaa}.favorite-bar{background:#fffce4;padding:5px 8px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #dad4b8}.favorite-bar button{background:none;color:#164c98;text-decoration:underline}.ie-layout{display:flex;flex:1;min-height:0}.favorites-pane{background:#f0f2f8;width:180px;border-right:1px solid #aaa;padding:10px;flex-shrink:0}.favorites-pane strong{display:block;color:#235496;margin-bottom:15px}.favorites-pane button{display:block;background:none;text-align:left;color:#164c98;padding:6px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis}.favorites-pane .xp-button{margin-top:10px;color:#111}
+.notepad-text{resize:none;flex:1;width:100%;border:0!important;background:white;padding:5px!important;font:14px "Lucida Console",Consolas,monospace;line-height:1.35;white-space:pre;overflow:auto}.notepad-text.wrap{white-space:pre-wrap}.explorer-layout{display:flex;flex:1;min-height:0}.explorer-sidebar{width:185px;flex-shrink:0;padding:12px 10px;background:linear-gradient(#7ba2e7,#678adb);overflow:auto}.explorer-panel{margin-bottom:13px;background:#d6dff7;border-radius:4px 4px 0 0;overflow:hidden;color:#17428a}.explorer-panel h3{font-size:11px;background:linear-gradient(90deg,#fff,#c6d7f7);margin:0;padding:7px 10px}.explorer-panel>div{padding:8px 10px}.explorer-panel button{display:flex;align-items:center;gap:5px;background:none;color:#214f98;padding:4px 0;text-align:left;font-size:11px;width:100%}.explorer-panel button:hover{text-decoration:underline}.explorer-panel button img{width:16px;height:16px}.explorer-panel p{margin:4px 0;line-height:16px}.explorer-files{flex:1;background:#fff;padding:13px;overflow:auto;min-width:0}.explorer-section{font-weight:bold;border-bottom:1px solid #d6dfe9;padding:2px 0 6px;color:#333;margin-bottom:10px}.file-grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:9px}.file-item{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;background:none;border:1px solid transparent;width:102px;min-height:81px;padding:5px;text-align:center;overflow-wrap:anywhere}.file-item img{width:36px;height:36px}.file-item.selected{background:#316ac5;color:white;border:1px dotted #aaa}.file-item.drive{width:190px;flex-direction:row;text-align:left;gap:10px}.file-item.drive img{width:42px;height:42px}.file-item small{display:block;font-size:10px;color:#666;margin-top:3px}.file-item.selected small{color:white}.explorer-files.list-view .file-grid,.details-view .file-grid{display:block}.explorer-files.list-view .file-item{flex-direction:row;width:100%;min-height:28px;gap:8px;text-align:left}.explorer-files.list-view .file-item img{width:20px;height:20px}.empty-folder{padding:40px 20px;color:#888;text-align:center;line-height:1.8}.empty-folder img{display:block;width:48px;height:48px;margin:0 auto 10px}
+.calc{padding:10px;background:#ece9d8;flex:1}.calc-display{background:white;border:1px solid #7f9db9;box-shadow:inset 1px 1px #eee;width:100%;height:36px;text-align:right;font:20px "Lucida Console",monospace;padding:6px;margin-bottom:10px;overflow:hidden}.calc-top{display:flex;gap:7px;margin-bottom:7px}.calc-top .xp-button{flex:1;min-width:0;color:#b00000}.calc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.calc-key{min-width:0;height:32px;color:#163db5;font-size:13px}.calc-key.op{color:#c00000}.calc-foot{margin-top:12px;color:#777;font-size:10px}.paint-layout{flex:1;display:flex;min-height:0}.paint-tools{padding:6px 3px;width:63px;flex-shrink:0;display:grid;grid-template-columns:repeat(2,26px);align-content:start;gap:3px;background:#ece9d8;border-right:1px solid #aaa}.paint-tool{border:1px solid transparent;background:none;height:27px;font:bold 17px Arial;padding:2px}.paint-tool:hover{border:1px outset #eee}.paint-tool.active{border:1px inset #fff;background:#fff9}.paint-size{grid-column:span 2;margin-top:15px;text-align:center;font-size:10px}.paint-size input{width:49px}.canvas-scroll{flex:1;overflow:auto;padding:5px;background:#808080;touch-action:none}.paint-canvas{display:block;background:#fff;cursor:crosshair;box-shadow:1px 1px #000;touch-action:none;max-width:none}.paint-colors{display:flex;align-items:center;padding:6px;gap:6px;min-height:50px}.paint-current{height:33px;width:36px;border:1px inset #fff;background:white;padding:6px}.paint-current span{display:block;width:19px;height:19px;border:1px solid #888}.paint-palette{display:grid;grid-template-columns:repeat(14,16px);gap:2px}.paint-palette button{height:15px;width:16px;border:1px inset white}.paint-colors input[type=color]{width:28px;height:27px;padding:0;margin-left:7px;border:1px inset #fff}.settings-body{padding:12px;flex:1;overflow:auto}.tabs{display:flex;padding:3px 0 0;gap:1px}.tabs button{border:1px solid #919b9c;border-radius:3px 3px 0 0;background:#ece9d8;padding:5px 12px;position:relative;top:1px}.tabs button.active{background:#f7f6f0;border-bottom:1px solid #f7f6f0;box-shadow:inset 0 2px #edbf63;z-index:1}.tab-panel{padding:18px;border:1px solid #919b9c;background:#f7f6f0;min-height:300px}.monitor-preview{width:192px;height:153px;margin:0 auto 16px;background:#d2d4d8;border:2px outset #ddd;border-radius:9px 9px 5px 5px;padding:10px 10px 23px;box-shadow:0 1px 3px #aaa;position:relative}.monitor-preview:after{content:'';position:absolute;bottom:-7px;width:88px;height:6px;background:#bdc0c7;left:50px;border:2px outset #eee}.monitor-screen{height:100%;background:#3a6ea5 url('assets/wallpapers/bliss-hd.jpg') center/cover;border:2px inset #bbb;position:relative}.monitor-screen:after{content:'';position:absolute;bottom:0;left:0;right:0;height:7px;background:#245edb}.settings-field{display:block;margin:12px 0}.settings-field>span{display:block;margin-bottom:5px}.settings-field input[type=text],.settings-field select{width:100%;padding:4px}.wallpaper-picker{width:100%;height:88px;border:1px solid #7f9db9;padding:2px;background:white}.settings-columns{display:flex;gap:14px;align-items:flex-start}.settings-columns>div:first-child{flex:1}.settings-note{line-height:1.7;color:#666;font-size:11px}.system-brand{display:flex;align-items:center;gap:16px;margin-bottom:20px}.system-brand img{width:65px;height:65px}.system-brand strong{font:26px Arial}.system-brand strong span{color:#ed692b;font-size:18px}.system-facts{display:grid;grid-template-columns:130px 1fr;gap:10px;line-height:1.5}.system-facts dt{color:#777}.system-facts dd{margin:0}.storage-meter{height:15px;border:1px inset #aaa;background:#fff;margin:10px 0}.storage-meter span{display:block;height:100%;background:repeating-linear-gradient(90deg,#32a230 0 8px,#fff 8px 10px)}.cmd-body{background:#000;color:#c0c0c0;flex:1;overflow:auto;padding:6px;font:13px "Lucida Console",Consolas,monospace;user-select:text}.cmd-body pre{font:inherit;white-space:pre-wrap;margin:0;line-height:1.35}.cmd-line{display:flex;align-items:center;line-height:1.4}.cmd-line input{background:transparent!important;color:inherit;border:0!important;padding:0!important;flex:1;min-width:0;font:inherit}.network-body{background:#fff;flex:1;padding:24px;line-height:1.8}.network-connection{display:flex;align-items:center;gap:20px;background:#f0f5fc;border:1px solid #bdd1ed;padding:20px;margin:15px 0}.network-connection img{width:48px;height:48px}.calendar{padding:16px;text-align:center}.calendar-heading{font-weight:bold;margin:5px 0 13px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;background:white;border:1px inset #ddd;padding:7px}.calendar-grid span{padding:6px 3px}.calendar-grid .today{background:#316ac5;color:#fff}.calendar-grid .weekday{color:#777;font-weight:bold}.calendar-time{font-size:23px;margin:20px}.volume-panel{padding:20px;text-align:center}.volume-panel input[type=range]{width:100%;margin:18px 0}.power-dialog{background:#5478d5!important;color:white;border:0!important;min-height:210px;z-index:19001!important}.power-shade{position:fixed;inset:0;z-index:19000;backdrop-filter:grayscale(1) brightness(.88)}.power-heading{padding:15px 20px;background:#003399;display:flex;align-items:center;justify-content:space-between;font-size:19px}.power-heading img{width:34px;height:34px}.power-options{display:flex;justify-content:center;gap:32px;padding:23px 20px 16px}.power-options button{background:none;color:white;display:flex;flex-direction:column;gap:8px;align-items:center}.power-options img{width:34px;height:34px}.power-options button:hover{text-decoration:underline}.power-bottom{background:#003399;padding:9px;display:flex;justify-content:flex-end}.power-bottom .xp-button{color:#111}.welcome-user{display:flex;align-items:center;gap:15px;cursor:pointer;border:1px solid transparent;padding:14px 50px 14px 14px;border-radius:5px;background:none;color:white;text-align:left}
+.welcome-user:hover,.welcome-user:focus-visible{border-color:#9ebdf4;background:linear-gradient(90deg,#10459a,#5881d700)}.welcome-user img{width:62px;height:62px;border:2px solid white;border-radius:5px}.welcome-user strong{font-size:23px;display:block}.welcome-user small{display:block;margin-top:8px;font-size:12px}.welcome-login{display:flex;align-items:center;gap:70px}.welcome-users{display:flex;flex-direction:column;gap:14px}.welcome-hint{margin:0 0 4px;font-size:14px}.welcome-login .windows-brand{margin:0;font-size:33px}
+.welcome-brand{display:flex;flex-direction:column;align-items:flex-end;gap:14px}
+.welcome-hint{margin:0;text-align:right;font:15px "WinXP SimSun Pixel",Tahoma,sans-serif}
+.welcome-divider{width:1px;align-self:stretch;min-height:230px;flex-shrink:0;background:linear-gradient(#ffffff00 0,#ffffff7a 18%,#ffffff7a 82%,#ffffff00 100%)}
+.mines-body{background:#c0c0c0;padding:10px;flex:1}.mines-scoreboard{height:53px;display:flex;align-items:center;justify-content:space-between;padding:6px;border:2px inset #eee;margin-bottom:9px}.led-number{background:#200000;color:#ff1717;font:bold 30px "Courier New",monospace;line-height:33px;letter-spacing:-3px;padding:0 6px 0 3px;min-width:57px;border:1px inset #aaa}.mine-face{width:33px;height:33px;border:3px outset #eee;background:#c0c0c0;padding:1px}.mine-face img{width:23px;height:23px;image-rendering:pixelated}.mine-grid{display:grid;border:3px inset #eee;grid-template-columns:repeat(var(--cols,9),25px);width:max-content;margin:auto}.mine-cell{width:25px;height:25px;border:3px outset #eee;background:#c0c0c0;padding:0;font:bold 18px "Courier New",monospace;text-align:center}.mine-cell.open{border:1px solid #999;border-right:0;border-bottom:0}.mine-cell img{width:17px;height:17px;image-rendering:pixelated}.mine-cell.exploded{background:red}.mines-help{font-size:10px;line-height:17px;margin-top:8px;color:#444;text-align:center}.solitaire-body{background:#087d43;flex:1;padding:18px;overflow:auto}.card-top{display:flex;gap:13px;margin-bottom:25px}.card-slot,.playing-card{width:63px;height:86px;flex-shrink:0;border-radius:4px;border:1px solid #004d29;position:relative}.card-slot{background:#006b38;color:#00552d;display:flex;align-items:center;justify-content:center;font:34px Georgia}.card-slot.foundation{cursor:pointer}.playing-card{background:#fff;color:#111;box-shadow:1px 1px 2px #0004;padding:3px 5px;font:bold 16px Georgia;cursor:pointer}.playing-card.red{color:#c61818}.playing-card .suit{display:block;font-size:19px;line-height:19px}.playing-card .big-suit{position:absolute;font-size:27px;right:9px;bottom:8px}.playing-card.back{background:repeating-linear-gradient(45deg,#386bb6 0 2px,#255297 2px 4px);border:3px solid white;outline:1px solid #123e57}.playing-card.selected{filter:brightness(.8);outline:2px solid #ffe57a}.solitaire-columns{display:flex;gap:13px}.card-column{position:relative;min-height:240px;width:63px;flex-shrink:0}.card-column .playing-card{position:absolute;top:calc(var(--card-i)*22px);left:0}.card-top .spacer{flex:1}.solitaire-help{color:#d2ebde;margin-top:8px;font-size:10px}.image-viewer{background:#e5e5e5;flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;padding:15px}.image-viewer img{max-width:100%;max-height:100%;object-fit:contain}.help-content{padding:24px;overflow:auto;flex:1;background:#fff;line-height:1.7}.help-banner{display:flex;align-items:center;gap:17px;padding:5px 0 19px;border-bottom:1px solid #d2dfee}.help-banner img{width:48px;height:48px}.help-banner h1{font-size:23px;color:#214f9c;font-weight:normal;margin:0}.help-banner p{margin:3px 0;color:#777}.help-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:22px}.help-card{display:flex;gap:10px;background:none;text-align:left;padding:10px;border:1px solid #d7e2ef;line-height:1.5}.help-card:hover{background:#eff5ff}.help-card img{width:32px;height:32px}.help-card strong{display:block;color:#174b9b;margin-bottom:4px}.help-shortcuts{padding:16px;background:#f4f6fa;margin-top:20px;color:#647188}
+.mine-cell.wrong{position:relative}.mine-cell.wrong:after{content:'×';position:absolute;left:4px;top:-2px;color:#d00;font:bold 23px Arial;text-shadow:1px 0 #fff}.mines-custom-form{display:flex;flex-direction:column;height:100%}.mines-custom-form .dialog-body{flex:1;padding:14px 24px}.mines-custom-form .dialog-body>div{width:100%}.mines-custom-form label{display:grid;grid-template-columns:1fr 70px;align-items:center;gap:14px;margin:0 0 9px}.mines-custom-form input{width:70px}.mines-custom-form small{display:block;margin-top:5px;color:#555}.mines-custom-form .button-row{flex-shrink:0}
+body[data-theme=silver] .window{border-color:#c1c1cc}body[data-theme=silver] .title-bar{background:linear-gradient(#66667e 0%,#a8a7bf 5.2%,#ffffff 8.6%,#d7d8e2 12.1%,#bcbccf 15.5%,#a8a7bf 19%,#a4a3be 22.4%,#acabc4 25.9%,#b4b6c7 36.2%,#c4c8d4 53.4%,#eaecf0 74.1%,#ffffff 87.9%,#e4e3e3 91.4%,#bcbdcd 94.8%,#777792 100%);color:#111}body[data-theme=silver] .window-title{text-shadow:1px 1px #c7c2d1}body[data-theme=silver] #taskbar{background:linear-gradient(#7d7e99 0%,#dadce8 5%,#ffffff 8.3%,#b3b6c5 15%,#9a99b1 18.3%,#a8a9bf 38.3%,#b1b7bb 41.7%,#bbbdcd 51.7%,#c6c6c7 55%,#c4cbd1 58.3%,#d2d1d5 61.7%,#dfdfe1 71.7%,#ecebec 88.3%,#e4efe3 91.7%,#bfc4d4 95%,#83829d 100%)}body[data-theme=silver] .task-button{background:linear-gradient(#ffffff 0%,#fefefe 20.6%,#cfd0df 67.6%,#cbccda 73.5%,#cbccda 91.2%,#8a8b98 100%);color:#222;border-color:#a6a7b0;border-bottom-color:#8a8b98}body[data-theme=silver] .task-button.active{background:linear-gradient(#43515b 0%,#616b78 8.8%,#6c7782 44.1%,#717b88 50%,#7b868e 67.6%,#868f98 73.5%,#89919b 91.2%,#6c7782 100%);border-color:#616d78;border-bottom-color:#6c7782;color:#fff}body[data-theme=olive] .window{border-color:#a1b37c}body[data-theme=olive] .title-bar{background:linear-gradient(#8ba169 0%,#eaf5c9 5.2%,#e0e7b8 8.6%,#c2cd95 12.1%,#afbc84 19%,#a8b680 25.9%,#aab883 46.6%,#adbd85 50%,#b5c68d 63.8%,#bbc88f 70.7%,#c2cd95 74.1%,#c2cd95 84.5%,#bbc98f 87.9%,#bbc98f 91.4%,#a7b680 94.8%,#96a867 100%)}body[data-theme=olive] .window-title{text-shadow:1px 1px #41400a}body[data-theme=olive] #taskbar{background:linear-gradient(#8ba169 0%,#eaf5c9 5%,#e0e7b8 8.3%,#c2cd95 11.7%,#afbc84 18.3%,#a8b680 25%,#aab883 48.3%,#adbd85 51.7%,#b5c68d 65%,#bbc88f 71.7%,#c2cd95 75%,#c2cd95 85%,#bbc98f 88.3%,#bbc98f 91.7%,#a7b680 95%,#96a867 100%)}body[data-theme=olive] .task-button{background:linear-gradient(#ffffe7 0%,#e7eccd 8.8%,#e0e7c1 14.7%,#d8e0bb 38.2%,#d1d8b2 55.9%,#cad2ab 67.6%,#c3cda1 73.5%,#c8d39c 91.2%,#b4b886 100%);border-color:#b5ba8c;border-bottom-color:#94a26b;color:#2b3a12}body[data-theme=olive] .task-button.active{background:linear-gradient(#687352 0%,#7d876f 8.8%,#8d977e 14.7%,#8d977e 100%);border-color:#a2ae80;border-bottom-color:#78855d;color:#fff}
+.desktop-icon .icon-label{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:30px;margin:0 -3px;padding:1px 0;overflow:hidden;overflow-wrap:anywhere}.desktop-icon.dragging{z-index:10;opacity:.8}
+.desktop-icon.dragging{pointer-events:none;z-index:9999}
+.drag-ghost{position:fixed;z-index:20500;pointer-events:none;width:80px;padding:3px;text-align:center;font-size:11px;color:#fff;opacity:.7;text-shadow:1px 1px 2px #132741}
+.drag-ghost img{display:block;width:32px;height:32px;margin:0 auto 4px}
+.file-item.drop-hover{background:#316ac5;color:#fff;outline:1px dotted #fff}
+.desktop-icon.drop-hover{background:#235bc555;border:1px dotted #dcecff}
+[data-drop-folder].drop-hover{box-shadow:inset 0 0 0 2px #316ac5}
+.file-item.cut img,.desktop-icon.cut img{opacity:.4}
+.desktop-icon.cut .icon-label,.file-item.cut span{opacity:.65}#start-button{height:30px;align-self:flex-start;flex-shrink:0;margin:0;padding:0;border:0;border-radius:0;background:url('assets/icons/start.png') 0 -2px/106px 34px no-repeat;box-shadow:none}#start-button>*{visibility:hidden}.google-home{padding-top:40px}.google-footer{margin-top:32px}.google-logo{margin-bottom:18px}.google-local{display:none}.settings-body{flex-shrink:1}.power-dialog .window-content{justify-content:space-between}
+.logon-power{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#00194a7a}
+.logon-power .power-panel{width:min(390px,90vw);background:#5478d5;border-radius:6px;overflow:hidden;box-shadow:0 8px 26px #000d2e73}
+.logon-power .power-options{padding:26px 20px 20px}
+.paint-tool{font-size:0;display:flex;align-items:center;justify-content:center}
+.paint-tool:before{content:'';width:16px;height:16px;flex-shrink:0;background:url('assets/icons/paint-tools.png') no-repeat;background-position-x:calc(var(--tool)*-16px);image-rendering:pixelated}
+.paint-tool[data-tool=eraser]{--tool:2}
+.paint-tool[data-tool=fill]{--tool:3}
+.paint-tool[data-tool=picker]{--tool:4}
+.paint-tool[data-tool=pencil]{--tool:6}
+.paint-tool[data-tool=brush]{--tool:7}
+.paint-tool[data-tool=text]{--tool:9}
+.paint-tool[data-tool=line]{--tool:10}
+.paint-tool[data-tool=rect]{--tool:12}
+.paint-tool[data-tool=ellipse]{--tool:14}
+.security-body{flex:1;display:flex;flex-direction:column;overflow:auto;background:#fff}
+.security-head{display:flex;align-items:center;gap:14px;padding:14px 18px;background:linear-gradient(#3f7fd6,#1c4f9c);color:#fff;flex-shrink:0}
+.security-head img{width:38px;height:38px}
+.security-head h1{font-size:17px;margin:0}
+.security-head p{margin:2px 0 0;font-size:11px;opacity:.9}
+.security-main{display:flex;flex:1;align-items:stretch}
+.security-side{width:190px;flex-shrink:0;background:#eef3fb;border-right:1px solid #c4d3ea;padding:12px 10px}
+.security-side h2{font-size:12px;color:#1c4f9c;margin:0 0 8px}
+.security-side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.security-side button{background:none;border:0;padding:0;text-align:left;color:#1a4f9e;text-decoration:underline;font:11px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:pointer;line-height:1.45}
+.security-side button:hover{color:#c33}
+.security-panels{flex:1;min-width:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.security-panels h2{font-size:13px;margin:4px 0 0}
+.security-note{border:1px solid #c4d3ea;background:#f3f7fd;border-radius:3px;padding:9px 11px;font-size:11px;line-height:1.5}
+.security-note.warn{border-color:#e3b96b;background:#fdf6e6}
+.security-item{border:1px solid #b7c8e2;border-radius:3px;overflow:hidden}
+.security-row{width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px;background:linear-gradient(#f6f9ff,#dfe8f7);border:0;font:bold 12px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#123;cursor:pointer;text-align:left}
+.security-row:hover{background:linear-gradient(#fff,#e8effb)}
+.security-name{flex:1}
+.security-state{font:bold 11px "WinXP SimSun Pixel",Tahoma,sans-serif;padding:1px 8px;border-radius:2px;color:#fff}
+.security-state.on{background:#3f8f34}
+.security-state.off{background:#b52d21}
+.security-state.missing{background:#b52d21}
+.security-chevron{width:6px;height:6px;flex-shrink:0;border-right:2px solid #33507d;border-bottom:2px solid #33507d;transform:rotate(45deg);margin:-3px 3px 0}
+.security-row[aria-expanded=true] .security-chevron{transform:rotate(-135deg);margin:3px 3px 0}
+.security-detail{padding:10px 12px;border-top:1px solid #cddaee;font-size:11px;line-height:1.6;background:#fff}
+.security-detail p{margin:0 0 9px}
+.security-manage{margin-top:auto;padding-top:12px;border-top:1px solid #d7e0ef;font-size:11px}
+.security-manage>div{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
+.security-manage button{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px;color:#1a4f9e;font:11px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:pointer}
+.security-manage button:hover span{text-decoration:underline}
+.security-manage img{width:22px;height:22px}
+.control-files{padding:0}
+.control-files .control-title{font:bold 15px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#12377e;margin:0;padding:14px 16px 0}
+.control-files .control-lead{margin:4px 16px 0;font-size:11px;color:#555}
+.control-files .control-sub{font:bold 12px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#12377e;margin:16px 16px 6px}
+.control-files .file-grid{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
+.control-categories{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:2px 10px;padding:12px 14px 16px}
+.control-category{display:flex;align-items:flex-start;gap:11px;background:none;border:1px solid transparent;border-radius:3px;padding:8px;text-align:left;cursor:pointer}
+.control-category:hover{background:#eaf1fd;border-color:#c3d6f2}
+.control-category img{width:38px;height:38px;flex-shrink:0}
+.control-category strong{display:block;color:#12377e;font-size:12px;text-decoration:underline;margin-bottom:2px}
+.control-category:hover strong{color:#c33}
+.control-category span{font-size:11px;color:#555;line-height:1.45}
+.screensaver{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden;cursor:none}
+.screensaver img,.saver-preview img{position:absolute;left:0;top:0;will-change:transform}
+.screensaver canvas,.saver-preview canvas{display:block;width:100%;height:100%}
+.preview-desktop{width:100%;height:100%}
+.settings-inline{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.settings-inline input[type=number]{width:52px;padding:2px 4px}
+.settings-inline small{color:#666;font-size:10px}
+.settings-block{margin-bottom:16px}
+.settings-block b{display:block;margin-bottom:3px}
+.settings-block p{margin:0 0 7px;font-size:11px;color:#555;line-height:1.5}
+.settings-field small{color:#666;font-size:10px;margin-left:19px;display:block}
+.system-facts{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:11px}
+.system-facts dt{color:#555}
+.system-facts dd{margin:0;line-height:1.5}
+
+.accounts-body{flex:1;display:flex;flex-direction:column;overflow:auto;background:#fff}
+.accounts-head{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(#5a8fdb,#2a5fb4);color:#fff;flex-shrink:0}
+.accounts-head img{width:34px;height:34px}
+.accounts-head h1{font-size:16px;margin:0}
+.accounts-head p{margin:2px 0 0;font-size:11px;opacity:.9}
+.accounts-main{display:flex;flex:1;align-items:stretch}
+.accounts-side{width:180px;flex-shrink:0;background:#eef3fb;border-right:1px solid #c4d3ea;padding:12px 10px}
+.accounts-side h2{font-size:12px;color:#1c4f9c;margin:0 0 8px}
+.accounts-side ul,.account-tasks{list-style:none;margin:0;padding:0}
+.accounts-side li{margin-bottom:8px}
+.accounts-side button{background:none;border:0;padding:0;text-align:left;color:#1a4f9e;text-decoration:underline;font:11px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:pointer}
+.accounts-side button:hover{color:#c33}
+.accounts-page{flex:1;min-width:0;padding:16px 20px}
+.accounts-page h1{font:normal 16px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#12377e;margin:0 0 12px}
+.accounts-page h2{font:normal 12px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#12377e;margin:20px 0 8px}
+.accounts-page p{font-size:11px;color:#444;line-height:1.6;margin:0 0 12px}
+.account-tasks li{margin-bottom:9px}
+.account-tasks button{background:none;border:0;padding:0;text-align:left;color:#1a4f9e;text-decoration:underline;font:12px "WinXP SimSun Pixel",Tahoma,sans-serif;cursor:pointer}
+.account-tasks button:hover{color:#c33}
+.account-list{margin-top:10px}
+.account-tile{display:flex;align-items:center;gap:12px;background:none;border:1px solid transparent;border-radius:4px;padding:8px 12px 8px 8px;text-align:left;cursor:pointer}
+.account-tile:hover{background:#eaf1fd;border-color:#c3d6f2}
+.account-tile img{width:48px;height:48px;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 1px #9ab;object-fit:cover}
+.account-tile b{display:block;color:#12377e;font-size:13px;margin-bottom:2px}
+.account-tile span{font-size:11px;color:#555}
+.picture-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;margin-bottom:16px;max-height:232px;overflow-y:auto;padding:3px;border:1px solid #b6c4dc;background:#fff}
+.picture-choice{width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #d3d9e6;border-radius:3px;cursor:pointer;padding:0}
+.picture-choice img{width:46px;height:46px;display:block}
+.picture-choice:hover{border-color:#7ba7e3}
+.picture-choice.selected{border-color:#f0a30a;box-shadow:0 0 0 1px #f0a30a inset}
+.account-buttons{display:flex;gap:8px;margin-top:6px}
+.preview-desktop{position:absolute;inset:0;overflow:hidden}
+.monitor-screen:has(.preview-desktop):after{display:none}
+.preview-taskbar{position:absolute;left:0;right:0;bottom:0;height:9px;z-index:2;background:linear-gradient(#4698ff,#245edc 45%,#1949bd)}
+.preview-taskbar[data-scheme=silver]{background:linear-gradient(#fff,#aaaec0 60%,#7d8197)}
+.preview-taskbar[data-scheme=olive]{background:linear-gradient(#d7edab,#6d883f 60%,#4a622d)}
+.preview-taskbar[data-scheme=classic]{background:#d4d0c8;box-shadow:inset 0 1px #fff}
+.preview-window{position:absolute;left:9%;top:16%;width:76%;z-index:1;background:#ece9d8;color:#111;border:2px solid #0055ea;border-top:0;border-radius:4px 4px 0 0;font:9px "WinXP SimSun Pixel",Tahoma,sans-serif;overflow:hidden}
+.preview-window .preview-title{height:13px;display:flex;align-items:center;padding:0 4px;color:#fff;font-weight:bold;background:linear-gradient(#4a96ff 0,#0865ee 9%,#0058e8 35%,#0052d7 78%,#0043b7 100%)}
+.preview-window .preview-content{padding:6px 5px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.preview-window .preview-button{border:1px solid #7ea0c8;border-radius:2px;background:linear-gradient(#fff,#eae7d8 90%,#d6d1ba);padding:1px 6px}
+.preview-window[data-scheme=olive]{border-color:#6d7d3e}
+.preview-window[data-scheme=olive] .preview-title{background:linear-gradient(#d4eaa8,#91a962 12%,#718b45 85%,#5b7036)}
+.preview-window[data-scheme=silver]{border-color:#7c7c94}
+.preview-window[data-scheme=silver] .preview-title{background:linear-gradient(#fff,#c1c4d3 15%,#a4a8ba 80%,#c4c7d4);color:#111}
+.preview-window[data-scheme=classic]{border:2px outset #d4d0c8;border-top-width:2px;border-radius:0;background:#d4d0c8}
+.preview-window[data-scheme=classic] .preview-title{background:linear-gradient(90deg,#0a246a,#a6caf0);margin:2px 2px 0}
+.preview-window[data-scheme=classic] .preview-button{border:1px outset #d4d0c8;border-radius:0;background:#d4d0c8}
+
+/* Windows klasszikus: a Windows 2000 szürke felülete. */
+body[data-theme=classic] .window{border:2px outset #d4d0c8;border-top-width:2px;border-radius:0;background:#d4d0c8}
+body[data-theme=classic] .title-bar{height:20px;border-radius:0;box-shadow:none;margin:2px 2px 0;padding:2px 2px 2px 4px;background:linear-gradient(90deg,#0a246a,#a6caf0)}
+body[data-theme=classic] .window-title{text-shadow:none;font:bold 11px "WinXP SimSun Pixel",Tahoma,sans-serif}
+body[data-theme=classic] .window.inactive .title-bar{background:linear-gradient(90deg,#808080,#c0c0c0)}
+body[data-theme=classic] .window.inactive{border-color:#d4d0c8}
+body[data-theme=classic] .window-control{width:16px;height:14px;border:1px outset #d4d0c8;border-radius:0;background:#d4d0c8;color:#000;font:bold 10px Arial;box-shadow:none;text-shadow:none}
+body[data-theme=classic] .window-control:hover{filter:none;background:#dedad2}
+body[data-theme=classic] .menu-bar{background:#d4d0c8}
+body[data-theme=classic] .window-content{background:#d4d0c8}
+body[data-theme=classic] #taskbar{background:#d4d0c8;box-shadow:inset 0 1px #fff;color:#000}
+body[data-theme=classic] #start-button{background:#d4d0c8;border:1px outset #d4d0c8;height:24px;align-self:center;margin-left:2px;border-radius:0}
+body[data-theme=classic] #start-button>*{visibility:visible}
+body[data-theme=classic] #start-button.active{filter:none;border-style:inset;background:#c8c4bc}
+body[data-theme=classic] #start-button span{font:bold 12px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#000;text-shadow:none}
+body[data-theme=classic] #start-button img{width:18px;height:18px}
+body[data-theme=classic] .task-button{background:#d4d0c8;color:#000;border:1px outset #d4d0c8;border-radius:0;box-shadow:none}
+body[data-theme=classic] .task-button.active{border-style:inset;background:#c8c4bc}
+body[data-theme=classic] .tray{background:#d4d0c8;color:#000;border-left:1px solid #808080;box-shadow:inset 1px 0 #fff}
+body[data-theme=classic] .tray .tray-toggle{background:#d4d0c8;box-shadow:inset 1px 1px 1px #808080,inset -1px -1px 1px #fff}
+body[data-theme=classic] .tray .tray-toggle:before{border-color:#000}
+body[data-theme=classic] .quick-launch button:hover{background:#00000014;outline-color:#808080}
+body[data-theme=classic] #start-menu{border-radius:0;border:2px outset #d4d0c8}
+body[data-theme=classic] .start-header{background:linear-gradient(90deg,#0a246a,#3a6ea5);border-radius:0;border-bottom:2px solid #808080;text-shadow:none}
+body[data-theme=classic] .start-header:after{display:none}
+body[data-theme=classic] .start-avatar{border-radius:0;box-shadow:none}
+body[data-theme=classic] .start-columns{background:#d4d0c8}
+body[data-theme=classic] .start-right{background:#d4d0c8;border-left:1px solid #808080;color:#000;box-shadow:inset 1px 0 #fff}
+body[data-theme=classic] .start-item:hover{background:#0a246a}
+body[data-theme=classic] .start-footer{background:#d4d0c8;color:#000}
+body[data-theme=classic] .start-footer button{color:#000}
+body[data-theme=classic] .start-footer button:hover{background:#0a246a;color:#fff}
+/* Every theme repaints its own chrome: the blue highlights above belong to the blue theme. */
+body[data-theme=silver] .title-bar{box-shadow:none}
+body[data-theme=silver] .window-title{color:#111}
+body[data-theme=silver] .window-control{border-color:#fff;background:linear-gradient(135deg,#f2f2f7,#b4b4c8 55%,#8d8da5);color:#fff;text-shadow:1px 1px #6f6f86;box-shadow:inset 1px 1px 1px #fff}
+body[data-theme=silver] .window-control.close{background:linear-gradient(135deg,#f3a38b,#e15737 50%,#d33113)}
+body[data-theme=silver] .window-control.minimize:after,body[data-theme=silver] .window-control.maximize:after{box-shadow:1px 1px #7a7a92}
+body[data-theme=silver] .window.inactive{border-color:#eaecec}
+body[data-theme=silver] .window.inactive .title-bar{background:linear-gradient(#babac5 0%,#eceef5 5.2%,#ffffff 8.6%,#eceef5 12.1%,#d7d7e3 19%,#dedfea 39.7%,#e3e6e8 43.1%,#e8e9f1 53.4%,#eeeeee 56.9%,#edf0f3 60.3%,#f4f3f5 63.8%,#fafafb 74.1%,#ffffff 87.9%,#fdfffc 91.4%,#eaedf5 94.8%,#cccbd9 100%)}
+body[data-theme=silver] .window.inactive .window-title{text-shadow:1px 1px #fff;color:#555}
+body[data-theme=silver] #taskbar{box-shadow:none;color:#1a1a2a}
+body[data-theme=silver] .task-button{box-shadow:none}
+body[data-theme=silver] .tray{background:linear-gradient(#ffffff 0%,#fefefe 11.7%,#dadbe5 31.7%,#cccddb 41.7%,#cbccda 71.7%,#bcbfcf 85%,#b4b6cb 88.3%,#a8abc0 91.7%,#888ba3 95%,#61637c 100%);border-left:1px solid #58596d;box-shadow:none;color:#1a1a2a}
+body[data-theme=silver] .tray .tray-toggle{background:linear-gradient(90deg,#eceef4,#c3c6d5 52%,#9ea2b8)}
+body[data-theme=silver] .tray .tray-toggle:before{border-color:#3a3a4c}
+body[data-theme=silver] #start-menu{border-color:#6b6e73}
+body[data-theme=silver] .start-header{background:linear-gradient(#a8a7bf 0%,#ffffff 2.3%,#d7d8e2 3.8%,#bcbccf 5.4%,#a8a7bf 6.9%,#a8a7bf 8.5%,#b1b3c8 13.1%,#b2b3c9 20.8%,#babdcf 31.5%,#c7c8d8 42.3%,#f2f3f5 76.2%,#ffffff 90%,#ffffff 100%);color:#1a1a2a;text-shadow:1px 1px #fff;border-bottom-color:#e2e7eb}
+body[data-theme=silver] .start-right{background:#e5e7ec;border-left-color:#b3b6c5;color:#333}
+body[data-theme=silver] .start-footer{background:linear-gradient(#e6e6ec 0%,#e6e6ec 12.5%,#c7c8d7 46.6%,#bcbfd0 60.2%,#b1b4c8 78.4%,#b1b3c8 89.8%,#a8a7bf 96.6%,#a8a7bf 100%);color:#1a1a2a}
+body[data-theme=silver] .start-footer button{color:#1a1a2a}
+body[data-theme=silver] .start-footer button:hover{background:#8b90a7}
+body[data-theme=silver] .start-item:hover{background:#8a8fa6}
+
+body[data-theme=olive] .title-bar{box-shadow:none}
+body[data-theme=olive] .window-control{border-color:#eef6dd;background:linear-gradient(135deg,#cbdda3,#8ba65c 55%,#68833e);text-shadow:1px 1px #46592a;box-shadow:inset 1px 1px 1px #e6f1ce}
+body[data-theme=olive] .window-control.close{background:linear-gradient(135deg,#f3a38b,#e15737 50%,#d33113)}
+body[data-theme=olive] .window.inactive{border-color:#d8dbc2}
+body[data-theme=olive] .window.inactive .title-bar{background:linear-gradient(#d7dbbd 0%,#f1f2db 5.2%,#edebd3 8.6%,#e1e0c3 12.1%,#d6d8bb 19%,#d4d7bb 46.6%,#e0e1c3 74.1%,#e0e1c3 84.5%,#dddfc1 91.4%,#d3d6ba 94.8%,#cbceb6 100%)}
+body[data-theme=olive] .window.inactive .window-title{text-shadow:none;color:#f3f7ea}
+body[data-theme=olive] #taskbar{box-shadow:none;color:#2b3a12}
+body[data-theme=olive] .task-button{box-shadow:none}
+body[data-theme=olive] .tray{background:linear-gradient(#b3a868 0%,#fffde9 5%,#fcf7d9 8.3%,#f2e5b1 11.7%,#eae2b2 15%,#eae2b2 85%,#ddcea4 91.7%,#d6c187 95%,#d0bc89 100%);border-left:1px solid #968b4b;box-shadow:none;color:#2b3a12}
+body[data-theme=olive] .tray .tray-toggle{background:linear-gradient(90deg,#cadfa4,#9cb771 52%,#7a9750)}
+body[data-theme=olive] .tray .tray-toggle:before{border-color:#3d5122}
+body[data-theme=olive] #start-menu{border-color:#bdbfa8}
+body[data-theme=olive] .start-header{background:linear-gradient(#e9f0cd 0%,#ebf6d5 2.3%,#d1dfb3 3.8%,#b9cd9a 5.4%,#b4c691 6.9%,#aec08c 10%,#aebd89 16.2%,#adc08b 25.4%,#bbcc97 48.5%,#d4e1b2 79.2%,#ddecbf 93.1%,#ddedc0 100%);border-bottom-color:#d36200;text-shadow:1px 1px #41400a}
+body[data-theme=olive] .start-right{background:#f2f2e4;border-left-color:#a9bd8a;color:#33421e}
+body[data-theme=olive] .start-footer{background:linear-gradient(#d9e2b4 0%,#d9e2b4 23.9%,#d7e0b0 26.1%,#d5dcab 39.8%,#cdd9a1 48.9%,#c8d29d 53.4%,#c5d29d 55.7%,#bfcb90 71.6%,#b3c087 89.8%,#afbc84 94.3%,#a2af7b 100%);color:#2b3a12}
+body[data-theme=olive] .start-item:hover{background:#6c8a41}
+
+/* Windows klasszikus: square grey title buttons with black glyphs, like Windows 2000. */
+body[data-theme=classic] .title-bar{box-shadow:none}
+body[data-theme=classic] .window-control{width:16px;height:14px;padding:0;border:1px solid #fff;border-right-color:#404040;border-bottom-color:#404040;border-radius:0;background:#d4d0c8;box-shadow:inset -1px -1px #808080;color:#000;font:bold 11px/12px "WinXP SimSun Pixel",Tahoma,sans-serif;text-shadow:none}
+body[data-theme=classic] .window-control:hover{filter:none;background:#dfdbd3}
+body[data-theme=classic] .window-control:active{border-color:#404040 #fff #fff #404040;box-shadow:none}
+body[data-theme=classic] .window-control[disabled]{color:#808080}
+body[data-theme=classic] .window-control.close{background:#d4d0c8}
+body[data-theme=classic] .window-control.close:before,body[data-theme=classic] .window-control.close:after{left:3px;top:6px;width:9px;height:2px;background:#000;box-shadow:none}
+body[data-theme=classic] .window-control.minimize:after{inset:auto 0 3px 0;margin:0 auto;width:6px;height:2px;background:#000;box-shadow:none}
+body[data-theme=classic] .window-control.maximize:after{inset:0;margin:auto;width:8px;height:7px;border:1px solid #000;border-top-width:2px;box-shadow:none}
+body[data-theme=classic] .window.maximized .window-control.maximize:after{width:6px;height:5px;margin:auto auto auto 3px;box-shadow:2px -2px 0 -1px #d4d0c8,3px -3px #000}
+body[data-theme=classic] .window.inactive .window-control{opacity:1}
+body[data-theme=classic] .window.inactive .window-title{color:#d8d8d8;text-shadow:none}
+/* ...and the same grey reaches inside the applications: buttons, bars and menus. */
+body[data-theme=classic] .status-bar{background:#d4d0c8;border-top:1px solid #808080;box-shadow:inset 0 1px #fff}
+body[data-theme=classic] .toolbar{background:#d4d0c8;border-bottom-color:#808080}
+body[data-theme=classic] .address-bar{background:#d4d0c8;border-bottom-color:#808080;color:#333}
+body[data-theme=classic] .menu-bar{border-bottom:1px solid #808080}
+body[data-theme=classic] .menu-bar button:hover{background:#0a246a;color:#fff}
+body[data-theme=classic] .xp-button{border:1px solid;border-color:#fff #000 #000 #fff;border-radius:0;background:#d4d0c8;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+body[data-theme=classic] .xp-button:hover{box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}
+body[data-theme=classic] .xp-button.primary{box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf,0 0 0 1px #000}
+body[data-theme=classic] .xp-button:active{border-color:#000 #fff #fff #000;background:#d4d0c8;box-shadow:inset 1px 1px #808080}
+body[data-theme=classic] .popup-menu{background:#d4d0c8;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;box-shadow:inset -1px -1px #808080,inset 1px 1px #fff,2px 2px 2px #0004;padding:1px}
+body[data-theme=classic] .popup-menu button:hover:not(:disabled){background:#0a246a;color:#fff}
+body[data-theme=classic] .tabs button{border-radius:0;background:#d4d0c8;border-color:#808080}
+body[data-theme=classic] .tabs button.active{background:#d4d0c8;box-shadow:none;border-bottom-color:#d4d0c8}
+body[data-theme=classic] .tab-panel{background:#d4d0c8;border-color:#dfdfdf #808080 #808080 #dfdfdf}
+body[data-theme=classic] .settings-body,body[data-theme=classic] .dialog-window{background:#d4d0c8}
+body[data-theme=classic] .explorer-panel h3{background:linear-gradient(90deg,#fff,#c8c4bc);border-radius:0}
+body[data-theme=classic] .explorer-panel{background:#d4d0c8;border-radius:0;color:#111}
+body[data-theme=classic] .explorer-sidebar{background:#d4d0c8}
+@media(min-width:1600px){.google-home{padding-top:64px}.google-footer{margin-top:45px}}
+@media(max-width:700px){.quick-launch{display:none}#start-button{width:106px;min-width:106px}#start-menu{width:min(390px,100vw)}.tray{padding:0 4px}.tray>button[data-open],.tray>button[data-tray],.tray .tray-toggle,.tray-hidden{display:none}.window{min-width:260px}.toolbar{gap:0;padding:2px}.toolbar button{padding:4px}.toolbar .toolbar-label{display:none}.advanced-links{display:none}.google-home{padding:35px 14px 20px}.google-form{width:95%}.google-logo{width:220px;height:88px}.google-footer{margin-top:30px}.google-nav{gap:10px}.google-nav .right{display:none}.explorer-sidebar{width:145px;padding:8px}.window .explorer-files{padding:9px}.welcome-login{gap:20px;flex-direction:column;justify-content:center}.welcome-divider{display:none}.welcome-brand{align-items:center}.welcome-users{width:min(320px,86vw)}.welcome-user{padding:12px 14px}.welcome-login .windows-brand{border:0;padding-right:0;margin-left:0}.help-cards{grid-template-columns:1fr}.solitaire-body{padding:10px}.card-slot,.playing-card,.card-column{width:45px}.card-top,.solitaire-columns{gap:6px}.playing-card{font-size:14px}.playing-card .big-suit{font-size:22px;right:5px}.google-search-line input{font-size:15px}.search-header{padding:12px;gap:10px}.search-header img{width:85px}.search-header form{flex-wrap:wrap}.boot-bottom{left:20px;right:20px}.windows-brand{font-size:30px}}
+
+body.no-clock #clock{display:none}
+body.no-quick-launch .quick-launch{display:none}
+body.taskbar-behind #taskbar{z-index:15}body.no-hide-inactive .tray .tray-toggle{display:none}body.no-hide-inactive .tray-hidden[hidden]{display:flex}
+body.taskbar-auto-hide[data-taskbar-edge=bottom] #desktop,body.taskbar-auto-hide[data-taskbar-edge=top] #desktop,body.taskbar-auto-hide[data-taskbar-edge=left] #desktop,body.taskbar-auto-hide[data-taskbar-edge=right] #desktop{inset:0}
+body.taskbar-auto-hide #taskbar{transition:transform .14s ease .25s}body.taskbar-auto-hide[data-taskbar-edge=bottom] #taskbar:not(:hover){transform:translateY(calc(100% - 2px))}body.taskbar-auto-hide[data-taskbar-edge=top] #taskbar:not(:hover){transform:translateY(calc(-100% + 2px))}body.taskbar-auto-hide[data-taskbar-edge=left] #taskbar:not(:hover){transform:translateX(calc(-100% + 2px))}body.taskbar-auto-hide[data-taskbar-edge=right] #taskbar:not(:hover){transform:translateX(calc(100% - 2px))}
+.settings-check{display:flex;align-items:center;gap:7px;margin:7px 0}
+.settings-note{margin:2px 0 10px 23px;color:#555}
+.preview-taskbar-strip{display:flex;align-items:center;gap:6px;height:30px;padding:0 4px 0 0;margin-bottom:14px;border:1px inset #d4d0c8;background:linear-gradient(#1f6fd8,#1152c2 12%,#2b7ae4 88%,#0d3fa5)}
+.preview-taskbar-strip .strip-start{height:26px;display:flex;align-items:center;padding:0 16px 0 8px;color:#fff;font-weight:bold;font-style:italic;border-radius:0 8px 8px 0;background:linear-gradient(#4f9b45,#317a27 20%,#3d8a31 90%,#1e5c17)}
+.preview-taskbar-strip .strip-task{flex:1;height:22px;display:flex;align-items:center;padding:0 8px;color:#fff;border-radius:2px;background:#3c81e4}
+.preview-taskbar-strip .strip-tray{height:26px;display:flex;align-items:center;padding:0 8px;color:#fff;background:#12a3d8}
+
+.desktop-icon.shortcut,.file-item.shortcut{position:relative}
+.desktop-icon.shortcut:before,.file-item.shortcut:before{content:'';position:absolute;width:11px;height:11px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 1.2v5l1.9-1.9 3 3 1.4-1.4-3-3 1.9-1.9z' fill='%23000'/%3E%3C/svg%3E") center/8px no-repeat;border:1px solid #7a7a7a;box-shadow:0 1px 1px #0003}
+.desktop-icon.shortcut:before{left:calc(50% - 16px);top:26px}
+.file-item.shortcut:before{left:calc(50% - 18px);top:29px}
+
+.account-tile.off{opacity:.72}
+.account-tile.off img{filter:grayscale(1)}
+
+.window.parked,.modal-shade.parked{display:none!important}
+
+#volume-flyout{position:fixed;bottom:31px;z-index:15000;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 6px 7px;background:#ece9d8;border:1px solid #7f7f7f;box-shadow:2px 2px 3px #0004;color:#111;font-size:11px}
+.volume-caption{font-weight:normal}
+#volume-flyout .volume-dial{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:22px;height:96px}
+.volume-mute{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.mixer{display:flex;flex:1;min-height:0;padding:8px 4px;background:#ece9d8}
+.mixer-channel{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 6px;border-right:1px solid #aca899;box-shadow:1px 0 white}
+.mixer-channel:last-child{border-right:0;box-shadow:none}
+.mixer-channel h3{margin:0 0 4px;font:bold 11px "WinXP SimSun Pixel",Tahoma,sans-serif;text-align:center}
+.mixer-label{margin:0;align-self:flex-start;font-size:11px}
+.mixer-balance{display:flex;align-items:center;gap:3px;width:100%}
+.mixer-balance img{width:14px;height:14px}
+.mixer-balance input{flex:1;min-width:0}
+.mixer-slider{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.mixer-slider input{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:24px;height:100%;min-height:78px}
+.mixer-mute{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap;margin-top:4px}
+
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:21px;cursor:default}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:#ece9d8;border:1px solid;border-color:#808080 #fff #fff #808080}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:19px;margin-top:-8px;background:linear-gradient(#fff,#f1efe2 55%,#d8d4c4);border:1px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #aca899}
+input[type=range]::-moz-range-track{height:4px;background:#ece9d8;border:1px solid;border-color:#808080 #fff #fff #808080}
+input[type=range]::-moz-range-thumb{width:9px;height:17px;border-radius:0;background:linear-gradient(#fff,#f1efe2 55%,#d8d4c4);border:1px solid;border-color:#fff #404040 #404040 #fff}
+input[type=range][orient=vertical]{width:21px}
+input[type=range][orient=vertical]::-webkit-slider-runnable-track{width:4px;height:auto}
+input[type=range][orient=vertical]::-webkit-slider-thumb{width:19px;height:11px;margin-top:0;margin-left:-8px}
+
+.popup-menu .submenu-arrow{margin-left:auto;padding-left:14px;font-size:8px;line-height:1}
+.popup-menu button:hover:not(:disabled) .submenu-arrow{color:white}
+.popup-menu.submenu{z-index:15001}
+
+.menu-folder{position:relative}
+.menu-folder>.folder-menu{display:none;position:absolute;left:calc(100% - 3px);top:-3px;min-width:190px}
+.menu-folder:hover>.folder-menu,.menu-folder:focus-within>.folder-menu{display:block}
+.programs-menu .start-item.folder .submenu-arrow{margin-left:auto;font-size:8px;padding-left:10px}
+
+.task-button.group .group-arrow{margin-left:auto;font-size:8px;padding-left:6px;opacity:.85}
+
+.tiles-view .file-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px}
+.tiles-view .file-item{display:grid;grid-template-columns:32px 1fr;column-gap:9px;width:auto;align-items:center;text-align:left;min-height:48px;padding:4px 6px}
+.tiles-view .file-item img{width:32px;height:32px;grid-row:1/3;margin:0}
+.tiles-view .file-item>span:first-of-type{grid-column:2;align-self:end;overflow:hidden;text-overflow:ellipsis}
+.tiles-view .col-type{grid-column:2;align-self:start;font-size:10px}
+.tiles-view .col-size,.tiles-view .col-date{display:none}
+.tiles-view .col-type{display:block;color:#555}
+.details-view .file-grid{padding:0 1px;min-width:max-content}
+.details-view .file-item{flex-direction:row;width:100%;align-items:center;gap:6px;min-height:19px;padding:1px 4px;text-align:left}
+.details-view .file-item img{width:16px;height:16px}
+.details-view .file-item>span:first-of-type{flex:0 0 214px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.details-view .col-size{width:86px;text-align:right;flex:none}
+.details-view .col-type{width:150px;flex:none;overflow:hidden;white-space:nowrap}
+.details-view .col-date{width:132px;flex:none;white-space:nowrap}
+.details-view .col-original{width:205px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.details-header .col-original{flex:0 0 205px}
+.file-type-list{border:1px solid #7f9db9;background:#fff;max-height:250px;overflow:auto}.file-type-list>div{display:grid;grid-template-columns:24px 48px 1fr;align-items:center;gap:6px;min-height:30px;padding:3px 7px}.file-type-list>div:nth-child(even){background:#f4f6fa}.file-type-list img{width:20px;height:20px}
+.details-header{display:flex;gap:6px;padding:0 4px;position:sticky;top:0;background:#fff;z-index:2;min-width:max-content}
+.details-header:before{content:"";flex:0 0 16px}
+.details-header button{background:linear-gradient(#fff,#eceaf1);border:1px solid #d3d0c8;border-top:0;padding:2px 5px;text-align:left;font-size:11px;color:#333;display:flex;align-items:center;gap:4px;min-height:20px}
+.details-header button:hover{background:linear-gradient(#fff,#dfe7f5)}
+.details-header button b{font-size:8px;margin-left:auto}
+.details-header .col-name{flex:0 0 214px}
+.details-header .col-size{width:86px;flex:none;justify-content:flex-end}
+.details-header .col-type{width:150px;flex:none}
+.details-header .col-date{width:132px;flex:none}
+.icons-view .col-size,.icons-view .col-type,.icons-view .col-date,.list-view .col-size,.list-view .col-type,.list-view .col-date{display:none}
+
+.disk-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.disk-head img{width:32px;height:32px}
+.disk-head input{flex:1}
+.disk-facts{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0}
+.disk-facts dt{color:#333}
+.disk-facts dd{margin:0}
+.disk-usage{display:flex;align-items:center;gap:16px;margin:12px 0}
+.disk-legends{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.disk-legend{display:grid;grid-template-columns:14px 108px 1fr auto;align-items:center;gap:6px}
+.disk-legend i{width:12px;height:12px;border:1px solid #555}
+.disk-legend b{font-weight:normal;text-align:right}
+.disk-legend.total{grid-template-columns:122px 1fr auto;margin-top:8px}
+.disk-pie{width:96px;height:96px;border-radius:50%;border:1px solid #7a7a7a;flex:none}
+.disk-drive{margin:10px 0 0;text-align:center}
+
+.explorer-sidebar.tree-mode{background:#fff;border-right:1px solid #c8c6bb;padding:0}
+.explorer-tree header{display:flex;align-items:center;justify-content:space-between;height:23px;padding:0 4px 0 8px;font-weight:bold;color:#333;background:#ece9d8;border-bottom:1px solid #c8c6bb}
+.explorer-tree .tree-close{background:none;font-size:13px;line-height:1;padding:0 4px;color:#555}
+.explorer-tree .tree-close:hover{color:#000}
+.tree-node{display:flex;align-items:center;gap:2px;min-height:19px}
+.tree-twist{width:13px;height:13px;flex:none;background:#fff;color:#333;font:11px/9px "WinXP SimSun Pixel",Tahoma,sans-serif;padding:0}
+.tree-node .tree-twist:not(:empty){border:1px solid #808080}
+.tree-item{display:flex;align-items:center;gap:5px;background:none;padding:1px 4px;text-align:left;min-width:0;color:#111}
+.tree-item img{width:16px;height:16px}
+.tree-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-item.selected{background:#316ac5;color:#fff}
+.toolbar button.pressed{background:#e2e0d3;border-color:#b9b7ac;box-shadow:inset 1px 1px #b0aea2}
+
+@keyframes menu-appear{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@keyframes start-appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes balloon-appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.popup-menu:not([hidden]){animation:menu-appear .13s ease-out}
+#start-menu:not([hidden]){animation:start-appear .16s ease-out;transform-origin:left bottom}
+#balloon:not([hidden]){animation:balloon-appear .2s ease-out}
+#volume-flyout:not([hidden]){animation:menu-appear .13s ease-out}
+/* XP displayed a compact application chooser while Alt remained held. */
+.alt-tab-switcher{position:fixed;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;max-width:min(620px,90vw);padding:8px 10px 10px;background:#ece9d8;border:2px solid #245edb;box-shadow:2px 3px 8px #0008;color:#111}.alt-tab-switcher>strong{display:block;margin-bottom:7px}.alt-tab-switcher>div{display:flex;flex-wrap:wrap;gap:4px}.alt-tab-switcher span{display:grid;place-items:center;width:46px;height:46px;border:2px solid transparent}.alt-tab-switcher span.selected{background:#316ac5;border-color:#0b3f8c}.alt-tab-switcher img{width:32px;height:32px}.alt-tab-switcher p{margin:7px 0 0;min-height:17px;text-align:center}
+.window.window-command{outline:2px dotted #fff;outline-offset:-3px}.window.window-command.moving .title-bar{cursor:var(--cursor-move),move}.window.window-command.sizing{cursor:var(--cursor-size-nwse),nwse-resize}
+@media(prefers-reduced-motion:reduce){
+ .popup-menu:not([hidden]),#start-menu:not([hidden]),#balloon:not([hidden]),#volume-flyout:not([hidden]){animation:none}
+}
+
+/* Az eredeti XP-mutatók: a .cur fájl viszi magával a saját forrópontját.
+   Az Egér tulajdonságainál sémát lehet váltani, ezért változókon át hivatkozunk rájuk. */
+:root{
+ --cursor-arrow:url('assets/cursors/default/arrow.cur?v=3');
+ --cursor-beam:url('assets/cursors/default/beam.cur?v=3');
+ --cursor-cross:url('assets/cursors/default/cross.cur?v=3');
+ --cursor-move:url('assets/cursors/default/move.cur?v=3');
+ --cursor-no:url('assets/cursors/default/no.cur?v=3');
+ --cursor-size-ns:url('assets/cursors/default/size-ns.cur?v=3');
+ --cursor-size-we:url('assets/cursors/default/size-we.cur?v=3');
+ --cursor-size-nesw:url('assets/cursors/default/size-nesw.cur?v=3');
+ --cursor-size-nwse:url('assets/cursors/default/size-nwse.cur?v=3');
+}
+:root[data-cursors="black"]{
+ --cursor-arrow:url('assets/cursors/black/arrow.cur?v=3');
+ --cursor-beam:url('assets/cursors/black/beam.cur?v=3');
+ --cursor-cross:url('assets/cursors/black/cross.cur?v=3');
+ --cursor-move:url('assets/cursors/black/move.cur?v=3');
+ --cursor-no:url('assets/cursors/black/no.cur?v=3');
+ --cursor-size-ns:url('assets/cursors/black/size-ns.cur?v=3');
+ --cursor-size-we:url('assets/cursors/black/size-we.cur?v=3');
+ --cursor-size-nesw:url('assets/cursors/black/size-nesw.cur?v=3');
+ --cursor-size-nwse:url('assets/cursors/black/size-nwse.cur?v=3');
+}
+:root[data-cursors="3d-white"]{
+ --cursor-arrow:url('assets/cursors/3d-white/arrow.cur?v=3');
+ --cursor-beam:url('assets/cursors/3d-white/beam.cur?v=3');
+ --cursor-cross:url('assets/cursors/3d-white/cross.cur?v=3');
+ --cursor-move:url('assets/cursors/3d-white/move.cur?v=3');
+ --cursor-no:url('assets/cursors/3d-white/no.cur?v=3');
+ --cursor-size-ns:url('assets/cursors/3d-white/size-ns.cur?v=3');
+ --cursor-size-we:url('assets/cursors/3d-white/size-we.cur?v=3');
+ --cursor-size-nesw:url('assets/cursors/3d-white/size-nesw.cur?v=3');
+ --cursor-size-nwse:url('assets/cursors/3d-white/size-nwse.cur?v=3');
+}
+*{cursor:inherit}
+body,button,.title-bar,input[type=range]{cursor:var(--cursor-arrow),default}
+input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea,[contenteditable]{cursor:var(--cursor-beam),text}
+.resize-n,.resize-s{cursor:var(--cursor-size-ns),ns-resize}
+.resize-e,.resize-w{cursor:var(--cursor-size-we),ew-resize}
+.resize-ne,.resize-sw{cursor:var(--cursor-size-nesw),nesw-resize}
+.resize-nw,.resize-se,.resize-handle{cursor:var(--cursor-size-nwse),nwse-resize}
+.paint-canvas,.paint-surface canvas{cursor:var(--cursor-cross),crosshair}
+button:disabled,.start-item:disabled{cursor:var(--cursor-arrow),default}
+.title-bar.dragging,.desktop-icon.dragging,#windows .dragging .title-bar{cursor:var(--cursor-move),move}
+.drop-invalid{cursor:var(--cursor-no),not-allowed}
+
+.pointer-list{list-style:none;margin:0;padding:0;height:150px;overflow:auto;border:1px solid #7f9db9;background:#fff}
+.pointer-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 8px;border-bottom:1px solid #eef1f6;min-height:38px}
+.pointer-list img{width:32px;height:32px;image-rendering:pixelated;flex-shrink:0}
+
+.accounts-nav{display:flex;align-items:center;gap:6px;padding:5px 12px;background:#eef3fd;border-bottom:1px solid #c4d3ea}
+.accounts-nav .nav-gap{flex:1}
+.accounts-nav button{display:flex;align-items:center;gap:5px;background:none;padding:3px 8px;border:1px solid transparent;border-radius:3px;color:#0b3d91}
+.accounts-nav button:hover:not(:disabled){background:#dbe7fb;border-color:#a8c3ea}
+.accounts-nav button:disabled{opacity:.45}
+.accounts-nav img{width:20px;height:20px}
+.accounts-nav .nav-back span{font-weight:bold}
+
+/* An unlocked XP taskbar can be moved to any screen edge and resized from its inner edge. */
+body[data-taskbar-edge=bottom] #desktop{inset:0 0 var(--taskbar-size) 0}
+body[data-taskbar-edge=top] #desktop{inset:var(--taskbar-size) 0 0 0}
+body[data-taskbar-edge=left] #desktop{inset:0 0 0 var(--taskbar-size)}
+body[data-taskbar-edge=right] #desktop{inset:0 var(--taskbar-size) 0 0}
+body[data-taskbar-edge=bottom] #taskbar,body[data-taskbar-edge=top] #taskbar{left:0;right:0;width:auto;height:var(--taskbar-size);flex-direction:row}
+body[data-taskbar-edge=bottom] #taskbar{top:auto;bottom:0}
+body[data-taskbar-edge=top] #taskbar{top:0;bottom:auto}
+body[data-taskbar-edge=left] #taskbar,body[data-taskbar-edge=right] #taskbar{top:0;bottom:0;width:var(--taskbar-size);height:auto;flex-direction:column}
+body[data-taskbar-edge=left] #taskbar{left:0;right:auto}
+body[data-taskbar-edge=right] #taskbar{left:auto;right:0}
+#taskbar-move-grip{display:block;flex:0 0 8px;align-self:center;height:24px;margin:3px 4px 3px 2px;border-left:1px solid #17469b;border-right:1px solid #8db7ff;cursor:move}
+#taskbar-move-grip:after{content:'';display:block;width:2px;height:18px;margin:3px 0 0 2px;border-left:1px dotted #d9e8ff;border-right:1px dotted #19468f}
+#taskbar-resize-grip{position:absolute;z-index:3;touch-action:none}
+body.taskbar-locked #taskbar-move-grip,body.taskbar-locked #taskbar-resize-grip{display:none}
+body:not(.taskbar-locked)[data-taskbar-edge=bottom] #taskbar-resize-grip{display:block;top:-3px;left:0;right:0;height:6px;cursor:ns-resize}
+body:not(.taskbar-locked)[data-taskbar-edge=top] #taskbar-resize-grip{display:block;bottom:-3px;left:0;right:0;height:6px;cursor:ns-resize}
+body:not(.taskbar-locked)[data-taskbar-edge=left] #taskbar-resize-grip{display:block;right:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+body:not(.taskbar-locked)[data-taskbar-edge=right] #taskbar-resize-grip{display:block;left:-3px;top:0;bottom:0;width:6px;cursor:ew-resize}
+body[data-taskbar-edge=left] #taskbar-move-grip,body[data-taskbar-edge=right] #taskbar-move-grip{width:calc(100% - 8px);height:8px;flex-basis:8px;margin:3px 4px;border:0;border-top:1px solid #17469b;border-bottom:1px solid #8db7ff}
+body[data-taskbar-edge=left] #taskbar-move-grip:after,body[data-taskbar-edge=right] #taskbar-move-grip:after{width:calc(100% - 6px);height:2px;margin:2px 3px 0;border:0;border-top:1px dotted #d9e8ff;border-bottom:1px dotted #19468f}
+body[data-taskbar-edge=left] #start-button,body[data-taskbar-edge=right] #start-button{width:100%;min-width:0;flex-shrink:0;background-color:#398f32}
+body[data-taskbar-edge=left] .quick-launch,body[data-taskbar-edge=right] .quick-launch{padding:3px 5px;justify-content:center;flex-wrap:wrap}
+body[data-taskbar-edge=left] #task-buttons,body[data-taskbar-edge=right] #task-buttons{width:100%;min-height:0;flex-direction:column;align-items:stretch;padding:3px;gap:3px}
+body[data-taskbar-edge=left] .task-button,body[data-taskbar-edge=right] .task-button{width:100%;max-width:none;min-height:24px;flex-shrink:0}
+body[data-taskbar-edge=left] .tray,body[data-taskbar-edge=right] .tray{width:100%;margin-left:0;margin-top:auto;padding:5px 3px;justify-content:center;flex-wrap:wrap;border-left:0;border-top:1px solid #0a2e52}
+body[data-taskbar-edge=left] .tray .tray-toggle,body[data-taskbar-edge=right] .tray .tray-toggle{margin:0}
+body[data-taskbar-edge=left] #clock,body[data-taskbar-edge=right] #clock{width:100%;padding:2px 0;text-align:center}
+body[data-taskbar-edge=bottom] #start-menu{left:0;right:auto;top:auto;bottom:var(--taskbar-size)}
+body[data-taskbar-edge=top] #start-menu{left:0;right:auto;top:var(--taskbar-size);bottom:auto}
+body[data-taskbar-edge=left] #start-menu{left:var(--taskbar-size);right:auto;top:0;bottom:auto}
+body[data-taskbar-edge=right] #start-menu{left:auto;right:var(--taskbar-size);top:0;bottom:auto}
+body[data-taskbar-edge=bottom] #balloon{right:16px;left:auto;top:auto;bottom:calc(var(--taskbar-size) + 16px)}
+body[data-taskbar-edge=top] #balloon{right:16px;left:auto;top:calc(var(--taskbar-size) + 16px);bottom:auto}
+body[data-taskbar-edge=left] #balloon{right:auto;left:calc(var(--taskbar-size) + 16px);top:auto;bottom:16px}
+body[data-taskbar-edge=right] #balloon{right:calc(var(--taskbar-size) + 16px);left:auto;top:auto;bottom:16px}
+.image-viewer img{transition:transform .12s}.image-viewer img.actual-size{max-width:none;max-height:none}.picture-toolbar{height:42px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:2px;padding:4px;background:linear-gradient(#f8f8f8,#d8d8d8);border-top:1px solid #aaa}.picture-toolbar button{min-width:28px;height:28px;padding:2px 6px;border:1px solid transparent;background:transparent;color:#164a9a;font:bold 14px "WinXP SimSun Pixel",Tahoma}.picture-toolbar button:hover:not(:disabled){border:1px solid #7f9db9;background:#fff}.picture-toolbar i{height:24px;border-left:1px solid #aaa;border-right:1px solid #fff;margin:0 4px}.printers-layout{display:flex;flex:1;min-height:0}.printers-layout>.explorer-sidebar{width:190px;flex-shrink:0}.printers-list{flex:1;min-width:0;background:#fff;overflow:auto}.printer-items{padding:10px}.printer-item{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 9px;background:#fff;border:1px solid transparent;text-align:left}.printer-item:hover,.printer-item.selected{background:#316ac5;color:#fff}.printer-item img{width:32px;height:32px}.printer-item span{display:flex;flex-direction:column;gap:3px}.printer-item small{color:#666}.printer-item:hover small,.printer-item.selected small{color:#fff}.printer-wizard{display:flex;flex-direction:column;flex:1;background:#fff}.wizard-page{flex:1;padding:30px 34px 20px 150px;background:url('assets/icons/printers.png') 30px 38px/64px 64px no-repeat,linear-gradient(90deg,#d6e6fa 0 122px,#fff 122px);line-height:1.6}.wizard-page h1{font-size:18px;margin:0 0 20px;color:#163b75}.wizard-page label{display:block;margin:14px 0}.wizard-buttons{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;background:#ece9d8;border-top:1px solid #aaa}
+.calendar-grid button{padding:5px 2px;background:#fff;border:1px solid transparent}.calendar-grid button:hover{border-color:#316ac5}.calendar-grid button.today{background:#316ac5;color:#fff}.calendar-time-input{display:block;margin:8px auto;width:155px;font:20px "Lucida Console",monospace;text-align:center}
+.calc.scientific .calc-grid{grid-template-columns:repeat(8,1fr)}.calc.scientific .calc-key{font-size:11px;height:31px}.calc.scientific .calc-foot{margin-top:8px}
+.backup-body{padding:14px;overflow:auto;line-height:1.5}.backup-body h2{font-size:16px;margin:0 0 8px}.backup-body fieldset{margin:12px 0;padding:10px}.backup-body p{margin:6px 0 10px}.backup-body button{margin:3px 4px 3px 0}.backup-status{border:1px solid #aca899;background:#fff;padding:8px}.backup-body input[type=file]{max-width:100%}#save-warning{background:#ffe29a;border:1px solid #b27400!important}#save-warning img{width:16px;height:16px}
+.mines-window{min-width:210px}.mines-window .mine-grid{grid-template-columns:repeat(var(--cols,9),var(--mine-cell-size,20px))}.mines-window .mine-cell{width:var(--mine-cell-size,20px);height:var(--mine-cell-size,20px);border-width:2px;font-size:var(--mine-font-size,14px)}.mines-window .mine-cell img{width:var(--mine-icon-size,14px);height:var(--mine-icon-size,14px)}.mines-window .mines-help{display:none}@media(pointer:coarse){.mines-window .mines-help{display:block}}
+.import-preview{min-height:90px;max-height:235px;overflow:auto;border:1px inset #fff;background:#fff;padding:8px}.import-preview pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.import-preview img{display:block;max-width:100%;max-height:175px;object-fit:contain}.import-preview:empty{display:none}
+
+/* Window controls sit above the invisible resize strips, which otherwise
+   steal taps near the top/right window edges. */
+.window-controls{position:relative;z-index:6}
+/* Touch: title-bar controls and menu items get finger-sized targets. */
+@media(pointer:coarse){
+ .title-bar{height:34px}
+ .window-control{width:30px;height:26px;touch-action:manipulation}
+ .window-control.minimize:after{left:10px;bottom:7px;width:8px}
+ .window-control.maximize:after{left:9px;top:7px;width:11px;height:10px}
+ .window.maximized .window-control.maximize:after{left:9px;top:9px}
+ .window-control.close:before,.window-control.close:after{left:8px;top:12px;width:14px}
+ .menu-bar{height:28px}
+ .menu-bar button{height:24px;padding:2px 10px;touch-action:manipulation}
+ .task-button{touch-action:manipulation}
+}

@@ -1,0 +1,91 @@
+/* WordPad, Character Map, Sound Recorder, Registry Editor, Run dialog,
+   Add or Remove Programs, Accessibility and disk tools. */
+.wordpad-format{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 6px;background:#ece9d8;border-bottom:1px solid #c3bfb1}
+.wordpad-format label{display:flex;align-items:center;gap:4px}
+.wordpad-format select{height:22px}
+.wordpad-format button{min-width:26px;height:24px;border:1px solid transparent;background:transparent}
+.wordpad-format button:hover{border-color:#b9b7ac;background:#f9f7eb}
+.wordpad-color input[type=color]{width:30px;height:22px;padding:0;border:1px inset #fff}
+.wordpad-ruler{display:flex;justify-content:space-between;padding:1px 18px;background:#f7f5ec;border-bottom:1px solid #d6d2c2;color:#555;font-size:9px;
+  background-image:repeating-linear-gradient(90deg,#999 0 1px,transparent 1px 10px);background-size:100% 6px;background-repeat:no-repeat;background-position:bottom}
+.wordpad-page{flex:1;min-height:0;overflow:auto;background:#fff;padding:18px 24px;user-select:text;line-height:1.55;font-size:14px;outline:none}
+.wordpad-page p{margin:0 0 6px}
+.picker-body{flex:1;min-height:0;overflow:auto;background:#fff;padding:8px}
+.charmap-body{flex:1;min-height:0;overflow:auto;padding:10px 14px;background:#ece9d8}
+.charmap-main{display:flex;gap:12px;align-items:flex-start}
+.charmap-grid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,30px);gap:1px;background:#fff;border:1px inset #ddd;padding:4px;max-height:250px;overflow:auto}
+.charmap-grid button{width:30px;height:30px;background:#fff;border:1px solid #eee;font-size:16px}
+.charmap-grid button:hover{background:#e8f0fe}
+.charmap-grid button.selected{background:#316ac5;color:#fff}
+.charmap-side{width:110px;text-align:center}
+.charmap-preview{height:92px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px inset #ddd;font-size:58px;line-height:1}
+.recorder-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:14px;background:#ece9d8}
+.recorder-wave{width:100%;height:110px;background:#000;border:1px inset #ddd}
+.recorder-controls{display:flex;gap:10px;justify-content:center}
+.recorder-button{width:52px;height:40px;border:1px outset #fff;background:#ece9d8;font-size:17px}
+.recorder-button:active{border-style:inset}
+.recorder-button.record{color:#c00000}
+.recorder-button.record.active{background:#ffd7d7;border-style:inset}
+.regedit-body{flex:1;min-height:0;display:flex;background:#fff}
+.regedit-tree{width:42%;min-width:190px;overflow:auto;border-right:1px solid #aca899;padding:5px}
+.regedit-values{flex:1;min-width:0;overflow:auto}
+.regedit-node{display:flex;align-items:center;gap:1px}
+.regedit-twist{width:16px;height:18px;background:none;flex-shrink:0}
+.regedit-key{display:flex;align-items:center;gap:4px;background:none;text-align:left;padding:2px 4px;white-space:nowrap}
+.regedit-key img{width:16px;height:16px}
+.regedit-key.selected{background:#316ac5;color:#fff}
+.regedit-table{width:100%;border-collapse:collapse}
+.regedit-table th{text-align:left;background:#ece9d8;border:1px outset #fff;padding:3px 7px;font-weight:normal}
+.regedit-table td{padding:3px 7px;white-space:nowrap}
+.regedit-table tbody tr:hover{background:#e8f0fe}
+.regedit-table tbody tr:focus{outline:1px dotted #316ac5;outline-offset:-1px}
+.run-body{padding:14px 16px;background:#ece9d8;flex:1}
+.run-body .run-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;line-height:1.55}
+.run-body .run-head img{width:32px;height:32px}
+.run-open-row{display:flex;align-items:center;gap:8px}
+.run-open-row select{flex:1;min-width:0;height:24px}
+.addremove-body{flex:1;min-height:0;display:flex;background:#fff}
+.addremove-side{width:150px;flex-shrink:0;background:linear-gradient(#7ba2e7,#678adb);padding:12px 10px;color:#fff}
+.addremove-list{flex:1;overflow:auto;padding:8px}
+.addremove-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;padding:7px}
+.addremove-item img{width:32px;height:32px}
+.addremove-item.selected{background:#316ac5;color:#fff}
+.addremove-item small{display:block;color:#666}
+.addremove-item.selected small{color:#dcecff}
+.access-body,.disktool-body{flex:1;min-height:0;overflow:auto;padding:12px 16px;background:#ece9d8}
+.disktool-map{display:grid;grid-template-columns:repeat(auto-fill,10px);gap:1px;background:#fff;border:1px inset #ddd;padding:6px;margin:10px 0;max-height:150px;overflow:auto}
+.disktool-map i{width:10px;height:10px;background:#d6d2c2}
+.disktool-map i.used{background:#316ac5}
+.disktool-map i.done{background:#3c9a3c}
+.disktool-map i.free{background:#fff;border:1px solid #eee}
+.disktool-progress{height:16px;border:1px inset #aaa;background:#fff;margin:10px 0}
+.disktool-progress span{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#32a230 0 8px,#fff 8px 10px)}
+/* Paint tools drawn as glyphs (the sprite sheet has no slots for them). */
+.paint-tool[data-tool=select]:before,.paint-tool[data-tool=curve]:before,.paint-tool[data-tool=polygon]:before,
+.paint-tool[data-tool=airbrush]:before,.paint-tool[data-tool=magnifier]:before,.paint-tool[data-tool=roundrect]:before{
+  background:none;font:bold 15px Arial;line-height:16px;text-align:center;color:#111}
+.paint-tool[data-tool=select]:before{content:'⬚'}
+.paint-tool[data-tool=curve]:before{content:'⌒'}
+.paint-tool[data-tool=polygon]:before{content:'⬠'}
+.paint-tool[data-tool=airbrush]:before{content:'✦'}
+.paint-tool[data-tool=magnifier]:before{content:'⌕'}
+.paint-tool[data-tool=roundrect]:before{content:'▢'}
+/* Explorer thumbnails view. */
+.explorer-files.thumbnails-view .file-grid{display:flex;flex-wrap:wrap;gap:10px}
+.thumbnails-view .file-item{width:118px;min-height:112px}
+.thumbnails-view .file-item img{width:44px;height:44px}
+.thumbnails-view .file-item img.thumb{width:96px;height:72px;object-fit:cover;border:1px solid #bbb;background:#fff}
+/* Accessibility: high contrast and large text, applied from Control Panel. */
+body.high-contrast .window{background:#000;border-color:#ffff00;color:#fff}
+body.high-contrast .window-content,body.high-contrast .explorer-files,body.high-contrast .wordpad-page,
+body.high-contrast .regedit-body,body.high-contrast .addremove-body{background:#000;color:#fff}
+body.high-contrast .menu-bar,body.high-contrast .toolbar,body.high-contrast .status-bar,
+body.high-contrast .settings-body,body.high-contrast .tab-panel,body.high-contrast .dialog-body,
+body.high-contrast .wordpad-format,body.high-contrast .charmap-body,body.high-contrast .recorder-body,
+body.high-contrast .run-body,body.high-contrast .access-body,body.high-contrast .disktool-body{background:#000;color:#ffff00}
+body.high-contrast .xp-button{background:#000;color:#ffff00;border-color:#ffff00;box-shadow:none}
+body.high-contrast .file-item,body.high-contrast .start-item{color:#fff}
+body.high-contrast .desktop-icon .icon-label{background:#000;color:#ffff00}
+body.large-text{font-size:15px}
+body.large-text .window-title,body.large-text .menu-bar button,body.large-text .file-item,
+body.large-text .start-item,body.large-text .settings-field,body.large-text .status-bar{font-size:14px}
