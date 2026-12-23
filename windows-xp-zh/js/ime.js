@@ -97,6 +97,16 @@ window.XP_IME = (() => {
     };
     if (dict.words[py]) dict.words[py].split(' ').forEach(w => push(w, py.length));
     if (dict.chars[py]) [...dict.chars[py]].forEach(c => push(c, py.length));
+    // 联想：拼音还没打完时，按前缀预测词组（如 nih -> 你好、dongm -> 动漫），
+    // 短词优先；打一个音节时排在单字后面，继续打下去自然浮到前面。
+    const prefixWords = [];
+    for (const key of Object.keys(dict.words)) {
+      if (key.length > py.length && key.startsWith(py)) {
+        dict.words[key].split(' ').forEach(w => prefixWords.push([key.length, w]));
+      }
+    }
+    prefixWords.sort((a, b) => a[0] - b[0]);
+    prefixWords.slice(0, 40).forEach(([, w]) => push(w, py.length));
     if (!out.length) {
       // 整串无匹配：退到最长可匹配前缀，选中后剩余拼音继续组字。
       for (let len = py.length - 1; len >= 2; len--) {
