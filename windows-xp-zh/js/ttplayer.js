@@ -3,8 +3,10 @@
    Icon images from https://github.com/Sonic853/TTPlayer (MIT License,
    Copyright (c) 2026 Sonic853; see assets/ttplayer/LICENSE-TTPlayer.txt).
    That repository contains no skin images, so the skin is original CSS.
-   The first default tracks are the user's own purchased mp3s in
-   assets/music/ (LOCAL ONLY — do not commit/publish them); the rest are
+   The first default tracks come from assets/music/: on github.io the
+   folder is listed via the GitHub API so ANY mp3 filename works; locally
+   it falls back to the user's own purchased mp3s (LOCAL ONLY — do not
+   commit/publish them). The rest are
    WebAudio-synthesized melodies. Users can also add local audio files.
    Everything plays through a real 10-band BiquadFilter equalizer. */
 (() => {
@@ -19,16 +21,23 @@
     {base:262,tempo:92,notes:[7,9,12,9,7,4,7,9,4,7,9,7,4,2,4,0]},
     {base:174,tempo:76,notes:[0,4,7,4,9,7,4,2,0,2,4,7,4,2,0,0]}
   ];
-  const DEFAULT_TRACKS=[
+  // Fallback music tracks (local files). On github.io these are replaced
+  // by whatever audio files actually sit in assets/music/ (any filename),
+  // listed through the GitHub API — see discoverMusic() below.
+  const FALLBACK_TRACKS=[
     {title:'CHANGE - 泫雅',dur:211,url:'assets/music/change.mp3',builtin:true},
     {title:'说出愿望吧 (Genie) - 少女时代',dur:231,url:'assets/music/genie.mp3',builtin:true},
     {title:'Girlfriend - Avril Lavigne',dur:217,url:'assets/music/girlfriend.mp3',builtin:true},
-    {title:'Beyond Tomorrow - Blush',dur:227,url:'assets/music/beyond-tomorrow.mp3',builtin:true},
+    {title:'Beyond Tomorrow - Blush',dur:227,url:'assets/music/beyond-tomorrow.mp3',builtin:true}
+  ];
+  const SYNTH_TRACKS=[
     {title:'Aerosmith - Amazing',dur:356},
     {title:'Matthew Lien - Bressanone',dur:336},
     {title:'五轮真弓 - 恋人よ',dur:246},
     {title:'有多少爱可以重来 - 迪克牛仔',dur:293}
   ];
+  const DEFAULT_TRACKS=[...FALLBACK_TRACKS,...SYNTH_TRACKS];
+  const MUSIC_API='https://api.github.com/repos/angiean7/angiean7.github.io/contents/windows-xp-zh/assets/music';
   const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
   // --- Lightweight ID3v2 tag reader (TIT2 title / TPE1 artist) ---
   // Lets the playlist follow whatever mp3 actually sits in assets/music/:
@@ -107,6 +116,7 @@
     const saved=state.ttplayer||{};
     const w=XP.createWindow({title:'千千静听',icon:'ttplayer',app:'ttplayer',className:'tt-window',width:340,height:530,minWidth:300,minHeight:420});
     let tracks=DEFAULT_TRACKS.map((t,i)=>({...t,synth:i}));
+    let builtinCount=FALLBACK_TRACKS.length;
     let current=Math.min(saved.current||0,tracks.length-1),selected=current;
     let playing=false,position=0,mode=saved.mode||1,volume=saved.volume??.8;
     let eq=Array.isArray(saved.eq)&&saved.eq.length===11?saved.eq.slice():Array(11).fill(0);
@@ -114,7 +124,7 @@
     let showList=saved.showList!==false,showEq=saved.showEq!==false,showLrc=!!saved.showLrc;
     let ctx,analyser,master,preamp,filters=[],panner,mediaEl,mediaSrc,synthTimer=null,noteIdx=0,raf=0,lastTick=0,disposed=false,pendingSeek=null;
     const urls=[];
-    const save=()=>{state.ttplayer={current:Math.min(current,DEFAULT_TRACKS.length-1),mode,volume,eq,balance,surround,eqOn,showList,showEq,showLrc};XP.persist();};
+    const save=()=>{state.ttplayer={current:Math.min(current,tracks.length-1),mode,volume,eq,balance,surround,eqOn,showList,showEq,showLrc};XP.persist();};
     const shell=document.createElement('div');shell.className='tt-shell';
     shell.innerHTML=`
     <section class="tt-pane tt-main">
@@ -387,7 +397,38 @@
     shell.addEventListener('drop',e=>{e.preventDefault();shell.classList.remove('tt-drag');if(e.dataTransfer?.files?.length)addFiles(e.dataTransfer.files);});
     w.onPark=()=>{if(playing)pausePlayback();};
     w.cleanup.push(()=>{disposed=true;stopSynth();cancelAnimationFrame(raf);if(mediaEl)mediaEl.pause();urls.forEach(u=>URL.revokeObjectURL(u));if(ctx)ctx.close();});
+    // On github.io, list assets/music/ via the GitHub API and build the
+    // playlist from whatever audio files are really there — any filename
+    // works, no renaming, no code change. Locally (or if listing fails)
+    // the baked-in fallback tracks stay.
+    async function discoverMusic(){
+      if(!/\.github\.io$/.test(location.hostname))return;
+      let list;
+      try{
+        const res=await fetch(MUSIC_API,{headers:{Accept:'application/vnd.github+json'}});
+        if(!res.ok)return;
+        list=await res.json();
+      }catch{return;}
+      if(disposed||!Array.isArray(list))return;
+      const files=list.filter(f=>f&&f.type==='file'&&/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name||''))
+        .sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+      if(!files.length)return;
+      // Only swap the untouched built-in segment; never disrupt playback
+      // or a list the user already sorted/trimmed.
+      if(tracks.slice(0,builtinCount).some(t=>!t.builtin))return;
+      if(playing&&current<builtinCount)return;
+      const fresh=files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),dur:0,
+        url:'assets/music/'+encodeURIComponent(f.name),builtin:true,synth:0}));
+      const delta=fresh.length-builtinCount;
+      if(current>=builtinCount)current+=delta;else current=Math.min(current,fresh.length-1);
+      if(selected>=builtinCount)selected+=delta;else selected=Math.min(selected,fresh.length-1);
+      tracks.splice(0,builtinCount,...fresh);
+      builtinCount=fresh.length;
+      renderList();sync();
+      fresh.forEach(t=>refreshTrackMeta(t,t.url));
+    }
     renderList();renderLyrics();sync();drawSpectrum();
     tracks.filter(t=>t.builtin&&t.url).forEach(t=>refreshTrackMeta(t,t.url));
+    discoverMusic();
   });
 })();
