@@ -154,7 +154,7 @@ function render(){updateNavigation();view.scrollTop=0;const page=pages.find(p=>p
  renderTabs();}
 let refreshTimer=null;
 function refreshPage(){
- if(refreshTimer)return;XP.sound('navigation-start');
+ if(refreshTimer)return;XP.sound('start');
  const top=view.scrollTop,btn=$('[data-nav=refresh]',toolbar),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  view.classList.add('ie-refreshing');view.setAttribute('aria-busy','true');
  $('span',status).textContent=t("text_refreshing_page");if(btn)btn.disabled=true;

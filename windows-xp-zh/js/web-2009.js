@@ -43,7 +43,7 @@
             <option>126邮箱</option><option>QQ邮箱</option><option>新浪邮箱</option></select></label>
           <label>密码 <input type="password" name="pw"> <button class="hai-login" type="submit">登录</button></label>
         </form>
-        <div class="hai-ad hai-ad1"><b>joyo<span>卓越</span></b><i>amazon.cn</i><small>网上商城　免运费</small></div>
+        <div class="hai-ad hai-ad1"><b>joyo 卓越</b><i>amazon.cn</i><strong>卓越亚马逊<br>天天低价</strong></div>
         <div class="hai-ad hai-ad2"><b>中关村在线</b><i>zol.com.cn</i><strong>买电脑　查报价<br>就上中关村在线</strong></div>
         <div class="hai-ad hai-ad3"><b>VANCL</b><span>凡客诚品</span><strong>Bra-T恤打底衫<br>三件99元</strong></div>
       </div>

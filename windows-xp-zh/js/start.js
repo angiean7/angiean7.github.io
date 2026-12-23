@@ -11,6 +11,7 @@ const baseIcons=[
  {id:'outlook',label:'Outlook Express',icon:'mail',app:'outlook'},
  {id:'paint',label:'画图',icon:'paint',app:'paint'},
  {id:'player',label:'Media Player',icon:'player',app:'player'},
+ {id:'ttplayer',label:'千千静听',icon:'ttplayer',app:'ttplayer'},
 ];
 const BOOT_DURATION=5500,WELCOME_DURATION=2000;
 let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false,hiddenWindows=[],bootTimer,welcomeTimer,bootPhase='boot';
@@ -89,7 +90,7 @@ const PROGRAM_ITEMS={
  calculator:['Számológép','calculator'],mines:['Aknakereső','mines'],solitaire:['Pasziánsz','solitaire'],
  freecell:['FreeCell','freecell'],spider:['Pókpasziánsz','spider'],hearts:['Hearts','hearts'],
  pinball:['3D Pinball – Space Cadet','pinball'],cmd:['Parancssor','cmd'],wordpad:['text_wordpad','documents'],charmap:['text_character_map','search'],recorder:['text_sound_recorder','volume'],regedit:['text_registry_editor','control'],
- taskmgr:['Feladatkezelő','taskmgr'],help:['Súgó és támogatás','help'],ie:['Internet Explorer','ie'],outlook:['Outlook Express','mail']
+ taskmgr:['Feladatkezelő','taskmgr'],help:['Súgó és támogatás','help'],ie:['Internet Explorer','ie'],outlook:['Outlook Express','mail'],ttplayer:['千千静听','ttplayer']
 };
 const DEFAULT_FREQUENT=['player','notepad','paint','calculator','mines'];
 const pinnedPrograms=()=>Array.isArray(state.pinnedPrograms)?state.pinnedPrograms.filter(app=>PROGRAM_ITEMS[app]):['ie','outlook'];
@@ -114,7 +115,7 @@ const programsMenu=[
   ['Pasziánsz','solitaire','solitaire'],['Pókpasziánsz','spider','spider'],['3D Pinball – Space Cadet','pinball','pinball']
  ]],
  null,
- ['Internet Explorer','ie','ie'],['Outlook Express','mail','outlook'],['Windows Media Player','player','player'],
+ ['Internet Explorer','ie','ie'],['Outlook Express','mail','outlook'],['Windows Media Player','player','player'],['千千静听','ttplayer','ttplayer'],
  ['Súgó és támogatás','help','help']
 ];
 // A folder opens its own little menu beside itself, like every cascading menu in XP.

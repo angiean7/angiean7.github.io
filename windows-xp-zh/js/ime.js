@@ -153,13 +153,12 @@ window.XP_IME = (() => {
     }
     return out;
   }
-  let assoc = null; // 上屏后联想 {base, el}
   function itemWidth(text) {
     // 15px 字号：数字序号约 14px，每字约 15px，内边距+间距约 18px。
     return 8 + [...text].length * 15 + 12;
   }
   function renderCand() {
-    if (!comp && !assoc) { cand.hidden = true; return; }
+    if (!comp) { cand.hidden = true; return; }
     cand.dataset.skin = state.skin;
     // 按候选框宽度铺满一行：从当前页起点往后塞，塞满为止（最多 9 个）。
     const avail = CAND_WIDTH - 28 - 40; // 内边距 + 翻页指示
@@ -175,7 +174,7 @@ window.XP_IME = (() => {
     const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
     page = Math.min(page, pages - 1);
     const slice = candidates.slice(page * pageSize, page * pageSize + pageSize);
-    const head = comp ? syllableSplit(comp) : `${assoc.base}…`;
+    const head = syllableSplit(comp);
     cand.innerHTML = `${skinImg('ime-chara')}<span class="ime-py">${head}</span>` +
       `<span class="ime-list">` +
       slice.map((c, i) =>
@@ -237,7 +236,6 @@ window.XP_IME = (() => {
     cand.style.top = `${y}px`;
   }
   function setComp(py, el) {
-    assoc = null;
     comp = py;
     compEl = el || compEl;
     page = 0;
@@ -246,7 +244,6 @@ window.XP_IME = (() => {
     renderCand();
   }
   function cancelComp() {
-    assoc = null;
     comp = '';
     candidates = [];
     cand.hidden = true;
@@ -275,32 +272,14 @@ window.XP_IME = (() => {
       el.dispatchEvent(new Event('input', {bubbles: true}));
     }
   }
-  function showAssoc(base, el) {
-    // 上屏后联想：五个字以内的词都给联想，铺满候选框宽度。
-    assoc = {base, el};
-    comp = '';
-    compEl = el;
-    page = 0;
-    sel = 0;
-    candidates = assocSuffixes(base).slice(0, 27)
-      .map(text => ({text, consume: 0}));
-    renderCand();
-  }
   function pick(idx) {
     const c = candidates[page * pageSize + idx];
     if (!c || !compEl) return;
-    if (assoc) {
-      const base = assoc.base + c.text;
-      const el = assoc.el;
-      insertText(el, c.text);
-      if ([...base].length <= 8) showAssoc(base, el);
-      else cancelComp();
-      return;
-    }
     const rest = comp.slice(c.consume);
     insertText(compEl, c.text);
+    // 空格/数字/点击选词上屏即输入完毕：候选框立即消失，不再显示联想词。
+    // 只有拼音还有剩余（部分上屏）时才继续组字。
     if (rest) setComp(rest, compEl);
-    else if ([...c.text].length <= 5 && state.mode === 'zh') showAssoc(c.text, compEl);
     else cancelComp();
   }
 
@@ -353,33 +332,6 @@ window.XP_IME = (() => {
     if (!editable(el)) { if (comp) cancelComp(); return; }
     if (!onDesktop()) return;
 
-    if (assoc) {
-      const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
-      const eat = () => { e.preventDefault(); e.stopPropagation(); };
-      if (/^[1-9]$/.test(e.key)) {
-        eat();
-        const idx = Number(e.key) - 1;
-        if (idx < pageSize && candidates[page * pageSize + idx]) pick(idx);
-        return;
-      }
-      if (e.key === ' ') { eat(); pick(sel); return; }
-      if (e.key === '-' || e.key === ',' || e.key === 'PageUp') {
-        eat(); if (page > 0) { page--; sel = 0; renderCand(); } return;
-      }
-      if (e.key === '=' || e.key === '.' || e.key === 'PageDown') {
-        eat(); if (page < pages - 1) { page++; sel = 0; renderCand(); } return;
-      }
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        eat(); sel = Math.min(sel + 1, Math.min(pageSize, candidates.length - page * pageSize) - 1);
-        renderCand(); return;
-      }
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        eat(); sel = Math.max(sel - 1, 0); renderCand(); return;
-      }
-      if (e.key === 'Escape' || e.key === 'Enter') { eat(); cancelComp(); return; }
-      // 继续打字/标点/退格：联想消失，该键照常处理。
-      cancelComp();
-    }
     if (comp) {
       const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
       const eat = () => { e.preventDefault(); e.stopPropagation(); };
