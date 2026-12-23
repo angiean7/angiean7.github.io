@@ -6,7 +6,8 @@ window.XP_IME = (() => {
   const dict = window.XP_IME_DICT || {chars: {}, words: {}};
   const SKINS = ['default', 'miku', 'haruhi', 'usagi'];
   const STORE_KEY = 'windows-xp-ime';
-  const PAGE = 5;
+  const CAND_WIDTH = 430; // 候选框固定宽度，候选词按宽度铺满一整行
+  let pageSize = 5;       // 每页实际显示个数，renderCand 里按宽度算
 
   const state = {enabled: true, mode: 'zh', skin: 'miku', fullWidth: false, cnPunct: true};
   try {
@@ -89,6 +90,29 @@ window.XP_IME = (() => {
     }
     return parts.join("'");
   }
+  // ---------- 联想 ----------
+  // 全部词组索引：给任意已上屏/候选词找能接在后面的后缀。
+  const allWords = [];
+  for (const v of Object.values(dict.words)) v.split(' ').forEach(w => allWords.push(w));
+  const FOLLOW = ['的', '了', '吗', '呢', '啊', '吧', '是', '在', '有', '和', '也',
+    '都', '就', '还', '很', '不', '没', '要', '会', '能', '里', '中', '上', '下',
+    '可以', '没有', '谢谢', '你好', '我们', '你们', '他们', '什么', '怎么'];
+  function assocSuffixes(text) {
+    const out = [];
+    const seen = new Set();
+    const hits = allWords.filter(w => w.length > text.length && w.startsWith(text));
+    hits.sort((a, b) => a.length - b.length);
+    for (const w of hits) {
+      const suf = w.slice(text.length);
+      if (!seen.has(suf)) { seen.add(suf); out.push(suf); }
+      if (out.length >= 24) break;
+    }
+    // 词库里接不上的，用常用后续词补齐，保证联想行不空。
+    for (const f of FOLLOW) {
+      if (!seen.has(f) && f !== text) { seen.add(f); out.push(f); }
+    }
+    return out;
+  }
   function computeCandidates(py) {
     const out = [];
     const seen = new Set();
@@ -118,15 +142,41 @@ window.XP_IME = (() => {
         }
       }
     }
+    // 候选太少时用首选词的联想补满（文件夹 -> 文件夹的/文件夹里…），
+    // 保证五行字以内联想行铺满整个候选框宽度，不显得词少。
+    if (out.length && out.length < 16) {
+      const top = out[0];
+      for (const suf of assocSuffixes(top.text)) {
+        push(top.text + suf, top.consume);
+        if (out.length >= 16) break;
+      }
+    }
     return out;
   }
+  let assoc = null; // 上屏后联想 {base, el}
+  function itemWidth(text) {
+    // 15px 字号：数字序号约 14px，每字约 15px，内边距+间距约 18px。
+    return 10 + [...text].length * 15 + 14;
+  }
   function renderCand() {
-    if (!comp) { cand.hidden = true; return; }
+    if (!comp && !assoc) { cand.hidden = true; return; }
     cand.dataset.skin = state.skin;
-    const pages = Math.max(1, Math.ceil(candidates.length / PAGE));
+    // 按候选框宽度铺满一行：从当前页起点往后塞，塞满为止（最多 9 个）。
+    const avail = CAND_WIDTH - 28 - 48; // 内边距 + 翻页指示
+    let used = 0;
+    pageSize = 0;
+    for (let i = page * 9; i < candidates.length && pageSize < 9; i++) {
+      const w = itemWidth(candidates[i].text);
+      if (pageSize >= 3 && used + w > avail) break;
+      used += w;
+      pageSize++;
+    }
+    pageSize = Math.max(1, pageSize);
+    const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
     page = Math.min(page, pages - 1);
-    const slice = candidates.slice(page * PAGE, page * PAGE + PAGE);
-    cand.innerHTML = `${skinImg('ime-chara')}<span class="ime-py">${syllableSplit(comp)}</span>` +
+    const slice = candidates.slice(page * pageSize, page * pageSize + pageSize);
+    const head = comp ? syllableSplit(comp) : `${assoc.base}…`;
+    cand.innerHTML = `${skinImg('ime-chara')}<span class="ime-py">${head}</span>` +
       `<span class="ime-list">` +
       slice.map((c, i) =>
         `<span class="ime-item${i === sel ? ' sel' : ''}" data-idx="${i}">${i + 1}.${c.text}</span>`).join('') +
@@ -187,6 +237,7 @@ window.XP_IME = (() => {
     cand.style.top = `${y}px`;
   }
   function setComp(py, el) {
+    assoc = null;
     comp = py;
     compEl = el || compEl;
     page = 0;
@@ -195,6 +246,7 @@ window.XP_IME = (() => {
     renderCand();
   }
   function cancelComp() {
+    assoc = null;
     comp = '';
     candidates = [];
     cand.hidden = true;
@@ -223,12 +275,32 @@ window.XP_IME = (() => {
       el.dispatchEvent(new Event('input', {bubbles: true}));
     }
   }
+  function showAssoc(base, el) {
+    // 上屏后联想：五个字以内的词都给联想，铺满候选框宽度。
+    assoc = {base, el};
+    comp = '';
+    compEl = el;
+    page = 0;
+    sel = 0;
+    candidates = assocSuffixes(base).slice(0, 27)
+      .map(text => ({text, consume: 0}));
+    renderCand();
+  }
   function pick(idx) {
-    const c = candidates[page * PAGE + idx];
+    const c = candidates[page * pageSize + idx];
     if (!c || !compEl) return;
+    if (assoc) {
+      const base = assoc.base + c.text;
+      const el = assoc.el;
+      insertText(el, c.text);
+      if ([...base].length <= 8) showAssoc(base, el);
+      else cancelComp();
+      return;
+    }
     const rest = comp.slice(c.consume);
     insertText(compEl, c.text);
     if (rest) setComp(rest, compEl);
+    else if ([...c.text].length <= 5 && state.mode === 'zh') showAssoc(c.text, compEl);
     else cancelComp();
   }
 
@@ -281,15 +353,42 @@ window.XP_IME = (() => {
     if (!editable(el)) { if (comp) cancelComp(); return; }
     if (!onDesktop()) return;
 
+    if (assoc) {
+      const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
+      const eat = () => { e.preventDefault(); e.stopPropagation(); };
+      if (/^[1-9]$/.test(e.key)) {
+        eat();
+        const idx = Number(e.key) - 1;
+        if (idx < pageSize && candidates[page * pageSize + idx]) pick(idx);
+        return;
+      }
+      if (e.key === ' ') { eat(); pick(sel); return; }
+      if (e.key === '-' || e.key === ',' || e.key === 'PageUp') {
+        eat(); if (page > 0) { page--; sel = 0; renderCand(); } return;
+      }
+      if (e.key === '=' || e.key === '.' || e.key === 'PageDown') {
+        eat(); if (page < pages - 1) { page++; sel = 0; renderCand(); } return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        eat(); sel = Math.min(sel + 1, Math.min(pageSize, candidates.length - page * pageSize) - 1);
+        renderCand(); return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        eat(); sel = Math.max(sel - 1, 0); renderCand(); return;
+      }
+      if (e.key === 'Escape' || e.key === 'Enter') { eat(); cancelComp(); return; }
+      // 继续打字/标点/退格：联想消失，该键照常处理。
+      cancelComp();
+    }
     if (comp) {
-      const pages = Math.max(1, Math.ceil(candidates.length / PAGE));
+      const pages = Math.max(1, Math.ceil(candidates.length / pageSize));
       const eat = () => { e.preventDefault(); e.stopPropagation(); };
       if (/^[a-zA-Z]$/.test(e.key)) { eat(); setComp(comp + e.key.toLowerCase(), el); return; }
       if (e.key === "'") { eat(); return; }
       if (/^[1-9]$/.test(e.key)) {
         eat();
         const idx = Number(e.key) - 1;
-        if (idx < PAGE && candidates[page * PAGE + idx]) pick(idx);
+        if (idx < pageSize && candidates[page * pageSize + idx]) pick(idx);
         return;
       }
       if (e.key === ' ') { eat(); if (candidates.length) pick(sel); return; }
@@ -307,7 +406,7 @@ window.XP_IME = (() => {
         eat(); if (page < pages - 1) { page++; sel = 0; renderCand(); } return;
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        eat(); sel = Math.min(sel + 1, Math.min(PAGE, candidates.length - page * PAGE) - 1);
+        eat(); sel = Math.min(sel + 1, Math.min(pageSize, candidates.length - page * pageSize) - 1);
         renderCand(); return;
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
