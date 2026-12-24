@@ -231,7 +231,8 @@ test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=
 
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=6/);
+ assert.match(html,/js\/q0-main\.js\?v=7/);
+ assert.match(main,/avatar_\$\{String\(m \+ 1\)\.padStart\(2, '0'\)\}\.png\?v=2/);
  assert.match(html,/q0-main\.css\?v=9/);
  // 点登录短暂登录中后直接跳主面板关登录窗，不停成功中间页
  assert.match(login,/window\.Q0Main\?\.open\(\{account: name, status: st\}\)/);

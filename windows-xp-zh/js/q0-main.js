@@ -292,7 +292,7 @@
     const memberOf = m => m === 'star'
       ? {nick: '88886666', sig: '充Q币、买QQ秀，找我准没错', avatar: null, online: true}
       : {nick: CONTACTS[m][0], sig: CONTACTS[m][1],
-         avatar: `${BASE}avatar_${String(m + 1).padStart(2, '0')}.png`, online: !!CONTACTS[m][2]};
+         avatar: `${BASE}avatar_${String(m + 1).padStart(2, '0')}.png?v=2`, online: !!CONTACTS[m][2]};
 
     // 右键菜单：只「重命名分组」一项。
     const menu = document.createElement('div');
