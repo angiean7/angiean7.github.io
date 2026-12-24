@@ -7,19 +7,33 @@
     'nav_icon_04_chong_coin.svg', 'nav_icon_05_qzone_star.svg', 'nav_icon_06_gu.svg',
     'nav_icon_07_heart_brick.svg', 'nav_icon_08_plus.svg'];
   const CONTACTS = [
-    ['淡莣、', '♪ 听着歌，假装不难过'],
-    ['★彡夜未央彡★', '哥抽的不是烟，是寂寞'],
-    ['Miss丶小样°', '〃莪吥媞伱想象中那样的女孩'],
-    ['无心╰☆╮', '嗯哼…作业写完了吗'],
-    ['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃'],
-    ['Ever丶seen', '在线隐身中，勿扰'],
-    ['.小情绪°', '。感冒了，谁借我抄作业'],
-    ['@心碎★神话&', '爱过，痛过，才懂'],
-    ['『烟圈缭绕』', '【迈克尔·杰克逊】永远的King of Pop'],
-    ['∮bear…', '树欲静而风不止，子欲养而亲不待'],
-    ['⊙◎:⊙◎', '带她去看雪……'],
-    ['-恋☆梦-', '当你受到困扰或遇到困难时，第一个想到谁'],
+    ['淡莣、', '♪ 听着歌，假装不难过', 1],
+    ['★彡夜未央彡★', '哥抽的不是烟，是寂寞', 1],
+    ['Miss丶小样°', '〃莪吥媞伱想象中那样的女孩', 0],
+    ['无心╰☆╮', '嗯哼…作业写完了吗', 1],
+    ['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃', 1],
+    ['Ever丶seen', '在线隐身中，勿扰', 0],
+    ['.小情绪°', '。感冒了，谁借我抄作业', 1],
+    ['@心碎★神话&', '爱过，痛过，才懂', 0],
+    ['『烟圈缭绕』', '【迈克尔·杰克逊】永远的King of Pop', 1],
+    ['∮bear…', '树欲静而风不止，子欲养而亲不待', 1],
+    ['⊙◎:⊙◎', '带她去看雪……', 0],
+    ['-恋☆梦-', '当你受到困扰或遇到困难时，第一个想到谁', 1],
   ];
+  // 好友分组（照参考图）：默认全收起，点标题展开好友，再点收起。
+  // members 为 CONTACTS 下标，'star' 为星标行；计数按在线标记实算。
+  const GROUPS = [
+    {id: 'g1', name: '挥霍，青春。', members: [0, 1, 2, 3]},
+    {id: 'g2', name: 'の━━━＞', members: [4, 5, 6]},
+    {id: 'g3', name: '我们，无奈。', members: [7, 8, 9]},
+    {id: 'g4', name: '珍惜，那情。', members: [10, 11, 'star']},
+    {id: 'g5', name: '陌生人', members: []},
+  ];
+  const GROUP_KEY = 'q0-main-groups';
+  const savedNames = (() => {
+    try { return JSON.parse(localStorage.getItem(GROUP_KEY) || '{}') || {}; }
+    catch { return {}; }
+  })();
   // 状态文字与绿圆颜色随登录选择，图标同尺寸同位置 (59,31) 11×11。
   const STATUS = {
     '在线': {label: '[我在线上]', stops: ['#d9f7a3', '#8fd94a', '#57a51e'], ring: '#4e9a1f',
@@ -103,7 +117,11 @@
       </div>
       <div class="q0m-rail"></div>
       <div class="q0m-list"></div>
-      <img class="q0m-scrollimg" src="${BASE}scrollbar_orig.png" alt="" draggable="false">
+      <div class="q0m-scrollbar" aria-label="好友列表滚动条">
+        <button type="button" class="q0m-scroll-btn q0m-scroll-up" aria-label="向上滚动"><span></span></button>
+        <div class="q0m-scroll-track"><div class="q0m-scroll-thumb"></div></div>
+        <button type="button" class="q0m-scroll-btn q0m-scroll-down" aria-label="向下滚动"><span></span></button>
+      </div>
       <img class="q0m-bottom" src="${BASE}bottom_toolbar.png" alt="" draggable="false">
     </div></div>`;
 
@@ -166,44 +184,251 @@
       rail.appendChild(item);
     });
 
-    // 联系人列表：hover 高亮、单击选中行、双击无动作（聊天窗未做，不 invent）。
+    // 好友分组列表：分组行左小三角+黑名+[在线/总数]，点标题展开/收起，
+    // 双击或右键「重命名分组」原地改名（IME 可用），名字存 localStorage。
     const list = $('.q0m-list');
-    const rows = [];
-    const addRow = (nick, sig, avatar) => {
-      const r = document.createElement('div');
-      r.className = 'q0m-row';
-      r.dataset.search = (nick + ' ' + sig).toLowerCase();
-      if (avatar) {
-        const im = document.createElement('img');
-        im.src = avatar; im.alt = ''; im.draggable = false;
-        r.appendChild(im);
-      } else {
-        const star = document.createElement('span');
-        star.className = 'q0m-star'; star.textContent = '★';
-        r.appendChild(star);
+    // 真滚动条（外观照原切图：淡轨道、小方箭头、玻璃滑块）：
+    // 原来右侧只是一张滚动条切图、列表原生滚动条又被隐藏，
+    // 所以滑块拖不动；现在滑块按可见比例大小、与 scrollTop 双向同步。
+    const scrollbar = $('.q0m-scrollbar');
+    const scrollTrack = $('.q0m-scroll-track');
+    const scrollThumb = $('.q0m-scroll-thumb');
+    const scrollUpBtn = $('.q0m-scroll-up');
+    const scrollDownBtn = $('.q0m-scroll-down');
+    function updateScrollbar() {
+      const trackH = scrollTrack.clientHeight;
+      const max = list.scrollHeight - list.clientHeight;
+      if (!trackH || max <= 0) {
+        scrollbar.classList.add('disabled');
+        scrollThumb.style.height = trackH + 'px';
+        scrollThumb.style.top = '0px';
+        if (list.scrollTop !== 0) list.scrollTop = 0;
+        return;
       }
-      const n = document.createElement('span');
-      n.className = 'q0m-n'; n.textContent = nick; n.title = nick;
-      const s = document.createElement('span');
-      s.className = 'q0m-s'; s.textContent = sig; s.title = sig;
-      r.append(n, s);
-      r.onclick = () => {
-        rows.forEach(el => el.classList.remove('sel'));
-        r.classList.add('sel');
-      };
-      list.appendChild(r);
-      rows.push(r);
+      scrollbar.classList.remove('disabled');
+      const thumbH = Math.max(28, Math.round(trackH * list.clientHeight / list.scrollHeight));
+      const travel = Math.max(0, trackH - thumbH);
+      scrollThumb.style.height = thumbH + 'px';
+      scrollThumb.style.top = Math.round(travel * list.scrollTop / max) + 'px';
+    }
+    const queueScrollbar = () => requestAnimationFrame(updateScrollbar);
+    list.addEventListener('scroll', updateScrollbar, {passive: true});
+    // 滚轮只滚好友列表：拦下默认冒泡，不缩放桌面、不拖窗；
+    // deltaMode 行/页模式换算成像素，触控板细滚照常。
+    const onListWheel = e => {
+      if (e.ctrlKey) return;
+      const max = list.scrollHeight - list.clientHeight;
+      if (max <= 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const unit = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? list.clientHeight : 1;
+      list.scrollTop += e.deltaY * unit;
+      updateScrollbar();
     };
-    CONTACTS.forEach((c, i) =>
-      addRow(c[0], c[1], `${BASE}avatar_${String(i + 1).padStart(2, '0')}.png`));
-    addRow('88886666', '充Q币、买QQ秀，找我准没错', null);
-
-    // 搜索框真输入过滤昵称签名（IME 组词照常走全局输入法）。
-    const search = $('.q0m-search input');
-    search.addEventListener('input', () => {
-      const q = search.value.trim().toLowerCase();
-      rows.forEach(r => { r.style.display = !q || r.dataset.search.includes(q) ? '' : 'none'; });
+    list.addEventListener('wheel', onListWheel, {passive: false});
+    scrollbar.addEventListener('wheel', onListWheel, {passive: false});
+    // 拖滑块：按面板实际缩放把屏幕位移换算回逻辑像素。
+    scrollThumb.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || scrollbar.classList.contains('disabled')) return;
+      e.preventDefault(); e.stopPropagation();
+      XP.focus(w);
+      const max = list.scrollHeight - list.clientHeight;
+      const travel = scrollTrack.clientHeight - scrollThumb.offsetHeight;
+      if (max <= 0 || travel <= 0) return;
+      const scale = panel.getBoundingClientRect().height / 600 || 1;
+      const startY = e.clientY, startTop = list.scrollTop;
+      scrollThumb.setPointerCapture(e.pointerId);
+      scrollbar.classList.add('dragging');
+      scrollThumb.onpointermove = ev => {
+        list.scrollTop = startTop + (ev.clientY - startY) / scale * max / travel;
+        updateScrollbar();
+      };
+      const end = () => {
+        scrollThumb.onpointermove = null;
+        scrollbar.classList.remove('dragging');
+        updateScrollbar();
+      };
+      scrollThumb.onpointerup = end;
+      scrollThumb.onlostpointercapture = end;
     });
+    // 点轨道空白：朝点击方向翻一页（约一屏）。
+    scrollTrack.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target === scrollThumb ||
+          scrollbar.classList.contains('disabled')) return;
+      e.preventDefault(); e.stopPropagation();
+      const thumbRect = scrollThumb.getBoundingClientRect();
+      list.scrollTop += (e.clientY < thumbRect.top ? -1 : 1) * list.clientHeight * 0.9;
+      updateScrollbar();
+    });
+    // 上下小箭头：点按滚一行，长按连滚。
+    const bindArrow = (btn, dir) => {
+      let delay = null, repeat = null;
+      const stop = () => { clearTimeout(delay); clearInterval(repeat); delay = repeat = null; };
+      btn.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || scrollbar.classList.contains('disabled')) return;
+        e.preventDefault(); e.stopPropagation();
+        const step = () => { list.scrollTop += dir * 30; updateScrollbar(); };
+        step();
+        delay = setTimeout(() => { repeat = setInterval(step, 60); }, 350);
+        btn.setPointerCapture(e.pointerId);
+      });
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointercancel', stop);
+      btn.addEventListener('lostpointercapture', stop);
+      w.cleanup.push(stop);
+    };
+    bindArrow(scrollUpBtn, -1);
+    bindArrow(scrollDownBtn, 1);
+    const rows = [];
+    const groupEls = [];
+    // 全局单选：分组标题与好友行共用一个选中态，任意时刻最多一行带框。
+    const clearListSelection = () => {
+      groupEls.forEach(o => o.head.classList.remove('sel'));
+      rows.forEach(el => { el.classList.remove('sel'); el.setAttribute('aria-selected', 'false'); });
+    };
+    const saveNames = () => {
+      try { localStorage.setItem(GROUP_KEY, JSON.stringify(savedNames)); } catch { /* 忽略 */ }
+    };
+    const memberOf = m => m === 'star'
+      ? {nick: '88886666', sig: '充Q币、买QQ秀，找我准没错', avatar: null, online: true}
+      : {nick: CONTACTS[m][0], sig: CONTACTS[m][1],
+         avatar: `${BASE}avatar_${String(m + 1).padStart(2, '0')}.png`, online: !!CONTACTS[m][2]};
+
+    // 右键菜单：只「重命名分组」一项。
+    const menu = document.createElement('div');
+    menu.className = 'q0m-menu'; menu.hidden = true;
+    const menuItem = document.createElement('button');
+    menuItem.type = 'button'; menuItem.textContent = '重命名分组';
+    menu.appendChild(menuItem);
+    panel.appendChild(menu);
+    let menuGroup = null;
+    const hideMenu = () => { menu.hidden = true; menuGroup = null; };
+    document.addEventListener('pointerdown', e => {
+      if (!menu.hidden && !menu.contains(e.target)) hideMenu();
+    });
+    w.cleanup.push(() => document.removeEventListener('pointerdown', hideMenu));
+
+    function startRename(g) {
+      if (g.editing) return;
+      g.editing = true;
+      const input = document.createElement('input');
+      input.type = 'text'; input.className = 'q0m-group-edit';
+      input.value = g.name; input.maxLength = 30;
+      input.setAttribute('aria-label', '分组名称');
+      g.nameEl.replaceWith(input);
+      input.focus(); input.select();
+      let done = false;
+      const finish = save => {
+        if (done) return; done = true; g.editing = false;
+        const v = input.value.trim();
+        if (save && v) { g.name = v; savedNames[g.id] = v; saveNames(); }
+        g.nameEl.textContent = g.name;
+        input.replaceWith(g.nameEl);
+        queueScrollbar();
+      };
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        e.stopPropagation();
+      });
+      input.addEventListener('blur', () => finish(true));
+      input.addEventListener('click', e => e.stopPropagation());
+      input.addEventListener('dblclick', e => e.stopPropagation());
+    }
+    menuItem.onclick = () => { const g = menuGroup; hideMenu(); if (g) startRename(g); };
+
+    const applyList = () => {
+      const q = search.value.trim().toLowerCase();
+      groupEls.forEach(g => {
+        let anyMatch = false;
+        g.rows.forEach(r => {
+          const hit = !q || r.dataset.search.includes(q);
+          if (q && hit) anyMatch = true;
+          r.style.display = (q ? hit : g.expanded) ? '' : 'none';
+          if (r.style.display === 'none') { r.classList.remove('sel'); r.setAttribute('aria-selected', 'false'); }
+        });
+        g.head.style.display = (!q || anyMatch) ? '' : 'none';
+        if (g.head.style.display === 'none') g.head.classList.remove('sel');
+        g.head.classList.toggle('open', q ? anyMatch : g.expanded);
+      });
+      queueScrollbar();
+    };
+
+    GROUPS.forEach(def => {
+      const members = def.members.map(memberOf);
+      const g = {id: def.id, expanded: false, editing: false, rows: [],
+        name: typeof savedNames[def.id] === 'string' && savedNames[def.id].trim()
+          ? savedNames[def.id] : def.name};
+      const head = document.createElement('div');
+      head.className = 'q0m-group';
+      head.dataset.group = def.id;
+      const tri = document.createElement('span'); tri.className = 'q0m-tri';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'q0m-group-name'; nameEl.textContent = g.name; nameEl.title = g.name;
+      const count = document.createElement('span');
+      count.className = 'q0m-group-count';
+      count.textContent = `[${members.filter(m => m.online).length}/${members.length}]`;
+      head.append(tri, nameEl, count);
+      g.head = head; g.nameEl = nameEl;
+      let clickTimer = null;
+      head.addEventListener('click', () => {
+        if (g.editing) return;
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => {
+          clearListSelection();
+          head.classList.add('sel');
+          g.expanded = !g.expanded;
+          applyList();
+        }, 220);
+      });
+      head.addEventListener('dblclick', e => {
+        e.preventDefault(); clearTimeout(clickTimer); startRename(g);
+      });
+      head.addEventListener('contextmenu', e => {
+        e.preventDefault(); e.stopPropagation();
+        menuGroup = g;
+        const pr = panel.getBoundingClientRect();
+        const scale = pr.width / 295 || 1;
+        menu.hidden = false;
+        menu.style.left = Math.min(295 - 104, Math.max(30, (e.clientX - pr.left) / scale)) + 'px';
+        menu.style.top = Math.min(600 - 34, Math.max(0, (e.clientY - pr.top) / scale)) + 'px';
+      });
+      list.appendChild(head);
+      members.forEach(m => {
+        const r = document.createElement('div');
+        r.className = 'q0m-row' + (m.online ? '' : ' off');
+        r.dataset.search = (m.nick + ' ' + m.sig).toLowerCase();
+        if (m.avatar) {
+          const im = document.createElement('img');
+          im.src = m.avatar; im.alt = ''; im.draggable = false;
+          r.appendChild(im);
+        } else {
+          const star = document.createElement('span');
+          star.className = 'q0m-star'; star.textContent = '★';
+          r.appendChild(star);
+        }
+        const n = document.createElement('span');
+        n.className = 'q0m-n'; n.textContent = m.nick; n.title = m.nick;
+        const sg = document.createElement('span');
+        sg.className = 'q0m-s'; sg.textContent = m.sig; sg.title = m.sig;
+        r.append(n, sg);
+        r.setAttribute('aria-selected', 'false');
+        r.onclick = () => {
+          clearListSelection();
+          r.classList.add('sel');
+          r.setAttribute('aria-selected', 'true');
+        };
+        list.appendChild(r);
+        rows.push(r); g.rows.push(r);
+      });
+      groupEls.push(g);
+    });
+
+    // 搜索框真输入过滤昵称签名（IME 组词照常）；搜索时自动展开有匹配的
+    // 分组、无匹配组隐藏，清空恢复原收起/展开状态。
+    const search = $('.q0m-search input');
+    search.addEventListener('input', applyList);
+    applyList();
 
     // 3 标签点击切换选中白标签，列表内容保持联系人列表。
     const selbg = $('.q0m-selbg');

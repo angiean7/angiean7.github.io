@@ -63,16 +63,69 @@
   box-shadow:inset 0 2px 4px rgba(0,65,115,.28),inset 0 1px 2px rgba(0,55,100,.24),
   inset 1px 0 3px rgba(0,80,130,.16),inset -1px 0 3px rgba(0,80,130,.14),
   inset 0 -1px 0 rgba(255,255,255,.30),0 0 0 1px rgba(0,105,165,.18)}
-.q0m-list{position:absolute;left:30px;top:148px;width:249px;height:397px;background:#fdfefe;overflow:hidden;
+.q0m-list{position:absolute;left:30px;top:148px;width:249px;height:397px;background:#fdfefe;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   box-shadow:inset 1px 0 0 #bfe6fa}
-.q0m-row{position:relative;height:29.6px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;padding-left:32px;gap:10px;cursor:default}
-.q0m-row:hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
-.q0m-row.sel{background:linear-gradient(180deg,#cdeafd,#a9dcfa)}
-.q0m-row img{position:absolute;left:3px;top:3px;width:24px;height:24px;object-fit:cover;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.q0m-row .q0m-n{flex:none;max-width:104px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:600;color:#111}
-.q0m-row .q0m-s{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#333}
-.q0m-row .q0m-star{position:absolute;left:6px;top:5px;color:#f5a400;font-size:15px;text-shadow:0 1px 1px rgba(160,90,0,.5)}
-.q0m-scrollimg{position:absolute;left:279px;top:148px;width:16px;height:397px}
+.q0m-list::-webkit-scrollbar{display:none}
+/* 好友行：头像/昵称/签名同一行同一条垂直居中线（行高30，三者盒高24居中） */
+.q0m-row{position:relative;height:30px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;padding-left:46px;gap:10px;cursor:default;border-radius:2px}
+.q0m-row:not(.sel):hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
+/* 选中：淡黄色渐变底清楚，边框细线单独变淡不抢眼 */
+.q0m-row.sel{background:linear-gradient(180deg,#fffbe8,#fff3c4);
+  box-shadow:inset 0 0 0 .5px #f6ecd0}
+.q0m-row img{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:24px;height:24px;object-fit:cover;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.q0m-row .q0m-n{flex:none;height:24px;line-height:24px;max-width:104px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:600;color:#111}
+.q0m-row .q0m-s{flex:1;min-width:0;height:24px;line-height:24px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#333}
+.q0m-row .q0m-star{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:24px;height:24px;line-height:24px;text-align:center;color:#f5a400;font-size:15px;text-shadow:0 1px 1px rgba(160,90,0,.5)}
+/* 真滚动条：淡轨道+小方箭头+玻璃滑块，照原切图外观（原图只是图片拖不动） */
+.q0m-scrollbar{position:absolute;left:279px;top:148px;width:16px;height:397px;
+  display:flex;flex-direction:column;background:linear-gradient(90deg,#f4fbfe,#e2f3fc 45%,#d2ebfa);
+  box-shadow:inset 1px 0 0 #bfe6fa,inset -1px 0 0 rgba(140,200,238,.45)}
+.q0m-scroll-btn{flex:none;width:16px;height:16px;padding:0;border:0;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,#fdfefe,#d9f1fd 55%,#b9e4f9);
+  box-shadow:inset 0 0 0 1px rgba(143,208,238,.75),inset 0 1px 0 #fff}
+.q0m-scroll-btn span{position:absolute;left:50%;top:50%;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent}
+.q0m-scroll-up span{transform:translate(-50%,-65%);border-bottom:5px solid #5b9cc9}
+.q0m-scroll-down span{transform:translate(-50%,-35%);border-top:5px solid #5b9cc9}
+.q0m-scroll-btn:hover{background:linear-gradient(180deg,#fff,#e6f6fe 55%,#c9ecfc)}
+.q0m-scroll-btn:active{background:linear-gradient(180deg,#b9e4f9,#d9f1fd)}
+.q0m-scroll-track{position:relative;flex:1;min-height:0;cursor:pointer;touch-action:none;
+  background:linear-gradient(90deg,#f7fcfe,#e8f6fd 50%,#dcf1fc)}
+.q0m-scroll-thumb{position:absolute;left:1px;top:0;width:14px;min-height:28px;border-radius:2px;cursor:grab;
+  touch-action:none;
+  background:linear-gradient(90deg,#eaf8fe,#b7e6fa 35%,#8fd4f5 55%,#c9f0fd);
+  box-shadow:inset 0 0 0 1px rgba(110,190,232,.8),inset 0 1px 0 rgba(255,255,255,.95),
+   inset 0 -1px 0 rgba(90,170,220,.45)}
+.q0m-scroll-thumb:hover{background:linear-gradient(90deg,#f2fbfe,#c9eefd 35%,#a5def8 55%,#dcf5fe)}
+.q0m-scrollbar.dragging .q0m-scroll-thumb{cursor:grabbing;
+  background:linear-gradient(90deg,#dcf5fe,#a5def8 35%,#7cc9f2 55%,#b7e6fa)}
+.q0m-scrollbar.disabled .q0m-scroll-thumb{cursor:default;opacity:.45}
+.q0m-scrollbar.disabled .q0m-scroll-btn{cursor:default;opacity:.55}
+.q0m-scrollbar.disabled .q0m-scroll-track{cursor:default}
 .q0m-bottom{position:absolute;left:0;top:545px;width:295px;height:55px;object-fit:cover;object-position:left top}
 /* 托盘企鹅：登录后出现，关闭主面板消失 */
 .tray .tray-q0 img{width:16px;height:16px;display:block;object-fit:contain}
+
+/* 好友分组（照参考图）：白底、左小蓝灰三角、黑分组名、[在线/总数] */
+.q0m-group{position:relative;height:30px;display:flex;align-items:center;gap:14px;
+  padding:0 8px 0 10px;white-space:nowrap;overflow:hidden;cursor:default;background:#fdfefe}
+.q0m-group.sel{background:linear-gradient(180deg,#e8f4fd,#d6ecfb)}
+.q0m-group:not(.sel):hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
+.q0m-tri{flex:none;width:0;height:0;border-left:7px solid #6d8aa5;
+  border-top:5px solid transparent;border-bottom:5px solid transparent;
+  transition:transform .12s ease}
+.q0m-group.open .q0m-tri{transform:rotate(90deg)}
+.q0m-group-name{flex:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;
+  font-size:13px;font-weight:600;color:#0a0a0a}
+.q0m-group-count{flex:none;font-size:12.5px;color:#222}
+.q0m-group-edit{flex:none;width:140px;height:20px;padding:0 4px;font:inherit;font-size:13px;
+  color:#0a0a0a;background:#fff;border:1px solid #7cc9f2;outline:none;
+  box-shadow:inset 0 1px 2px rgba(124,201,242,.35)}
+.q0m-row.off img{filter:grayscale(.75);opacity:.72}
+.q0m-row.off .q0m-n{color:#777}
+.q0m-menu{position:absolute;z-index:30;width:102px;padding:2px;background:#f4f8fc;
+  border:1px solid #8aa8bf;box-shadow:2px 2px 5px rgba(0,40,80,.35)}
+.q0m-menu button{display:block;width:100%;height:24px;padding:0 10px;text-align:left;
+  font:inherit;font-size:12px;color:#0a0a0a;background:transparent;border:0;cursor:pointer}
+.q0m-menu button:hover{background:#316ac5;color:#fff}

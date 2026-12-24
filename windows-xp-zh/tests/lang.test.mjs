@@ -192,9 +192,11 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
 
 test('Alpaca keyboard typing sound is Chinese-edition only with separate big keys',()=>{
  const kb=read('js/keyboard-sound.js'),html=read('index.html');
- assert.match(html,/js\/keyboard-sound\.js\?v=3/);
- assert.match(kb,/PRESS_VOLUME = 0\.9/);
- assert.match(kb,/RELEASE_VOLUME = 0\.72/);
+ assert.match(html,/js\/keyboard-sound\.js\?v=4/);
+ assert.match(kb,/PRESS_VOLUME = 1\.0/);
+ assert.match(kb,/RELEASE_VOLUME = 0\.8/);
+ assert.match(kb,/BACKSPACE_PRESS_VOLUME = 0\.65/);
+ assert.match(kb,/BACKSPACE_RELEASE_VOLUME = 0\.5/);
  assert.match(kb,/assets\/keyboard\/alpaca\//);
  assert.match(kb,/press\/GENERIC_R\$\{i\}\.mp3/);
  assert.match(kb,/press\/SPACE\.mp3/);
@@ -212,14 +214,12 @@ test('Alpaca keyboard typing sound is Chinese-edition only with separate big key
 
 test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=>{
  const ms=read('js/mouse-sound.js'),html=read('index.html');
- assert.match(html,/js\/mouse-sound\.js\?v=2/);
- assert.match(ms,/DOWN_VOLUME = 0\.75/);
- assert.match(ms,/UP_VOLUME = 0\.6/);
+ assert.match(html,/js\/mouse-sound\.js\?v=4/);
+ assert.match(ms,/DOWN_VOLUME = 0\.6/);
  assert.match(ms,/assets\/mouse\/mouse-down\.mp3/);
- assert.match(ms,/assets\/mouse\/mouse-up\.mp3/);
- // 按下/松开分开检测，拖拽移动不监听
+ // 只按下响、松开不响（素材保留不调用）；双击=两次按下，不另加双击音；拖拽移动不监听
  assert.match(ms,/addEventListener\('pointerdown'/);
- assert.match(ms,/addEventListener\('pointerup'/);
+ assert.doesNotMatch(ms,/UP_VOLUME|mouse-up|addEventListener\('pointerup'|dblclick/);
  assert.doesNotMatch(ms,/pointermove|mousemove/);
  // 触摸 tap 不响，只认 mouse/pen
  assert.match(ms,/pointerType === 'mouse' \|\| e\.pointerType === 'pen'/);
@@ -231,8 +231,8 @@ test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=
 
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=2/);
- assert.match(html,/q0-main\.css\?v=2/);
+ assert.match(html,/js\/q0-main\.js\?v=6/);
+ assert.match(html,/q0-main\.css\?v=9/);
  // 点登录短暂登录中后直接跳主面板关登录窗，不停成功中间页
  assert.match(login,/window\.Q0Main\?\.open\(\{account: name, status: st\}\)/);
  assert.doesNotMatch(login,/q0-success/);
@@ -249,4 +249,33 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(main,/q0m-cap-max/); assert.match(main,/XP\.maximize\(w\)/);
  assert.match(main,/q0m-cap-close/); assert.match(main,/tray-q0/);
  assert.match(main,/dataset\.search\.includes\(q\)/);
+ // 好友分组：默认收起、点标题展开、计数实算、改名持久化、右键只重命名
+ for(const g of ['挥霍，青春。','の━━━＞','我们，无奈。','珍惜，那情。','陌生人']) assert.ok(main.includes(g),g);
+ assert.match(main,/expanded: false/);
+ assert.match(main,/members\.filter\(m => m\.online\)\.length/);
+ assert.match(main,/q0-main-groups/);
+ assert.match(main,/重命名分组/);
+ assert.match(main,/e\.key === 'Escape'/);
+ assert.match(css,/\.q0m-group\{[^}]*height:30px/);
+ assert.match(css,/\.q0m-group\.open \.q0m-tri\{transform:rotate\(90deg\)\}/);
+ // 好友行头像/昵称/签名同行同一居中线；选中整行淡黄渐变+淡金大边框
+ assert.match(css,/\.q0m-row\{[^}]*height:30px[^}]*display:flex;align-items:center/);
+ assert.match(css,/\.q0m-row img\{[^}]*top:50%;transform:translateY\(-50%\);width:24px;height:24px/);
+ assert.match(css,/\.q0m-row \.q0m-n\{[^}]*height:24px;line-height:24px/);
+ assert.match(css,/\.q0m-row \.q0m-s\{[^}]*height:24px;line-height:24px/);
+ assert.match(css,/\.q0m-row\.sel\{background:linear-gradient\(180deg,#fffbe8,#fff3c4\);\s*box-shadow:inset 0 0 0 \.5px #f6ecd0\}/);
+  assert.match(main,/clearListSelection/);
+  assert.doesNotMatch(css,/#ffedb3/);
+ assert.match(main,/aria-selected/);
+ // 真滚动条：滚轮只滚列表、滑块可拖/轨道翻页/箭头点按、与scrollTop同步
+ assert.match(main,/q0m-scrollbar/); assert.match(main,/q0m-scroll-thumb/);
+ assert.match(main,/addEventListener\('wheel', onListWheel, \{passive: false\}\)/);
+ assert.match(main,/function updateScrollbar/);
+ assert.match(main,/scrollThumb\.addEventListener\('pointerdown'/);
+ assert.match(main,/scrollTrack\.addEventListener\('pointerdown'/);
+ assert.match(main,/bindArrow\(scrollUpBtn, -1\)/);
+ assert.match(main,/bindArrow\(scrollDownBtn, 1\)/);
+ assert.doesNotMatch(main,/scrollbar_orig\.png/);
+ assert.match(css,/\.q0m-scroll-thumb\{[^}]*touch-action:none/);
+ assert.match(css,/\.q0m-list\{[^}]*touch-action:pan-y/);
 });

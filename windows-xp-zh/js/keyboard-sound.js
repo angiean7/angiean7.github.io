@@ -18,8 +18,10 @@
     enter: `${BASE}release/ENTER.mp3`,
     backspace: `${BASE}release/BACKSPACE.mp3`
   };
-  const PRESS_VOLUME = 0.9;
-  const RELEASE_VOLUME = 0.72;
+  const PRESS_VOLUME = 1.0; // 普通键/空格/回车按下（老大觉得有点小，调大）
+  const RELEASE_VOLUME = 0.8;
+  const BACKSPACE_PRESS_VOLUME = 0.65; // 退格单独调小（老大觉得退格声有点大）
+  const BACKSPACE_RELEASE_VOLUME = 0.5;
   const REPEAT_MIN_MS = 50; // 长按 repeat 节流，防爆音
 
   const zhEdition = () => (window.XP ? XP.zhEdition : window.XP_I18N?.isChinese);
@@ -81,14 +83,16 @@
       lastRepeatAt = performance.now();
     }
     const kind = classify(e);
-    play(kind === 'generic' ? genericPressSrc() : PRESS[kind], PRESS_VOLUME);
+    play(kind === 'generic' ? genericPressSrc() : PRESS[kind],
+      kind === 'backspace' ? BACKSPACE_PRESS_VOLUME : PRESS_VOLUME);
   }, {capture: true, passive: true});
 
   window.addEventListener('keyup', e => {
     if (!zhEdition()) return;
     const id = e.code || e.key;
     if (!held.delete(id)) return;
-    play(RELEASE[classify(e)], RELEASE_VOLUME);
+    const kind = classify(e);
+    play(RELEASE[kind], kind === 'backspace' ? BACKSPACE_RELEASE_VOLUME : RELEASE_VOLUME);
   }, {capture: true, passive: true});
 
   // 中文系统打开即预加载；英文切回中文时补预加载。
