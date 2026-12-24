@@ -9,7 +9,7 @@
     if (XP.singleton('q0')) return;
     const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0', className: 'q0-window', width: 346, height: 253, minWidth: 260, minHeight: 200});
     w.body.innerHTML = `<div class="q0-login"><div class="q0-login-frame">
-      <img src="assets/q02008/q0-login.svg" alt="QQ2009 登录界面" draggable="false">
+      <img src="assets/q02008/q0-login.svg?v=3" alt="QQ2009 登录界面" draggable="false">
       <input class="q0-field q0-account" type="text" autocomplete="username" aria-label="帐号" spellcheck="false">
       <span class="q0-kbd" aria-hidden="true"><img src="assets/q02008/q0-keyboard.png" alt=""></span>
       <input class="q0-field q0-password" type="password" autocomplete="current-password" aria-label="密码">

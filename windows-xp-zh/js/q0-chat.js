@@ -88,8 +88,9 @@
     const fmtBtns = FORMATS.map(([img, label, caret]) =>
       `<button type="button" class="q0c-fmt${caret ? ' wide' : ''}${img === 'fmt-font' ? ' fmt-font-btn' : ''}" data-img="${img}" title="${label}" aria-label="${label}">` +
       `<img src="${BASE}${img}.png" alt="" draggable="false">${caret ? '<i></i>' : ''}</button>`).join('');
+    // 聊天窗顶部头像与主面板同一张经典头像；离线好友加 off 灰度（q0-chat.css）。
     const avatarHtml = friend.avatar
-      ? `<img class="q0c-avatar" src="${friend.avatar}" alt="" draggable="false">`
+      ? `<img class="q0c-avatar${friend.online ? '' : ' off'}" src="${friend.avatar}" alt="" draggable="false">`
       : '<div class="q0c-avatar q0c-avatar-star" aria-hidden="true">★</div>';
 
     w.body.innerHTML = `<div class="q0c-stage"><div class="q0c">

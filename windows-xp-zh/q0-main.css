@@ -1,18 +1,23 @@
-/* QQ2009 主面板（v9 定版 295×600）：QQ 青蓝皮肤标题玻璃字、黑字名字签名、
+/* QQ2009 主面板（v9 样式收窄 236×600：原 295 减五分之一）：QQ 青蓝皮肤标题玻璃字、黑字名字签名、
    绿圆对勾、太阳 47、侧栏浅选中阴影、标签栏平滑版、红圈切图。
    主面板自带标题栏，隐藏外层 XP 标题栏与蓝边框，面板像素不走样。 */
+/* 点阵黑体只留联系人和分组（老大定版）：Fusion Pixel 12px 比例简体子集
+   （OFL-1.1，见 assets/fonts/fusion-pixel-README-来源.md），仅好友昵称/签名、
+   分组名/计数/改名框用；本人名签/搜索/菜单/登录/聊天全原黑体。缺字回退系统黑体。 */
+@font-face{font-family:'Fusion Pixel 12px';src:url('assets/fonts/fusion-pixel-12px-zh-hans-subset.woff2') format('woff2');
+  font-weight:400;font-style:normal;font-display:swap}
 .window.q0-main-window{border:0;border-radius:6px 6px 3px 3px;background:transparent;
-  box-shadow:1px 3px 8px rgba(0,40,80,.45);min-width:295px;min-height:600px}
+  box-shadow:1px 3px 8px rgba(0,40,80,.45);min-width:236px;min-height:600px}
 .window.q0-main-window>.title-bar{display:none}
 .window.q0-main-window>.window-content{overflow:hidden;border-radius:6px 6px 3px 3px}
 .window.q0-main-window>.resize-handle,.window.q0-main-window>.resize-edge{display:none}
 .q0m-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.q0m{position:relative;flex:none;width:295px;height:600px;overflow:hidden;border-radius:6px 6px 3px 3px;
+.q0m{position:relative;flex:none;width:236px;height:600px;overflow:hidden;border-radius:6px 6px 3px 3px;
   font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   background:linear-gradient(180deg,#95edfe 0,#4be5fd 3px,#48d1f9 9px,#32c6f5 20px,#26b6f0 42px,#0daeee 54px,#069ae7 68px,#069ae7 545px,#26b6f0 600px);
   box-shadow:inset 0 0 0 1px #7ae7fe,inset 0 0 0 2px rgba(0,90,160,.35)}
 .q0m *{margin:0;padding:0;box-sizing:border-box}
-.q0m-title{position:absolute;left:0;top:0;width:295px;height:24px;border-radius:6px 6px 0 0;
+.q0m-title{position:absolute;left:0;top:0;width:236px;height:24px;border-radius:6px 6px 0 0;
   background:transparent;touch-action:none;cursor:default}
 .q0m-title .q0m-tglass{position:absolute;left:8px;top:3px;width:64px;height:18px;overflow:visible;pointer-events:none}
 .q0m-capimg{position:absolute;right:7px;top:0;width:93px;height:18px;z-index:3;pointer-events:none}
@@ -23,42 +28,42 @@
 .q0m-cap-min{right:73px;width:25px}
 .q0m-cap-max{right:48px;width:25px}
 .q0m-cap-close{right:7px;width:41px;border-radius:0 5px 0 4px}
-.q0m-profile{position:absolute;left:0;top:24px;width:295px;height:46px;background:transparent}
+.q0m-profile{position:absolute;left:0;top:24px;width:236px;height:46px;background:transparent}
 .q0m-profile img.q0m-avatar{position:absolute;left:7px;top:2px;width:40px;height:40px}
-.q0m-dot{position:absolute;left:59px;top:7px}
-.q0m-caret{position:absolute;left:76px;top:10px}
-.q0m-nick{position:absolute;left:93px;top:6px;line-height:12px;white-space:nowrap;color:#0a0a0a;font-size:12px;font-weight:700}
-.q0m-nick span{font-weight:400;font-size:12px;margin-left:14px}
-.q0m-sig{position:absolute;left:54px;top:27px;max-width:188px;overflow:hidden;text-overflow:ellipsis;color:#0a0a0a;font-size:12px;white-space:nowrap}
+.q0m-dot{position:absolute;left:52px;top:7px}
+.q0m-caret{position:absolute;left:68px;top:10px}
+.q0m-nick{position:absolute;left:82px;max-width:102px;overflow:hidden;text-overflow:ellipsis;top:6px;line-height:12px;white-space:nowrap;color:#0a0a0a;font-size:12px;font-weight:700}
+.q0m-nick span{font-weight:400;font-size:12px;margin-left:8px}
+.q0m-sig{position:absolute;left:52px;top:27px;max-width:128px;overflow:hidden;text-overflow:ellipsis;color:#0a0a0a;font-size:12px;white-space:nowrap}
 .q0m-sun{position:absolute;right:3px;top:-4px;width:47px;height:48px;filter:saturate(1.5) drop-shadow(0 1px 2px rgba(200,120,0,.45));pointer-events:none}
-.q0m-topstrip{position:absolute;left:3px;top:70px;width:289px;height:29px;object-fit:cover;object-position:left center}
+.q0m-topstrip{position:absolute;left:3px;top:70px;width:230px;height:29px;object-fit:cover;object-position:left center}
 /* 快捷条第一个黄色星星Z（QQ空间）透明热区：只盖星星框内，hover才显淡蓝边框 */
 .q0m-qzone{position:absolute;left:9px;top:71px;width:22px;height:27px;z-index:2;padding:0;
   background:transparent;border:1px solid transparent;border-radius:3px;cursor:pointer}
 .q0m-qzone:hover{border-color:#b9e6fa;background:rgba(216,242,253,.28);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 4px rgba(60,170,230,.40)}
 .q0m-qzone:active{background:rgba(0,90,160,.18)}
-.q0m-search{position:absolute;left:0;top:98px;width:295px;height:22px;
+.q0m-search{position:absolute;left:0;top:98px;width:236px;height:22px;
   background:linear-gradient(180deg,#0593d9 0 1px,#0daeee 19px,#17caf7 21px,#0daeee 22px)}
 .q0m-search .q0m-pill{position:absolute;left:3px;right:3px;top:1px;height:18px;background:#fdfefe;border-radius:9px;
   border:1px solid #8fc3dd;border-top-color:#0674ca;
   box-shadow:inset 0 1px 0 #afcada,inset 0 2px 0 #d2ebfc}
-.q0m-search input{position:absolute;left:14px;top:1px;width:238px;height:18px;line-height:16px;
+.q0m-search input{position:absolute;left:14px;top:1px;width:178px;height:18px;line-height:16px;
   border:0;outline:none;background:transparent;color:#12222e;font-size:13px;letter-spacing:.5px;
   font-family:inherit;padding:0}
 .q0m-search input::placeholder{color:#848284}
 .q0m-search img{position:absolute;right:4px;top:1px;width:34px;height:18px;border-radius:0 9px 9px 0;pointer-events:none}
-.q0m-tabs{position:absolute;left:30px;top:120px;width:262px;height:28px;overflow:hidden;
+.q0m-tabs{position:absolute;left:30px;top:120px;width:206px;height:28px;overflow:hidden;
   background:linear-gradient(180deg,#dcf1fd 0,#c9eafb 34%,#b7e4f8 68%,#aedcf4 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(96,172,222,.35)}
-.q0m-tabs .q0m-selbg{position:absolute;left:0;top:8px;width:87px;height:20px;
+.q0m-tabs .q0m-selbg{position:absolute;left:0;top:8px;width:68px;height:20px;
   border-radius:8px 8px 0 0/7px 7px 0 0;
   background:linear-gradient(180deg,#ffffff 0,#fdfefe 55%,#f6fcff 100%);
   box-shadow:inset 0 1px 0 #ffffff,inset 1px 0 0 rgba(140,200,238,.55),
    inset -1px 0 0 rgba(140,200,238,.55),0 -1px 4px rgba(80,160,215,.20);
   transition:left .15s ease,width .15s ease}
 .q0m-tabs img{position:absolute;top:0;height:28px;pointer-events:none}
-.q0m-tabs .q0m-ti1{left:31px;width:25px}.q0m-tabs .q0m-ti2{left:119px;width:26px}.q0m-tabs .q0m-ti3{left:207px;width:26px}
+.q0m-tabs .q0m-ti1{left:21px;width:25px}.q0m-tabs .q0m-ti2{left:90px;width:26px}.q0m-tabs .q0m-ti3{left:159px;width:26px}
 .q0m-tab{position:absolute;top:0;height:28px;z-index:2;padding:0;background:transparent;border:0;cursor:pointer}
 .q0m-rail{position:absolute;left:1px;top:120px;width:29px;height:425px;
   background:linear-gradient(90deg,#35c8f7,#0daeee 55%,#069ae7);box-shadow:inset -1px 0 0 rgba(255,255,255,.55),inset 1px 0 0 rgba(255,255,255,.4)}
@@ -69,22 +74,34 @@
   box-shadow:inset 0 2px 4px rgba(0,65,115,.28),inset 0 1px 2px rgba(0,55,100,.24),
   inset 1px 0 3px rgba(0,80,130,.16),inset -1px 0 3px rgba(0,80,130,.14),
   inset 0 -1px 0 rgba(255,255,255,.30),0 0 0 1px rgba(0,105,165,.18)}
-.q0m-list{position:absolute;left:30px;top:148px;width:249px;height:397px;background:#fdfefe;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+.q0m-list{position:absolute;left:30px;top:148px;width:190px;height:397px;background:#fdfefe;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
   touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   box-shadow:inset 1px 0 0 #bfe6fa}
 .q0m-list::-webkit-scrollbar{display:none}
 /* 好友行：头像/昵称/签名同一行同一条垂直居中线（行高30，三者盒高24居中） */
-.q0m-row{position:relative;height:30px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;padding-left:46px;gap:10px;cursor:default;border-radius:2px}
+.q0m-row{position:relative;height:30px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;padding-left:42px;padding-right:4px;gap:7px;cursor:default;border-radius:2px}
 .q0m-row:not(.sel):hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
 /* 选中：淡黄色渐变底清楚，边框细线单独变淡不抢眼 */
 .q0m-row.sel{background:linear-gradient(180deg,#fffbe8,#fff3c4);
   box-shadow:inset 0 0 0 .5px #f6ecd0}
-.q0m-row img{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:24px;height:24px;object-fit:cover;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-.q0m-row .q0m-n{flex:none;height:24px;line-height:24px;max-width:104px;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:600;color:#111}
-.q0m-row .q0m-s{flex:1;min-width:0;height:24px;line-height:24px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#333}
-.q0m-row .q0m-star{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:24px;height:24px;line-height:24px;text-align:center;color:#f5a400;font-size:15px;text-shadow:0 1px 1px rgba(160,90,0,.5)}
+.q0m-row img{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:24px;height:24px;object-fit:cover;border-radius:2px;filter:saturate(1.15)}
+/* 头像淡蓝发丝边框 0.5px：Chrome 会把 0.5px border 向上取整成 1px，
+   改用覆盖伪元素 inset box-shadow 描 0.5px（真发丝线，抗锯齿半覆盖不消失）；
+   伪元素不受离线 grayscale 滤镜影响，13 人边框都保持淡蓝 #a9d6f2，不占额外尺寸 */
+.q0m-row::before{content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:24px;height:24px;box-sizing:border-box;border-radius:2px;
+  box-shadow:inset 0 0 0 .5px #a9d6f2;
+  pointer-events:none;z-index:1}
+.q0m-row .q0m-n{flex:0 1 auto;height:24px;line-height:24px;max-width:80px;overflow:hidden;text-overflow:ellipsis;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;font-weight:400;color:#000}
+/* 个性签名深灰，与黑色昵称区别开（点阵12px下#6e6e6e仍清晰） */
+.q0m-row .q0m-s{flex:1;min-width:0;height:24px;line-height:24px;overflow:hidden;text-overflow:ellipsis;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;font-weight:400;color:#6e6e6e}
+.q0m-row .q0m-star{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:24px;height:24px;line-height:24px;text-align:center;color:#f5a400;font-size:12px;text-shadow:0 1px 1px rgba(160,90,0,.5)}
 /* 真滚动条：淡轨道+小方箭头+玻璃滑块，照原切图外观（原图只是图片拖不动） */
-.q0m-scrollbar{position:absolute;left:279px;top:148px;width:16px;height:397px;
+.q0m-scrollbar{position:absolute;left:220px;top:148px;width:16px;height:397px;
   display:flex;flex-direction:column;background:linear-gradient(90deg,#f4fbfe,#e2f3fc 45%,#d2ebfa);
   box-shadow:inset 1px 0 0 #bfe6fa,inset -1px 0 0 rgba(140,200,238,.45)}
 .q0m-scroll-btn{flex:none;width:16px;height:16px;padding:0;border:0;cursor:pointer;position:relative;
@@ -109,27 +126,35 @@
 .q0m-scrollbar.disabled .q0m-scroll-thumb{cursor:default;opacity:.45}
 .q0m-scrollbar.disabled .q0m-scroll-btn{cursor:default;opacity:.55}
 .q0m-scrollbar.disabled .q0m-scroll-track{cursor:default}
-.q0m-bottom{position:absolute;left:0;top:545px;width:295px;height:55px;object-fit:cover;object-position:left top}
+.q0m-bottom{position:absolute;left:0;top:545px;width:236px;height:55px;object-fit:cover;object-position:left top}
 /* 托盘企鹅：登录后出现，关闭主面板消失 */
 .tray .tray-q0 img{width:16px;height:16px;display:block;object-fit:contain}
 
 /* 好友分组（照参考图）：白底、左小蓝灰三角、黑分组名、[在线/总数] */
-.q0m-group{position:relative;height:30px;display:flex;align-items:center;gap:14px;
-  padding:0 8px 0 10px;white-space:nowrap;overflow:hidden;cursor:default;background:#fdfefe}
+.q0m-group{position:relative;height:30px;display:flex;align-items:center;gap:10px;
+  padding:0 6px 0 8px;white-space:nowrap;overflow:hidden;cursor:default;background:#fdfefe}
 .q0m-group.sel{background:linear-gradient(180deg,#e8f4fd,#d6ecfb)}
 .q0m-group:not(.sel):hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
-.q0m-tri{flex:none;width:0;height:0;border-left:7px solid #6d8aa5;
-  border-top:5px solid transparent;border-bottom:5px solid transparent;
+/* 分组三角小箭头：7×10缩小约三分之一到5×7，颜色/垂直居中不变，点击仍整行 */
+.q0m-tri{flex:none;width:0;height:0;border-left:5px solid #6d8aa5;
+  border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;
   transition:transform .12s ease}
 .q0m-group.open .q0m-tri{transform:rotate(90deg)}
-.q0m-group-name{flex:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;
-  font-size:13px;font-weight:600;color:#0a0a0a}
-.q0m-group-count{flex:none;font-size:12.5px;color:#222}
-.q0m-group-edit{flex:none;width:140px;height:20px;padding:0 4px;font:inherit;font-size:13px;
+.q0m-group-name{flex:0 1 auto;max-width:104px;overflow:hidden;text-overflow:ellipsis;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;font-weight:400;color:#0a0a0a}
+.q0m-group-count{flex:none;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;font-weight:400;color:#222}
+.q0m-group-edit{flex:none;width:104px;height:20px;padding:0 4px;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;font-weight:400;
   color:#0a0a0a;background:#fff;border:1px solid #7cc9f2;outline:none;
   box-shadow:inset 0 1px 2px rgba(124,201,242,.35)}
-.q0m-row.off img{filter:grayscale(.75);opacity:.72}
+/* 离线好友头像全灰（在线彩色微提饱和，见 .q0m-row img），昵称灰字、签名再浅一档灰保持层次 */
+.q0m-row.off img{filter:grayscale(1);opacity:.72}
 .q0m-row.off .q0m-n{color:#777}
+.q0m-row.off .q0m-s{color:#ababab}
 .q0m-menu{position:absolute;z-index:30;width:102px;padding:2px;background:#f4f8fc;
   border:1px solid #8aa8bf;box-shadow:2px 2px 5px rgba(0,40,80,.35)}
 .q0m-menu button{display:block;width:100%;height:24px;padding:0 10px;text-align:left;

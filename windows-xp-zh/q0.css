@@ -1,6 +1,7 @@
 /* QQ2009 登录窗：内嵌定版登录图 (340×250)，裁掉自身标题栏 (顶部 29px)，
    只留横幅以下主体，与外层 XP 窗口标题栏衔接。 */
 .q0-login{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#d6edfd;overflow:hidden;container-type:size}
+.q0-login-frame input,.q0-login-frame button{font-family:inherit}
 .q0-login-frame{position:relative;width:100%;aspect-ratio:340/221;overflow:hidden}
 @supports (width:1cqw){
   .q0-login-frame{width:min(100cqw,calc(100cqh*340/221))}

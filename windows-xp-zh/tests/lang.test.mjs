@@ -173,8 +173,8 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/if \(!XP\.zhEdition\) return;/);
  assert.match(login,/title: 'QQ2009'/);
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
- assert.match(html,/js\/q0-login\.js\?v=4/);
- assert.match(html,/q0\.css\?v=6/);
+ assert.match(html,/js\/q0-login\.js\?v=6/);
+ assert.match(html,/q0\.css\?v=8/);
  const css=read('styles.css'),q0css=read('q0.css');
  // 中文开始按钮斜黑体「开始」，英文仍原图；快捷小箭头在图标左下角
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
@@ -260,28 +260,60 @@ test('TTPlayer double-click plays, online fallback uses original filenames',()=>
 
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=9/);
- assert.match(main,/avatar_\$\{String\(m \+ 1\)\.padStart\(2, '0'\)\}\.png\?v=2/);
- assert.match(html,/q0-main\.css\?v=10/);
+ assert.match(html,/js\/q0-main\.js\?v=12/);
+ assert.match(main,/avatars-classic\//);
+ assert.match(main,/avatar-\$\{String\(m \+ 1\)\.padStart\(2, '0'\)\}\.jpg/);
+ assert.match(main,/avatar-13\.jpg/);
+ assert.doesNotMatch(main,/avatar_\$\{String/);
+ // 在线头像彩色微提饱和、离线全灰（主面板）
+ assert.match(css,/\.q0m-row img\{[^}]*filter:saturate\(1\.15\)/);
+ assert.match(css,/\.q0m-row\.off img\{filter:grayscale\(1\);opacity:\.72\}/);
+ assert.match(html,/q0-main\.css\?v=20/);
+ // 联系人昵称黑色、个性签名深灰区别开；离线昵称#777签名再浅一档#ababab
+ assert.match(css,/\.q0m-row \.q0m-n\{[^}]*color:#000\}/);
+ assert.match(css,/\.q0m-row \.q0m-s\{[^}]*color:#6e6e6e\}/);
+ assert.match(css,/\.q0m-row\.off \.q0m-n\{color:#777\}/);
+ assert.match(css,/\.q0m-row\.off \.q0m-s\{color:#ababab\}/);
+ // 点阵黑体只留联系人和分组：好友昵称签名+分组名计数改名框 Fusion，其余原黑体
+ assert.match(css,/@font-face\{font-family:'Fusion Pixel 12px';src:url\('assets\/fonts\/fusion-pixel-12px-zh-hans-subset\.woff2'\)/);
+ assert.match(css,/\.q0m-row \.q0m-n\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
+ assert.match(css,/\.q0m-row \.q0m-s\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
+ assert.match(css,/\.q0m-group-name\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
+ assert.match(css,/\.q0m-group-count\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
+ assert.match(css,/\.q0m-group-edit\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
+ assert.match(css,/\.q0m\{[^}]*font-family:"Noto Sans CJK SC"/);
+ assert.doesNotMatch(css,/\.q0m\{[^}]*Fusion/);
+ assert.match(css,/\.q0m-nick\{[^}]*font-size:12px;font-weight:700/);
+ assert.match(css,/\.q0m-search input\{[^}]*font-size:13px;letter-spacing:\.5px/);
+ assert.equal((css.match(/font-family:'Fusion Pixel 12px'/g)||[]).length,6); // @font-face定义1+昵称/签名/组名/计数/改名框5处
+ // 分组内在线排上离线排下稳定排序，头像昵称签名跟人走，计数不变
+ assert.match(main,/\.sort\(\(a, b\) => \(b\.online \? 1 : 0\) - \(a\.online \? 1 : 0\)\)/);
+ assert.match(main,/r\.dataset\.online = m\.online \? '1' : '0'/);
+ assert.match(main,/r\.dataset\.nick = m\.nick/);
+ // 分组三角5×7（原7×10缩小约三分之一），展开旋转90度
+ assert.match(css,/\.q0m-tri\{[^}]*border-left:5px solid #6d8aa5;\s*border-top:3\.5px solid transparent;border-bottom:3\.5px solid transparent/);
+ // 好友头像 0.5px 淡蓝发丝边框：Chrome 取整 border，改伪元素 inset box-shadow；离线灰头像边框仍淡蓝
+ assert.doesNotMatch(css,/\.q0m-row img\{[^}]*border:/);
+ assert.match(css,/\.q0m-row::before\{[^}]*width:24px;height:24px;box-sizing:border-box;[^}]*box-shadow:inset 0 0 0 \.5px #a9d6f2/);
  // 点登录短暂登录中后直接跳主面板关登录窗，不停成功中间页
  assert.match(login,/window\.Q0Main\?\.open\(\{account: name, status: st\}\)/);
  assert.doesNotMatch(login,/q0-success/);
  assert.match(login,/XP\.singleton\('q0-main'\)/);
- // 只中文系统；295×600 定版；素材本地化
+ // 只中文系统；236×600（295 减五分之一）；素材本地化
  assert.match(main,/if \(!XP\.zhEdition\) return;/);
- assert.match(main,/width: 295, height: 600/);
+ assert.match(main,/width: 236, height: 600/);
  assert.match(main,/assets\/q02008\/main\//);
  assert.doesNotMatch(main,/https?:\/\//);
- assert.match(css,/\.q0m\{[^}]*width:295px;height:600px/);
+ assert.match(css,/\.q0m\{[^}]*width:236px;height:600px/);
  // 状态四档文字与颜色、侧栏/标签/搜索/三按钮/托盘
  for(const label of ['[我在线上]','[隐身]','[忙碌]','[离开]']) assert.ok(main.includes(label),label);
  assert.match(main,/q0m-cap-min/); assert.match(main,/XP\.minimize\(w\)/);
  assert.match(main,/q0m-cap-max/); assert.match(main,/XP\.maximize\(w\)/);
  assert.match(main,/q0m-cap-close/); assert.match(main,/tray-q0/);
  assert.match(main,/dataset\.search\.includes\(q\)/);
- // 好友分组：默认收起、点标题展开、计数实算、改名持久化、右键只重命名
+ // 好友分组：登录后默认全展开、点标题收起/展开、计数实算、改名持久化、右键只重命名
  for(const g of ['挥霍，青春。','の━━━＞','我们，无奈。','珍惜，那情。','陌生人']) assert.ok(main.includes(g),g);
- assert.match(main,/expanded: false/);
+ assert.match(main,/expanded: true/);
  assert.match(main,/members\.filter\(m => m\.online\)\.length/);
  assert.match(main,/q0-main-groups/);
  assert.match(main,/重命名分组/);
@@ -322,8 +354,12 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
- assert.match(html,/js\/q0-chat\.js\?v=9/);
- assert.match(html,/q0-chat\.css\?v=11/);
+ assert.match(html,/js\/q0-chat\.js\?v=10/);
+ assert.match(html,/q0-chat\.css\?v=14/);
+ // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
+ assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
+ assert.match(css,/\.q0c-head \.q0c-avatar\{[^}]*filter:saturate\(1\.15\)/);
+ assert.match(css,/\.q0c-head \.q0c-avatar\.off\{filter:grayscale\(1\);opacity:\.72\}/);
  // 双击好友开窗，单击仍只选中；同好友单窗聚焦，不同好友各一窗
  assert.match(main,/r\.ondblclick/);
  assert.match(main,/window\.Q0Chat\?\.open\(m\)/);
@@ -333,12 +369,27 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  // 620×540、主面板同套青蓝渐变、切图本地化
  assert.match(chat,/width: 620, height: 540/);
  assert.match(css,/\.q0c\{[^}]*width:620px;height:540px/);
- // 只有收到/发出的消息显示区用仓库 WinXP SimSun 点阵12px；聊天窗其余自带黑体
- assert.match(css,/\.q0c\{[^}]*font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif/);
- assert.match(css,/\.q0c-msgs\{[^}]*font-family:"WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;font-size:12px;line-height:18px/);
+ // 聊天窗全回退原样：黑体UI（昵称16/签名13/安全12.5/输入14/按钮新闻13），消息区WinXP SimSun点阵宋体
+ assert.match(css,/\.q0c\{[^}]*font-family:"Noto Sans CJK SC"/);
+ assert.doesNotMatch(css,/Fusion Pixel/);
+ assert.match(css,/\.q0c-msgs\{[^}]*font-family:"WinXP SimSun Pixel"[^}]*font-size:12px;line-height:18px/);
  assert.match(css,/\.q0c-msg-head\{[^}]*font-size:12px;line-height:16px/);
- assert.match(css,/\.q0c-input\{[^}]*font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;\s*font-size:14px/);
- assert.equal((css.match(/WinXP SimSun Pixel/g)||[]).length,1);
+ assert.match(css,/\.q0c-nick\{[^}]*font-size:16px;line-height:21px;font-weight:700/);
+ assert.match(css,/\.q0c-sig\{[^}]*font-size:13px;line-height:18px/);
+ assert.match(css,/\.q0c-notice\{[^}]*font-size:12\.5px/);
+ assert.match(css,/\.q0c-input\{[^}]*font-family:"Noto Sans CJK SC"[^}]*font-size:14px;line-height:1\.5/);
+ assert.match(css,/\.q0c-ad\{[^}]*font-size:13px;line-height:20px/);
+ assert.match(css,/\.q0c-pop\{[^}]*font-family:"Noto Sans CJK SC"/);
+ assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Noto Sans CJK SC"/);
+ // 登录窗回退原样：DOM原字号、SVG中文恢复<text>原渲染（无路径烘入）
+ const loginCss=read('q0.css'),loginSvg=read('assets/q02008/q0-login.svg');
+ assert.match(html,/q0\.css\?v=8/); assert.match(html,/js\/q0-login\.js\?v=6/);
+ assert.doesNotMatch(loginCss,/Fusion Pixel/);
+ assert.match(loginCss,/\.q0-field\{[^}]*font-size:3\.6cqw/);
+ assert.match(loginCss,/\.q0-success-title\{[^}]*font-size:5cqw;font-weight:700/);
+ for(const t of ['帐号:','密码:','状态:','记住密码','自动登录','注册新帐号','取回密码','查杀木马','设置','登录'])
+  assert.ok(loginSvg.includes(`>${t}`)||loginSvg.includes(`>${t}<`),t);
+ assert.doesNotMatch(loginSvg,/data-q0-text/);
  assert.match(css,/#95edfe 0,#4be5fd 3px,#48d1f9 10px,#32c6f5 28px,#26b6f0 58px,#0daeee 86px,#069ae7/);
  assert.match(chat,/assets\/q02008\/chat\//);
  assert.doesNotMatch(chat,/https?:\/\//);

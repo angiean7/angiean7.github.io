@@ -14,13 +14,16 @@
 .q0c button,.q0c textarea{font-family:inherit}
 .q0c-head{position:relative;flex:none;height:58px;touch-action:none}
 .q0c-head .q0c-avatar{position:absolute;left:9px;top:7px;width:42px;height:42px;object-fit:cover;
-  border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,100,170,.45);background:#fff}
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,100,170,.45);background:#fff;
+  filter:saturate(1.15)}
+/* 离线好友聊天窗顶部头像全灰，与主面板一致 */
+.q0c-head .q0c-avatar.off{filter:grayscale(1);opacity:.72}
 .q0c-head .q0c-avatar-star{display:flex;align-items:center;justify-content:center;color:#f5a400;
   font-size:26px;background:linear-gradient(180deg,#fffbe8,#ffedb3);text-shadow:0 1px 1px rgba(160,90,0,.5)}
-.q0c-nick{position:absolute;left:60px;top:7px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
+.q0c-nick{position:absolute;left:60px;top:4px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:16px;line-height:21px;font-weight:700;color:#06121c}
 .q0c-nick span{font-weight:700}
-.q0c-sig{position:absolute;left:60px;top:31px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
+.q0c-sig{position:absolute;left:60px;top:32px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:13px;line-height:18px;color:#0a2436}
 .q0c-sig img{width:16px;height:15px;vertical-align:-2px;margin-right:5px}
 .q0c-capimg{position:absolute;right:7px;top:0;width:93px;height:18px;z-index:3;pointer-events:none}

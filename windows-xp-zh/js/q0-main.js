@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  // QQ2009 主面板（v9 定版 295×600）：登录成功后关登录窗直接跳出。
+  // QQ2009 主面板（v9 样式收窄 236×600：原 295 减五分之一）：登录成功后关登录窗直接跳出。
   // 素材在 assets/q02008/main/，样式 q0-main.css，只中文系统。
   const BASE = 'assets/q02008/main/';
   const NAV = ['nav_penguin_avatar.png', 'nav_icon_02_globe_folder.svg', 'nav_icon_03_pai.svg',
@@ -20,7 +20,7 @@
     ['⊙◎:⊙◎', '带她去看雪……', 0],
     ['-恋☆梦-', '当你受到困扰或遇到困难时，第一个想到谁', 1],
   ];
-  // 好友分组（照参考图）：默认全收起，点标题展开好友，再点收起。
+  // 好友分组（照参考图）：登录后默认全展开，点标题收起/再展开；会话内手动状态有效，重新登录再全展开。
   // members 为 CONTACTS 下标，'star' 为星标行；计数按在线标记实算。
   const GROUPS = [
     {id: 'g1', name: '挥霍，青春。', members: [0, 1, 2, 3]},
@@ -52,10 +52,10 @@
     const st = STATUS[status] || STATUS['在线'];
     const desktop = document.querySelector('#desktop');
     const dw = desktop ? desktop.clientWidth : 1024;
-    const left = Math.max(0, dw - 295 - 24);
+    const left = Math.max(0, dw - 236 - 24);
     const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0-main',
-      className: 'q0-main-window', width: 295, height: 600,
-      minWidth: 295, minHeight: 600, left, top: 12});
+      className: 'q0-main-window', width: 236, height: 600,
+      minWidth: 236, minHeight: 600, left, top: 12});
     const gid = 'q0m-stg-' + (++seq);
     w.body.innerHTML = `<div class="q0m-stage"><div class="q0m">
       <div class="q0m-title">
@@ -112,9 +112,9 @@
         <img class="q0m-ti1" src="${BASE}tab_icon1_clean.png" alt="" draggable="false">
         <img class="q0m-ti2" src="${BASE}tab_icon2_clean.png" alt="" draggable="false">
         <img class="q0m-ti3" src="${BASE}tab_icon3_clean.png" alt="" draggable="false">
-        <button type="button" class="q0m-tab" data-tab="0" style="left:0;width:87px" aria-label="联系人"></button>
-        <button type="button" class="q0m-tab" data-tab="1" style="left:87px;width:90px" aria-label="群"></button>
-        <button type="button" class="q0m-tab" data-tab="2" style="left:177px;width:85px" aria-label="最近联系人"></button>
+        <button type="button" class="q0m-tab" data-tab="0" style="left:0;width:68px" aria-label="联系人"></button>
+        <button type="button" class="q0m-tab" data-tab="1" style="left:68px;width:70px" aria-label="群"></button>
+        <button type="button" class="q0m-tab" data-tab="2" style="left:138px;width:68px" aria-label="最近联系人"></button>
       </div>
       <div class="q0m-rail"></div>
       <div class="q0m-list"></div>
@@ -129,9 +129,9 @@
     const $ = s => w.body.querySelector(s);
     const panel = $('.q0m'), stage = $('.q0m-stage');
 
-    // 最大化时面板等比放大居中，还原回 295×600 原样。
+    // 最大化时面板等比放大居中，还原回 236×600 原样。
     const fit = () => {
-      const s = Math.min(stage.clientWidth / 295, stage.clientHeight / 600);
+      const s = Math.min(stage.clientWidth / 236, stage.clientHeight / 600);
       panel.style.transform = s && Math.abs(s - 1) > 0.001 ? `scale(${s})` : '';
     };
     if (window.ResizeObserver) {
@@ -300,10 +300,15 @@
     };
     const ACCOUNTS = ['385741845', '276419308', '512884730', '64920715', '308815462',
       '471926583', '205739184', '593820417', '764105928', '318496205', '827364190', '459281736'];
+    // 13位好友经典头像（老大选定的96张包里按昵称气质挑，见
+    // assets/q02008/avatars-classic/README-来源.md）：主面板行与聊天窗顶部共用，
+    // 在线彩色、离线灰度在 q0-main.css / q0-chat.css 里按 online 切。
+    const AVATAR_BASE = 'assets/q02008/avatars-classic/';
     const memberOf = m => m === 'star'
-      ? {id: 'star', account: '88886666', nick: '88886666', sig: '充Q币、买QQ秀，找我准没错', avatar: null, online: true}
+      ? {id: 'star', account: '88886666', nick: '88886666', sig: '充Q币、买QQ秀，找我准没错',
+         avatar: `${AVATAR_BASE}avatar-13.jpg`, online: true}
       : {id: 'c' + m, account: ACCOUNTS[m], nick: CONTACTS[m][0], sig: CONTACTS[m][1],
-         avatar: `${BASE}avatar_${String(m + 1).padStart(2, '0')}.png?v=2`, online: !!CONTACTS[m][2]};
+         avatar: `${AVATAR_BASE}avatar-${String(m + 1).padStart(2, '0')}.jpg`, online: !!CONTACTS[m][2]};
 
     // 右键菜单：只「重命名分组」一项。
     const menu = document.createElement('div');
@@ -366,8 +371,11 @@
     };
 
     GROUPS.forEach(def => {
-      const members = def.members.map(memberOf);
-      const g = {id: def.id, expanded: false, editing: false, rows: [],
+      // 分组内在线排上、离线排下：稳定排序，在线/离线组内各保持原相对顺序；
+      // 头像/昵称/签名/帐号在 member 对象上跟人走，计数与搜索序随之不变/同序。
+      const members = def.members.map(memberOf)
+        .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
+      const g = {id: def.id, expanded: true, editing: false, rows: [],
         name: typeof savedNames[def.id] === 'string' && savedNames[def.id].trim()
           ? savedNames[def.id] : def.name};
       const head = document.createElement('div');
@@ -399,9 +407,9 @@
         e.preventDefault(); e.stopPropagation();
         menuGroup = g;
         const pr = panel.getBoundingClientRect();
-        const scale = pr.width / 295 || 1;
+        const scale = pr.width / 236 || 1;
         menu.hidden = false;
-        menu.style.left = Math.min(295 - 104, Math.max(30, (e.clientX - pr.left) / scale)) + 'px';
+        menu.style.left = Math.min(236 - 104, Math.max(30, (e.clientX - pr.left) / scale)) + 'px';
         menu.style.top = Math.min(600 - 34, Math.max(0, (e.clientY - pr.top) / scale)) + 'px';
       });
       list.appendChild(head);
@@ -409,6 +417,8 @@
         const r = document.createElement('div');
         r.className = 'q0m-row' + (m.online ? '' : ' off');
         r.dataset.search = (m.nick + ' ' + m.sig).toLowerCase();
+        r.dataset.nick = m.nick;
+        r.dataset.online = m.online ? '1' : '0';
         if (m.avatar) {
           const im = document.createElement('img');
           im.src = m.avatar; im.alt = ''; im.draggable = false;
@@ -451,7 +461,7 @@
 
     // 3 标签点击切换选中白标签，列表内容保持联系人列表。
     const selbg = $('.q0m-selbg');
-    const tabBox = [[0, 87], [87, 90], [177, 85]];
+    const tabBox = [[0, 68], [68, 70], [138, 68]];
     w.body.querySelectorAll('.q0m-tab').forEach(btn => {
       btn.onclick = () => {
         const [l, wd] = tabBox[Number(btn.dataset.tab)];
