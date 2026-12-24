@@ -1,0 +1,1052 @@
+[
+ {
+  "id": 0,
+  "file": "0.gif",
+  "bytes": 1810,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 1,
+  "file": "1.gif",
+  "bytes": 1582,
+  "width": 24,
+  "height": 24,
+  "frames": 3,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 2,
+  "file": "2.gif",
+  "bytes": 1804,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 3,
+  "file": "3.gif",
+  "bytes": 1852,
+  "width": 24,
+  "height": 24,
+  "frames": 6,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 4,
+  "file": "4.gif",
+  "bytes": 1977,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 5,
+  "file": "5.gif",
+  "bytes": 1866,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 6,
+  "file": "6.gif",
+  "bytes": 3556,
+  "width": 24,
+  "height": 24,
+  "frames": 16,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 7,
+  "file": "7.gif",
+  "bytes": 3929,
+  "width": 24,
+  "height": 24,
+  "frames": 11,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 8,
+  "file": "8.gif",
+  "bytes": 4679,
+  "width": 24,
+  "height": 24,
+  "frames": 9,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 9,
+  "file": "9.gif",
+  "bytes": 3298,
+  "width": 24,
+  "height": 24,
+  "frames": 6,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 10,
+  "file": "10.gif",
+  "bytes": 3716,
+  "width": 24,
+  "height": 24,
+  "frames": 14,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 11,
+  "file": "11.gif",
+  "bytes": 8033,
+  "width": 24,
+  "height": 24,
+  "frames": 15,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 12,
+  "file": "12.gif",
+  "bytes": 2247,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 13,
+  "file": "13.gif",
+  "bytes": 1736,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 14,
+  "file": "14.gif",
+  "bytes": 4006,
+  "width": 24,
+  "height": 24,
+  "frames": 8,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 15,
+  "file": "15.gif",
+  "bytes": 1562,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 16,
+  "file": "16.gif",
+  "bytes": 1413,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 17,
+  "file": "17.gif",
+  "bytes": 3366,
+  "width": 24,
+  "height": 24,
+  "frames": 10,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 18,
+  "file": "18.gif",
+  "bytes": 8137,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 19,
+  "file": "19.gif",
+  "bytes": 8135,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 20,
+  "file": "20.gif",
+  "bytes": 1808,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 21,
+  "file": "21.gif",
+  "bytes": 1864,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 22,
+  "file": "22.gif",
+  "bytes": 3010,
+  "width": 24,
+  "height": 24,
+  "frames": 9,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 23,
+  "file": "23.gif",
+  "bytes": 1950,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 24,
+  "file": "24.gif",
+  "bytes": 2257,
+  "width": 24,
+  "height": 24,
+  "frames": 9,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 25,
+  "file": "25.gif",
+  "bytes": 2446,
+  "width": 24,
+  "height": 24,
+  "frames": 6,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 26,
+  "file": "26.gif",
+  "bytes": 4014,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 27,
+  "file": "27.gif",
+  "bytes": 2893,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 28,
+  "file": "28.gif",
+  "bytes": 3262,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 29,
+  "file": "29.gif",
+  "bytes": 5861,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 30,
+  "file": "30.gif",
+  "bytes": 1780,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 31,
+  "file": "31.gif",
+  "bytes": 5174,
+  "width": 24,
+  "height": 24,
+  "frames": 21,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 32,
+  "file": "32.gif",
+  "bytes": 7189,
+  "width": 24,
+  "height": 24,
+  "frames": 14,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 33,
+  "file": "33.gif",
+  "bytes": 4317,
+  "width": 24,
+  "height": 24,
+  "frames": 10,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 34,
+  "file": "34.gif",
+  "bytes": 2140,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 35,
+  "file": "35.gif",
+  "bytes": 13392,
+  "width": 24,
+  "height": 24,
+  "frames": 26,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 36,
+  "file": "36.gif",
+  "bytes": 1417,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 37,
+  "file": "37.gif",
+  "bytes": 1195,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 38,
+  "file": "38.gif",
+  "bytes": 1674,
+  "width": 24,
+  "height": 24,
+  "frames": 3,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 39,
+  "file": "39.gif",
+  "bytes": 1798,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 40,
+  "file": "40.gif",
+  "bytes": 10092,
+  "width": 24,
+  "height": 24,
+  "frames": 29,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 41,
+  "file": "41.gif",
+  "bytes": 3368,
+  "width": 24,
+  "height": 24,
+  "frames": 14,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 42,
+  "file": "42.gif",
+  "bytes": 13367,
+  "width": 24,
+  "height": 24,
+  "frames": 26,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 43,
+  "file": "43.gif",
+  "bytes": 4327,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 44,
+  "file": "44.gif",
+  "bytes": 1571,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 45,
+  "file": "45.gif",
+  "bytes": 4692,
+  "width": 24,
+  "height": 24,
+  "frames": 15,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 46,
+  "file": "46.gif",
+  "bytes": 5162,
+  "width": 24,
+  "height": 24,
+  "frames": 15,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 47,
+  "file": "47.gif",
+  "bytes": 3685,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 48,
+  "file": "48.gif",
+  "bytes": 1755,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 49,
+  "file": "49.gif",
+  "bytes": 6361,
+  "width": 24,
+  "height": 24,
+  "frames": 11,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 50,
+  "file": "50.gif",
+  "bytes": 3073,
+  "width": 24,
+  "height": 24,
+  "frames": 12,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 51,
+  "file": "51.gif",
+  "bytes": 3731,
+  "width": 24,
+  "height": 24,
+  "frames": 11,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 52,
+  "file": "52.gif",
+  "bytes": 1532,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 53,
+  "file": "53.gif",
+  "bytes": 2056,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 54,
+  "file": "54.gif",
+  "bytes": 2362,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 55,
+  "file": "55.gif",
+  "bytes": 1582,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 56,
+  "file": "56.gif",
+  "bytes": 1170,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 57,
+  "file": "57.gif",
+  "bytes": 5072,
+  "width": 24,
+  "height": 24,
+  "frames": 10,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 58,
+  "file": "58.gif",
+  "bytes": 2596,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 59,
+  "file": "59.gif",
+  "bytes": 1533,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 60,
+  "file": "60.gif",
+  "bytes": 2667,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 61,
+  "file": "61.gif",
+  "bytes": 1136,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 62,
+  "file": "62.gif",
+  "bytes": 1269,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 63,
+  "file": "63.gif",
+  "bytes": 971,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 64,
+  "file": "64.gif",
+  "bytes": 988,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 65,
+  "file": "65.gif",
+  "bytes": 5285,
+  "width": 24,
+  "height": 24,
+  "frames": 11,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 66,
+  "file": "66.gif",
+  "bytes": 1159,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 67,
+  "file": "67.gif",
+  "bytes": 2746,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 68,
+  "file": "68.gif",
+  "bytes": 4148,
+  "width": 24,
+  "height": 24,
+  "frames": 12,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 69,
+  "file": "69.gif",
+  "bytes": 1015,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 70,
+  "file": "70.gif",
+  "bytes": 1162,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 71,
+  "file": "71.gif",
+  "bytes": 824,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 72,
+  "file": "72.gif",
+  "bytes": 3679,
+  "width": 24,
+  "height": 24,
+  "frames": 8,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 73,
+  "file": "73.gif",
+  "bytes": 2195,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 74,
+  "file": "74.gif",
+  "bytes": 2454,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 75,
+  "file": "75.gif",
+  "bytes": 1222,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 76,
+  "file": "76.gif",
+  "bytes": 1211,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 77,
+  "file": "77.gif",
+  "bytes": 1151,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 78,
+  "file": "78.gif",
+  "bytes": 1565,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 79,
+  "file": "79.gif",
+  "bytes": 1518,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 80,
+  "file": "80.gif",
+  "bytes": 1537,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 81,
+  "file": "81.gif",
+  "bytes": 1591,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 82,
+  "file": "82.gif",
+  "bytes": 1547,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 83,
+  "file": "83.gif",
+  "bytes": 1591,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 84,
+  "file": "84.gif",
+  "bytes": 3424,
+  "width": 24,
+  "height": 24,
+  "frames": 8,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 85,
+  "file": "85.gif",
+  "bytes": 1581,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 86,
+  "file": "86.gif",
+  "bytes": 1519,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 87,
+  "file": "87.gif",
+  "bytes": 1558,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 88,
+  "file": "88.gif",
+  "bytes": 2134,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 89,
+  "file": "89.gif",
+  "bytes": 1219,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 90,
+  "file": "90.gif",
+  "bytes": 2743,
+  "width": 24,
+  "height": 24,
+  "frames": 7,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 91,
+  "file": "91.gif",
+  "bytes": 654,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 92,
+  "file": "92.gif",
+  "bytes": 1377,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 93,
+  "file": "93.gif",
+  "bytes": 1119,
+  "width": 24,
+  "height": 24,
+  "frames": 1,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 94,
+  "file": "94.gif",
+  "bytes": 3426,
+  "width": 24,
+  "height": 24,
+  "frames": 10,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 95,
+  "file": "95.gif",
+  "bytes": 3011,
+  "width": 24,
+  "height": 24,
+  "frames": 10,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 96,
+  "file": "96.gif",
+  "bytes": 1796,
+  "width": 24,
+  "height": 24,
+  "frames": 4,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 97,
+  "file": "97.gif",
+  "bytes": 5300,
+  "width": 24,
+  "height": 24,
+  "frames": 17,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 98,
+  "file": "98.gif",
+  "bytes": 1629,
+  "width": 24,
+  "height": 24,
+  "frames": 3,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 99,
+  "file": "99.gif",
+  "bytes": 2261,
+  "width": 24,
+  "height": 24,
+  "frames": 6,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 100,
+  "file": "100.gif",
+  "bytes": 1780,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 101,
+  "file": "101.gif",
+  "bytes": 2443,
+  "width": 24,
+  "height": 24,
+  "frames": 6,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 102,
+  "file": "102.gif",
+  "bytes": 1446,
+  "width": 24,
+  "height": 24,
+  "frames": 2,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 103,
+  "file": "103.gif",
+  "bytes": 2166,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ },
+ {
+  "id": 104,
+  "file": "104.gif",
+  "bytes": 2169,
+  "width": 24,
+  "height": 24,
+  "frames": 5,
+  "format": "GIF",
+  "header": "GIF89a"
+ }
+]
