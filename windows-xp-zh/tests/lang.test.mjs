@@ -176,8 +176,11 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(html,/js\/q0-login\.js\?v=4/);
  assert.match(html,/q0\.css\?v=6/);
  const css=read('styles.css'),q0css=read('q0.css');
- // 中文开始按钮斜体「开始」，英文仍原图；快捷小箭头在图标左下角
- assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic[^}]*skewX\(-13deg\)/);
+ // 中文开始按钮斜黑体「开始」，英文仍原图；快捷小箭头在图标左下角
+ assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
+ assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
+ assert.doesNotMatch(css,/Start Fangsong/);
+ assert.match(html,/styles\.css\?v=108/);
  assert.match(q0css,/\.desktop-icon\[data-icon-id="q0"\]\.shortcut:before\{top:34px\}/);
  // 真登录控件：帐号/密码/勾选/状态/登录按钮 + 敲门声，淡蓝阴影改淡
  assert.match(login,/class="q0-field q0-account" type="text"/);
