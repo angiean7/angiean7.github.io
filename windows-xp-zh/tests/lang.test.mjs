@@ -164,3 +164,28 @@ test('French and Spanish can be chosen, persisted and applied to the document',(
  assert.equal(boot({languages:['it-IT','es-AR']}).i18n.language,'zh');
  assert.equal(boot({languages:['fr-FR'],saved:'es'}).i18n.language,'es');
 });
+
+test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window',()=>{
+ const start=read('js/start.js'),login=read('js/q0-login.js'),html=read('index.html');
+ assert.match(start,/\{id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets\/q02008\/q0-penguin-user\.png'\}/);
+ assert.match(start,/XP\.zhEdition\|\|!\['ttplayer','q0'\]\.includes\(i\.id\)/);
+ assert.match(login,/XP\.register\('q0'/);
+ assert.match(login,/if \(!XP\.zhEdition\) return;/);
+ assert.match(login,/title: 'QQ2009'/);
+ assert.match(login,/assets\/q02008\/q0-login\.svg/);
+ assert.match(html,/js\/q0-login\.js\?v=3/);
+ assert.match(html,/q0\.css\?v=5/);
+ const css=read('styles.css'),q0css=read('q0.css');
+ // 中文开始按钮斜体「开始」，英文仍原图；快捷小箭头在图标左下角
+ assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic[^}]*skewX\(-13deg\)/);
+ assert.match(q0css,/\.desktop-icon\[data-icon-id="q0"\]\.shortcut:before\{top:34px\}/);
+ // 真登录控件：帐号/密码/勾选/状态/登录按钮 + 敲门声，淡蓝阴影改淡
+ assert.match(login,/class="q0-field q0-account" type="text"/);
+ assert.match(login,/class="q0-field q0-password" type="password"/);
+ assert.match(login,/q0-online-knock\.wav/);
+ assert.match(login,/请输入帐号/);
+ assert.match(q0css,/\.q0-field\{[^}]*rgba\(124,201,242,\.14\)/);
+ // 记住密码/自动登录是普通静态勾选框，不吃全局状态雪碧图的滑动移位
+ assert.match(q0css,/\.q0-login-frame input\.q0-check\[type="checkbox"\]\{[^}]*background-image:none[^}]*transition:none[^}]*transform:none/);
+ assert.match(q0css,/input\.q0-check\[type="checkbox"\]:checked:hover/);
+});

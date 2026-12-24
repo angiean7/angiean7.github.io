@@ -1,0 +1,84 @@
+/* QQ2009 登录窗：内嵌定版登录图 (340×250)，裁掉自身标题栏 (顶部 29px)，
+   只留横幅以下主体，与外层 XP 窗口标题栏衔接。 */
+.q0-login{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#d6edfd;overflow:hidden;container-type:size}
+.q0-login-frame{position:relative;width:100%;aspect-ratio:340/221;overflow:hidden}
+@supports (width:1cqw){
+  .q0-login-frame{width:min(100cqw,calc(100cqh*340/221))}
+}
+.q0-login-frame img{display:block;width:100%;height:auto;transform:translateY(-11.6%)}
+/* 快捷方式小箭头压在企鹅图上层（企鹅填满图标框，不加层级会被翅膀挡住） */
+.desktop-icon[data-icon-id="q0"].shortcut:before{z-index:2}
+/* 小箭头往下挪到图标左下角（贴企鹅图底边下方左角，不悬在翅膀中部） */
+.desktop-icon[data-icon-id="q0"].shortcut:before{top:34px}
+
+/* 真控件叠层：坐标按定版图 340×221（原图裁掉 29px 标题栏后）换算百分比。
+   输入框淡蓝阴影改淡：边框 #8fd0ee、内阴影只留一层极淡的
+   rgba(124,201,242,.14)，不再是图面那条 .35 不透明的蓝带。 */
+.q0-login-frame{container-type:size}
+.q0-field{position:absolute;left:18.53%;width:55.59%;margin:0;padding:0 2.2cqw;
+  font-size:3.6cqw;line-height:1;color:#12222e;background:#fff;
+  border:1px solid #8fd0ee;border-radius:2px;outline:none;
+  box-shadow:inset 0 2px 3px rgba(124,201,242,.14),inset 0 -1px 2px rgba(205,239,251,.35)}
+.q0-field:focus{border-color:#5db9e6;box-shadow:inset 0 2px 3px rgba(124,201,242,.18),0 0 0 1px rgba(124,201,242,.25)}
+.q0-account{top:35.75%;height:11.76%}
+.q0-password{top:51.13%;height:12.22%;padding-left:9.6cqw;letter-spacing:.35cqw}
+.q0-kbd{position:absolute;left:19.7%;top:52.9%;width:5.6%;height:8.1%;pointer-events:none;z-index:1}
+.q0-kbd img{width:100%;height:100%;object-fit:contain;transform:none}
+.q0-status{position:absolute;left:17.65%;top:70.14%;width:11.76%;height:9.05%;
+  padding:0;background:transparent;border:1px solid transparent;border-radius:2px}
+.q0-status:hover{border-color:rgba(58,167,221,.45);background:rgba(255,255,255,.25)}
+.q0-status-list{position:absolute;left:17.65%;bottom:20.8%;width:17.65%;z-index:5;
+  background:#fff;border:1px solid #7f9db9;box-shadow:2px 2px 4px rgba(0,0,0,.25);padding:1px}
+.q0-status-list button{display:block;width:100%;padding:.7cqw 1.6cqw;border:0;background:none;
+  font-size:3.5cqw;text-align:left;color:#12222e}
+.q0-status-list button:hover{background:#316ac5;color:#fff}
+.q0-status-list button[aria-selected="true"]{font-weight:700}
+/* 普通 XP 勾选框：明确覆盖 controls.css 的全局 checkbox 状态雪碧图，
+   悬停/按下不移位、不滑动，也不用开关或下拉样式。 */
+.q0-login-frame input.q0-check[type="checkbox"]{position:absolute;top:71.49%;width:3.82%;height:5.88%;
+  flex:none;margin:0;padding:0;appearance:none;-webkit-appearance:none;
+  background-color:#fff;background-image:none;background-position:center;background-repeat:no-repeat;
+  border:1px solid #7f9db9;border-radius:0;
+  box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);cursor:pointer;transition:none;transform:none}
+.q0-login-frame input.q0-check[type="checkbox"]:hover,
+.q0-login-frame input.q0-check[type="checkbox"]:active{background-color:#fff;background-image:none;
+  background-position:center;border-color:#5b8db8}
+.q0-login-frame input.q0-check[type="checkbox"]:checked,
+.q0-login-frame input.q0-check[type="checkbox"]:checked:hover,
+.q0-login-frame input.q0-check[type="checkbox"]:checked:active{background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 4.8 9.2 10 2.8' fill='none' stroke='%23158018' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:center;background-size:88% 88%;background-repeat:no-repeat}
+.q0-login-frame input.q0-check[type="checkbox"]:focus-visible{outline:1px dotted #555;outline-offset:1px}
+.q0-login-frame input.q0-check[type="checkbox"]:disabled{background-color:#ece9d8;border-color:#aca899;cursor:default}
+.q0-remember{left:31.18%}
+.q0-auto{left:53.82%}
+.q0-check-label{position:absolute;top:70.14%;height:9.05%;cursor:pointer}
+.q0-remember-label{left:35.3%;width:17.6%}
+.q0-auto-label{left:58.2%;width:17.6%}
+.q0-btn{position:absolute;top:86.88%;height:11.76%;padding:0;background:transparent;
+  border:1px solid transparent;border-radius:4px}
+.q0-btn:hover:not(:disabled){background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
+.q0-btn:active:not(:disabled){background:rgba(20,90,140,.14);box-shadow:inset 0 1px 3px rgba(20,90,140,.35)}
+.q0-trojan{left:2.35%;width:24.12%}
+.q0-settings{left:27.94%;width:21.47%}
+.q0-submit{left:76.47%;width:21.47%}
+.q0-submit-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:3.6cqw;color:#0d4a73;background:rgba(226,242,252,.88);border-radius:4px}
+.q0-submit-text[hidden]{display:none}
+.q0-tip{position:absolute;left:50%;bottom:15.5%;transform:translateX(-50%);z-index:6;
+  max-width:88%;padding:1.2cqw 3cqw;background:#ffffe1;border:1px solid #7f7f7f;
+  box-shadow:2px 2px 4px rgba(0,0,0,.25);font-size:3.5cqw;color:#222;white-space:nowrap}
+.q0-success{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;
+  background:rgba(214,237,253,.55)}
+.q0-success[hidden]{display:none}
+.q0-success-box{background:linear-gradient(#f4fbff,#d9effc);border:1px solid #3aa7dd;border-radius:4px;
+  box-shadow:0 3px 10px rgba(13,74,115,.35);padding:4.5cqw 7cqw;text-align:center}
+.q0-success-title{margin:0 0 1.5cqw;font-size:5cqw;font-weight:700;color:#0d5a8c}
+.q0-success-info{margin:0 0 3.5cqw;font-size:3.8cqw;color:#12222e}
+.q0-logout{padding:1.4cqw 5cqw;font-size:3.6cqw;color:#12222e;border:1px solid #7f9db9;border-radius:3px;
+  background:linear-gradient(#fff,#dceef9 48%,#cfe7f5)}
+.q0-logout:active{box-shadow:inset 0 1px 3px rgba(20,90,140,.35)}
+@keyframes q0-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.q0-shake{animation:q0-shake .18s ease-in-out 2}
+.q0-field,.q0-check,.q0-check-label,.q0-btn,.q0-status{z-index:2}
+.q0-kbd{z-index:3}

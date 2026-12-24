@@ -116,12 +116,13 @@
     if(!XP.zhEdition)return; // 千千静听只在中文系统
     if(XP.singleton('ttplayer'))return;
     const saved=state.ttplayer||{};
-    // Half-size window (170×265): the title bar and shell are laid out at
-    // 200% and scaled 0.5 in ttplayer.css, so the whole player — skin,
+    // Two-thirds-size window (227×353, half size enlarged by a third):
+    // the title bar and shell are laid out at 150% and scaled 2/3 in
+    // ttplayer.css, so the whole player — skin,
     // EQ, playlist — shrinks proportionally while drag/min/max/close and
     // tray restore keep working on the real window box. Maximizing drops
     // the scale and the player fills the desktop at normal size.
-    const w=XP.createWindow({title:'千千静听',icon:'ttplayer',app:'ttplayer',className:'tt-window',width:170,height:265,minWidth:150,minHeight:210});
+    const w=XP.createWindow({title:'千千静听',icon:'ttplayer',app:'ttplayer',className:'tt-window',width:227,height:353,minWidth:200,minHeight:280});
     let tracks=DEFAULT_TRACKS.map((t,i)=>({...t,synth:i}));
     let builtinCount=FALLBACK_TRACKS.length;
     let current=Math.min(saved.current||0,tracks.length-1),selected=current;

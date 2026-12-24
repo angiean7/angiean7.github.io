@@ -12,11 +12,12 @@ const baseIcons=[
  {id:'paint',label:'画图',icon:'paint',app:'paint'},
  {id:'player',label:'Media Player',icon:'player',app:'player'},
  {id:'ttplayer',label:'千千静听',icon:'ttplayer',app:'ttplayer'},
+ {id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets/q02008/q0-penguin-user.png'},
 ];
 const BOOT_DURATION=5500,WELCOME_DURATION=2000;
 let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false,hiddenWindows=[],bootTimer,welcomeTimer,bootPhase='boot';
 let bootGeneration=0,startupPending=false;
-function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||i.id!=='ttplayer').map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
+function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 function activateIcon(item){if(item.file)XP.openFile(item.file);else XP.open(item.app);}
 function renderIcons(){
  const el=$('#desktop-icons');el.replaceChildren();
@@ -34,7 +35,7 @@ function renderIcons(){
  const place=(button,id)=>{const p=XP.DesktopGrid.pixel(positions[id],grid);button.style.left=p.x+'px';button.style.top=p.y+'px';};
  items.forEach(item=>{
  const b=document.createElement('button');b.className='desktop-icon'+(selectedIcons.has(item.id)?' selected':'')+(XP.clipped===item.file?' cut':'')+(item.shortcut?' shortcut':'');b.dataset.iconId=item.id;place(b,item.id);
- b.innerHTML=`${icon(item.icon)}<span class="icon-label">${esc(item.label)}</span>`;b.setAttribute('aria-label',item.label);b.title=item.label;
+ b.innerHTML=`${item.iconSrc?`<img src="${item.iconSrc}" alt="" draggable="false">`:icon(item.icon)}<span class="icon-label">${esc(item.label)}</span>`;b.setAttribute('aria-label',item.label);b.title=item.label;
  b.onclick=e=>{if(skipClick){skipClick=false;return;}select(item.id,e.ctrlKey,e.shiftKey);if(state.folderOptions?.singleClick&&!e.ctrlKey&&!e.shiftKey)activateIcon(item);};b.ondblclick=()=>{if(!state.folderOptions?.singleClick)activateIcon(item);};b.onkeydown=e=>{
   if(e.key==='Enter'){e.preventDefault();activateIcon(item);}
   if(e.key==='Delete'&&item.file)XP.trashFile(item.file);
