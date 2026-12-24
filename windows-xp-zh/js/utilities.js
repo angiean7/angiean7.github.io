@@ -343,9 +343,48 @@ function displayProperties(initial='themes'){
     $('[name=theme]',panel).onchange=e=>{draft.style=e.target.value;refresh(panel);};
    }
    if(tab==='desktop'){
-    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_background"))}</span><select class="wallpaper-picker" name="wallpaper" size="7">${options(wallpapers,draft.wallpaper)}</select></label></div><div><label class="settings-field"><span>${esc(t("text_position"))}</span><select name="fit">${options([['fill',t("text_stretch")],['center',t("text_center")],['tile',t("text_tiles")]],draft.fit)}</select></label></div></div>`;
-    const update=()=>{draft.wallpaper=$('[name=wallpaper]',panel).value;draft.fit=$('[name=fit]',panel).value;refresh(panel);};
+    if(!Array.isArray(state.customWallpapers))state.customWallpapers=[];
+    const customs=()=>state.customWallpapers;
+    const isCustom=id=>customs().some(w=>w.id===id);
+    const list=()=>[...wallpapers,...customs().map(w=>[w.id,w.name])];
+    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_background"))}</span><select class="wallpaper-picker" name="wallpaper" size="7">${options(list(),draft.wallpaper)}</select></label><div class="settings-inline" style="margin:6px 0 0"><button type="button" class="xp-button" data-wallpaper-browse>${esc(t("text_browse"))}…</button><button type="button" class="xp-button" data-wallpaper-delete ${isCustom(draft.wallpaper)?'':'disabled'}>${esc(t("text_delete"))}</button><input type="file" name="wallpaper-file" accept="image/*" hidden></div></div><div><label class="settings-field"><span>${esc(t("text_position"))}</span><select name="fit">${options([['fill',t("text_stretch")],['center',t("text_center")],['tile',t("text_tiles")]],draft.fit)}</select></label></div></div>`;
+    const update=()=>{draft.wallpaper=$('[name=wallpaper]',panel).value;draft.fit=$('[name=fit]',panel).value;$('[data-wallpaper-delete]',panel).disabled=!isCustom(draft.wallpaper);refresh(panel);};
     $('[name=wallpaper]',panel).onchange=update;$('[name=fit]',panel).onchange=update;
+    const fileInput=$('[name=wallpaper-file]',panel);
+    $('[data-wallpaper-browse]',panel).onclick=()=>fileInput.click();
+    $('[data-wallpaper-delete]',panel).onclick=()=>{
+     const id=draft.wallpaper;if(!isCustom(id))return;
+     state.customWallpapers=customs().filter(w=>w.id!==id);
+     if(state.wallpaper===id){state.wallpaper='bliss';XP.applySettings();}
+     draft.wallpaper='bliss';persist();sheet.repaint();
+    };
+    fileInput.onchange=async()=>{
+     const file=fileInput.files?.[0];fileInput.value='';if(!file)return;
+     try{
+      const url=URL.createObjectURL(file);
+      const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=url;});
+      URL.revokeObjectURL(url);
+      // Shrink to at most 1920px on the long edge and re-encode as JPEG so a
+      // phone photo fits in localStorage; step down further if still huge.
+      let scale=Math.min(1,1920/Math.max(img.naturalWidth,img.naturalHeight)),data='';
+      for(const quality of [0.85,0.75,0.65,0.55]){
+       const canvas=document.createElement('canvas');
+       canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+       const ctx=canvas.getContext('2d');ctx.fillStyle='#3a6ea5';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+       data=canvas.toDataURL('image/jpeg',quality);
+       if(data.length<=1800000)break;
+       scale*=0.75;
+      }
+      const name=(file.name||t("text_custom")).replace(/\.[^.]+$/,'').slice(0,60)||t("text_custom");
+      const entry={id:'custom-'+XP.uniqueId(),name,data};
+      state.customWallpapers=[...customs().filter(w=>w.name!==name),entry].slice(-20);
+      draft.wallpaper=entry.id;
+      if(!persist()){state.customWallpapers=customs().filter(w=>w.id!==entry.id);draft.wallpaper=state.wallpaper;sheet.repaint();return;}
+      sheet.repaint();
+      // repaint redraws the panel; nudge the sheet so Apply lights up.
+      panel.dispatchEvent(new Event('change',{bubbles:true}));
+     }catch{XP.dialog(t("text_display_properties"),t("text_the_save_did_not_succeed"),{icon:'error'});}
+    };
    }
    if(tab==='screensaver'){
     panel.innerHTML=`${monitor('<div class="preview-desktop saver-preview" style="background:#000"></div>')}<label class="settings-field"><span>${esc(t("text_screen_saver_d5d919d0"))}</span><select name="saver">${options(savers,draft.saver.name)}</select></label><div class="settings-inline"><button class="xp-button" data-preview>${esc(t("text_preview"))}</button><label>${esc(t("text_wait"))} <input type="number" name="wait" min="1" max="60" value="${draft.saver.minutes}"> ${esc(t("text_minutes"))}</label></div><p class="settings-note">${esc(t("text_the_screen_saver_starts_once_the_machine_has_been_idle_for_the_time_yo_94c11f2e"))}</p>`;

@@ -17,7 +17,7 @@ window.XP = (() => {
   const avatarPath = name => `assets/avatars/${avatars.includes(name)||name==='guest'?name:'chess'}.png`;
   const avatar = (name, cls='') => `<img class="account-picture ${cls}" src="${avatarPath(name)}" alt="" draggable="false">`;
   const KEY = 'windows-xp-simulator-v1';
-  const defaults = () => ({version:1,fastStartup:false,user:t("text_administrator"),wallpaper:'bliss',wallpaperFit:'fill',theme:'blue',visualStyle:'xp',cursors:'default',avatar:'chess',accountType:'admin',computerName:'OTTHONI-PC',screensaver:{name:'none',minutes:10},volume:55,sounds:true,showWelcome:true,pinnedPrograms:['ie','outlook'],taskbar:{locked:true,clock:true,quickLaunch:true,autoHide:false,alwaysOnTop:true,group:true,hideInactive:true,edge:'bottom',horizontalSize:30,verticalSize:106},iconPositions:{},draft:'',files:[
+  const defaults = () => ({version:1,fastStartup:false,user:t("text_administrator"),wallpaper:'bliss',wallpaperFit:'fill',customWallpapers:[],theme:'blue',visualStyle:'xp',cursors:'default',avatar:'chess',accountType:'admin',computerName:'OTTHONI-PC',screensaver:{name:'none',minutes:10},volume:55,sounds:true,showWelcome:true,pinnedPrograms:['ie','outlook'],taskbar:{locked:true,clock:true,quickLaunch:true,autoHide:false,alwaysOnTop:true,group:true,hideInactive:true,edge:'bottom',horizontalSize:30,verticalSize:106},iconPositions:{},draft:'',files:[
     {id:'welcome',name:t("text_welcome_to_windows_xp_txt"),type:'text',parent:'documents',content:t("text_welcome_back_to_2001_this_is_your_own_windows_xp_living_in_a_browser_d_82cbf277"),modified:Date.now()},
     {id:'todo',name:t("text_to_do_txt"),type:'text',parent:'documents',content:t("text_things_to_do_today_rediscover_the_start_menu_draw_something_in_paint_w_ed89fdbb"),modified:Date.now()},
     {id:'folder-personal',name:t("text_personal"),type:'folder',parent:'documents',modified:Date.now()}
@@ -188,7 +188,8 @@ window.XP = (() => {
   const windows = new Map(), apps = {};
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
   const uniqueId = () => `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
-  const wallpaperPath = name => name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'';
+  const customWallpaper = name => (Array.isArray(state.customWallpapers)?state.customWallpapers:[]).find(w=>w&&w.id===name);
+  const wallpaperPath = name => customWallpaper(name)?.data||(name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'');
   // Extra wallpapers drawn with CSS gradients, no image files needed.
   const WALLPAPER_GRADIENTS={
     sunset:'linear-gradient(180deg,#2b1055 0%,#7597de 35%,#ff9a76 62%,#ff6b6b 78%,#3a1c71 100%)',
@@ -200,7 +201,7 @@ window.XP = (() => {
   };
   const wallpaperCss=(name,fit)=>name==='none'?'background:#3a6ea5':WALLPAPER_GRADIENTS[name]
     ?`background:${WALLPAPER_GRADIENTS[name]} center/cover no-repeat`
-    :`background:#3a6ea5 url('${wallpaperPath(name)}') ${fit==='tile'?'left top/auto repeat':fit==='center'?'center/auto no-repeat':'center/cover no-repeat'}`;
+    :`background:#3a6ea5 url('${wallpaperPath(name)}') ${fit==='tile'?'left top/auto repeat':fit==='center'?'center/auto no-repeat':'center/100% 100% no-repeat'}`;
   function taskbarMetrics(settings={},width=globalThis.innerWidth||1280,height=globalThis.innerHeight||720){
     const edge=['top','right','bottom','left'].includes(settings.edge)?settings.edge:'bottom',horizontal=edge==='top'||edge==='bottom';
     const minimum=horizontal?30:106,available=horizontal?height:width,maximum=Math.max(minimum,Math.floor(available/2));
@@ -213,7 +214,8 @@ window.XP = (() => {
     document.body.classList.toggle('large-text',!!state.accessibility?.largeText);
     document.documentElement.dataset.cursors=state.cursors||'default';
     const desktop=$('#desktop'),fit=state.wallpaperFit||'fill';
-    desktop.style.backgroundImage=state.wallpaper==='none'?'none':WALLPAPER_GRADIENTS[state.wallpaper]||`url("${wallpaperPath(state.wallpaper)}")`;
+    const wpPath=wallpaperPath(state.wallpaper);
+    desktop.style.backgroundImage=state.wallpaper==='none'?'none':WALLPAPER_GRADIENTS[state.wallpaper]||(wpPath?`url("${wpPath}")`:'none');
     desktop.style.backgroundSize=fit==='fill'?'100% 100%':'auto';
     desktop.style.backgroundRepeat=fit==='tile'?'repeat':'no-repeat';
     desktop.style.backgroundPosition=fit==='tile'?'left top':'center';

@@ -27,6 +27,7 @@ window.XP_STORAGE = (() => {
       if(p.mineZoom!==undefined&&![1,1.5,2].includes(p.mineZoom))fail();
       for(const key of ['taskbar','screensaver','iconPositions','programUse','folderOptions','folderViews','desktopOptions','playerSettings','taskManager','mixer','mouse','webDemo','outlook','freecellStats','mineCustom','drafts','registry','accessibility'])
         if(p[key]!==undefined&&!record(p[key]))fail();
+      if(p.customWallpapers!==undefined&&(!Array.isArray(p.customWallpapers)||p.customWallpapers.length>20||p.customWallpapers.some(w=>!record(w)||typeof w.id!=='string'||!w.id||typeof w.name!=='string'||typeof w.data!=='string'||w.data.length>3000000||!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=\s]*$/i.test(w.data))))fail();
       if(p.runHistory!==undefined&&(!Array.isArray(p.runHistory)||p.runHistory.some(x=>typeof x!=='string')))fail();
       if(p.pinnedPrograms!==undefined&&(!Array.isArray(p.pinnedPrograms)||p.pinnedPrograms.some(x=>typeof x!=='string')))fail();
       if(p.browserHistory!==undefined&&(!Array.isArray(p.browserHistory)||p.browserHistory.some(x=>!record(x)||typeof x.url!=='string'||typeof x.title!=='string')))fail();
