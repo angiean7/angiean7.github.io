@@ -229,11 +229,37 @@ test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=
  assert.doesNotMatch(ms,/\.preventDefault\(|\.stopPropagation\(/);
 });
 
+test('TTPlayer double-click plays, online fallback uses original filenames',()=>{
+ const tt=read('js/ttplayer.js'),html=read('index.html');
+ assert.match(html,/js\/ttplayer\.js\?v=16/);
+ // 单击只原地切选中类不重渲染换节点（换节点会让浏览器不发 dblclick），
+ // 第二击 detail>=2 直接播放，dblclick 保留但防重复 load
+ assert.match(tt,/if\(e\.detail>=2\)\{lastTrackDbl=\{index:selected,at:Date\.now\(\)\};load\(selected,true\);return;\}/);
+ assert.match(tt,/\$\$\('\[data-track\]',shell\)\.forEach\(b=>b\.classList\.toggle\('sel'/);
+ assert.match(tt,/i===lastTrackDbl\.index&&Date\.now\(\)-lastTrackDbl\.at<700/);
+ // 单击选中后点播放播选中曲；暂停/恢复同曲不换 src
+ assert.match(tt,/else if\(selected!==current\)load\(selected,true\)/);
+ assert.match(tt,/mediaEl\.src!==new URL\(t\.url,location\.href\)\.href/);
+ // 空间跨域拉 github.io 歌走 WebAudio 必须 crossOrigin，否则静音
+ assert.match(tt,/mediaEl\.crossOrigin='anonymous'/);
+ // 线上/空间动态列表绝对 URL 编码；API 失败 fallback 原文件名（小写名在线 404）
+ assert.match(tt,/MUSIC_BASE_URL='https:\/\/angiean7\.github\.io\/windows-xp-zh\/assets\/music\/'/);
+ assert.match(tt,/url:MUSIC_BASE_URL\+encodeURIComponent\(f\.name\)/);
+ assert.match(tt,/url:MUSIC_BASE_URL\+encodeURIComponent\(t\.file\)/);
+ assert.match(tt,/file:'CHANGE - 泫雅\.mp3'/);
+ assert.match(tt,/location\.protocol==='https:'/);
+ // 播放失败可见提示不静默
+ assert.match(tt,/这首歌播放不了，可能是文件不存在或网络问题/);
+ // 空间跨域播 github.io 的歌：CSP media/connect 必须放行该 origin
+ assert.match(html,/media-src 'self' blob: https:\/\/angiean7\.github\.io/);
+ assert.match(html,/connect-src 'self' https:\/\/api\.github\.com https:\/\/angiean7\.github\.io/);
+});
+
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=7/);
+ assert.match(html,/js\/q0-main\.js\?v=9/);
  assert.match(main,/avatar_\$\{String\(m \+ 1\)\.padStart\(2, '0'\)\}\.png\?v=2/);
- assert.match(html,/q0-main\.css\?v=9/);
+ assert.match(html,/q0-main\.css\?v=10/);
  // 点登录短暂登录中后直接跳主面板关登录窗，不停成功中间页
  assert.match(login,/window\.Q0Main\?\.open\(\{account: name, status: st\}\)/);
  assert.doesNotMatch(login,/q0-success/);
@@ -279,4 +305,111 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.doesNotMatch(main,/scrollbar_orig\.png/);
  assert.match(css,/\.q0m-scroll-thumb\{[^}]*touch-action:none/);
  assert.match(css,/\.q0m-list\{[^}]*touch-action:pan-y/);
+ // 快捷条第一个黄色星星Z点击弹出IE打开号主人QQ空间，已有IE聚焦复用标签不重复开窗
+ assert.match(main,/class="q0m-qzone" title="QQ空间"/);
+ assert.match(main,/XP\.openIE\('qzone\.qq\.com'\)/);
+ assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
+ assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
+ const internet=read('js/internet.js');
+ assert.match(html,/js\/internet\.js\?v=24/);
+ assert.match(internet,/XP\.openIE=url=>/);
+ assert.match(internet,/existing\.openWebTab/);
+ assert.match(internet,/else newTab\(url\)/);
+});
+
+test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
+ const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
+ assert.match(html,/js\/q0-chat\.js\?v=8/);
+ assert.match(html,/q0-chat\.css\?v=11/);
+ // 双击好友开窗，单击仍只选中；同好友单窗聚焦，不同好友各一窗
+ assert.match(main,/r\.ondblclick/);
+ assert.match(main,/window\.Q0Chat\?\.open\(m\)/);
+ assert.match(chat,/openChats\.get\(friend\.id\)/);
+ assert.match(chat,/XP\.focus\(existing\)/);
+ assert.match(chat,/if \(!XP\.zhEdition \|\| !friend\) return null;/);
+ // 620×540、主面板同套青蓝渐变、切图本地化
+ assert.match(chat,/width: 620, height: 540/);
+ assert.match(css,/\.q0c\{[^}]*width:620px;height:540px/);
+ // 只有收到/发出的消息显示区用仓库 WinXP SimSun 点阵12px；聊天窗其余自带黑体
+ assert.match(css,/\.q0c\{[^}]*font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif/);
+ assert.match(css,/\.q0c-msgs\{[^}]*font-family:"WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;font-size:12px;line-height:18px/);
+ assert.match(css,/\.q0c-msg-head\{[^}]*font-size:12px;line-height:16px/);
+ assert.match(css,/\.q0c-input\{[^}]*font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;\s*font-size:14px/);
+ assert.equal((css.match(/WinXP SimSun Pixel/g)||[]).length,1);
+ assert.match(css,/#95edfe 0,#4be5fd 3px,#48d1f9 10px,#32c6f5 28px,#26b6f0 58px,#0daeee 86px,#069ae7/);
+ assert.match(chat,/assets\/q02008\/chat\//);
+ assert.doesNotMatch(chat,/https?:\/\//);
+ for(const img of ['tool-camera','tool-mic','tool-folder','tool-mail','tool-bubble','tool-remote','tool-cards',
+   'fmt-font','fmt-face','fmt-magic','fmt-clock','fmt-image','fmt-music','fmt-gift','fmt-shot','fmt-history',
+   'ad-top','qqshow','promo','star','info']) assert.ok(chat.includes(img),img);
+ // 安全提示/种子消息/发送/Enter与换行/右栏折叠/三按钮
+ assert.ok(chat.includes('交谈中请勿轻信汇款、中奖信息，勿轻易拨打陌生电话。'));
+ assert.ok(chat.includes('很高兴和你做朋友'));
+ assert.ok(chat.includes('抢鲜看！快女十强超赞装扮'));
+ // 对方昵称后闪电图标已删除，不再引用 bolt
+ assert.doesNotMatch(chat,/bolt/);
+ // A字体图标照参考图重绘自然比例20px宽，框27×27同邻图标，热区收紧框内
+ assert.match(css,/\.q0c-fmt\.fmt-font-btn img\{width:20px;height:auto/);
+ assert.doesNotMatch(css,/fmt-font-btn\{width:28px/);
+ assert.match(css,/\.q0c-format\{[^}]*height:37px[^}]*gap:5px/);
+ assert.match(css,/\.q0c-tool\{[^}]*width:34px;height:34px/);
+ assert.match(css,/\.q0c-tool\.has-caret\{width:42px\}/);
+ assert.match(css,/\.q0c-fmt\{[^}]*width:27px;height:27px/);
+ assert.match(css,/\.q0c-tools\{[^}]*gap:6px/);
+ // QQ秀20套动画GIF男女各10按好友帐号+昵称哈希稳定分配，右栏只换中间人物块，像素渲染
+ assert.match(chat,/assets\/q02008\/qqshow\//);
+ assert.match(chat,/male-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}\.gif/);
+ assert.match(chat,/female-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}\.gif/);
+ assert.match(chat,/const qqshowFor = friend =>/);
+ assert.match(chat,/\$\{friend\.account\}:\$\{friend\.nick\}/);
+ assert.match(chat,/src="\$\{qqshowFor\(friend\)\}"/);
+ assert.match(css,/\.q0c-qqshow\{[^}]*image-rendering:pixelated/);
+ // 表情面板：105个经典QQ表情GIF网格img播放，点选插入contenteditable输入区，消息区行内GIF
+ assert.match(chat,/q0c-emo-panel/);
+ assert.match(chat,/const EMO_ORDER = \[/);
+ assert.match(chat,/EMO_ORDER\.map\(i =>/);
+ assert.match(chat,/assets\/q0-emoticons\/old\/\$\{i\}\.gif/);
+ assert.match(chat,/contenteditable="true"/);
+ assert.match(chat,/assets\/q0-emoticons\/old\/\$\{cell\.dataset\.emo\}\.gif/);
+ assert.match(css,/\.q0c-emo-grid\{[^}]*grid-template-columns:repeat\(15,28px\)/);
+ assert.match(css,/\.q0c-emo\{width:24px;height:24px/);
+ // 底部一行短讯3秒上下滚动、关窗清定时器、减少动态静态
+ assert.match(chat,/AD_LINES/);
+ assert.match(chat,/setInterval\(rollAd, 3000\)/);
+ assert.match(css,/\.q0c-ad-track\.rolling\{transition:transform \.4s ease;transform:translateY\(-20px\)\}/);
+ assert.match(chat,/clearInterval\(adInterval\)/);
+ assert.match(chat,/prefers-reduced-motion: reduce/);
+ // 16图标功能按钮：hover淡蓝渐变边框、点击选中+QQ风提示窗暂不支持、单弹窗、确定/Esc清选中
+ for(const name of ['视频聊天','语音聊天','传送文件','发送邮件','多方聊天','远程协助','游戏',
+   '字体','表情','魔法表情','聊天记录','发送图片','音乐','礼物','截图','消息记录'])
+   assert.ok(chat.includes(name),name);
+ assert.match(css,/\.q0c-tool:hover,\.q0c-fmt:hover,\.q0c-history:hover\{[^}]*linear-gradient\(180deg,#f2fbff/);
+ assert.match(css,/border-color:#7cc9f2/);
+ assert.match(css,/\.q0c-tool\.sel,\.q0c-fmt\.sel,\.q0c-history\.sel\{[^}]*linear-gradient\(180deg,#dff4fe/);
+ assert.match(css,/\.q0c-pop\{[^}]*width:300px/);
+ assert.match(css,/\.q0c-pop-title\{[^}]*linear-gradient\(180deg,#95edfe/);
+ assert.ok(chat.includes('暂不支持这个功能。'));
+ assert.match(chat,/classList\.toggle\('sel', b === btn\)/);
+ assert.match(chat,/if \(!emoPanel\.hidden\) closeEmo\(\);/);
+ for(const line of ['贾君鹏，你妈妈喊你回家吃饭','开心农场：半夜起来偷菜啦','3G上网来啦，手机也能冲浪',
+   '甲流防控：勤洗手，多通风','国庆六十周年，举国同庆','植物大战僵尸，你种豌豆了吗',
+   'QQ秀上新，夏日装扮抢先穿','校内网改名人人网，老同学快来','贴吧热帖：沙发板凳前排占座'])
+   assert.ok(chat.includes(line),line);
+ assert.match(chat,/appendMsg\('雪美', frag, true\)/);
+ assert.match(chat,/e\.shiftKey \|\| e\.ctrlKey/);
+ assert.match(chat,/side-collapsed/);
+ // 原图两条红线齐平：广告条32使QQ秀上边缘=消息区上边缘，推广块163上边缘=格式栏上边缘
+ assert.match(css,/\.q0c-ad-top\{flex:none;height:32px/);
+ assert.match(css,/\.q0c-promo\{flex:none;height:163px/);
+ // 分隔线折叠小椭圆把手10×36低调淡青白垂直居中QQ秀区，展开三角右收起、折叠三角左展开，hover加深
+ assert.match(css,/\.q0c-side-toggle\{[^}]*right:163px;top:154px;width:10px;height:36px/);
+ assert.match(css,/\.q0c-side-toggle\{[^}]*border:1px solid #a8d8f0/);
+ assert.match(css,/\.q0c-side-toggle i\{[^}]*border-left:5px solid #5b84a0/);
+ assert.match(css,/\.q0c\.side-collapsed \.q0c-side-toggle\{right:7px\}/);
+ assert.match(css,/\.q0c\.side-collapsed \.q0c-side-toggle i\{[^}]*border-right:5px solid #5b84a0/);
+ assert.match(css,/\.q0c-side-toggle:hover\{border-color:#7cc4ea/);
+ assert.doesNotMatch(chat,/toggle\.textContent/);
+ assert.match(chat,/q0c-cap-min/); assert.match(chat,/XP\.minimize\(w\)/);
+ assert.match(chat,/q0c-cap-max/); assert.match(chat,/XP\.maximize\(w\)/);
+ assert.match(chat,/q0c-close-btn/);
 });

@@ -1,0 +1,191 @@
+/* QQ2009 聊天窗口：与主面板同一套 QQ 青蓝皮肤（渐变/淡蓝边框/像素小字）。
+   图标与 QQ 秀为参考图切图 assets/q02008/chat/，其余窗体 CSS 绘制。 */
+.window.q0-chat-window{border:0;border-radius:7px 7px 4px 4px;background:transparent;
+  box-shadow:2px 4px 12px rgba(0,40,80,.5);min-width:460px;min-height:420px}
+.window.q0-chat-window>.title-bar{display:none}
+.window.q0-chat-window>.window-content{overflow:hidden;border-radius:7px 7px 4px 4px}
+.q0c-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.q0c{position:relative;flex:none;width:620px;height:540px;overflow:hidden;border-radius:7px 7px 4px 4px;
+  display:flex;flex-direction:column;
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;color:#12222e;
+  background:linear-gradient(180deg,#95edfe 0,#4be5fd 3px,#48d1f9 10px,#32c6f5 28px,#26b6f0 58px,#0daeee 86px,#069ae7 120px,#0daeee 470px,#26b6f0 540px);
+  box-shadow:inset 0 0 0 1px #7ae7fe,inset 0 0 0 2px rgba(0,90,160,.35)}
+.q0c *{margin:0;padding:0;box-sizing:border-box}
+.q0c button,.q0c textarea{font-family:inherit}
+.q0c-head{position:relative;flex:none;height:58px;touch-action:none}
+.q0c-head .q0c-avatar{position:absolute;left:9px;top:7px;width:42px;height:42px;object-fit:cover;
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,100,170,.45);background:#fff}
+.q0c-head .q0c-avatar-star{display:flex;align-items:center;justify-content:center;color:#f5a400;
+  font-size:26px;background:linear-gradient(180deg,#fffbe8,#ffedb3);text-shadow:0 1px 1px rgba(160,90,0,.5)}
+.q0c-nick{position:absolute;left:60px;top:7px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:16px;line-height:21px;font-weight:700;color:#06121c}
+.q0c-nick span{font-weight:700}
+.q0c-sig{position:absolute;left:60px;top:31px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:13px;line-height:18px;color:#0a2436}
+.q0c-sig img{width:16px;height:15px;vertical-align:-2px;margin-right:5px}
+.q0c-capimg{position:absolute;right:7px;top:0;width:93px;height:18px;z-index:3;pointer-events:none}
+.q0c-cap{position:absolute;top:0;height:18px;z-index:4;padding:0;background:transparent;border:0;cursor:pointer}
+.q0c-cap:hover{background:rgba(255,255,255,.22)}
+.q0c-cap:active{background:rgba(0,80,140,.18)}
+.q0c-cap-min{right:73px;width:25px}.q0c-cap-max{right:48px;width:25px}
+.q0c-cap-close{right:7px;width:41px;border-radius:0 6px 0 4px}
+.q0c-body{flex:1;min-height:0;display:flex;position:relative;padding:0 7px 7px;gap:6px}
+.q0c-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.q0c-tools{flex:none;height:38px;display:flex;align-items:center;gap:6px;padding:0 4px}
+.q0c-tool{position:relative;width:34px;height:34px;flex:none;padding:0;border:1px solid transparent;border-radius:4px;
+  background:transparent;cursor:pointer}
+.q0c-tool.has-caret{width:42px}
+.q0c-tool:hover,.q0c-fmt:hover,.q0c-history:hover{
+  background:linear-gradient(180deg,#f2fbff 0,#d8f2fd 48%,#b9e6fa 100%);
+  border-color:#7cc9f2;
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 0 0 1px rgba(190,233,252,.9),0 0 4px rgba(60,170,230,.45)}
+.q0c-tool:active{background:rgba(0,90,160,.18)}
+.q0c-tool img{position:absolute;left:2px;top:50%;transform:translateY(-50%);max-width:30px;max-height:30px;pointer-events:none}
+.q0c-tool i{position:absolute;right:3px;top:15px;width:0;height:0;border-left:4px solid transparent;
+  border-right:4px solid transparent;border-top:5px solid #075d8f;pointer-events:none}
+.q0c-tool.sel,.q0c-fmt.sel,.q0c-history.sel{
+  background:linear-gradient(180deg,#dff4fe 0,#aedef8 48%,#8fd0f2 100%);
+  border-color:#4aa8dd;
+  box-shadow:inset 0 1px 0 #ffffff,inset 0 0 0 1px rgba(140,210,248,.95),inset 0 -6px 10px rgba(70,170,230,.35),0 0 5px rgba(40,150,220,.55)}
+.q0c-more{width:24px;height:36px;padding:0;border:0;background:transparent;color:#075d8f;
+  font-size:14px;font-weight:700;letter-spacing:-3px;cursor:pointer}
+.q0c-more:hover{color:#043d63}
+.q0c-notice{flex:none;height:29px;display:flex;align-items:center;gap:5px;padding:0 8px;
+  background:linear-gradient(180deg,#ffffff,#eef8fd);border:1px solid #9fd3ef;border-bottom:0;
+  border-radius:3px 3px 0 0;font-size:12.5px;color:#24333d;white-space:nowrap;overflow:hidden}
+.q0c-notice img{width:16px;height:18px;flex:none}
+.q0c-msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fdfefe;
+  border:1px solid #9fd3ef;border-top:0;padding:10px 12px 14px;
+  font-family:"WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;font-size:12px;line-height:18px;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
+  scrollbar-width:thin;scrollbar-color:#8fd4f5 #e8f6fd;overscroll-behavior:contain}
+.q0c-msgs::-webkit-scrollbar{width:14px}
+.q0c-msgs::-webkit-scrollbar-track{background:linear-gradient(90deg,#f7fcfe,#dcf1fc)}
+.q0c-msgs::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#eaf8fe,#8fd4f5 55%,#c9f0fd);
+  border:1px solid rgba(110,190,232,.8);border-radius:2px}
+.q0c-msg{margin:0 0 10px}
+.q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:12px;line-height:16px}
+.q0c-msg.own .q0c-msg-head{color:#0a7a42}
+.q0c-msg-text{padding-left:22px;color:#111;white-space:pre-wrap;word-break:break-word}
+.q0c-format{flex:none;height:37px;display:flex;align-items:center;gap:5px;padding:0 5px;
+  background:linear-gradient(180deg,#f4fbfe 0,#d9f1fd 48%,#b9e4f9 100%);
+  border:1px solid #9fd3ef;border-top:0;box-shadow:inset 0 1px 0 #fff}
+.q0c-fmt{position:relative;width:27px;height:27px;flex:none;padding:0;border:1px solid transparent;border-radius:3px;
+  background:transparent;cursor:pointer}
+.q0c-fmt:active{background:rgba(0,120,200,.16)}
+.q0c-fmt img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  max-width:23px;max-height:23px;pointer-events:none}
+/* A 字体图标照表情参考图底部格式栏重绘：蓝色衬线A自然比例不拉长，
+   显示20px宽与邻表情图标协调，框27×27同其他格式图标，垂直居中 */
+.q0c-fmt.fmt-font-btn img{width:20px;height:auto;max-width:none;max-height:none}
+.q0c-fmt.wide{width:36px}
+.q0c-fmt.wide img{left:13px}
+.q0c-fmt i{position:absolute;right:3px;top:11px;width:0;height:0;border-left:4px solid transparent;
+  border-right:4px solid transparent;border-top:5px solid #33566e}
+.q0c-history{height:27px;display:flex;align-items:center;gap:4px;padding:0 7px 0 4px;
+  border:1px solid transparent;border-radius:3px;background:transparent;cursor:pointer;
+  font:inherit;font-size:13px;color:#12222e}
+.q0c-history img{max-width:23px;max-height:23px}
+.q0c-history i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid #33566e}
+.q0c-input{flex:none;height:86px;width:100%;resize:none;outline:none;padding:7px 9px;
+  background:#fdfefe;border:1px solid #9fd3ef;border-top:0;border-radius:0 0 3px 3px;
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.5;color:#111}
+.q0c-input:focus{box-shadow:inset 0 0 0 1px rgba(124,201,242,.65)}
+.q0c-foot{flex:none;height:40px;display:flex;align-items:center;gap:8px;padding-top:5px}
+.q0c-ad{flex:1;min-width:0;height:20px;overflow:hidden;
+  font-size:13px;line-height:20px;color:#063a5e;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.q0c-ad-track{will-change:transform}
+.q0c-ad-track.rolling{transition:transform .4s ease;transform:translateY(-20px)}
+.q0c-ad-track span{display:block;height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q0c-btn{height:27px;min-width:76px;padding:0 14px;border-radius:4px;cursor:pointer;
+  font:inherit;font-size:13px;color:#0a2436;
+  background:linear-gradient(180deg,#ffffff 0,#e9f6fd 45%,#cfeaf8 100%);
+  border:1px solid #6fb9e2;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,80,140,.25)}
+.q0c-btn:hover{background:linear-gradient(180deg,#ffffff 0,#f2fbfe 45%,#dcf3fd 100%)}
+.q0c-btn:active{background:linear-gradient(180deg,#cfeaf8,#e9f6fd);box-shadow:inset 0 1px 3px rgba(0,90,160,.3)}
+.q0c-send{display:flex}
+.q0c-send .q0c-btn{border-radius:4px 0 0 4px}
+.q0c-send .q0c-send-arrow{min-width:24px;width:24px;padding:0;border-left:0;border-radius:0 4px 4px 0;
+  display:flex;align-items:center;justify-content:center}
+.q0c-send-arrow i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;
+  border-top:5px solid #33566e}
+.q0c-side{flex:none;width:158px;display:flex;flex-direction:column;gap:6px;overflow:hidden;
+  transition:width .18s ease,opacity .18s ease}
+.q0c.side-collapsed .q0c-side{width:0;opacity:0;pointer-events:none}
+.q0c-side img{display:block;width:158px;object-fit:cover;background:#fff}
+/* 原图两条红线齐平：广告条32+gap6=工具栏38，QQ秀上边缘=左侧消息白区（含安全提示）上边缘；
+   推广块163高使其上边缘=左侧格式工具栏上边缘。QQ秀flex吸收余高，cover只裁左右不切头脚 */
+.q0c-ad-top{flex:none;height:32px;border:1px solid #9fd3ef;border-radius:2px}
+.q0c-qqshow{flex:1;min-height:0;height:100%;object-position:center top;image-rendering:pixelated;border:1px solid #9fd3ef;border-radius:2px}
+.q0c-promo{flex:none;height:163px;object-position:center top;border:1px solid #9fd3ef;border-radius:2px}
+/* 分隔线折叠把手：贴合分隔线、垂直居中QQ秀人物区（面板y96..364中心230，
+   body内top:154高36），小椭圆10×36低调融进分隔线：淡青白渐变、浅细边、无强高光外阴影，
+   中蓝灰小三角低对比；hover才稍微加深显形 */
+.q0c-side-toggle{position:absolute;z-index:5;right:163px;top:154px;width:10px;height:36px;padding:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid #a8d8f0;border-radius:5px;
+  background:linear-gradient(90deg,#fbfdfe 0,#e6f5fc 45%,#cdeefb 100%);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.55);
+  transition:right .18s ease,background .12s ease,border-color .12s ease}
+.q0c-side-toggle i{width:0;height:0;pointer-events:none;
+  border-top:4px solid transparent;border-bottom:4px solid transparent;
+  border-left:5px solid #5b84a0;margin-left:1px}
+.q0c.side-collapsed .q0c-side-toggle{right:7px}
+.q0c.side-collapsed .q0c-side-toggle i{border-left:0;border-right:5px solid #5b84a0;margin-left:-1px}
+.q0c-side-toggle:hover{border-color:#7cc4ea;
+  background:linear-gradient(90deg,#ffffff 0,#cdeffb 45%,#9fdcf7 100%)}
+.q0c-side-toggle:active{box-shadow:inset 0 1px 3px rgba(0,90,160,.25)}
+
+.q0c-pop{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:300px;border-radius:7px 7px 4px 4px;overflow:hidden;background:#fdfefe;
+  border:1px solid #5db6e8;box-shadow:2px 5px 16px rgba(0,50,100,.45),inset 0 0 0 1px rgba(255,255,255,.7);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.q0c-pop[hidden]{display:none}
+.q0c-pop-title{height:30px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 6px 0 12px;cursor:move;touch-action:none;user-select:none;
+  font-size:14px;font-weight:700;color:#04263d;text-shadow:0 1px 0 rgba(255,255,255,.55);
+  background:linear-gradient(180deg,#95edfe 0,#4be5fd 18%,#32c6f5 55%,#0daeee 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
+.q0c-pop-close{width:28px;height:20px;padding:0;border-radius:3px;cursor:pointer;
+  font:inherit;font-size:15px;line-height:1;color:#fff;text-shadow:0 1px 1px rgba(0,60,110,.6);
+  background:linear-gradient(180deg,#7fd8f7,#1ea9e6 55%,#069ae7);
+  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.q0c-pop-close:hover{background:linear-gradient(180deg,#a5e8fb,#3dbcf0 55%,#0daeee)}
+.q0c-pop-body{display:flex;align-items:center;gap:14px;padding:20px 18px 14px;background:#fdfefe}
+.q0c-pop-body img{flex:none;width:34px;height:39px}
+.q0c-pop-text{font-size:14px;line-height:1.55;color:#12222e}
+.q0c-pop-foot{display:flex;justify-content:center;padding:4px 0 16px;background:#fdfefe}
+.q0c-pop-ok{min-width:92px}
+
+/* 表情面板：格式栏上方左侧，白底淡蓝边框，15列×7行105个GIF直接img播放；
+   底部栏默认|自定义表情，右侧绿色+添加表情 */
+.q0c-emo-panel{position:absolute;z-index:18;left:8px;bottom:172px;width:424px;
+  background:#fdfefe;border:1px solid #9fd3ef;border-radius:3px;
+  box-shadow:2px 4px 14px rgba(0,50,100,.35),inset 0 0 0 1px rgba(255,255,255,.7);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.q0c-emo-panel[hidden]{display:none}
+.q0c-emo-grid{display:grid;grid-template-columns:repeat(15,28px);grid-auto-rows:28px;padding:1px}
+.q0c-emo-cell{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  background:transparent;border:1px solid transparent;border-radius:2px}
+.q0c-emo-cell:hover{background:#eaf7ff;border-color:#7cc9f2}
+.q0c-emo-cell img{width:24px;height:24px;pointer-events:none}
+.q0c-emo-foot{display:flex;align-items:center;gap:8px;height:28px;padding:0 10px;
+  border-top:1px solid #d7eefb;background:linear-gradient(180deg,#f4fbfe,#e2f3fc);
+  font-size:13px;color:#33566e}
+.q0c-emo-tab{padding:0;border:0;background:transparent;font:inherit;color:#33566e;cursor:pointer}
+.q0c-emo-tab.sel{font-weight:700;color:#063a5e}
+.q0c-emo-sep{color:#9fc6dd}
+.q0c-emo-spacer{flex:1}
+.q0c-emo-add{display:flex;align-items:center;gap:4px;padding:0;border:0;background:transparent;
+  font:inherit;color:#33566e;cursor:pointer}
+.q0c-emo-add i{display:flex;align-items:center;justify-content:center;width:15px;height:15px;
+  border-radius:50%;font-style:normal;font-weight:700;font-size:13px;line-height:1;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#b8ec9a,#57b52e 65%,#3d9420);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(40,110,20,.4)}
+.q0c-emo-add:hover,.q0c-emo-custom:hover{color:#063a5e}
+/* 输入区/消息区行内表情GIF：24×24与文字混排对齐，一直原生循环播放 */
+.q0c-input{overflow-y:auto;word-break:break-word;white-space:pre-wrap}
+.q0c-emo{width:24px;height:24px;vertical-align:-6px;margin:0 1px}
+.q0c-msg-text .q0c-emo{vertical-align:-6px}

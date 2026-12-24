@@ -104,6 +104,7 @@
         <img class="q0m-sun" src="${BASE}weather_sun.svg" alt="" draggable="false">
       </div>
       <img class="q0m-topstrip" src="${BASE}top_shortcut_strip.png" alt="" draggable="false">
+      <button type="button" class="q0m-qzone" title="QQ空间" aria-label="QQ空间"></button>
       <div class="q0m-search"><div class="q0m-pill"></div>
         <input type="text" placeholder="搜索好友及关联信息" aria-label="搜索好友及关联信息" spellcheck="false">
         <img src="${BASE}search_icon_orig.png" alt="" draggable="false"></div>
@@ -144,6 +145,14 @@
     $('.q0m-cap-min').onclick = () => XP.minimize(w);
     $('.q0m-cap-max').onclick = () => XP.maximize(w);
     $('.q0m-cap-close').onclick = () => w.close();
+
+    // 快捷条第一个黄色星星Z = QQ空间：点击弹出IE打开号主人空间页，
+    // 已有IE则聚焦复用/新标签（XP.openIE），其他快捷图标不动。只中文系统（主面板本就限定）。
+    $('.q0m-qzone').onclick = () => {
+      if (!XP.zhEdition) return;
+      if (XP.openIE) XP.openIE('qzone.qq.com');
+      else XP.open('ie', 'qzone.qq.com');
+    };
 
     // 拖 QQ 标题移动窗口（按钮热区不拖）。
     const title = $('.q0m-title');
@@ -289,9 +298,11 @@
     const saveNames = () => {
       try { localStorage.setItem(GROUP_KEY, JSON.stringify(savedNames)); } catch { /* 忽略 */ }
     };
+    const ACCOUNTS = ['385741845', '276419308', '512884730', '64920715', '308815462',
+      '471926583', '205739184', '593820417', '764105928', '318496205', '827364190', '459281736'];
     const memberOf = m => m === 'star'
-      ? {nick: '88886666', sig: '充Q币、买QQ秀，找我准没错', avatar: null, online: true}
-      : {nick: CONTACTS[m][0], sig: CONTACTS[m][1],
+      ? {id: 'star', account: '88886666', nick: '88886666', sig: '充Q币、买QQ秀，找我准没错', avatar: null, online: true}
+      : {id: 'c' + m, account: ACCOUNTS[m], nick: CONTACTS[m][0], sig: CONTACTS[m][1],
          avatar: `${BASE}avatar_${String(m + 1).padStart(2, '0')}.png?v=2`, online: !!CONTACTS[m][2]};
 
     // 右键菜单：只「重命名分组」一项。
@@ -417,6 +428,14 @@
           clearListSelection();
           r.classList.add('sel');
           r.setAttribute('aria-selected', 'true');
+        };
+        // 双击好友打开聊天窗（单击仍只选中；同一好友单窗聚焦在 q0-chat 里管）。
+        r.ondblclick = e => {
+          e.preventDefault();
+          clearListSelection();
+          r.classList.add('sel');
+          r.setAttribute('aria-selected', 'true');
+          window.Q0Chat?.open(m);
         };
         list.appendChild(r);
         rows.push(r); g.rows.push(r);

@@ -179,6 +179,24 @@ if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();newTab
 if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();closeTab(activeTab);}
 if(e.key==='Escape')closeHistMenu();});
 const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{closeHistMenu();document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);});
-navigate(initial||state.browserHome||'google.hu');return w;
+navigate(initial||state.browserHome||'google.hu');
+// 外部入口（如QQ主面板星星）打开网页：已有IE聚焦并复用已开的同页标签，
+// 没有同页才新开标签，不重复开IE窗口。
+w.openWebTab=url=>{
+  saveTab();
+  const clean=String(url||'').replace(/^https?:\/\//i,'').replace(/\/$/,'').toLowerCase();
+  const page=visiblePages().find(p=>p.url.toLowerCase()===clean);
+  const idx=tabs.findIndex(tb=>(page&&tb.current?.kind==='page'&&tb.current.id===page.id)
+    ||String(tb.address||'').toLowerCase().includes(clean));
+  if(idx>=0){if(idx!==activeTab)loadTab(idx);else render();}
+  else newTab(url);
+  return w;
+};
+return w;
 });
+XP.openIE=url=>{
+  const existing=[...XP.windows.values()].find(win=>win.app==='ie');
+  if(existing){XP.focus(existing);return existing.openWebTab?existing.openWebTab(url):existing;}
+  return XP.open('ie',url);
+};
 })();

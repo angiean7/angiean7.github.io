@@ -32,6 +32,12 @@
 .q0m-sig{position:absolute;left:54px;top:27px;max-width:188px;overflow:hidden;text-overflow:ellipsis;color:#0a0a0a;font-size:12px;white-space:nowrap}
 .q0m-sun{position:absolute;right:3px;top:-4px;width:47px;height:48px;filter:saturate(1.5) drop-shadow(0 1px 2px rgba(200,120,0,.45));pointer-events:none}
 .q0m-topstrip{position:absolute;left:3px;top:70px;width:289px;height:29px;object-fit:cover;object-position:left center}
+/* 快捷条第一个黄色星星Z（QQ空间）透明热区：只盖星星框内，hover才显淡蓝边框 */
+.q0m-qzone{position:absolute;left:9px;top:71px;width:22px;height:27px;z-index:2;padding:0;
+  background:transparent;border:1px solid transparent;border-radius:3px;cursor:pointer}
+.q0m-qzone:hover{border-color:#b9e6fa;background:rgba(216,242,253,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 4px rgba(60,170,230,.40)}
+.q0m-qzone:active{background:rgba(0,90,160,.18)}
 .q0m-search{position:absolute;left:0;top:98px;width:295px;height:22px;
   background:linear-gradient(180deg,#0593d9 0 1px,#0daeee 19px,#17caf7 21px,#0daeee 22px)}
 .q0m-search .q0m-pill{position:absolute;left:3px;right:3px;top:1px;height:18px;background:#fdfefe;border-radius:9px;

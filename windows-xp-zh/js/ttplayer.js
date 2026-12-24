@@ -39,6 +39,16 @@
   ];
   const DEFAULT_TRACKS=[...FALLBACK_TRACKS,...SYNTH_TRACKS];
   const MUSIC_API='https://api.github.com/repos/angiean7/angiean7.github.io/contents/windows-xp-zh/assets/music';
+  const MUSIC_BASE_URL='https://angiean7.github.io/windows-xp-zh/assets/music/';
+  // Repo copies keep their original filenames, so the local fallback
+  // names (change.mp3 …) 404 online. If the API listing fails (rate
+  // limit/offline), fall back to these known original names instead.
+  const ONLINE_FALLBACK_TRACKS=[
+    {title:'CHANGE - 泫雅',dur:211,file:'CHANGE - 泫雅.mp3'},
+    {title:'说出愿望吧 (Genie) - 少女时代',dur:231,file:'소원을 말해봐 (Genie) (说出愿望吧) - 少女时代.mp3'},
+    {title:'Girlfriend - Avril Lavigne',dur:217,file:'Girlfriend - Avril Lavigne.mp3'},
+    {title:'Beyond Tomorrow - Blush',dur:227,file:'Beyond Tomorrow - Blush.mp3'}
+  ];
   const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
   // --- Lightweight ID3v2 tag reader (TIT2 title / TPE1 artist) ---
   // Lets the playlist follow whatever mp3 actually sits in assets/music/:
@@ -134,7 +144,7 @@
     // and users can't find how to bring it back. Every fresh open starts
     // with playlist + EQ shown, lyrics hidden; PL/EQ/LRC toggle in-session.
     let showList=true,showEq=true,showLrc=false;
-    let ctx,analyser,master,preamp,filters=[],panner,mediaEl,mediaSrc,synthTimer=null,noteIdx=0,raf=0,lastTick=0,disposed=false,pendingSeek=null;
+    let ctx,analyser,master,preamp,filters=[],panner,mediaEl,mediaSrc,synthTimer=null,noteIdx=0,raf=0,lastTick=0,disposed=false,pendingSeek=null,lastPlayError=0,lastTrackDbl={index:-1,at:0};
     const urls=[];
     const save=()=>{state.ttplayer={current:Math.min(current,tracks.length-1),mode,volume,eq,balance,surround,eqOn};XP.persist();};
     const shell=document.createElement('div');shell.className='tt-shell';
@@ -215,10 +225,15 @@
       node.connect(analyser);analyser.connect(master);
       if(panner){master.connect(panner);panner.connect(ctx.destination);panner.pan.value=balance/50;}
       else master.connect(ctx.destination);
-      mediaEl=document.createElement('audio');mediaEl.preload='metadata';
+      mediaEl=document.createElement('audio');mediaEl.preload='metadata';mediaEl.crossOrigin='anonymous'; // github.io sends ACAO:*; without this WebAudio graph outputs silence cross-origin (space)
       mediaEl.addEventListener('ended',()=>onEnded());
       mediaEl.addEventListener('loadedmetadata',()=>{const t=tracks[current];if(t&&t.url&&Number.isFinite(mediaEl.duration)){t.dur=mediaEl.duration;renderList();}if(pendingSeek!=null){try{mediaEl.currentTime=pendingSeek;}catch{}pendingSeek=null;}});
-      mediaEl.addEventListener('error',()=>{if(tracks[current]?.url){playing=false;sync();XP.notify('千千静听','这个文件播放不了，换一首试试。');}});
+      mediaEl.addEventListener('error',()=>{if(tracks[current]?.url)notifyPlayError();});
+    }
+    function notifyPlayError(){
+      const now=Date.now();if(now-lastPlayError<1500)return;lastPlayError=now;
+      playing=false;sync();
+      XP.notify('千千静听','这首歌播放不了，可能是文件不存在或网络问题，换一首试试。');
     }
     function synthNote(){
       const tune=TUNES[tracks[current].synth%TUNES.length];
@@ -240,10 +255,10 @@
     function startPlayback(){
       ensureAudio();ctx.resume();
       const t=tracks[current];
-      if(t.url){stopSynth();if(mediaEl.src!==t.url){mediaEl.src=t.url;if(!mediaSrc){mediaSrc=ctx.createMediaElementSource(mediaEl);mediaSrc.connect(preamp);}}
+      if(t.url){stopSynth();if(mediaEl.src!==new URL(t.url,location.href).href){mediaEl.src=t.url;if(!mediaSrc){mediaSrc=ctx.createMediaElementSource(mediaEl);mediaSrc.connect(preamp);}}
         if(mediaEl.readyState>=1){try{mediaEl.currentTime=Math.min(position,t.dur||position);}catch{}}
         else pendingSeek=position;
-        const pr=mediaEl.play();if(pr)pr.catch(()=>{playing=false;sync();XP.notify('千千静听','已加入列表，点播放键开始播放。');});}
+        const pr=mediaEl.play();if(pr)pr.catch(()=>notifyPlayError());}
       else{if(mediaEl)mediaEl.pause();stopSynth();synthNote();}
       playing=true;lastTick=performance.now();tick();sync();
     }
@@ -337,9 +352,18 @@
       const close=e.target.closest('[data-close-pane]');
       if(close){const k=close.dataset.closePane;if(k==='list')showList=false;if(k==='eq')showEq=false;if(k==='lyrics')showLrc=false;save();sync();return;}
       const trackBtn=e.target.closest('[data-track]');
-      if(trackBtn){selected=+trackBtn.dataset.track;renderList();return;}
+      if(trackBtn){
+        selected=+trackBtn.dataset.track;
+        // Second click of a double-click plays. (renderList() here used
+        // to replace the button node on the first click, so the browser
+        // never fired dblclick at all — double-clicking a song did
+        // nothing. Select in place instead, and treat detail>=2 as play.)
+        if(e.detail>=2){lastTrackDbl={index:selected,at:Date.now()};load(selected,true);return;}
+        $$('[data-track]',shell).forEach(b=>b.classList.toggle('sel',+b.dataset.track===selected));
+        return;
+      }
       const act=e.target.closest('[data-act]')?.dataset.act;if(!act)return;
-      if(act==='play')playing?pausePlayback():startPlayback();
+      if(act==='play'){if(playing)pausePlayback();else if(selected!==current)load(selected,true);else startPlayback();}
       if(act==='stop'){pausePlayback();position=0;if(mediaEl)mediaEl.currentTime=0;noteIdx=0;sync();}
       if(act==='next')load((current+1)%tracks.length,playing);
       if(act==='prev')load((current+tracks.length-1)%tracks.length,playing);
@@ -358,7 +382,10 @@
     });
     shell.addEventListener('dblclick',e=>{
       const trackBtn=e.target.closest('[data-track]');
-      if(trackBtn)load(+trackBtn.dataset.track,true);
+      if(!trackBtn)return;
+      const i=+trackBtn.dataset.track;
+      if(i===lastTrackDbl.index&&Date.now()-lastTrackDbl.at<700)return; // already played via click detail=2
+      load(i,true);
     });
     $('.tt-seek',shell).addEventListener('input',e=>{
       const t=tracks[current];position=e.target.value/1000*t.dur;
@@ -414,23 +441,31 @@
     // works, no renaming, no code change. Locally (or if listing fails)
     // the baked-in fallback tracks stay.
     async function discoverMusic(){
-      if(!/\.github\.io$/.test(location.hostname))return;
-      let list;
+      const online=/\.github\.io$/.test(location.hostname)||
+        (location.protocol==='https:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
+      if(!online)return; // local: baked-in fallback files on disk
+      let fresh=null;
       try{
         const res=await fetch(MUSIC_API,{headers:{Accept:'application/vnd.github+json'}});
-        if(!res.ok)return;
-        list=await res.json();
-      }catch{return;}
-      if(disposed||!Array.isArray(list))return;
-      const files=list.filter(f=>f&&f.type==='file'&&/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name||''))
-        .sort((a,b)=>a.name.localeCompare(b.name,'zh'));
-      if(!files.length)return;
+        if(res.ok){
+          const list=await res.json();
+          if(!Array.isArray(list))return;
+          const files=list.filter(f=>f&&f.type==='file'&&/\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(f.name||''))
+            .sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+          if(!files.length)return; // folder really empty: keep fallback
+          fresh=files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),dur:0,
+            url:MUSIC_BASE_URL+encodeURIComponent(f.name),builtin:true,synth:0}));
+        }
+      }catch{}
+      if(disposed)return;
+      if(!fresh){ // API unreachable/rate-limited: known original filenames
+        fresh=ONLINE_FALLBACK_TRACKS.map(t=>({title:t.title,dur:t.dur,
+          url:MUSIC_BASE_URL+encodeURIComponent(t.file),builtin:true,synth:0}));
+      }
       // Only swap the untouched built-in segment; never disrupt playback
       // or a list the user already sorted/trimmed.
       if(tracks.slice(0,builtinCount).some(t=>!t.builtin))return;
       if(playing&&current<builtinCount)return;
-      const fresh=files.map(f=>({title:f.name.replace(/\.[^.]+$/,''),dur:0,
-        url:'assets/music/'+encodeURIComponent(f.name),builtin:true,synth:0}));
       const delta=fresh.length-builtinCount;
       if(current>=builtinCount)current+=delta;else current=Math.min(current,fresh.length-1);
       if(selected>=builtinCount)selected+=delta;else selected=Math.min(selected,fresh.length-1);
