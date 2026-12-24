@@ -356,10 +356,11 @@
     });
 
     // 底部一行短讯上下滚动：每3秒旧行上滚出、新行下滚入（0.4秒动画），循环。
-    // 每窗独立索引/定时器，关窗清理；减少动态效果时静态显示第一条。
+    // 每窗独立索引/定时器，关窗清理。不看 prefers-reduced-motion：老大明确要
+    // 这行新闻滚动，手机开了「减弱动态效果」时之前整行静态不滚（2026-12-24）。
     const adTrack = $('.q0c-ad-track');
     adTrack.firstElementChild.textContent = AD_LINES[0];
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    {
       let adIdx = 0, adTimer = 0;
       const rollAd = () => {
         adIdx = (adIdx + 1) % AD_LINES.length;

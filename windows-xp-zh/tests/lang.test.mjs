@@ -322,7 +322,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
- assert.match(html,/js\/q0-chat\.js\?v=8/);
+ assert.match(html,/js\/q0-chat\.js\?v=9/);
  assert.match(html,/q0-chat\.css\?v=11/);
  // 双击好友开窗，单击仍只选中；同好友单窗聚焦，不同好友各一窗
  assert.match(main,/r\.ondblclick/);
@@ -376,12 +376,13 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(chat,/assets\/q0-emoticons\/old\/\$\{cell\.dataset\.emo\}\.gif/);
  assert.match(css,/\.q0c-emo-grid\{[^}]*grid-template-columns:repeat\(15,28px\)/);
  assert.match(css,/\.q0c-emo\{width:24px;height:24px/);
- // 底部一行短讯3秒上下滚动、关窗清定时器、减少动态静态
+ // 底部一行短讯3秒上下滚动、关窗清定时器；不看prefers-reduced-motion
+ // （手机开减弱动态效果时也要滚，老大2026-12-24明确要求）
  assert.match(chat,/AD_LINES/);
  assert.match(chat,/setInterval\(rollAd, 3000\)/);
  assert.match(css,/\.q0c-ad-track\.rolling\{transition:transform \.4s ease;transform:translateY\(-20px\)\}/);
  assert.match(chat,/clearInterval\(adInterval\)/);
- assert.match(chat,/prefers-reduced-motion: reduce/);
+ assert.doesNotMatch(chat,/matchMedia\('\(prefers-reduced-motion/);
  // 16图标功能按钮：hover淡蓝渐变边框、点击选中+QQ风提示窗暂不支持、单弹窗、确定/Esc清选中
  for(const name of ['视频聊天','语音聊天','传送文件','发送邮件','多方聊天','远程协助','游戏',
    '字体','表情','魔法表情','聊天记录','发送图片','音乐','礼物','截图','消息记录'])
