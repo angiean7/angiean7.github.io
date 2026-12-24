@@ -18,8 +18,8 @@
     enter: `${BASE}release/ENTER.mp3`,
     backspace: `${BASE}release/BACKSPACE.mp3`
   };
-  const PRESS_VOLUME = 0.5;
-  const RELEASE_VOLUME = 0.4;
+  const PRESS_VOLUME = 0.9;
+  const RELEASE_VOLUME = 0.72;
   const REPEAT_MIN_MS = 50; // 长按 repeat 节流，防爆音
 
   const zhEdition = () => (window.XP ? XP.zhEdition : window.XP_I18N?.isChinese);

@@ -62,8 +62,16 @@
 .q0-trojan{left:2.35%;width:24.12%}
 .q0-settings{left:27.94%;width:21.47%}
 .q0-submit{left:76.47%;width:21.47%}
-.q0-submit-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:3.6cqw;color:#0d4a73;background:rgba(226,242,252,.88);border-radius:4px}
+/* 登录中覆盖层必须不透明：半透明会透出底图原「登录」二字，
+   与「登录中…」错位叠成重影。底色按原按钮玻璃渐变，内缩2px露原边框。 */
+.q0-submit-text{position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;
+  font-size:3.5cqw;font-weight:700;color:#0d4a73;white-space:nowrap;
+  background:linear-gradient(#fff,#e9f6fd 45%,#cfeaf8);border-radius:3px}
+/* 登录中按钮禁用时不能吃全局 button:disabled 的 opacity:.6/grayscale，
+   否则不透明覆盖层也被压到60%，底图原「登录」透出来与「登录中…」叠字。 */
+.q0-login-frame button:disabled{opacity:1;filter:none;color:inherit;cursor:default}
+/* 登录中禁用帐号/密码时保持黑字白底，不发灰重影 */
+.q0-field:disabled{color:#12222e;-webkit-text-fill-color:#12222e;background:#fff;opacity:1}
 .q0-submit-text[hidden]{display:none}
 .q0-tip{position:absolute;left:50%;bottom:15.5%;transform:translateX(-50%);z-index:6;
   max-width:88%;padding:1.2cqw 3cqw;background:#ffffe1;border:1px solid #7f7f7f;

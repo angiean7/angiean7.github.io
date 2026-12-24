@@ -174,7 +174,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/title: 'QQ2009'/);
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
  assert.match(html,/js\/q0-login\.js\?v=4/);
- assert.match(html,/q0\.css\?v=5/);
+ assert.match(html,/q0\.css\?v=6/);
  const css=read('styles.css'),q0css=read('q0.css');
  // 中文开始按钮斜体「开始」，英文仍原图；快捷小箭头在图标左下角
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic[^}]*skewX\(-13deg\)/);
@@ -192,7 +192,9 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
 
 test('Alpaca keyboard typing sound is Chinese-edition only with separate big keys',()=>{
  const kb=read('js/keyboard-sound.js'),html=read('index.html');
- assert.match(html,/js\/keyboard-sound\.js\?v=1/);
+ assert.match(html,/js\/keyboard-sound\.js\?v=3/);
+ assert.match(kb,/PRESS_VOLUME = 0\.9/);
+ assert.match(kb,/RELEASE_VOLUME = 0\.72/);
  assert.match(kb,/assets\/keyboard\/alpaca\//);
  assert.match(kb,/press\/GENERIC_R\$\{i\}\.mp3/);
  assert.match(kb,/press\/SPACE\.mp3/);
@@ -210,7 +212,9 @@ test('Alpaca keyboard typing sound is Chinese-edition only with separate big key
 
 test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=>{
  const ms=read('js/mouse-sound.js'),html=read('index.html');
- assert.match(html,/js\/mouse-sound\.js\?v=1/);
+ assert.match(html,/js\/mouse-sound\.js\?v=2/);
+ assert.match(ms,/DOWN_VOLUME = 0\.75/);
+ assert.match(ms,/UP_VOLUME = 0\.6/);
  assert.match(ms,/assets\/mouse\/mouse-down\.mp3/);
  assert.match(ms,/assets\/mouse\/mouse-up\.mp3/);
  // 按下/松开分开检测，拖拽移动不监听

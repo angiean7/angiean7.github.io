@@ -9,8 +9,8 @@
   // 用 Pointer Events 而非 mousedown，也天然避开触摸合成的鼠标事件）。
   const DOWN = 'assets/mouse/mouse-down.mp3';
   const UP = 'assets/mouse/mouse-up.mp3';
-  const DOWN_VOLUME = 0.5; // 与键盘按下音一致
-  const UP_VOLUME = 0.4;   // 与键盘回弹音一致
+  const DOWN_VOLUME = 0.75; // 按下音量（原 0.5 放大 50%）
+  const UP_VOLUME = 0.6;    // 松开音量（原 0.4 放大 50%）
 
   const zhEdition = () => (window.XP ? XP.zhEdition : window.XP_I18N?.isChinese);
   const isMouseLike = e => e.pointerType === 'mouse' || e.pointerType === 'pen';
