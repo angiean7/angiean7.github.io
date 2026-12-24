@@ -1155,6 +1155,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {hu: {
   "text_to_category_view": "kategórianézetre",
   "text_change_the_picture_7fbc5154": "Kép megváltoztatása",
   "text_screen_resolution": "Képernyőfelbontás:",
+  "text_native_resolution": "Natív",
   "text_screen_saver": "Képernyőkímélő",
   "text_screen_saver_d5d919d0": "Képernyőkímélő:",
   "text_search_through_your_own_documents": "Keress a saját dokumentumaid között.",

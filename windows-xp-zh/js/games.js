@@ -28,13 +28,11 @@ register('mines',()=>{
   for(let pass=0;pass<2;pass++){
    const growWidth=Math.max(0,body.scrollWidth-body.clientWidth),growHeight=Math.max(0,body.scrollHeight-body.clientHeight);
    if(!growWidth&&!growHeight)break;
-   const rect=w.el.getBoundingClientRect();
-   w.el.style.width=Math.min(maxWidth,rect.width+growWidth)+'px';w.el.style.height=Math.min(maxHeight,rect.height+growHeight)+'px';
+   w.el.style.width=Math.min(maxWidth,w.el.offsetWidth+growWidth)+'px';w.el.style.height=Math.min(maxHeight,w.el.offsetHeight+growHeight)+'px';
   }
   body.style.overflow=body.scrollWidth>body.clientWidth||body.scrollHeight>body.clientHeight?'auto':'hidden';
-  const rect=w.el.getBoundingClientRect();
-  w.el.style.top=Math.max(0,Math.min(parseInt(w.el.style.top)||0,area.clientHeight-rect.height))+'px';
-  w.el.style.left=Math.max(0,Math.min(parseInt(w.el.style.left)||0,area.clientWidth-rect.width))+'px';
+  w.el.style.top=Math.max(0,Math.min(parseInt(w.el.style.top)||0,area.clientHeight-w.el.offsetHeight))+'px';
+  w.el.style.left=Math.max(0,Math.min(parseInt(w.el.style.left)||0,area.clientWidth-w.el.offsetWidth))+'px';
  }
  function reset(c=cols,r=rows,n=total,nextMode=mode){({cols,rows,total}=nextMode==='custom'?mineRules.custom(c,r,n):{cols:c,rows:r,total:n});mode=nextMode;if(mode==='custom')custom={cols,rows,total};state.mineMode=mode;state.mineCustom=custom;state.mineMarks=marks;persist();board=Array.from({length:cols*rows},()=>({mine:false,open:false,flag:false,question:false,count:0}));started=false;finished=false;elapsed=0;sizeBoard();body.style.overflow='hidden';grid.style.setProperty('--cols',cols);$('.mine-face img',body).src='assets/mines/smile.png';render();fitBoard();}
  function customGame(){const d=createWindow({title:t("text_custom_field"),icon:'mines',width:330,height:245,fixed:true,modal:true});d.body.innerHTML=`<form class="mines-custom-form"><div class="dialog-body"><div><label>${esc(t("text_height_9_24"))}<input name="height" type="number" min="9" max="24" value="${custom.rows}"></label><label>${esc(t("text_width_9_30"))}<input name="width" type="number" min="9" max="30" value="${custom.cols}"></label><label>${esc(t("text_mines"))}<input name="mines" type="number" min="10" value="${custom.total}"></label><small data-limit></small></div></div><div class="button-row"><button class="xp-button primary" type="submit">OK</button><button class="xp-button" type="button" data-cancel>${esc(t("text_cancel"))}</button></div></form>`;const form=$('form',d.body),refresh=()=>{const next=mineRules.custom(form.elements.width.value,form.elements.height.value,form.elements.mines.value);form.elements.mines.max=(next.cols-1)*(next.rows-1);$('[data-limit]',form).textContent=t("text_custom_mine_limits",{min:10,max:(next.cols-1)*(next.rows-1)});};form.oninput=refresh;form.onsubmit=e=>{e.preventDefault();const next=mineRules.custom(form.elements.width.value,form.elements.height.value,form.elements.mines.value);d.close();reset(next.cols,next.rows,next.total,'custom');};$('[data-cancel]',form).onclick=()=>d.close();d.el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();d.close();}});refresh();XP.fitDialog(d);}

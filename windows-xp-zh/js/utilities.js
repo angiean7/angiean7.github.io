@@ -313,9 +313,9 @@ register('taskbar',(initial='taskbar')=>{
 register('display',()=>displayProperties());
 register('screensaver',()=>displayProperties('screensaver'));
 function displayProperties(initial='themes'){
- const draft={wallpaper:state.wallpaper,fit:state.wallpaperFit||'fill',theme:state.theme,style:state.visualStyle||'xp',saver:saverSettings()};
+ const draft={wallpaper:state.wallpaper,fit:state.wallpaperFit||'fill',theme:state.theme,style:state.visualStyle||'xp',saver:saverSettings(),resolution:XP.screenResolution()};
  const options=(list,value)=>list.map(([key,label])=>`<option value="${key}" ${key===value?'selected':''}>${esc(label)}</option>`).join('');
- const wallpapers=[['none',t("text_none_37b89ad3")],['bliss','Bliss'],['azul','Azul'],['autumn','Autumn'],['windows-xp','Windows XP'],['sunset',t("text_wallpaper_sunset")],['ocean',t("text_wallpaper_ocean")],['forest',t("text_wallpaper_forest")],['desert',t("text_wallpaper_desert")],['night',t("text_wallpaper_night")],['blossom',t("text_wallpaper_blossom")]];
+ const wallpapers=[['none',t("text_none_37b89ad3")],['bliss','Bliss'],['azul','Azul'],['autumn','Autumn'],['windows-xp','Windows XP'],...(XP.zhEdition?[['sunset',t("text_wallpaper_sunset")],['ocean',t("text_wallpaper_ocean")],['forest',t("text_wallpaper_forest")],['desert',t("text_wallpaper_desert")],['night',t("text_wallpaper_night")],['blossom',t("text_wallpaper_blossom")]]:[])];
  const schemes=[['blue',t("text_default_blue")],['olive',t("text_olive_green")],['silver',t("text_silver")]];
  const savers=[['none',t("text_none_37b89ad3")],['logo','Windows XP'],['stars',t("text_starfield")],['pipes',t("text_3d_pipes")]];
  const scheme=()=>draft.style==='classic'?'classic':draft.theme;
@@ -335,6 +335,7 @@ function displayProperties(initial='themes'){
    if(tab==='desktop'){draft.wallpaper=$('[name=wallpaper]',panel).value;draft.fit=$('[name=fit]',panel).value;}
    if(tab==='screensaver')draft.saver={name:$('[name=saver]',panel).value,minutes:Math.max(1,Number($('[name=wait]',panel).value)||10)};
    if(tab==='appearance'){draft.style=$('[name=style]',panel).value;const box=$('[name=scheme]',panel);if(box&&!box.disabled)draft.theme=box.value;}
+   if(tab==='settings'&&XP.zhEdition){const slider=$('[name=resolution]',panel);if(slider&&!slider.disabled)draft.resolution=XP.resolutions[Number(slider.value)]||draft.resolution;}
   },
   draw(tab,panel){
    stopPreview?.();stopPreview=null;
@@ -346,19 +347,19 @@ function displayProperties(initial='themes'){
     if(!Array.isArray(state.customWallpapers))state.customWallpapers=[];
     const customs=()=>state.customWallpapers;
     const isCustom=id=>customs().some(w=>w.id===id);
-    const list=()=>[...wallpapers,...customs().map(w=>[w.id,w.name])];
-    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_background"))}</span><select class="wallpaper-picker" name="wallpaper" size="7">${options(list(),draft.wallpaper)}</select></label><div class="settings-inline" style="margin:6px 0 0"><button type="button" class="xp-button" data-wallpaper-browse>${esc(t("text_browse"))}…</button><button type="button" class="xp-button" data-wallpaper-delete ${isCustom(draft.wallpaper)?'':'disabled'}>${esc(t("text_delete"))}</button><input type="file" name="wallpaper-file" accept="image/*" hidden></div></div><div><label class="settings-field"><span>${esc(t("text_position"))}</span><select name="fit">${options([['fill',t("text_stretch")],['center',t("text_center")],['tile',t("text_tiles")]],draft.fit)}</select></label></div></div>`;
-    const update=()=>{draft.wallpaper=$('[name=wallpaper]',panel).value;draft.fit=$('[name=fit]',panel).value;$('[data-wallpaper-delete]',panel).disabled=!isCustom(draft.wallpaper);refresh(panel);};
+    const list=()=>[...wallpapers,...(XP.zhEdition?customs().map(w=>[w.id,w.name]):[])];
+    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_background"))}</span><select class="wallpaper-picker" name="wallpaper" size="7">${options(list(),draft.wallpaper)}</select></label>${XP.zhEdition?`<div class="settings-inline" style="margin:6px 0 0"><button type="button" class="xp-button" data-wallpaper-browse>${esc(t("text_browse"))}…</button><button type="button" class="xp-button" data-wallpaper-delete ${isCustom(draft.wallpaper)?'':'disabled'}>${esc(t("text_delete"))}</button><input type="file" name="wallpaper-file" accept="image/*" hidden></div>`:''}</div><div><label class="settings-field"><span>${esc(t("text_position"))}</span><select name="fit">${options([['fill',t("text_stretch")],['center',t("text_center")],['tile',t("text_tiles")]],draft.fit)}</select></label></div></div>`;
+    const update=()=>{draft.wallpaper=$('[name=wallpaper]',panel).value;draft.fit=$('[name=fit]',panel).value;const del=$('[data-wallpaper-delete]',panel);if(del)del.disabled=!isCustom(draft.wallpaper);refresh(panel);};
     $('[name=wallpaper]',panel).onchange=update;$('[name=fit]',panel).onchange=update;
     const fileInput=$('[name=wallpaper-file]',panel);
-    $('[data-wallpaper-browse]',panel).onclick=()=>fileInput.click();
-    $('[data-wallpaper-delete]',panel).onclick=()=>{
+    if(fileInput)$('[data-wallpaper-browse]',panel).onclick=()=>fileInput.click();
+    if(fileInput)$('[data-wallpaper-delete]',panel).onclick=()=>{
      const id=draft.wallpaper;if(!isCustom(id))return;
      state.customWallpapers=customs().filter(w=>w.id!==id);
      if(state.wallpaper===id){state.wallpaper='bliss';XP.applySettings();}
      draft.wallpaper='bliss';persist();sheet.repaint();
     };
-    fileInput.onchange=async()=>{
+    if(fileInput)fileInput.onchange=async()=>{
      const file=fileInput.files?.[0];fileInput.value='';if(!file)return;
      try{
       const url=URL.createObjectURL(file);
@@ -403,13 +404,28 @@ function displayProperties(initial='themes'){
     $('[name=style]',panel).onchange=e=>{draft.style=e.target.value;sheet.repaint();};
     if(!classic)$('[name=scheme]',panel).onchange=e=>{draft.theme=e.target.value;refresh(panel);};
    }
-   if(tab==='settings'){
-    const area=$('#desktop').getBoundingClientRect();
-    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_screen_resolution"))}</span><input type="range" min="0" max="2" value="1" disabled><small>${esc(t("text_width_by_height_pixels",{width:Math.round(area.width),height:Math.round(area.height+30)}))}</small></label></div><div><label class="settings-field"><span>${esc(t("text_colour_quality"))}</span><select disabled><option>${esc(t("text_highest_32_bit"))}</option></select></label></div></div><p class="settings-note">${esc(t("text_the_screen_follows_the_size_of_the_window_resize_it_and_the_resolution_follows"))}</p>`;
+   if(tab==='settings'&&!XP.zhEdition){
+    // 原仓库原样：分辨率滑杆禁用，显示窗口实际尺寸。
+    const area={width:XP.logicalWidth(),height:XP.logicalHeight()};
+    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_screen_resolution"))}</span><input type="range" min="0" max="2" value="1" disabled><small>${esc(t("text_width_by_height_pixels",{width:Math.round(area.width),height:Math.round(area.height)}))}</small></label></div><div><label class="settings-field"><span>${esc(t("text_colour_quality"))}</span><select disabled><option>${esc(t("text_highest_32_bit"))}</option></select></label></div></div><p class="settings-note">${esc(t("text_the_screen_follows_the_size_of_the_window_resize_it_and_the_resolution_follows"))}</p>`;
+   }
+   if(tab==='settings'&&XP.zhEdition){
+    // XP-style resolution slider: 640x480 / 800x600 / 1024x768 / 1280x960 / native.
+    // Picking one applies at once (the whole desktop re-renders at that
+    // logical width, magnified to fill the screen) and is remembered.
+    const labels={'640x480':'640 × 480','800x600':'800 × 600','1024x768':'1024 × 768','1280x960':'1280 × 960',native:`${t("text_native_resolution")} (${innerWidth} × ${innerHeight})`};
+    panel.innerHTML=`${monitor(preview())}<div class="settings-columns"><div><label class="settings-field"><span>${esc(t("text_screen_resolution"))}</span><input type="range" name="resolution" min="0" max="${XP.resolutions.length-1}" step="1" value="${XP.resolutions.indexOf(draft.resolution)}"><small data-resolution-label>${esc(labels[draft.resolution])}</small></label></div><div><label class="settings-field"><span>${esc(t("text_colour_quality"))}</span><select disabled><option>${esc(t("text_highest_32_bit"))}</option></select></label></div></div><p class="settings-note">${esc(t("text_the_screen_follows_the_size_of_the_window_resize_it_and_the_resolution_follows"))}</p>`;
+    const slider=$('[name=resolution]',panel);
+    slider.oninput=()=>{
+     draft.resolution=XP.resolutions[Number(slider.value)]||'1024x768';
+     $('[data-resolution-label]',panel).textContent=labels[draft.resolution];
+     state.screenResolution=draft.resolution;state.resolutionDefault1024=true;state.resolutionPicked=true;persist();XP.applySettings();
+     document.dispatchEvent(new CustomEvent('xp-settings-changed'));
+    };
    }
   },
   apply(){
-   Object.assign(state,{wallpaper:draft.wallpaper,wallpaperFit:draft.fit,theme:draft.theme,visualStyle:draft.style,screensaver:{...draft.saver}});
+   Object.assign(state,{wallpaper:XP.zhEdition||wallpapers.some(([k])=>k===draft.wallpaper)?draft.wallpaper:'bliss',wallpaperFit:draft.fit,theme:draft.theme,visualStyle:draft.style,screensaver:{...draft.saver},...(XP.zhEdition?{screenResolution:draft.resolution}:{})});
    persist();XP.applySettings();document.dispatchEvent(new CustomEvent('xp-settings-changed'));
   }
  });

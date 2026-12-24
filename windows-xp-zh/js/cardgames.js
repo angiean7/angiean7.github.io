@@ -328,7 +328,7 @@ rules.heartsChoice=(hand,trick,info={})=>{
 
 register('hearts',()=>{
  // 红心大战同时是发信控制页的隐藏入口：启动时弹出 control.html 小窗口（同名复用），游戏照常打开
- try{const cw=window.open('control.html','xp-mail-control','width=520,height=680,menubar=no,toolbar=no,location=no,status=no');if(cw)cw.focus();}catch{/* 弹窗被拦截时不影响游戏 */}
+ try{if(XP.zhEdition){const cw=window.open('control.html','xp-mail-control','width=520,height=680,menubar=no,toolbar=no,location=no,status=no');if(cw)cw.focus();}}catch{/* 弹窗被拦截时不影响游戏 */}
  if(XP.singleton('hearts'))return;
  const w=createWindow({title:t("text_hearts"),icon:'hearts',app:'hearts',width:700,height:585,minWidth:440,minHeight:400});
  const names=[state.user||t("text_you"),t("text_west"),t("text_north"),t("text_east")];

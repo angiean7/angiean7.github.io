@@ -193,3 +193,86 @@ body:not([data-theme=classic]) .window.tt-window .window-controls .window-contro
 
 .tt-band input[type=range]{height:58px!important;width:14px!important}
 .tt-band{background:linear-gradient(90deg,transparent calc(50% - 1px),#55639c calc(50% - 1px),#55639c calc(50% + 1px),transparent calc(50% + 1px))}
+
+/* ==== 素材皮肤 (user-supplied open-source UI sprite sheet, sliced to
+   assets/ttplayer/skin/*.png, white keyed to transparent) ==== */
+/* title-bar caption buttons: real sprite buttons, glyphs from material */
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control,
+.tt-window .window-control{width:23px;height:17px;min-width:23px;border:0;border-radius:3px;
+  background-size:100% 100%!important;background-repeat:no-repeat!important;background-color:transparent!important;
+  box-shadow:none}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.minimize,.tt-window .window-controls .window-control.minimize{background-image:url(assets/ttplayer/skin/caption-minimize.png?v=2)!important}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.maximize,.tt-window .window-controls .window-control.maximize{background-image:url(assets/ttplayer/skin/caption-maximize.png?v=2)!important}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control.close,.tt-window .window-controls .window-control.close{background-image:url(assets/ttplayer/skin/caption-close.png?v=2)!important}
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control::before,
+body:not([data-theme=classic]) .window.tt-window .window-controls .window-control::after,
+.tt-window .window-controls .window-control::before,
+.tt-window .window-controls .window-control::after{content:none!important}
+.tt-window .title-bar{background:linear-gradient(180deg,#2c2f5e 0%,#1a1c42 45%,#0d0e2c 100%)}
+.tt-window{background:linear-gradient(180deg,#1d1f4a,#0c0d28);border-color:#3a3e7a!important}
+/* panels: material panel frame stretched behind EQ / playlist / controls */
+.tt-controls{background:url(assets/ttplayer/skin/panel.png?v=2) center/100% 100% no-repeat;border-top:0;box-shadow:none}
+[data-pane="eq"]{background:url(assets/ttplayer/skin/panel.png?v=2) center/100% 100% no-repeat}
+.tt-list{background:url(assets/ttplayer/skin/panel.png?v=2) center/100% 100% no-repeat}
+.tt-list-body{background:transparent}
+.tt-tracks{background:rgba(10,11,38,.55)}
+.tt-main{background:radial-gradient(85% 62% at 50% 30%,#2a2470 0%,#1d1860 42%,#120f42 78%,#0a0830 100%)}
+.tt-pane-head{background:linear-gradient(180deg,#34376e 0%,#1e2050 55%,#121336 100%)}
+.tt-list-tools{background:linear-gradient(180deg,#2c2f62 0%,#1a1c46 60%,#10112e 100%)}
+/* round transport buttons: sprite images, glyphs from material */
+.tt-round{width:38px;height:38px;border:0;border-radius:50%;font-size:0;color:transparent;text-shadow:none;
+  background-size:100% 100%;background-repeat:no-repeat;background-color:transparent;box-shadow:none}
+.tt-round::after{content:none}
+.tt-round[data-act="stop"]{background-image:url(assets/ttplayer/skin/btn-stop.png?v=3)}
+.tt-round[data-act="prev"]{background-image:url(assets/ttplayer/skin/btn-prev.png?v=3)}
+.tt-round[data-act="next"]{background-image:url(assets/ttplayer/skin/btn-next.png?v=3)}
+.tt-round[data-act="eject"]{background-image:url(assets/ttplayer/skin/btn-eject.png?v=3)}
+.tt-play{width:52px;height:52px;background-image:url(assets/ttplayer/skin/btn-play.png?v=3)}
+.tt-play.playing{background-image:url(assets/ttplayer/skin/btn-pause.png?v=3)}
+.tt-round:hover{filter:brightness(1.22)}
+.tt-round:active{filter:brightness(.82);transform:translateY(1px)}
+/* PL/EQ/LRC + EQ buttons: material rect buttons, magenta when on */
+.tt-toggle,.tt-eqbtn{border:0;border-radius:4px;background:url(assets/ttplayer/skin/btn-dark.png?v=3) center/100% 100% no-repeat;
+  box-shadow:none;padding:3px 12px}
+.tt-toggle::after,.tt-eqbtn::after{content:none}
+.tt-toggle.on{background-image:url(assets/ttplayer/skin/btn-magenta.png?v=3);box-shadow:0 0 8px rgba(200,60,120,.55)}
+.tt-eqbtn:hover,.tt-toggle:hover{filter:brightness(1.3)}
+.tt-eqon{width:64px;height:19px;padding:0 0 0 15px;text-align:left;
+  background:url(assets/ttplayer/skin/switch-off.png?v=2) center/100% 100% no-repeat}
+.tt-eqon.on{background-image:url(assets/ttplayer/skin/switch-on.png?v=2);box-shadow:none;color:#fff}
+/* pane close buttons use material caption close */
+.tt-head-btn{width:20px;height:15px;border:0;font-size:0;color:transparent;
+  background:url(assets/ttplayer/skin/caption-close.png?v=2) center/100% 100% no-repeat;box-shadow:none}
+/* playlist toolbar: material icon buttons */
+.tt-tool{width:26px;height:22px;font-size:0;color:transparent;text-shadow:none;border-radius:3px;
+  background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+.tt-list-tools .tt-tool:nth-child(1){background-image:url(assets/ttplayer/skin/tool-add.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(2){background-image:url(assets/ttplayer/skin/tool-del.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(3){background-image:url(assets/ttplayer/skin/tool-list.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(4){background-image:url(assets/ttplayer/skin/tool-sort.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(5){background-image:url(assets/ttplayer/skin/tool-search.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(7){background-image:url(assets/ttplayer/skin/tool-doc.png?v=2)}
+.tt-list-tools .tt-tool:nth-child(8){background-image:url(assets/ttplayer/skin/tool-mode.png?v=2)}
+.tt-tool:hover{filter:brightness(1.35)}
+.tt-tool:active{filter:brightness(.8)}
+/* slider thumbs: material knobs / thumbs */
+.tt-shell input[type=range]::-webkit-slider-thumb{border:0!important;background:url(assets/ttplayer/skin/knob-purple.png?v=2) center/100% 100% no-repeat!important;box-shadow:none!important}
+.tt-seek::-webkit-slider-thumb{width:15px!important;height:15px!important;margin-top:-6.5px!important}
+.tt-vol::-webkit-slider-thumb{background-image:url(assets/ttplayer/skin/knob-blue.png?v=2)!important}
+.tt-eq-left input[type=range]::-webkit-slider-thumb{width:13px!important;height:15px!important;margin-top:-6px!important;border-radius:3px!important;
+  background:url(assets/ttplayer/skin/slider-thumb-h.png?v=2) center/100% 100% no-repeat!important}
+.tt-band input[type=range]::-webkit-slider-thumb{width:13px!important;height:15px!important;border-radius:3px!important;
+  background:url(assets/ttplayer/skin/slider-thumb-v.png?v=2) center/100% 100% no-repeat!important}
+.tt-shell input[type=range]::-moz-range-thumb{border:0;background:url(assets/ttplayer/skin/knob-purple.png?v=2) center/100% 100% no-repeat}
+.tt-seek::-webkit-slider-runnable-track{background:linear-gradient(90deg,#18c8f0,#2a7ae0)!important;height:3px!important}
+
+/* ==== half size: window is 170×265, title bar + shell laid out at 200%
+   and scaled 0.5, so skin/EQ/playlist shrink proportionally and stay
+   clickable; the window box itself is real, so drag/resize/min/max/
+   close/tray coordinates are exact. Maximized drops the scale. ==== */
+.tt-window{min-width:0;min-height:0}
+.tt-window .title-bar{flex:none;width:calc(200% + 2px);height:24px;margin:0 -1px -12px;
+  transform:scale(.5);transform-origin:top left}
+.tt-window .tt-shell{flex:none;width:200%;height:200%;transform:scale(.5);transform-origin:top left}
+.tt-window.maximized .title-bar{width:auto;margin:0 -1px;transform:none}
+.tt-window.maximized .tt-shell{width:100%;height:100%;transform:none}

@@ -16,7 +16,7 @@ const baseIcons=[
 const BOOT_DURATION=5500,WELCOME_DURATION=2000;
 let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false,hiddenWindows=[],bootTimer,welcomeTimer,bootPhase='boot';
 let bootGeneration=0,startupPending=false;
-function desktopItems(){return [...baseIcons.map(i=>({...i,label:t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted).map(f=>({id:f.id,label:f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
+function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||i.id!=='ttplayer').map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 function activateIcon(item){if(item.file)XP.openFile(item.file);else XP.open(item.app);}
 function renderIcons(){
  const el=$('#desktop-icons');el.replaceChildren();
@@ -73,8 +73,8 @@ function renderIcons(){
    if(!moved)return;
    b.classList.add('dragging');
    const max=XP.DesktopGrid.pixel({col:grid.maxColumns-1,row:grid.rows-1},grid);
-   b.style.left=Math.max(0,Math.min(max.x,left+ev.clientX-sx))+'px';
-   b.style.top=Math.max(0,Math.min(max.y,top+ev.clientY-sy))+'px';
+   b.style.left=Math.max(0,Math.min(max.x,left+(ev.clientX-sx)/XP.uiScale))+'px';
+   b.style.top=Math.max(0,Math.min(max.y,top+(ev.clientY-sy)/XP.uiScale))+'px';
    const over=XP.dropTarget(ev.clientX,ev.clientY,item.id);
    XP.highlightDrop(item.file&&over&&over.type!=='desktop'?over:null);
   };
@@ -93,12 +93,12 @@ const PROGRAM_ITEMS={
  taskmgr:['Feladatkezelő','taskmgr'],help:['Súgó és támogatás','help'],ie:['Internet Explorer','ie'],outlook:['Outlook Express','mail'],ttplayer:['千千静听','ttplayer']
 };
 const DEFAULT_FREQUENT=['player','notepad','paint','calculator','mines'];
-const pinnedPrograms=()=>Array.isArray(state.pinnedPrograms)?state.pinnedPrograms.filter(app=>PROGRAM_ITEMS[app]):['ie','outlook'];
+const pinnedPrograms=()=>(Array.isArray(state.pinnedPrograms)?state.pinnedPrograms.filter(app=>PROGRAM_ITEMS[app]):['ie','outlook']).filter(app=>XP.zhEdition||app!=='ttplayer');
 // Internet and E-mail are pinned above, so they never take a place in the list below.
 function frequentPrograms(){
   const pinned=pinnedPrograms();
   const used=Object.entries(state.programUse||{})
-   .filter(([app,count])=>PROGRAM_ITEMS[app]&&!pinned.includes(app)&&count>=0)
+   .filter(([app,count])=>PROGRAM_ITEMS[app]&&(XP.zhEdition||app!=='ttplayer')&&!pinned.includes(app)&&count>=0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
   .map(([app])=>app);
   const list=[...used,...DEFAULT_FREQUENT.filter(app=>!used.includes(app)&&!pinned.includes(app)&&state.programUse?.[app]!==-1)];
@@ -120,7 +120,7 @@ const programsMenu=[
 ];
 // A folder opens its own little menu beside itself, like every cascading menu in XP.
 function programsMarkup(entries){
- return entries.map(entry=>{
+ return entries.filter(entry=>XP.zhEdition||!entry||entry[2]!=='ttplayer').map(entry=>{
   if(entry===null)return '<div class="start-separator"></div>';
   const [label,ic,target]=entry;
   if(!Array.isArray(target))return startItem(label,ic,target);
@@ -174,15 +174,17 @@ function showVolume(){
  if(!shown||XP.modal)return;
  volumeDial.value=state.volume;volumeMute.checked=!state.sounds;
  volumeFlyout.hidden=false;
- const button=$('#volume-button').getBoundingClientRect(),bar=taskbar.getBoundingClientRect(),edge=XP.taskbarMetrics(state.taskbar).edge;
+ const s=XP.uiScale,buttonRect=$('#volume-button').getBoundingClientRect(),barRect=taskbar.getBoundingClientRect(),edge=XP.taskbarMetrics(state.taskbar).edge;
+ const button={left:buttonRect.left/s,top:buttonRect.top/s,width:buttonRect.width/s,height:buttonRect.height/s};
+ const bar={left:barRect.left/s,top:barRect.top/s,right:barRect.right/s,bottom:barRect.bottom/s};
  const width=volumeFlyout.offsetWidth||74,height=volumeFlyout.offsetHeight||150;
  Object.assign(volumeFlyout.style,{left:'auto',right:'auto',top:'auto',bottom:'auto'});
  if(edge==='bottom'||edge==='top'){
-  volumeFlyout.style.left=Math.max(2,Math.min(innerWidth-width-2,button.left+(button.width-width)/2))+'px';
-  volumeFlyout.style[edge==='bottom'?'bottom':'top']=(edge==='bottom'?innerHeight-bar.top:bar.bottom)+'px';
+  volumeFlyout.style.left=Math.max(2,Math.min(XP.logicalWidth()-width-2,button.left+(button.width-width)/2))+'px';
+  volumeFlyout.style[edge==='bottom'?'bottom':'top']=(edge==='bottom'?XP.logicalHeight()-bar.top:bar.bottom)+'px';
  }else{
-  volumeFlyout.style.top=Math.max(2,Math.min(innerHeight-height-2,button.top+(button.height-height)/2))+'px';
-  volumeFlyout.style[edge==='left'?'left':'right']=(edge==='left'?bar.right:innerWidth-bar.left)+'px';
+  volumeFlyout.style.top=Math.max(2,Math.min(XP.logicalHeight()-height-2,button.top+(button.height-height)/2))+'px';
+  volumeFlyout.style[edge==='left'?'left':'right']=(edge==='left'?bar.right:XP.logicalWidth()-bar.left)+'px';
  }
 }
 const volumeChanged=()=>{persist();document.dispatchEvent(new CustomEvent('xp-volume-changed'));document.dispatchEvent(new CustomEvent('xp-settings-changed'));};
@@ -229,7 +231,7 @@ $('#desktop').oncontextmenu=e=>{if(e.target.closest('.window,.desktop-icon'))ret
   ]},
   {label:t("text_refresh"),action:renderIcons},null,
   {label:t("text_new"),items:[{label:t("text_folder"),icon:'folder',action:()=>newDesktop('folder')},{label:t("text_text_document"),icon:'notepad',action:()=>newDesktop('text')}]},{label:t("text_paste"),shortcut:'Ctrl+V',action:()=>XP.paste('desktop'),disabled:!XP.canPaste()},null,{label:document.fullscreenElement?t("text_exit_full_screen"):t("text_full_screen"),action:()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>notify(t("text_full_screen"),t("text_you_can_also_press_f11_for_full_screen")));}},{label:t("text_properties"),icon:'control',action:()=>XP.open('display')}],e.clientX,e.clientY);};
-$('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),x=e.clientX,y=e.clientY,original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){Object.assign(box.style,{left:Math.min(x,ev.clientX)+'px',top:Math.min(y,ev.clientY)+'px',width:Math.abs(x-ev.clientX)+'px',height:Math.abs(y-ev.clientY)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
+$('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),x=e.clientX/XP.uiScale,y=e.clientY/XP.uiScale,original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){const px=ev.clientX/XP.uiScale,py=ev.clientY/XP.uiScale;Object.assign(box.style,{left:Math.min(x,px)+'px',top:Math.min(y,py)+'px',width:Math.abs(x-px)+'px',height:Math.abs(y-py)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
 // Cascade and tile, both measured against the desktop the way the taskbar arranged them.
 function arrange(mode){
  const list=[...XP.windows.values()].filter(w=>!w.modal&&!w.fixed);
@@ -263,7 +265,7 @@ taskbar.onpointerdown=e=>{
   if(!changed&&Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)<4)return;
   changed=true;
   if(resizing){
-   const edge=XP.taskbarMetrics(state.taskbar).edge,raw=edge==='bottom'?innerHeight-ev.clientY:edge==='top'?ev.clientY:edge==='right'?innerWidth-ev.clientX:ev.clientX;
+   const edge=XP.taskbarMetrics(state.taskbar).edge,raw=(edge==='bottom'?innerHeight-ev.clientY:edge==='top'?ev.clientY:edge==='right'?innerWidth-ev.clientX:ev.clientX)/XP.uiScale;
    if(edge==='top'||edge==='bottom')state.taskbar.horizontalSize=Math.max(30,Math.round(raw/30)*30);
    else state.taskbar.verticalSize=Math.max(106,Math.round(raw));
   }else state.taskbar.edge=taskbarEdgeAt(ev.clientX,ev.clientY);

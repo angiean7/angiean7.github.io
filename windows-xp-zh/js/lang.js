@@ -37,6 +37,8 @@ window.XP_I18N = (() => {
 
   let current = pick();
   document.documentElement.lang = current;
+  // 中文版是我们加的改动版；其它语言恢复原仓库原样（见 XP.zhEdition 门控）。
+  if(document.documentElement.dataset)document.documentElement.dataset.edition = current === 'zh' ? 'zh' : 'original';
 
   function t(key, params) {
     const table = dictionaries[current] || {};
@@ -54,6 +56,7 @@ window.XP_I18N = (() => {
     if (!SUPPORTED.some(l => l.code === code) || code === current) return false;
     current = code;
     document.documentElement.lang = code;
+    if(document.documentElement.dataset)document.documentElement.dataset.edition = code === 'zh' ? 'zh' : 'original';
     try { localStorage.setItem(KEY, code); } catch { /* privát mód */ }
     applyToDom();
     listeners.forEach(fn => { try { fn(code); } catch (error) { console.error(error); } });
@@ -83,5 +86,6 @@ window.XP_I18N = (() => {
   return {t, setLanguage, applyToDom, languages: SUPPORTED,
     get locale() { return LOCALES[current] || LOCALES[FALLBACK]; },
     onChange: fn => listeners.push(fn),
-    get language() { return current; }};
+    get language() { return current; },
+    get isChinese() { return current === 'zh'; }};
 })();

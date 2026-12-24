@@ -5,6 +5,9 @@ window.XP = (() => {
   const i18n = window.XP_I18N || {t:(key,params)=>String(window.XP_STRINGS?.hu?.[key]??key).replace(/\{(\w+)\}/g,(all,name)=>params&&params[name]!==undefined?params[name]:all),
     languages:[{code:'hu',label:'Magyar'}],language:'hu',locale:'hu-HU',setLanguage:()=>false,applyToDom(){}};
   const t = (text, params) => i18n.t(text, params);
+  // 语言门控：中文=我们的改动版（千千静听/输入法/2009站/低DPI/上传壁纸等）；
+  // 英文等其它语言=原仓库 szabolevi98/windows-xp 原样，不带我们的改动。
+  const zhEdition = () => i18n.language === 'zh';
   // A számok és a dátumok a nyelv területi beállítását követik.
   const locale = () => i18n.locale;
   const $ = (s, root = document) => root.querySelector(s);
@@ -17,7 +20,7 @@ window.XP = (() => {
   const avatarPath = name => `assets/avatars/${avatars.includes(name)||name==='guest'?name:'chess'}.png`;
   const avatar = (name, cls='') => `<img class="account-picture ${cls}" src="${avatarPath(name)}" alt="" draggable="false">`;
   const KEY = 'windows-xp-simulator-v1';
-  const defaults = () => ({version:1,fastStartup:false,user:t("text_administrator"),wallpaper:'bliss',wallpaperFit:'fill',customWallpapers:[],theme:'blue',visualStyle:'xp',cursors:'default',avatar:'chess',accountType:'admin',computerName:'OTTHONI-PC',screensaver:{name:'none',minutes:10},volume:55,sounds:true,showWelcome:true,pinnedPrograms:['ie','outlook'],taskbar:{locked:true,clock:true,quickLaunch:true,autoHide:false,alwaysOnTop:true,group:true,hideInactive:true,edge:'bottom',horizontalSize:30,verticalSize:106},iconPositions:{},draft:'',files:[
+  const defaults = () => ({version:1,fastStartup:false,user:t("text_administrator"),wallpaper:'bliss',wallpaperFit:'fill',customWallpapers:[],screenResolution:'1024x768',theme:'blue',visualStyle:'xp',cursors:'default',avatar:'chess',accountType:'admin',computerName:'OTTHONI-PC',screensaver:{name:'none',minutes:10},volume:55,sounds:true,showWelcome:true,pinnedPrograms:['ie','outlook'],taskbar:{locked:true,clock:true,quickLaunch:true,autoHide:false,alwaysOnTop:true,group:true,hideInactive:true,edge:'bottom',horizontalSize:30,verticalSize:106},iconPositions:{},draft:'',files:[
     {id:'welcome',name:t("text_welcome_to_windows_xp_txt"),type:'text',parent:'documents',content:t("text_welcome_back_to_2001_this_is_your_own_windows_xp_living_in_a_browser_d_82cbf277"),modified:Date.now()},
     {id:'todo',name:t("text_to_do_txt"),type:'text',parent:'documents',content:t("text_things_to_do_today_rediscover_the_start_menu_draw_something_in_paint_w_ed89fdbb"),modified:Date.now()},
     {id:'folder-personal',name:t("text_personal"),type:'folder',parent:'documents',modified:Date.now()}
@@ -26,6 +29,19 @@ window.XP = (() => {
     document.dispatchEvent(new CustomEvent('xp-storage-changed',{detail:{kind}}));
   }});
   const state=storage.initial;
+  // One-time: the default went 1024x768 -> 800x600 -> back to 1024x768
+  // (800 read as too chunky). Saves from the 800 era carry
+  // resolutionDefault800; that flag was set both by the migration and by
+  // the slider, so a deliberate 800 pick from then cannot be told apart
+  // from the migrated default. Raise 800 to the new 1024 default once;
+  // other saved resolutions (640/1024/1280/native) stay. The slider now
+  // sets resolutionPicked, so any manual pick from here on sticks.
+  for(const profile of [state,...Object.values(state.profiles||{})]){
+    if(profile&&typeof profile==='object'&&!profile.resolutionDefault1024){
+      if(profile.screenResolution==='800x600'&&!profile.resolutionPicked)profile.screenResolution='1024x768';
+      profile.resolutionDefault1024=true;
+    }
+  }
   let storageWarned=false,saveTimer=null;
   function persist(){
     clearTimeout(saveTimer);saveTimer=null;
@@ -189,7 +205,7 @@ window.XP = (() => {
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
   const uniqueId = () => `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
   const customWallpaper = name => (Array.isArray(state.customWallpapers)?state.customWallpapers:[]).find(w=>w&&w.id===name);
-  const wallpaperPath = name => customWallpaper(name)?.data||(name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'');
+  const wallpaperPath = name => (zhEdition()?customWallpaper(name)?.data:null)||(name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'');
   // Extra wallpapers drawn with CSS gradients, no image files needed.
   const WALLPAPER_GRADIENTS={
     sunset:'linear-gradient(180deg,#2b1055 0%,#7597de 35%,#ff9a76 62%,#ff6b6b 78%,#3a1c71 100%)',
@@ -199,9 +215,36 @@ window.XP = (() => {
     night:'radial-gradient(circle at 78% 18%,#f5f3ce 0 26px,transparent 30px),linear-gradient(180deg,#050914 0%,#101d42 55%,#24365e 100%)',
     blossom:'radial-gradient(circle at 18% 24%,#ffd7e8 0 70px,transparent 120px),radial-gradient(circle at 82% 70%,#ffb7d5 0 90px,transparent 150px),linear-gradient(180deg,#fff0f6,#f8bbd0)'
   };
-  const wallpaperCss=(name,fit)=>name==='none'?'background:#3a6ea5':WALLPAPER_GRADIENTS[name]
+  const wallpaperCss=(name,fit)=>name==='none'?'background:#3a6ea5':(zhEdition()&&WALLPAPER_GRADIENTS[name])
     ?`background:${WALLPAPER_GRADIENTS[name]} center/cover no-repeat`
     :`background:#3a6ea5 url('${wallpaperPath(name)}') ${fit==='tile'?'left top/auto repeat':fit==='center'?'center/auto no-repeat':'center/100% 100% no-repeat'}`;
+  // Low-DPI old-monitor mode: the desktop is laid out at the chosen logical
+  // width (640/800/1024/1280) and magnified with CSS zoom to fill the screen, so
+  // text and icons come out chunky like an old CRT/LCD at that resolution.
+  // Layout code keeps working in logical pixels (offset*/client* are logical
+  // under zoom); only pointer clientX/Y and getBoundingClientRect are visual
+  // pixels and must be divided by uiScale before touching style positions.
+  // Zoom never drops below 1: a phone is already narrower than 800px, and
+  // shrinking the desktop to fit 640 logical pixels would be unreadable.
+  const RESOLUTION_WIDTHS={'640x480':640,'800x600':800,'1024x768':1024,'1280x960':1280};
+  const resolutions=['640x480','800x600','1024x768','1280x960','native'];
+  let uiScale=1;
+  const screenResolution=()=>resolutions.includes(state.screenResolution)?state.screenResolution:'1024x768';
+  function applyResolution(){
+    const width=zhEdition()?RESOLUTION_WIDTHS[screenResolution()]:undefined; // 非中文原生DPI
+    uiScale=width?Math.min(2.5,Math.max(1,(globalThis.innerWidth||width)/width)):1;
+    const body=document.body;
+    if(body){
+      body.style.zoom=uiScale===1?'':String(uiScale);
+      body.style.width=uiScale===1?'':`${Math.ceil(globalThis.innerWidth/uiScale)}px`;
+      body.style.height=uiScale===1?'':`${Math.ceil(globalThis.innerHeight/uiScale)}px`;
+      body.classList.toggle('low-dpi',zhEdition()&&screenResolution()!=='native');
+    }
+    document.documentElement.style?.setProperty?.('--ui-scale',uiScale);
+    return uiScale;
+  }
+  const logicalWidth=()=>Math.round((globalThis.innerWidth||0)/uiScale);
+  const logicalHeight=()=>Math.round((globalThis.innerHeight||0)/uiScale);
   function taskbarMetrics(settings={},width=globalThis.innerWidth||1280,height=globalThis.innerHeight||720){
     const edge=['top','right','bottom','left'].includes(settings.edge)?settings.edge:'bottom',horizontal=edge==='top'||edge==='bottom';
     const minimum=horizontal?30:106,available=horizontal?height:width,maximum=Math.max(minimum,Math.floor(available/2));
@@ -209,13 +252,14 @@ window.XP = (() => {
     return {edge,horizontal,size:Math.max(minimum,Math.min(maximum,Number.isFinite(saved)?Math.round(saved):minimum))};
   }
   function applySettings(){
+    applyResolution();
     document.body.dataset.theme=state.visualStyle==='classic'?'classic':state.theme;
     document.body.classList.toggle('high-contrast',!!state.accessibility?.highContrast);
     document.body.classList.toggle('large-text',!!state.accessibility?.largeText);
     document.documentElement.dataset.cursors=state.cursors||'default';
     const desktop=$('#desktop'),fit=state.wallpaperFit||'fill';
     const wpPath=wallpaperPath(state.wallpaper);
-    desktop.style.backgroundImage=state.wallpaper==='none'?'none':WALLPAPER_GRADIENTS[state.wallpaper]||(wpPath?`url("${wpPath}")`:'none');
+    desktop.style.backgroundImage=state.wallpaper==='none'?'none':(zhEdition()?WALLPAPER_GRADIENTS[state.wallpaper]:null)||(wpPath?`url("${wpPath}")`:'url("assets/wallpapers/bliss-hd.jpg")');
     desktop.style.backgroundSize=fit==='fill'?'100% 100%':'auto';
     desktop.style.backgroundRepeat=fit==='tile'?'repeat':'no-repeat';
     desktop.style.backgroundPosition=fit==='tile'?'left top':'center';
@@ -226,7 +270,7 @@ window.XP = (() => {
     document.body.classList.toggle('taskbar-behind',taskbar.alwaysOnTop===false);
     document.body.classList.toggle('no-hide-inactive',taskbar.hideInactive===false);
     document.body.classList.toggle('taskbar-locked',taskbar.locked!==false);
-    const layout=taskbarMetrics(taskbar);state.taskbar={...taskbar,edge:layout.edge,[layout.horizontal?'horizontalSize':'verticalSize']:layout.size};
+    const layout=taskbarMetrics(taskbar,logicalWidth()||1280,logicalHeight()||720);state.taskbar={...taskbar,edge:layout.edge,[layout.horizontal?'horizontalSize':'verticalSize']:layout.size};
     document.body.dataset.taskbarEdge=layout.edge;
     document.documentElement.style?.setProperty?.('--taskbar-size',layout.size+'px');
     // Keep normal windows inside the newly available work area. Maximized windows
@@ -291,7 +335,7 @@ window.XP = (() => {
       if(delta){e.preventDefault();move(...delta);}
     };
     let last=null;
-    const pointer=e=>{if(last)move(e.clientX-last.x,e.clientY-last.y);last={x:e.clientX,y:e.clientY};};
+    const pointer=e=>{if(last)move((e.clientX-last.x)/uiScale,(e.clientY-last.y)/uiScale);last={x:e.clientX,y:e.clientY};};
     const accept=e=>{if(!e.target.closest('.popup-menu'))finish(false);};
     document.addEventListener('keydown',key,true);document.addEventListener('pointermove',pointer,true);setTimeout(()=>document.addEventListener('pointerdown',accept,true));
   }
@@ -347,7 +391,7 @@ window.XP = (() => {
     const box=win.el.getBoundingClientRect();
     if(motionOff()||!rect||!box.width||!box.height)return Promise.resolve();
     const scaleX=Math.max(0.04,rect.width/box.width),scaleY=Math.max(0.04,rect.height/box.height);
-    const shift=`translate(${rect.left-box.left}px,${rect.top-box.top}px) scale(${scaleX},${scaleY})`;
+    const shift=`translate(${(rect.left-box.left)/uiScale}px,${(rect.top-box.top)/uiScale}px) scale(${scaleX},${scaleY})`;
     const style=win.el.style;
     style.transformOrigin='top left';
     if(back){
@@ -433,7 +477,7 @@ window.XP = (() => {
     return {left,top,width:Math.max(minWidth,Math.min(width,areaWidth-left)),height:Math.max(minHeight,Math.min(height,areaHeight-top))};
   }
   function createWindow(options){
-    const id=`win-${++sequence}`;const bounds=$('#desktop').getBoundingClientRect();
+    const id=`win-${++sequence}`;const desktopEl=$('#desktop'),bounds={width:desktopEl.clientWidth,height:desktopEl.clientHeight};
     const width=Math.min(options.width||680,bounds.width-12),height=Math.min(options.height||460,bounds.height-12);
     const offset=(windows.size%5)*22;const left=Math.max(0,Math.min(options.left??Math.round((bounds.width-width)/2)+offset,bounds.width-width));
     const top=Math.max(0,Math.min(options.top??Math.round((bounds.height-height)/2)-18+offset,bounds.height-height));
@@ -462,17 +506,17 @@ window.XP = (() => {
     const bar=$('.title-bar',el),titleIcon=$('img',bar);let iconClickTimer;
     bar.ondblclick=e=>{if(e.target===titleIcon){clearTimeout(iconClickTimer);close(win);}else if(!e.target.closest('button'))maximize(win);};
     bar.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(!modalDepth||win.modal)menu(windowMenu(win),e.clientX,e.clientY);};
-    titleIcon.onclick=e=>{e.stopPropagation();clearTimeout(iconClickTimer);iconClickTimer=setTimeout(()=>{if(!windows.has(win.id))return;const box=el.getBoundingClientRect();menu(windowMenu(win),box.left,box.top+26);},220);};
-    bar.onpointerdown=e=>{if(e.button!==0||e.target.closest('button')||win.maximized)return;focus(win);e.preventDefault();const rect=el.getBoundingClientRect(),dragBounds=$('#desktop').getBoundingClientRect(),sx=e.clientX,sy=e.clientY;bar.setPointerCapture(e.pointerId);bar.onpointermove=ev=>{el.style.left=`${Math.max(-rect.width+100,Math.min(dragBounds.width-90,rect.left+ev.clientX-sx))}px`;el.style.top=`${Math.max(0,Math.min(dragBounds.height-29,rect.top+ev.clientY-sy))}px`;};bar.onpointerup=()=>{bar.onpointermove=null;};bar.onlostpointercapture=()=>bar.onpointermove=null;};
+    titleIcon.onclick=e=>{e.stopPropagation();clearTimeout(iconClickTimer);iconClickTimer=setTimeout(()=>{if(!windows.has(win.id))return;const box=el.getBoundingClientRect();menu(windowMenu(win),box.left,box.top+26*uiScale);},220);};
+    bar.onpointerdown=e=>{if(e.button!==0||e.target.closest('button')||win.maximized)return;focus(win);e.preventDefault();const startLeft=el.offsetLeft,startTop=el.offsetTop,dragArea=$('#desktop'),sx=e.clientX,sy=e.clientY;bar.setPointerCapture(e.pointerId);bar.onpointermove=ev=>{el.style.left=`${Math.max(-el.offsetWidth+100,Math.min(dragArea.clientWidth-90,startLeft+(ev.clientX-sx)/uiScale))}px`;el.style.top=`${Math.max(0,Math.min(dragArea.clientHeight-29,startTop+(ev.clientY-sy)/uiScale))}px`;};bar.onpointerup=()=>{bar.onpointermove=null;};bar.onlostpointercapture=()=>bar.onpointermove=null;};
     // Every edge and corner resizes; dragging the top or left edge moves the window as it shrinks.
     for(const grip of $$('[data-resize]',el))grip.onpointerdown=e=>{
       if(e.button!==0||win.maximized)return;
       e.preventDefault();focus(win);
-      const dir=grip.dataset.resize,rect=el.getBoundingClientRect(),area=$('#desktop').getBoundingClientRect(),sx=e.clientX,sy=e.clientY;
+      const dir=grip.dataset.resize,rect={left:el.offsetLeft,top:el.offsetTop,width:el.offsetWidth,height:el.offsetHeight},areaEl=$('#desktop'),area={width:areaEl.clientWidth,height:areaEl.clientHeight},sx=e.clientX,sy=e.clientY;
       const minWidth=Math.min(options.minWidth||300,area.width),minHeight=Math.min(options.minHeight||180,area.height);
       grip.setPointerCapture(e.pointerId);
       grip.onpointermove=ev=>{
-        const next=resizeBox(dir,rect,ev.clientX-sx,ev.clientY-sy,{minWidth,minHeight,width:area.width,height:area.height});
+        const next=resizeBox(dir,rect,(ev.clientX-sx)/uiScale,(ev.clientY-sy)/uiScale,{minWidth,minHeight,width:area.width,height:area.height});
         Object.assign(el.style,{left:`${next.left}px`,top:`${next.top}px`,width:`${next.width}px`,height:`${next.height}px`});
       };
       grip.onpointerup=()=>grip.onpointermove=null;grip.onlostpointercapture=()=>grip.onpointermove=null;
@@ -541,10 +585,10 @@ window.XP = (() => {
     const el=document.createElement('div');el.className='popup-menu submenu';el.setAttribute('role','menu');
     document.body.append(el);submenus.push({owner:button,el,depth});
     paintMenu(el,typeof items==='function'?items():items);
-    const anchor=button.getBoundingClientRect();
-    const left=anchor.right+el.offsetWidth+2>innerWidth?anchor.left-el.offsetWidth+2:anchor.right-2;
+    const anchor=button.getBoundingClientRect(),anchorLeft=anchor.left/uiScale,anchorRight=anchor.right/uiScale,anchorTop=anchor.top/uiScale;
+    const left=anchorRight+el.offsetWidth+2>logicalWidth()?anchorLeft-el.offsetWidth+2:anchorRight-2;
     el.style.left=Math.max(0,left)+'px';
-    el.style.top=Math.max(0,Math.min(anchor.top-3,innerHeight-el.offsetHeight-32))+'px';
+    el.style.top=Math.max(0,Math.min(anchorTop-3,logicalHeight()-el.offsetHeight-32))+'px';
   }
   function menu(items,x,y){
     const el=$('#context-menu');
@@ -552,7 +596,7 @@ window.XP = (() => {
     closeFrom(0);
     paintMenu(el,items);
     el.hidden=false;
-    el.style.left=Math.min(x,innerWidth-el.offsetWidth-3)+'px';el.style.top=Math.min(y,innerHeight-el.offsetHeight-32)+'px';
+    el.style.left=Math.min(x/uiScale,logicalWidth()-el.offsetWidth-3)+'px';el.style.top=Math.min(y/uiScale,logicalHeight()-el.offsetHeight-32)+'px';
     el.style.left=Math.max(0,parseInt(el.style.left))+'px';el.style.top=Math.max(0,parseInt(el.style.top))+'px';
     $('button:not(:disabled)',el)?.focus();
   }
@@ -561,7 +605,7 @@ window.XP = (() => {
   // A dialog grows to its message: a fixed box let long text slide under the title bar
   // as soon as focusing the button scrolled the overflow into view.
   function fitDialog(win){
-    const area=$('#desktop').getBoundingClientRect();
+    const desktopArea=$('#desktop'),area={height:desktopArea.clientHeight||desktopArea.getBoundingClientRect().height/uiScale};
     const bar=$('.title-bar',win.el).offsetHeight,copy=$('.dialog-body',win.el),row=$('.button-row',win.el);
     const wanted=bar+copy.scrollHeight+row.offsetHeight+3;
     const height=Math.max(130,Math.min(area.height-24,wanted));
@@ -708,6 +752,7 @@ window.XP = (() => {
     if(e.altKey&&e.key==='Tab'&&!e.repeat){e.preventDefault();stepAltTab(e.shiftKey);}});
   document.addEventListener('keyup',e=>{if(e.key==='Alt')finishAltTab(false);});
   window.addEventListener('resize',applySettings);
+  document.addEventListener('xp-language-changed',()=>{applySettings();const b=$('#balloon');if(b)b.hidden=true;});
   return {$,$$,esc,icon,t,
-    get language(){return i18n.language;},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
+    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
 })();

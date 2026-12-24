@@ -107,14 +107,14 @@
 .tieba-logo span{color:#de0f17}
 .tieba-bars{border:1px solid #c9d7f1;background:#f4f8ff;padding:7px 10px;margin:8px 0}
 .tieba-bars button.lnk{margin-right:15px}
-.tieba-list th{background:#eef3fb;border:1px solid #c9d7f1;padding:4px 8px;text-align:left;font-weight:normal;color:#2d64b3}
-.tieba-list td{border:1px solid #dde6f5;padding:5px 8px}
-.tieba-list td.n{text-align:center;color:#666;width:56px}
-.tieba-list td.a{width:150px;color:#666}
-.tieba-floor{border:1px solid #c9d7f1;margin-bottom:8px}
-.tieba-floor .fh{background:#eef3fb;padding:4px 10px;color:#2d64b3;display:flex;justify-content:space-between}
-.tieba-floor .fb{padding:10px 14px;white-space:pre-wrap;min-height:44px}
-.tieba-floor .ff{padding:3px 10px;color:#888;border-top:1px dashed #dde6f5;text-align:right}
+.tieba-list th{background:#eef3fb;border:1px solid #c9d7f1;padding:2px 6px;line-height:16px;text-align:left;font-weight:normal;color:#2d64b3}
+.tieba-list td{border:1px solid #dde6f5;padding:2px 6px;line-height:16px}
+.tieba-list td.n{text-align:center;color:#666;width:44px}
+.tieba-list td.a{width:126px;color:#666;white-space:nowrap}
+.tieba-floor{border:1px solid #c9d7f1;margin-bottom:4px}
+.tieba-floor .fh{background:#eef3fb;padding:2px 8px;line-height:16px;color:#2d64b3;display:flex;justify-content:space-between}
+.tieba-floor .fb{padding:5px 10px;white-space:pre-wrap;line-height:16px}
+.tieba-floor .ff{padding:1px 8px;line-height:16px;color:#888;border-top:1px dashed #dde6f5;text-align:right}
 
 /* tianya */
 .tianya-head{background:#1b5fae;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:22px}
@@ -191,82 +191,83 @@
 
 /* 贴吧 2009 年初首页：参数取自用户压缩包内 2009-01-03 贴吧首页原始 CSS
    （版心 984、主栏 760/侧栏 194、12px/18px、链接 #0062F7、标题条 31px 等） */
-.tb09{font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:18px;padding:0 0 10px}
+.tb09{font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:16px;padding:0 0 6px}
+.tb09>p{margin:4px 0}
 .tb09 .wrap{width:984px}
 .tb09 button.lnk{color:#0062f7;text-decoration:underline}
 .tb09 button.lnk:hover{color:#0062f7}
-.tb09-head{display:flex;gap:9px;align-items:flex-start;margin-bottom:8px;padding-top:4px}
+.tb09-head{display:flex;gap:9px;align-items:flex-start;margin-bottom:4px;padding-top:2px}
 .tb09-logo{display:flex!important;align-items:flex-end;gap:2px;text-decoration:none!important}
 .tb09-headmain{flex:1;min-width:0}
-.tb09-nav{display:flex;gap:18px;align-items:baseline;height:21px;font-size:14px;line-height:21px}
+.tb09-nav{display:flex;gap:16px;align-items:baseline;height:19px;font-size:14px;line-height:19px}
 .tb09-nav button.lnk{color:#00c}
 .tb09-nav .tb09-login{margin-left:auto;font-size:12px;line-height:19px}
 .tb09-search{margin-top:2px}
 .tb09-search input[type=text]{width:430px;height:28px;font-size:16px;font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:2px 4px;vertical-align:middle}
 .tb09-go{background:linear-gradient(180deg,#5ea9f7,#2b7de0);color:#fff;border:1px solid #1b5fb8;border-radius:11px;padding:3px 18px;font-size:12px;cursor:pointer;margin:0 8px;vertical-align:middle}
-.tb09-radios{margin-top:5px;font-size:14px;display:flex;gap:22px;line-height:22px}
+.tb09-radios{margin-top:3px;font-size:14px;display:flex;gap:20px;line-height:19px}
 .tb09-radios input{width:14px;height:14px;vertical-align:-2px}
-.tb09-body{background:#dadada;border-radius:6px;padding:4px 10px;display:flex;gap:10px;align-items:flex-start}
+.tb09-body{background:#dadada;border-radius:6px;padding:3px 8px;display:flex;gap:8px;align-items:flex-start}
 .tb09-main{width:760px;flex-shrink:0;min-width:0}
-.tb09-side{width:194px;flex-shrink:0;background:#fff;border-right:2px solid #c0c0c0;padding-bottom:8px}
-.tb09-box{background:#fff;border-right:2px solid #c0c0c0;border-radius:8px;margin:10px 0;overflow:hidden}
-.tb09-box h3{margin:0;height:31px;padding:0 0 0 12px;font:700 14px/31px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#185000;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-side{width:194px;flex-shrink:0;background:#fff;border-right:2px solid #c0c0c0;padding-bottom:4px}
+.tb09-box{background:#fff;border-right:2px solid #c0c0c0;border-radius:8px;margin:6px 0;overflow:hidden}
+.tb09-box h3{margin:0;height:26px;padding:0 0 0 10px;font:700 14px/26px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#185000;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
 .tb09-focus{background:#93d076;border-right:2px solid #c0c0c0}
-.tb09-focus h3{height:33px;line-height:33px;color:#fff;font-size:16px;background:#93d076}
-.tb09-focus-in{display:flex;background:#93d076;padding:0 8px 8px}
+.tb09-focus h3{height:28px;line-height:28px;color:#fff;font-size:16px;background:#93d076}
+.tb09-focus-in{display:flex;background:#93d076;padding:0 6px 5px}
 .tb09-focus-list{list-style:none;margin:0;padding:0;width:194px;flex-shrink:0}
-.tb09-focus-list li{height:54px;box-sizing:border-box;padding:6px 0 0 25px;border-bottom:2px solid #93d076;border-right:2px solid #93d076;background:#eff8e7;color:#1f4c07;font-size:14px;line-height:22px;overflow:hidden}
+.tb09-focus-list li{height:44px;box-sizing:border-box;padding:3px 0 0 18px;border-bottom:2px solid #93d076;border-right:2px solid #93d076;background:#eff8e7;color:#1f4c07;font-size:14px;line-height:18px;overflow:hidden}
 .tb09-focus-list li.on{background:#fff;border-right:0}
 .tb09-focus-list b{display:block;font-size:14px;text-decoration:underline}
 .tb09-focus-list li.on b{color:#000;text-decoration:none}
-.tb09-focus-list span{color:#5e5e5e;font-size:12px;line-height:20px}
-.tb09-focus-art{flex:1;display:flex;gap:10px;padding:10px 10px 0 30px;min-width:0;background:#fff}
+.tb09-focus-list span{color:#5e5e5e;font-size:12px;line-height:16px}
+.tb09-focus-art{flex:1;display:flex;gap:8px;padding:6px 8px 0 18px;min-width:0;background:#fff}
 .tb09-focus-text{width:205px;flex-shrink:0;min-width:0}
-.tb09-focus-title{font-size:18px;line-height:30px}
-.tb09-focus-text p{margin:0;color:#5e5e5e;text-indent:2em;line-height:18px}
-.tb09-focus-text p+ p{text-indent:0;margin-top:10px}
-.tb09-focus-text ul{margin:0;padding:0;list-style:none;line-height:20px}
-.tb09-focus-img{width:270px;flex-shrink:0;position:relative;border:1px solid #e0b978;min-height:200px;overflow:hidden}
+.tb09-focus-title{font-size:18px;line-height:24px}
+.tb09-focus-text p{margin:0;color:#5e5e5e;text-indent:2em;line-height:16px}
+.tb09-focus-text p+ p{text-indent:0;margin-top:5px}
+.tb09-focus-text ul{margin:0;padding:0;list-style:none;line-height:17px}
+.tb09-focus-img{width:270px;flex-shrink:0;position:relative;border:1px solid #e0b978;min-height:168px;overflow:hidden}
 .tb09-focus-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tb09-focus-img span{position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#c0392b;font-weight:bold;font-size:14px;background:rgba(255,255,255,.8);padding:1px 8px;white-space:nowrap}
-.tb09-banner{background:linear-gradient(90deg,#d81b60,#f48fb1 55%,#e91e63);color:#fff;border-radius:4px;padding:8px 14px;margin:10px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;overflow:hidden}
-.tb09-banner img{width:150px;height:64px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
+.tb09-banner{background:linear-gradient(90deg,#d81b60,#f48fb1 55%,#e91e63);color:#fff;border-radius:4px;padding:5px 10px;margin:6px 0;display:flex;gap:12px;justify-content:space-between;align-items:center;overflow:hidden}
+.tb09-banner img{width:130px;height:48px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
 .tb09-banner b{font-size:19px;line-height:1.5;text-shadow:1px 1px 2px rgba(0,0,0,.4)}
 .tb09-banner span{font-weight:bold;font-size:16px;white-space:nowrap}
-.tb09-watch{display:grid;grid-template-columns:219px 219px 219px;column-gap:15px;padding:5px 0 0 30px}
-.tb09-watch>div{padding:3px 0 6px;margin-bottom:4px;border-bottom:1px dashed #ccc;line-height:18px}
+.tb09-watch{display:grid;grid-template-columns:228px 228px 228px;column-gap:12px;padding:2px 0 0 18px}
+.tb09-watch>div{padding:2px 0 3px;margin-bottom:2px;border-bottom:1px dashed #ccc;line-height:16px}
 .tb09-watch p{margin:0}
 .tb09-watch p button.lnk{color:#5e5e5e}
 .tb09-dir{margin:0}
-.tb09-box:has(.tb09-dir){padding-bottom:5px}
-.tb09-dir td{padding:4px 0;width:50%;line-height:18px}
+.tb09-box:has(.tb09-dir){padding-bottom:3px}
+.tb09-dir td{padding:2px 0;width:50%;line-height:16px}
 .tb09-dir tr:nth-child(even) td{background:#f6f9fe}
-.tb09-dir td:first-child{padding-left:20px}
+.tb09-dir td:first-child{padding-left:12px}
 .tb09-dir button.lnk{margin-right:.5em}
 .tb09-cat{color:#0062f7;font-weight:bold}
 .tb09-more{float:right;margin-right:10px}
 .tb09-more button.lnk{color:#5e5e5e}
-.tb09-zhidao{background:linear-gradient(90deg,#fff3b0,#ffd54d 60%,#ffb300);border-radius:4px;padding:10px 18px;margin:10px 0;display:flex;gap:14px;align-items:center;overflow:hidden}
-.tb09-zhidao img{margin-left:auto;width:130px;height:56px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
+.tb09-zhidao{background:linear-gradient(90deg,#fff3b0,#ffd54d 60%,#ffb300);border-radius:4px;padding:6px 12px;margin:6px 0;display:flex;gap:14px;align-items:center;overflow:hidden}
+.tb09-zhidao img{margin-left:auto;width:112px;height:42px;object-fit:cover;display:block;border:2px solid rgba(255,255,255,.7);flex-shrink:0}
 .tb09-zhidao b{color:#e65100;font-size:22px}
 .tb09-zhidao span{color:#e65100}
 .tb09-zhidao i{color:#bf360c}
-.tb09-sidebox{background:#fff;margin-bottom:0;overflow:hidden;padding:0 10px 10px}
-.tb09-sidebox h3{margin:0 -10px 0;height:31px;padding:0 0 0 30px;font:700 14px/31px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#2c5400;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
-.tb09-sidebox ul{margin:0;padding:10px 0;list-style:none;line-height:21px}
-.tb09-sidebox p{margin:0;padding-top:5px;line-height:18px}
-.tb09-hi{padding:0 3px 10px 5px}
-.tb09-hi h3{margin:0 -3px 0 -5px;height:49px;line-height:49px;padding-left:30px;background:linear-gradient(180deg,#f2fae5,#e4f3d2 55%,#d5f0b4)}
+.tb09-sidebox{background:#fff;margin-bottom:0;overflow:hidden;padding:0 8px 6px}
+.tb09-sidebox h3{margin:0 -8px 0;height:26px;padding:0 0 0 20px;font:700 14px/26px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#2c5400;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-sidebox ul{margin:0;padding:5px 0;list-style:none;line-height:18px}
+.tb09-sidebox p{margin:0;padding-top:3px;line-height:16px}
+.tb09-hi{padding:0 3px 6px 5px}
+.tb09-hi h3{margin:0 -3px 0 -5px;height:36px;line-height:36px;padding-left:20px;background:linear-gradient(180deg,#f2fae5,#e4f3d2 55%,#d5f0b4)}
 .tb09-hiicon{color:#1a73e8;font-style:italic}
-.tb09-dl{display:block;margin:12px auto 2px;background:linear-gradient(180deg,#a8d95e,#5da423);color:#fff;border:1px solid #4c8a1d;border-radius:5px;padding:6px 42px;font-size:15px;font-weight:bold;cursor:pointer}
+.tb09-dl{display:block;margin:7px auto 2px;background:linear-gradient(180deg,#a8d95e,#5da423);color:#fff;border:1px solid #4c8a1d;border-radius:5px;padding:4px 36px;font-size:15px;font-weight:bold;cursor:pointer}
 .tb09-right{float:right}
-.tb09-fengyun{background:linear-gradient(180deg,#c62828,#8e0000);color:#fff;text-align:center;padding:14px 8px;margin:10px;border-radius:4px;font-size:15px;line-height:1.7}
+.tb09-fengyun{background:linear-gradient(180deg,#c62828,#8e0000);color:#fff;text-align:center;padding:8px 6px;margin:6px;border-radius:4px;font-size:15px;line-height:1.5}
 .tb09-hot{background:#e65100;color:#fff;padding:0 3px;font-size:11px}
-.tb09-center{text-align:center;padding:10px 0 0}
+.tb09-center{text-align:center;padding:5px 0 0}
 .tb09-big{font-size:14px;font-weight:bold}
-.tb09-foot{clear:both;text-align:center;margin-top:5px;padding:2px 0 10px;line-height:18px;font-size:12px;color:#666}
+.tb09-foot{clear:both;text-align:center;margin-top:3px;padding:2px 0 6px;line-height:16px;font-size:12px;color:#666}
 .tb09-foot button.lnk{color:#77c}
 
-.tb09-watch-img{float:left;width:72px;height:44px;object-fit:cover;display:block;margin:2px 8px 2px 0;border:1px solid #ddd}
-.tb09-side-img{width:100%;height:104px;object-fit:cover;display:block;margin-top:10px;border:1px solid #ddd}
+.tb09-watch-img{float:left;width:64px;height:38px;object-fit:cover;display:block;margin:1px 6px 1px 0;border:1px solid #ddd}
+.tb09-side-img{width:100%;height:84px;object-fit:cover;display:block;margin-top:6px;border:1px solid #ddd}
 

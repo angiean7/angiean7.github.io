@@ -100,13 +100,61 @@
     {from:'班长-李雷 <lilei@qq.com>', subject:'联欢会节目单定稿', body:'节目单定稿了，咱们班的合唱排在第三个。\n周五下午彩排，别迟到。\n\n李雷'}
   ];
   let view = null, receiving = false, lastApi = null;        // login/home/list/read/compose/contacts/settings/note/files
-  let folder = 'inbox', mailId = null, setTab = '帐户', notice = '', draft = null;
+  let folder = 'inbox', mailId = null, setTab = '帐户', notice = '', draft = null, attachPreview = null;
   const nowStr = () => {
     const d = new Date(), p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
   /* 控制页（control.html）注入的邮件：同源 localStorage 队列 */
   const INJECT_KEY = 'xp-mail-inject-queue';
+  const REPLY_KEY = 'xp-mail-reply-queue';   // 回复控制页寄来的信时写入，control.html 读取
+  const htmlToText = html => {
+    const d = document.createElement('div');
+    d.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div)>/gi, '\n');
+    return (d.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+  };
+  // 控制页正文可带内嵌图片：只放行安全标签，图片只许 data:image
+  const sanitizeHtml = html => {
+    const d = document.createElement('div');
+    d.innerHTML = String(html || '');
+    d.querySelectorAll('script,style,iframe,object,embed,link,meta,form').forEach(n => n.remove());
+    d.querySelectorAll('*').forEach(n => {
+      if (!['BR','P','DIV','B','I','U','STRONG','EM','IMG','SPAN'].includes(n.tagName)) {
+        n.replaceWith(...n.childNodes); return;
+      }
+      const src = n.tagName === 'IMG' ? (n.getAttribute('src') || '') : '';
+      [...n.attributes].forEach(a => n.removeAttribute(a.name));
+      if (n.tagName === 'IMG') {
+        if (/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) && src.length < 3000000)
+          n.setAttribute('src', src);
+        else n.remove();
+        n.setAttribute('style', 'max-width:100%');
+      }
+    });
+    return d.innerHTML;
+  };
+  const cleanAttachments = list => (Array.isArray(list) ? list : []).slice(0, 5)
+    .filter(a => a && a.name)
+    .map(a => ({name: String(a.name).slice(0, 120), size: Number(a.size) || 0,
+      type: String(a.type || ''),
+      data: (typeof a.data === 'string' && a.data.startsWith('data:') && a.data.length < 3000000) ? a.data : ''}));
+  // 把一封已发送的回复投递回控制页收件箱队列
+  function deliverToControl(mail) {
+    const c = mail.ctrl;
+    if (!c) return;
+    let queue;
+    try { queue = JSON.parse(localStorage.getItem(REPLY_KEY) || '[]'); } catch { queue = []; }
+    if (!Array.isArray(queue)) queue = [];
+    const s = S();
+    queue.push({id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      dest: 'qq', threadId: c.threadId || '', inReplyTo: c.inReplyTo || '',
+      from: s.nick || s.account, fromAddr: s.account + '@qq.com',
+      to: c.from || '', toAddr: c.fromAddr || mail.to || '',
+      subject: mail.subject || '', body: htmlToText(mail.body),
+      bodyHtml: sanitizeHtml(mail.body), attachments: cleanAttachments(mail.attachments),
+      time: Date.now()});
+    try { localStorage.setItem(REPLY_KEY, JSON.stringify(queue.slice(-100))); } catch { /* 忽略 */ }
+  }
   function importInjected() {
     let queue;
     try { queue = JSON.parse(localStorage.getItem(INJECT_KEY) || '[]'); } catch { return 0; }
@@ -116,12 +164,18 @@
     let count = 0;
     const rest = [];
     for (const q of queue) {
+      if (q && q.dest === 'outlook') { rest.push(q); continue; }  // 给 Outlook 的留给 Outlook Express 收
       if (!q || !q.id || done.has(q.id)) continue;      // 已导入的丢弃防重复
       const d = new Date(q.time || Date.now()), p2 = n => String(n).padStart(2, '0');
       const from = q.from && q.fromAddr ? `${q.from} <${q.fromAddr}>`
         : (q.from || q.fromAddr || '未知发件人');
       s.mails.push({id: 'inj-' + q.id, folder: 'inbox', from, to: String(q.to || ''),
-        subject: String(q.subject || ''), body: String(q.body || ''),   // 纯文本，渲染时 esc 转义
+        // 控制页来信标记：回复时据此投递回控制页，并用 threadId 串起整条对话
+        ctrl: {threadId: String(q.threadId || q.id), inReplyTo: String(q.id),
+          from: String(q.from || ''), fromAddr: String(q.fromAddr || '')},
+        subject: String(q.subject || ''),
+        body: q.bodyHtml ? sanitizeHtml(q.bodyHtml) : String(q.body || ''),
+        html: !!q.bodyHtml, attachments: cleanAttachments(q.attachments),
         date: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`,
         unread: true, star: false});
       s.importedIds.push(q.id);
@@ -130,6 +184,21 @@
     try { localStorage.setItem(INJECT_KEY, JSON.stringify(rest)); } catch { /* 忽略 */ }
     if (count) persist();
     return count;
+  }
+  // QQ邮箱写信/转发给 Outlook 地址时，投递进 Outlook Express 收件箱（同一注入队列，dest 区分）
+  function routeToOutlook(mail) {
+    if (mail.ctrl || !/@(outlook|hotmail|live)\./i.test(mail.to || '')) return;
+    let queue;
+    try { queue = JSON.parse(localStorage.getItem(INJECT_KEY) || '[]'); } catch { queue = []; }
+    if (!Array.isArray(queue)) queue = [];
+    const s = S();
+    const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    queue.push({id, dest: 'outlook', threadId: id, inReplyTo: '',
+      from: s.nick || s.account, fromAddr: s.account + '@qq.com', to: mail.to,
+      subject: mail.subject || '', body: htmlToText(mail.body),
+      bodyHtml: sanitizeHtml(mail.body), attachments: cleanAttachments(mail.attachments),
+      time: Date.now()});
+    try { localStorage.setItem(INJECT_KEY, JSON.stringify(queue.slice(-50))); } catch { /* 忽略 */ }
   }
   const logo = () => `<span class="mail-logo"><b class="m">M</b><span class="o"></span><b class="i">i</b><b class="l">l</b></span><span class="mail-logo-txt"><b>QQ邮箱</b><small>mail.qq.com</small></span>`;
   const folderMails = f => {
@@ -388,10 +457,37 @@
       发件人：${esc(m.from)}<br>
       收件人：${esc(m.to || (S().account + '@qq.com'))}<br>
       ${m.cc ? `抄　送：${esc(m.cc)}<br>` : ''}
-      ${m.attachments && m.attachments.length ? `附　件：${m.attachments.map(a => `📎${esc(a.name)}（${fmtSize(a.size)}）`).join('　')}<br>` : ''}
+      ${m.attachments && m.attachments.length ? `附　件：${m.attachments.map((a, i) =>
+        `📎<button class="lnk" data-m="attach" data-id="${m.id}" data-i="${i}" style="color:#1b4f9c;text-decoration:underline">${esc(a.name)}</button>（${fmtSize(a.size)}）${a.data ? ` <a href="${a.data}" download="${esc(a.name)}">下载</a>` : ''}`).join('　')}<br>` : ''}
       时　间：${esc(m.date)}
     </div>
-    <div class="mail-read-body">${m.html ? m.body : esc(m.body)}</div>`);
+    <div class="mail-read-body">${m.html ? m.body : esc(m.body)}</div>
+    ${attachPreview && attachPreview.id === m.id && m.attachments && m.attachments[attachPreview.i]
+      ? `<div style="margin-top:10px;border:1px solid #b8c8da;padding:8px;background:#fbfdff">
+          <b>附件预览：${esc(m.attachments[attachPreview.i].name)}</b><br>
+          ${/^image\//.test(m.attachments[attachPreview.i].type || '') && m.attachments[attachPreview.i].data
+            ? `<img src="${m.attachments[attachPreview.i].data}" style="max-width:100%">`
+            : m.attachments[attachPreview.i].data
+              ? `此文件不能直接预览，<a href="${m.attachments[attachPreview.i].data}" download="${esc(m.attachments[attachPreview.i].name)}">点此下载</a>后查看。`
+              : '此附件只有文件名记录，没有文件内容。'}
+        </div>` : ''}
+    ${threadHTML(m)}`);
+  }
+
+  // 同一对话（控制页往来）的其它邮件，按时间串在读信页下方
+  function threadHTML(m) {
+    if (!m.ctrl || !m.ctrl.threadId) return '';
+    const list = S().mails.filter(x => x.ctrl && x.ctrl.threadId === m.ctrl.threadId && x.id !== m.id)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (!list.length) return '';
+    return `<div class="mail-thread" style="margin-top:14px;border-top:1px dashed #b8c8da;padding-top:8px">
+      <b>对话记录（共 ${list.length + 1} 封）</b>
+      ${list.map(x => `<div style="margin:6px 0">
+        <button class="lnk" data-m="read" data-id="${x.id}" style="color:#1b4f9c;text-decoration:underline">${esc(x.subject || '（无主题）')}</button>
+        <span class="gray">${esc(x.folder === 'sent' ? '我' : x.from)}　${esc(x.date)}</span>
+        <div class="gray" style="white-space:pre-wrap;word-break:break-word">${esc((x.html ? htmlToText(x.body) : x.body).slice(0, 200))}</div>
+      </div>`).join('')}
+    </div>`;
   }
 
   function composeHTML() {
@@ -422,6 +518,8 @@
             <select class="mail-fmt-size"><option value="">字号</option><option value="2">小</option><option value="3">中</option><option value="5">大</option></select>
             <select class="mail-fmt-color"><option value="">颜色</option><option value="#c00">红色</option><option value="#1b4f9c">蓝色</option><option value="#080">绿色</option><option value="#000">黑色</option></select>
             <button type="button" data-m="fmt" data-cmd="insertUnorderedList" title="列表">• 列表</button>
+            <button type="button" data-m="insert-img" title="插入图片">🖼 插入图片</button>
+            <input type="file" class="mail-img-file" accept="image/*" hidden>
           </div>
           <div class="mail-editor" contenteditable="true">${bodyHtml}</div>
         </td></tr>
@@ -577,6 +675,7 @@
         const act = event.submitter && event.submitter.value;
         const editor = form.querySelector('.mail-editor');
         const mail = {id: (draft && draft.id) || 'm' + Date.now(), from: '我', to: val('to'),
+          ctrl: (draft && draft.ctrl) || null,
           cc: val('cc'), subject: val('subject'),
           body: editor ? editor.innerHTML : val('body'), html: true,
           attachments: (draft && draft.attachments) || [],
@@ -589,6 +688,8 @@
           if (!mail.to) { draft = mail; notice = '请填写收件人。'; api.refresh(); return; }
           mail.folder = 'sent';
           s.mails = s.mails.filter(x => x.id !== mail.id); s.mails.push(mail); persist();
+          deliverToControl(mail);   // 回复控制页的信：投递回控制页收件箱
+          routeToOutlook(mail);     // 写给 Outlook 地址的信：进 Outlook Express
           draft = null; notice = '邮件发送成功！'; folder = 'sent'; go('list');
         }
       } else if (kind === 'contact') {
@@ -634,6 +735,16 @@
         for (const c of document.querySelectorAll('.mail-check')) c.checked = t.checked;
         return;
       }
+      if (t.classList && t.classList.contains('mail-img-file')) {
+        const file = t.files[0]; t.value = '';
+        if (file && XP.oeReadFileData) XP.oeReadFileData(file, 1200, data => {
+          if (!data) { notice = '图片读取失败或太大。'; api.refresh(); return; }
+          const ed = api.view.querySelector('.mail-editor');
+          if (ed) { ed.focus(); document.execCommand('insertHTML', false,
+            `<img src="${data}" style="max-width:100%"><br>`); }
+        });
+        return;
+      }
       if (t.classList && t.classList.contains('mail-file')) {
         if (!draft) draft = {to: '', cc: '', subject: '', body: '', attachments: []};
         // 先保存当前输入，刷新后不丢
@@ -645,9 +756,24 @@
           const ed = form.querySelector('.mail-editor');
           if (ed) { draft.body = ed.innerHTML; draft.html = true; }
         }
-        draft.attachments = [...(draft.attachments || []),
-          ...[...t.files].map(f => ({name: f.name, size: f.size}))];
-        notice = '附件已添加。'; api.refresh();
+        const files = [...t.files];
+        let pending = files.length;
+        if (!pending) return;
+        for (const f of files) {
+          if (f.size > 2 * 1024 * 1024 && !(f.type || '').startsWith('image/')) {
+            notice = `附件「${f.name}」超过 2MB，不能添加。`; pending--; continue;
+          }
+          const done = data => {
+            if (data && data.length <= 2800000)
+              draft.attachments = [...(draft.attachments || []),
+                {name: f.name, size: Math.round(data.length * 3 / 4), type: f.type || '', data}];
+            else notice = `附件「${f.name}」太大（限 2MB），不能添加。`;
+            if (--pending === 0) { if (!notice) notice = '附件已添加。'; api.refresh(); }
+          };
+          if (XP.oeReadFileData) XP.oeReadFileData(f, 1600, done);
+          else done('');
+        }
+        if (pending === 0) api.refresh();
       } else if (t.classList && t.classList.contains('mail-fmt-size') && t.value) {
         document.execCommand('fontSize', false, t.value); t.value = '';
       } else if (t.classList && t.classList.contains('mail-fmt-color') && t.value) {
@@ -678,11 +804,17 @@
       if (m) {
         if (m.folder === 'drafts') {
           draft = {id: m.id, to: m.to, cc: m.cc || '', subject: m.subject, body: m.body,
-            html: m.html, attachments: m.attachments || []};
+            ctrl: m.ctrl || null, html: m.html, attachments: m.attachments || []};
           go('compose'); return;
         }
         m.unread = false; persist(); mailId = m.id; go('read');
       }
+    }
+    else if (act === 'attach') {
+      const i = Number(b.dataset.i);
+      attachPreview = attachPreview && attachPreview.id === b.dataset.id && attachPreview.i === i
+        ? null : {id: b.dataset.id, i};
+      api.refresh();
     }
     else if (act === 'star') {
       const m = s.mails.find(x => x.id === b.dataset.id);
@@ -692,8 +824,11 @@
       const m = s.mails.find(x => x.id === b.dataset.id);
       if (m) {
         draft = act === 'reply'
-          ? {to: m.from.replace(/^.*<|>$/g, ''), subject: 'Re: ' + m.subject,
-             body: '\n\n----- 原邮件 -----\n' + m.body}
+          ? {to: m.from.replace(/^.*<|>$/g, ''),
+             subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject,
+             ctrl: m.ctrl || null,
+             body: '\n\n----- 原邮件 -----\n发件人：' + m.from + '\n时间：' + m.date + '\n' +
+               (m.html ? htmlToText(m.body) : m.body)}
           : {to: '', subject: 'Fw: ' + m.subject,
              body: '\n\n----- 转发邮件 -----\n发件人：' + m.from + '\n' + m.body};
         go('compose');
@@ -746,7 +881,8 @@
       const m = s.mails.find(x => x.id === b.dataset.id);
       if (m) {
         draft = {id: m.folder === 'drafts' ? m.id : null, to: m.to, cc: m.cc || '',
-          subject: m.subject, body: m.body, html: m.html, attachments: m.attachments || []};
+          subject: m.subject, body: m.body, ctrl: m.ctrl || null,
+          html: m.html, attachments: m.attachments || []};
         go('compose');
       }
     }
@@ -770,6 +906,10 @@
         notice = '收取完成，您收到 1 封新邮件。';
         if (lastApi) lastApi.refresh();
       }, 2200);
+    }
+    else if (act === 'insert-img') {
+      const input = api.view.querySelector('.mail-img-file');
+      if (input) input.click();
     }
     else if (act === 'fmt') {
       document.execCommand(b.dataset.cmd, false, null);

@@ -1155,6 +1155,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {zh: {
   "text_to_category_view": "切换到分类视图",
   "text_change_the_picture_7fbc5154": "更改图片",
   "text_screen_resolution": "屏幕分辨率：",
+  "text_native_resolution": "原生",
   "text_screen_saver": "屏幕保护程序",
   "text_screen_saver_d5d919d0": "屏幕保护程序：",
   "text_search_through_your_own_documents": "搜索您自己的文档。",

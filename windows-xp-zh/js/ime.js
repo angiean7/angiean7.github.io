@@ -62,8 +62,10 @@ window.XP_IME = (() => {
     try { return typeof bootPhase === 'undefined' || bootPhase === 'desktop'; }
     catch { return true; }
   }
+  const zhEdition = () => !window.XP || XP.zhEdition;
   function updateVisibility() {
-    bar.hidden = !state.enabled || !onDesktop();
+    bar.hidden = !zhEdition() || !state.enabled || !onDesktop();
+    langBtn.hidden = !zhEdition();
     if (bar.hidden) { hideMenu(); cancelComp(); }
   }
   setInterval(updateVisibility, 500);
@@ -184,15 +186,19 @@ window.XP_IME = (() => {
     cand.hidden = false;
     positionCand();
   }
+  // 低 DPI 缩放下 getBoundingClientRect 是视觉像素，style 定位是逻辑像素，
+  // 候选框坐标统一换算到逻辑像素。
+  const uiScale = () => window.XP?.uiScale || 1;
   function caretPoint(el) {
+    const scale = uiScale();
     const rect = el.getBoundingClientRect();
     if (el.isContentEditable) {
       const s = window.getSelection();
       if (s && s.rangeCount) {
         const r = s.getRangeAt(0).getBoundingClientRect();
-        if (r.height || r.width) return {x: r.left, y: r.bottom};
+        if (r.height || r.width) return {x: r.left / scale, y: r.bottom / scale};
       }
-      return {x: rect.left + 4, y: rect.bottom};
+      return {x: rect.left / scale + 4, y: rect.bottom / scale};
     }
     // input/textarea：镜像 div 量光标位置。
     const cs = getComputedStyle(el);
@@ -219,8 +225,8 @@ window.XP_IME = (() => {
     const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2 || 16;
     mirror.remove();
     return {
-      x: rect.left + borderL + padL + mx - (el.scrollLeft || 0),
-      y: rect.top + borderT + padT + my - (el.scrollTop || 0) + lineH
+      x: rect.left / scale + borderL + padL + mx - (el.scrollLeft || 0),
+      y: rect.top / scale + borderT + padT + my - (el.scrollTop || 0) + lineH
     };
   }
   function positionCand() {
@@ -230,8 +236,8 @@ window.XP_IME = (() => {
     const h = cand.offsetHeight;
     let x = p.x;
     let y = p.y + 4;
-    x = Math.max(4, Math.min(x, window.innerWidth - w - 90)); // 给人物图留边
-    if (y + h > window.innerHeight - 34) y = Math.max(4, p.y - h - 22);
+    x = Math.max(4, Math.min(x, window.innerWidth / uiScale() - w - 90)); // 给人物图留边
+    if (y + h > window.innerHeight / uiScale() - 34) y = Math.max(4, p.y - h - 22);
     cand.style.left = `${x}px`;
     cand.style.top = `${y}px`;
   }
@@ -315,6 +321,7 @@ window.XP_IME = (() => {
   }
   let shiftAlone = false;
   document.addEventListener('keydown', (e) => {
+    if (!zhEdition()) return; // 非中文系统不用搜狗输入法
     if (e.key === 'Shift') { shiftAlone = true; return; }
     shiftAlone = false;
     // Ctrl+空格：开关输入法
@@ -444,8 +451,9 @@ window.XP_IME = (() => {
   });
   bar.addEventListener('pointermove', (e) => {
     if (!drag) return;
-    const x = Math.max(0, Math.min(e.clientX - drag.dx, window.innerWidth - bar.offsetWidth));
-    const y = Math.max(0, Math.min(e.clientY - drag.dy, window.innerHeight - 34 - bar.offsetHeight));
+    const scale = uiScale();
+    const x = Math.max(0, Math.min((e.clientX - drag.dx) / scale, window.innerWidth / scale - bar.offsetWidth));
+    const y = Math.max(0, Math.min((e.clientY - drag.dy) / scale, window.innerHeight / scale - 34 - bar.offsetHeight));
     bar.style.left = `${x}px`;
     bar.style.top = `${y}px`;
     bar.style.right = 'auto';
@@ -464,9 +472,9 @@ window.XP_IME = (() => {
         `<button type="button" data-skin="${s}"><span>${state.skin === s ? '✓' : ''}</span>${t(skinLabel[s])}</button>`).join('') +
       `<hr><button type="button" data-close-ime="1"><span></span>${t('text_ime_close')}</button>`;
     menu.hidden = false;
-    const r = bar.getBoundingClientRect();
-    menu.style.left = `${Math.max(4, Math.min(r.left, window.innerWidth - menu.offsetWidth - 4))}px`;
-    menu.style.top = `${Math.max(4, r.top - menu.offsetHeight - 4)}px`;
+    const r = bar.getBoundingClientRect(), scale = uiScale();
+    menu.style.left = `${Math.max(4, Math.min(r.left / scale, window.innerWidth / scale - menu.offsetWidth - 4))}px`;
+    menu.style.top = `${Math.max(4, r.top / scale - menu.offsetHeight - 4)}px`;
   }
   menu.addEventListener('mousedown', (e) => e.preventDefault());
   menu.addEventListener('click', (e) => {

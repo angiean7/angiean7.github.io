@@ -17,7 +17,7 @@ window.XP_STORAGE = (() => {
     safe(value);
     function profile(p) {
       if(!record(p))fail();
-      for(const key of ['user','avatar','wallpaper','wallpaperFit','theme','visualStyle','cursors','draft','paintDraft','browserHome','browserCurrent','pinballIni','timeZone'])
+      for(const key of ['user','avatar','wallpaper','wallpaperFit','screenResolution','theme','visualStyle','cursors','draft','paintDraft','browserHome','browserCurrent','pinballIni','timeZone'])
         if(p[key]!==undefined&&typeof p[key]!=='string')fail();
       for(const key of ['sounds','showWelcome','controlClassic','internetTime','mineMarks','fastStartup'])
         if(p[key]!==undefined&&typeof p[key]!=='boolean')fail();

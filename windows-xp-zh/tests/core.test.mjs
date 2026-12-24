@@ -265,7 +265,7 @@ test('The share card points at an image that ships, at the size it claims',()=>{
 });
 
 test('The entry point loads only local resources and blocks external connections',()=>{
- const html=readFileSync(new URL('index.html',root),'utf8');assert.match(html,/connect-src 'none'/);assert.match(html,/frame-src 'self'/);assert.match(html,/form-action 'none'/);
+ const html=readFileSync(new URL('index.html',root),'utf8');assert.match(html,/connect-src 'self' https:\/\/api\.github\.com/);assert.match(html,/frame-src 'self'/);assert.match(html,/form-action 'none'/);
  for(const [,src]of html.matchAll(/(?:src|href)="([^"]+)"/g)){assert.ok(!/^https?:/.test(src),src);assert.ok(existsSync(new URL(src,root)),src);}
 });
 
@@ -300,7 +300,8 @@ test('The taskbar has the tray flyout and every window edge can be grabbed',()=>
  const html=readFileSync(new URL('index.html',root),'utf8');
  assert.match(html,/id="tray-toggle"/);
  assert.match(html,/id="tray-hidden" class="tray-hidden" hidden/);
- assert.equal((html.match(/data-tray="/g)||[]).length,2);
+ assert.equal((html.match(/data-tray="/g)||[]).length,3);
+ assert.match(html,/class="tray-ttplayer" data-tray="ttplayer"[^>]*><img src="assets\/icons\/ttplayer\.png"/);
  assert.match(html,/id="show-desktop"[^>]*>\s*<img src="assets\/icons\/showdesktop\.png\?v=2"/);
  // The dotted handle only belongs on an unlocked taskbar, and XP locks it by default.
  assert.doesNotMatch(html,/class="grip"/);
@@ -504,7 +505,8 @@ test('The web catalogue is a favourite, and older desktops gain it exactly once'
  assert.equal(catalogue[0].title,'Webkatalógus');
  // A save from before the catalogue existed picks it up, keeping the favourites already there.
  const older=boot({version:1,user:'Teszt',files:[],favorites:[{title:'Google',url:'google.hu'}]}).xp;
- assert.deepEqual(Array.from(older.state.favorites,f=>f.url),['google.hu','about:offline','www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sina.com.cn','www.163.com','qzone.qq.com','mail.qq.com']);
+ // 语言门控：非中文（测试默认 hu）不种子 2009 中文站/QQ空间/QQ邮箱收藏，原仓库原样。
+ assert.deepEqual(Array.from(older.state.favorites,f=>f.url),['google.hu','about:offline']);
  // Removing it later is respected: the migration does not run again.
  const trimmed=JSON.parse(storage.get('windows-xp-simulator-v1'));
  trimmed.favorites=trimmed.favorites.filter(f=>f.url!=='about:offline');

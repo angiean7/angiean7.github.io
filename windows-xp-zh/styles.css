@@ -525,3 +525,27 @@ body[data-taskbar-edge=right] #balloon{right:calc(var(--taskbar-size) + 16px);le
  .menu-bar button{height:24px;padding:2px 10px;touch-action:manipulation}
  .task-button{touch-action:manipulation}
 }
+
+/* Low-DPI old-monitor mode (display properties > settings): the desktop is
+   laid out at 640/800/1024/1280 logical pixels wide and magnified to fill the
+   screen (see applyResolution in core.js). Pixelated images sell the old display;
+   text keeps default antialiasing (fully unsmoothed read as too chunky) without filters that would blur everything.
+   Native resolution turns all of this off. */
+body.low-dpi{position:relative}
+body.low-dpi img,body.low-dpi canvas,body.low-dpi #desktop{image-rendering:pixelated}
+/* Full-screen layers are fixed; under zoom inset:0 would stretch them past
+   the viewport, so size them in logical pixels instead. */
+body.low-dpi .full-screen,body.low-dpi .screensaver{width:calc(100vw / var(--ui-scale,1));height:calc(100vh / var(--ui-scale,1))}
+/* At 640/800 logical widths the start menu is taller than the desktop:
+   cap it to the space above the taskbar and scroll the columns instead
+   of letting the header slide off the top of the screen. */
+#start-menu{max-height:calc(100vh / var(--ui-scale,1) - var(--taskbar-size,30px))}
+#start-menu:not([hidden]){display:flex;flex-direction:column}
+.start-columns{flex:1 1 auto;min-height:0;overflow-y:auto}
+.programs-menu{max-height:calc(100vh / var(--ui-scale,1) - var(--taskbar-size,30px) - 45px);overflow-y:auto}
+
+/* 语言门控：非中文恢复原仓库字体（Tahoma）与原样界面，隐藏中文版入口 */
+html:not([lang="zh"]) body,html:not([lang="zh"]) button,html:not([lang="zh"]) input,html:not([lang="zh"]) select,html:not([lang="zh"]) textarea{font-family:Tahoma,"Segoe UI",sans-serif}
+html:not([lang="zh"]) *:not(pre):not(code){font-family:Tahoma,"Segoe UI",sans-serif!important}
+html:not([lang="zh"]) .tray-ttplayer,html:not([lang="zh"]) #ime-bar,html:not([lang="zh"]) #ime-lang,html:not([lang="zh"]) #ime-cand,html:not([lang="zh"]) #ime-menu{display:none!important}
+html[lang="zh"] .welcome-user strong{font-family:"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC",sans-serif;font-weight:700}

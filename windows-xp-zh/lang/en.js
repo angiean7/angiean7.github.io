@@ -1155,6 +1155,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {en: {
   "text_to_category_view": "to Category View",
   "text_change_the_picture_7fbc5154": "Change the picture",
   "text_screen_resolution": "Screen resolution:",
+  "text_native_resolution": "Native",
   "text_screen_saver": "Screen Saver",
   "text_screen_saver_d5d919d0": "Screen saver:",
   "text_search_through_your_own_documents": "Search through your own documents.",

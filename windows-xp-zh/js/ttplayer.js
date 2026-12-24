@@ -2,7 +2,8 @@
 /* 千千静听 TTPlayer — original-code recreation, deep-purple glass skin (vertical main/EQ/playlist).
    Icon images from https://github.com/Sonic853/TTPlayer (MIT License,
    Copyright (c) 2026 Sonic853; see assets/ttplayer/LICENSE-TTPlayer.txt).
-   That repository contains no skin images, so the skin is original CSS.
+   Skin buttons/sliders sliced from a user-supplied open-source UI sprite
+   sheet into assets/ttplayer/skin/; panel colors CSS-matched to it.
    The first default tracks come from assets/music/: on github.io the
    folder is listed via the GitHub API so ANY mp3 filename works; locally
    it falls back to the user's own purchased mp3s (LOCAL ONLY — do not
@@ -112,9 +113,15 @@
     return parseID3(buf.buffer);
   }
   XP.register('ttplayer',()=>{
+    if(!XP.zhEdition)return; // 千千静听只在中文系统
     if(XP.singleton('ttplayer'))return;
     const saved=state.ttplayer||{};
-    const w=XP.createWindow({title:'千千静听',icon:'ttplayer',app:'ttplayer',className:'tt-window',width:340,height:530,minWidth:300,minHeight:420});
+    // Half-size window (170×265): the title bar and shell are laid out at
+    // 200% and scaled 0.5 in ttplayer.css, so the whole player — skin,
+    // EQ, playlist — shrinks proportionally while drag/min/max/close and
+    // tray restore keep working on the real window box. Maximizing drops
+    // the scale and the player fills the desktop at normal size.
+    const w=XP.createWindow({title:'千千静听',icon:'ttplayer',app:'ttplayer',className:'tt-window',width:170,height:265,minWidth:150,minHeight:210});
     let tracks=DEFAULT_TRACKS.map((t,i)=>({...t,synth:i}));
     let builtinCount=FALLBACK_TRACKS.length;
     let current=Math.min(saved.current||0,tracks.length-1),selected=current;
@@ -312,7 +319,7 @@
       syncLyrics();
     }
     function sync(){
-      $('[data-act=play]',shell).textContent=playing?'❚❚':'▶';
+      $('[data-act=play]',shell).textContent=playing?'❚❚':'▶';$('[data-act=play]',shell).classList.toggle('playing',playing);
       $('[data-title]',shell).textContent='标题: '+(playing||position>0?tracks[current].title:'千千静听 4.6.9');
       $('[data-status]',shell).innerHTML='状态: '+(playing?'播放':position>0?'暂停':'停止')+'&nbsp;&nbsp;立体声';
       $('.tt-modebtn',shell).title='播放模式：'+MODES[mode];

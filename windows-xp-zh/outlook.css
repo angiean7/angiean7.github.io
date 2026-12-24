@@ -33,3 +33,10 @@
 .oe-compose input{flex:1;min-width:0}
 .oe-compose textarea{flex:1;min-height:0;resize:none;font:12px "WinXP SimSun Pixel",Tahoma,sans-serif;padding:6px;border:1px solid #7f9db9}
 .oe-compose .button-row{padding:0}
+.oe-compose-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+.oe-attach-btn{cursor:pointer}
+.oe-attach-list button{background:none;border:0;padding:0;color:#1a4f9e;text-decoration:underline;cursor:pointer;font:inherit}
+.oe-editor{flex:1;min-height:0;overflow:auto;font:12px "WinXP SimSun Pixel",SimSun,serif;line-height:1.6;padding:6px;border:1px solid #7f9db9;background:#fff;user-select:text}
+.oe-editor img{max-width:100%}
+.oe-body-html{font:12px "WinXP SimSun Pixel",SimSun,serif;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.oe-body-html img{max-width:100%}

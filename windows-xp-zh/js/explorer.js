@@ -64,7 +64,7 @@ register('explorer',(initial='computer')=>{
   let folder=initial,selected=null,selectedIds=new Set(),backStack=[],forwardStack=[],view=state.folderViews?.[initial]||(initial==='recycle'?'details':'icons'),sort={key:'name',dir:1},dragged=false,profileContext=null;
   let showTree=false;const expanded=new Set(['desktop','computer','documents']);
   // The desktop grid puts an icon's top-left corner where the pointer is, minus half a cell.
-  const dropPoint=ev=>{const box=$('#desktop').getBoundingClientRect();return {x:ev.clientX-box.left-42,y:ev.clientY-box.top-40};};
+  const dropPoint=ev=>{const box=$('#desktop').getBoundingClientRect();return {x:(ev.clientX-box.left)/XP.uiScale-42,y:(ev.clientY-box.top)/XP.uiScale-40};};
   const profileRef=(owner,id)=>`profile-file:${owner}:${id}`;
   const refInfo=id=>{const match=String(id||'').match(/^profile-file:([^:]+):(.*)$/);return match?{owner:match[1],id:match[2]}:null;};
   const ownerOf=id=>refInfo(id)?.owner||XP.session;
@@ -357,7 +357,7 @@ register('explorer',(initial='computer')=>{
         if(Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)<6)return;
         ghost=XP.dragGhost(button);
       }
-      ghost.style.left=`${ev.clientX+10}px`;ghost.style.top=`${ev.clientY+8}px`;
+      ghost.style.left=`${ev.clientX/XP.uiScale+10}px`;ghost.style.top=`${ev.clientY/XP.uiScale+8}px`;
       target=XP.dropTarget(ev.clientX,ev.clientY);
       if(target?.type==='folder'&&target.id===storageFolder())target=null;
       XP.highlightDrop(target);

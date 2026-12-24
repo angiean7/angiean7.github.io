@@ -5,52 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XP 邮箱控制页</title>
 <style>
+  @font-face { font-family: 'WinXP SimSun Pixel';
+    src: url('assets/fonts/simsun-12px.otf.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'WinXP SimSun Pixel Large';
+    src: url('assets/fonts/simsun-16px.otf.woff2') format('woff2'); font-display: swap; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; background: #eef3f8; color: #222;
-    font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    font: 12px/18px "WinXP SimSun Pixel", SimSun, serif; }
+  button, input, textarea, select { font-family: inherit; font-size: 12px; }
   main { max-width: 640px; margin: 0 auto; }
-  h1 { font-size: 20px; margin: 4px 0 8px; }
+  h1 { font: 16px/22px "WinXP SimSun Pixel Large", "WinXP SimSun Pixel", SimSun, serif; margin: 4px 0 8px; }
   .hint { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px;
-    padding: 10px 14px; font-size: 14px; color: #445; margin-bottom: 14px; }
+    padding: 10px 14px; font-size: 12px; color: #445; margin-bottom: 14px; }
   form, .log { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px; padding: 14px; }
-  label { display: block; font-size: 13px; color: #556; margin: 10px 0 4px; }
+  label { display: block; font-size: 12px; color: #556; margin: 10px 0 4px; }
   label:first-child { margin-top: 0; }
   input, textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid #b8c8da;
     border-radius: 6px; background: #fbfdff; }
   textarea { min-height: 160px; resize: vertical; }
+  select { width: 100%; padding: 10px; border: 1px solid #b8c8da; border-radius: 6px; background: #fbfdff; }
+  .editor { width: 100%; min-height: 160px; padding: 10px; border: 1px solid #b8c8da;
+    border-radius: 6px; background: #fbfdff; line-height: 1.6; word-break: break-word; }
+  .editor:empty::before { content: attr(data-placeholder); color: #99a; }
+  .editor img, .item .body img { max-width: 100%; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; align-items: center; }
+  .tools .file-btn { display: inline-block; cursor: pointer; border-radius: 6px;
+    border: 1px solid #b8c8da; background: #f2f7fc; padding: 8px 14px; margin: 0; color: #222; }
+  .attach-list { font-size: 12px; color: #445; }
+  .attach-list button { padding: 1px 8px; font-size: 12px; }
+  .item .atts { font-size: 12px; color: #445; margin-top: 4px; }
+  .item .atts img { max-width: 100%; display: block; margin-top: 6px; }
   .row { display: flex; gap: 10px; }
   .row > div { flex: 1; }
   button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #b8c8da;
     background: #f2f7fc; padding: 8px 14px; }
-  .send { width: 100%; margin-top: 14px; padding: 12px; font-size: 16px; font-weight: 700;
+  .send { width: 100%; margin-top: 14px; padding: 12px; font-size: 14px; font-weight: 700;
     background: #1b6ac9; border-color: #1b6ac9; color: #fff; }
   .send:active { background: #155aa8; }
-  #msg { min-height: 24px; margin-top: 8px; color: #177245; font-size: 14px; }
+  #msg { min-height: 24px; margin-top: 8px; color: #177245; font-size: 12px; }
   .log { margin-top: 14px; }
-  .log h2 { font-size: 16px; margin: 0 0 8px; }
+  .log h2 { font: 14px/20px "WinXP SimSun Pixel Large", "WinXP SimSun Pixel", SimSun, serif; margin: 0 0 8px; }
   .item { border-top: 1px solid #e3ebf4; padding: 10px 0; }
   .item:first-of-type { border-top: 0; }
   .item .subj { font-weight: 700; }
-  .item .meta { font-size: 13px; color: #778; }
-  .item .body { font-size: 14px; color: #445; white-space: pre-wrap; word-break: break-word;
+  .item .meta { font-size: 12px; color: #778; }
+  .item .body { font-size: 12px; color: #445; white-space: pre-wrap; word-break: break-word;
     max-height: 72px; overflow: hidden; }
   .item .ops { margin-top: 6px; display: flex; gap: 8px; }
-  .item .ops button { padding: 4px 12px; font-size: 13px; }
+  .item .ops button { padding: 4px 12px; font-size: 12px; }
   .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #fff3d6; color: #8a6d00; }
   .tag.done { background: #e2f4e8; color: #177245; }
-  .empty { color: #99a; font-size: 14px; }
+  .empty { color: #99a; font-size: 12px; }
+  .inbox { margin-bottom: 14px; }
+  .item.unread .subj::before { content: '● '; color: #d33; font-size: 11px; }
+  .item.unread .subj { color: #123; }
+  .item .body.full { max-height: none; }
+  .reply-bar { display: none; background: #fff8e1; border: 1px solid #e6cf8a; border-radius: 6px;
+    padding: 8px 12px; font-size: 12px; margin-bottom: 10px; }
+  .reply-bar.on { display: block; }
+  .reply-bar button { padding: 2px 10px; font-size: 12px; margin-left: 8px; }
+  .unread-num { color: #d33; }
 </style>
 </head>
 <body>
 <main>
   <h1>✉️ XP 邮箱控制页</h1>
   <div class="hint">
-    在这里写信发送，邮件会出现在 Windows XP 网页的 QQ邮箱收件箱里，就像真寄到了一样。<br>
-    用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现。<br>
+    在这里写信发送，可选寄到 XP 网页的 <b>QQ邮箱</b> 或 <b>Outlook Express</b>，就像真寄到了一样；对方在 XP 里回复，回复会回到下面「收件箱」，点「回复」就能接着上一条继续聊。正文可插入图片，也可添加附件（单个限 2MB，图片会自动压缩）。<br>
+    用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现，本页开着时回复也会即时到。<br>
     注意：控制页和 XP 页必须在同一域名下（例如都从 angiean7.github.io 打开），换浏览器或换设备收不到。
   </div>
 
+  <section class="log inbox">
+    <h2>收件箱 <span id="unreadNum" class="unread-num"></span></h2>
+    <div id="inboxList"></div>
+  </section>
+
   <form id="f">
+    <div class="reply-bar" id="replyBar"></div>
     <div class="row">
       <div>
         <label for="from">发件人昵称</label>
@@ -61,13 +93,29 @@
         <input id="fromAddr" placeholder="例如：mama@qq.com" autocomplete="off">
       </div>
     </div>
-    <label for="to">收件人（XP 邮箱帐号）</label>
-    <input id="to" value="annie@qq.com" autocomplete="off">
+    <div class="row">
+      <div>
+        <label for="dest">收件邮箱</label>
+        <select id="dest">
+          <option value="qq">QQ邮箱</option>
+          <option value="outlook">Outlook</option>
+        </select>
+      </div>
+      <div>
+        <label for="to">收件人（XP 邮箱帐号）</label>
+        <input id="to" value="annie@qq.com" autocomplete="off">
+      </div>
+    </div>
     <label for="subject">主题</label>
     <input id="subject" placeholder="邮件主题" autocomplete="off">
     <label for="body">正文</label>
-    <textarea id="body" placeholder="写点什么……"></textarea>
-    <button class="send" type="submit">发送到 XP 邮箱</button>
+    <div id="body" class="editor" contenteditable="true" data-placeholder="写点什么……"></div>
+    <div class="tools">
+      <label class="file-btn">🖼 插入图片<input id="imgFile" type="file" accept="image/*" hidden></label>
+      <label class="file-btn">📎 添加附件<input id="attachFile" type="file" multiple hidden></label>
+      <span class="attach-list" id="attachList"></span>
+    </div>
+    <button class="send" type="submit" id="sendBtn">发送到 QQ邮箱</button>
     <div id="msg"></div>
   </form>
 
@@ -80,7 +128,60 @@
 <script>
 'use strict';
 const QUEUE_KEY = 'xp-mail-inject-queue';   // XP 邮箱 js/web-mail.js 读取同一键
+const REPLY_KEY = 'xp-mail-reply-queue';    // XP 邮箱回复投递到此键，本页收取
 const LOG_KEY = 'xp-mail-control-log';
+const INBOX_KEY = 'xp-mail-control-inbox';
+let replyCtx = null;   // {threadId, inReplyTo, label, dest} 接着上一条回复时设置
+let attachments = [];  // 待发送附件 {name,size,type,data}
+const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'M' : Math.max(1, Math.round(n / 1024)) + 'K';
+const sanitizeHtml = html => {
+  const d = document.createElement('div');
+  d.innerHTML = String(html || '');
+  d.querySelectorAll('script,style,iframe,object,embed,link,meta,form').forEach(n => n.remove());
+  d.querySelectorAll('*').forEach(n => {
+    if (!['BR','P','DIV','B','I','U','STRONG','EM','IMG','SPAN'].includes(n.tagName)) {
+      n.replaceWith(...n.childNodes); return;
+    }
+    const src = n.tagName === 'IMG' ? (n.getAttribute('src') || '') : '';
+    [...n.attributes].forEach(a => n.removeAttribute(a.name));
+    if (n.tagName === 'IMG') {
+      if (/^data:image\/(png|jpe?g|gif|webp);base64,/i.test(src) && src.length < 3000000)
+        n.setAttribute('src', src);
+      else n.remove();
+      n.setAttribute('style', 'max-width:100%');
+    }
+  });
+  return d.innerHTML;
+};
+// 选图/附件读成 data URL：图片压缩（正文图最长边1200，附件图1600），其他文件限2MB
+function readFileData(file, maxDim, cb) {
+  if (!file) return cb(null);
+  if ((file.type || '').startsWith('image/')) {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  } else {
+    if (file.size > 2 * 1024 * 1024) return cb(null);
+    const r = new FileReader();
+    r.onload = () => cb(String(r.result || ''));
+    r.onerror = () => cb(null);
+    r.readAsDataURL(file);
+  }
+}
+function renderAttachList() {
+  $('attachList').innerHTML = attachments.map((a, i) =>
+    `📎${esc(a.name)}（${fmtSize(a.size)}）<button type="button" data-del-att="${i}">删除</button>`).join('　');
+}
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -88,12 +189,67 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 function send(mail) {
+  if (!mail.threadId) mail.threadId = mail.id;   // 新对话以首封 id 为 threadId，之后往来都带它
   const queue = load(QUEUE_KEY, []);
   queue.push(mail);
   save(QUEUE_KEY, queue);
   const log = load(LOG_KEY, []);
-  log.unshift(mail);
+  // 记录里附件只留名字大小，不存文件内容，免得撑爆 localStorage（重发不带附件）
+  log.unshift({...mail, bodyHtml: '',
+    attachments: (mail.attachments || []).map(a => ({name: a.name, size: a.size, type: a.type}))});
   save(LOG_KEY, log.slice(0, 100));
+}
+
+// 收取 XP 邮箱的回复：从回信队列搬进本页收件箱（按 id 去重，未读标记）
+function importReplies() {
+  const queue = load(REPLY_KEY, []);
+  if (!Array.isArray(queue) || !queue.length) return 0;
+  const inbox = load(INBOX_KEY, []);
+  const have = new Set(inbox.map(m => m.id));
+  let count = 0;
+  for (const q of queue) {
+    if (!q || !q.id || have.has(q.id)) continue;
+    inbox.unshift({...q, read: false});
+    count++;
+  }
+  save(INBOX_KEY, inbox.slice(0, 100));
+  save(REPLY_KEY, []);
+  return count;
+}
+
+function renderInbox() {
+  const inbox = load(INBOX_KEY, []);
+  const unread = inbox.filter(m => !m.read).length;
+  $('unreadNum').textContent = unread ? `（${unread} 封未读）` : '';
+  document.title = (unread ? `(${unread}) ` : '') + 'XP 邮箱控制页';
+  $('inboxList').innerHTML = inbox.length ? inbox.map(m => `
+    <div class="item ${m.read ? '' : 'unread'}">
+      <div class="subj">${esc(m.subject || '（无主题）')} <span class="tag done">${m.dest === 'outlook' ? 'Outlook' : 'QQ邮箱'}</span>${m.read ? '' : ' <span class="tag">未读</span>'}</div>
+      <div class="meta">${esc(m.from)}${m.fromAddr ? ' &lt;' + esc(m.fromAddr) + '&gt;' : ''}
+        → ${esc(m.to || '')}${m.toAddr ? ' &lt;' + esc(m.toAddr) + '&gt;' : ''}　${esc(new Date(m.time).toLocaleString())}</div>
+      <div class="body full">${m.bodyHtml ? sanitizeHtml(m.bodyHtml) : esc(m.body)}</div>
+      ${m.attachments && m.attachments.length ? `<div class="atts">附件：${m.attachments.map(a =>
+        `📎${esc(a.name)}（${fmtSize(a.size)}）${a.data ? ` <a href="${a.data}" download="${esc(a.name)}">下载</a>` : ''}`).join('　')}
+        ${m.attachments.filter(a => /^image\//.test(a.type || '') && a.data)
+          .map(a => `<img src="${a.data}" alt="${esc(a.name)}">`).join('')}</div>` : ''}
+      <div class="ops">
+        <button type="button" data-reply="${esc(m.id)}">回复</button>
+        ${m.read ? '' : `<button type="button" data-read="${esc(m.id)}">标为已读</button>`}
+        <button type="button" data-del-inbox="${esc(m.id)}">删除</button>
+      </div>
+    </div>`).join('')
+    : '<div class="empty">还没有收到回复。对方在 XP 邮箱里回复你寄出的信，就会到这里。</div>';
+}
+
+function setReplyBar() {
+  const bar = $('replyBar');
+  if (!replyCtx) { bar.className = 'reply-bar'; bar.innerHTML = ''; return; }
+  bar.className = 'reply-bar on';
+  bar.innerHTML = `正在回复：${esc(replyCtx.label)}（同一条对话）<button type="button" id="cancelReply">取消回复，写新信</button>`;
+  $('cancelReply').addEventListener('click', () => {
+    replyCtx = null; setReplyBar();
+    $('subject').value = ''; $('body').innerHTML = '';
+  });
 }
 
 function renderLog() {
@@ -102,10 +258,12 @@ function renderLog() {
   $('list').innerHTML = log.length ? log.map(m => `
     <div class="item">
       <div class="subj">${esc(m.subject || '（无主题）')}
+        <span class="tag done">${m.dest === 'outlook' ? 'Outlook' : 'QQ邮箱'}</span>
         <span class="tag ${pending.has(m.id) ? '' : 'done'}">${pending.has(m.id) ? '待收取' : '已收取'}</span></div>
       <div class="meta">${esc(m.from)}${m.fromAddr ? ' &lt;' + esc(m.fromAddr) + '&gt;' : ''}
         → ${esc(m.to)}　${esc(new Date(m.time).toLocaleString())}</div>
       <div class="body">${esc(m.body)}</div>
+      ${m.attachments && m.attachments.length ? `<div class="atts">附件：${m.attachments.map(a => `📎${esc(a.name)}（${fmtSize(a.size)}）`).join('　')}</div>` : ''}
       <div class="ops">
         <button type="button" data-resend="${esc(m.id)}">重发</button>
         <button type="button" data-del="${esc(m.id)}">删除记录</button>
@@ -120,18 +278,67 @@ $('f').addEventListener('submit', e => {
     id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
     from: $('from').value.trim(),
     fromAddr: $('fromAddr').value.trim(),
-    to: $('to').value.trim() || 'annie@qq.com',
+    to: $('to').value.trim() || DEST_DEFAULT_TO[$('dest').value],
+    dest: $('dest').value,
     subject: $('subject').value.trim(),
-    body: $('body').value,
-    time: Date.now()
+    body: $('body').innerText.replace(/\n{3,}/g, '\n\n').trim(),
+    bodyHtml: $('body').querySelector('img') ? sanitizeHtml($('body').innerHTML) : '',
+    attachments: attachments.slice(),
+    time: Date.now(),
+    threadId: replyCtx ? replyCtx.threadId : '',
+    inReplyTo: replyCtx ? replyCtx.inReplyTo : ''
   };
   if (!mail.from && !mail.fromAddr) { $('msg').textContent = '请填写发件人昵称或邮箱。'; return; }
   if (!mail.subject && !mail.body.trim()) { $('msg').textContent = '主题和正文至少填一个。'; return; }
+  const wasReply = !!replyCtx;
   send(mail);
-  $('msg').textContent = '已发送！去 XP 网页的邮箱点「收信」或打开收件箱即可收到。';
+  replyCtx = null; setReplyBar();
+  $('msg').textContent = wasReply
+    ? '回复已发送！对方在 XP 里收信就能接着聊。'
+    : mail.dest === 'outlook'
+      ? '已发送！去 XP 打开 Outlook Express 点「发送/接收」即可收到（开着会即时到）。'
+      : '已发送！去 XP 网页的 QQ邮箱点「收信」或打开收件箱即可收到。';
   $('subject').value = '';
-  $('body').value = '';
+  $('body').innerHTML = '';
+  attachments = []; renderAttachList();
   renderLog();
+});
+
+$('inboxList').addEventListener('click', e => {
+  const reply = e.target.closest('[data-reply]');
+  const read = e.target.closest('[data-read]');
+  const del = e.target.closest('[data-del-inbox]');
+  const inbox = load(INBOX_KEY, []);
+  if (reply) {
+    const m = inbox.find(x => x.id === reply.dataset.reply);
+    if (!m) return;
+    m.read = true; save(INBOX_KEY, inbox); renderInbox();
+    // 以当初寄信的身份接着回：发件人=对方回复的收件人，收件人=XP 邮箱帐号
+    $('from').value = m.to || '';
+    $('fromAddr').value = m.toAddr || '';
+    $('dest').value = m.dest === 'outlook' ? 'outlook' : 'qq';
+    $('to').value = m.fromAddr || DEST_DEFAULT_TO[$('dest').value];
+    syncDest();
+    $('subject').value = /^re:/i.test(m.subject || '') ? m.subject : 'Re: ' + (m.subject || '');
+    $('body').innerHTML = '<br><br>----- 原邮件 -----<br>发件人：' + esc(m.from || '') +
+      (m.fromAddr ? ' &lt;' + esc(m.fromAddr) + '&gt;' : '') + '<br>时间：' +
+      esc(new Date(m.time).toLocaleString()) + '<br>' +
+      (m.bodyHtml ? sanitizeHtml(m.bodyHtml) : esc(m.body || '').replace(/\n/g, '<br>'));
+    replyCtx = {threadId: m.threadId || m.id, inReplyTo: m.id, dest: $('dest').value,
+      label: (m.subject || '（无主题）')};
+    setReplyBar();
+    $('f').scrollIntoView({behavior: 'smooth', block: 'start'});
+    $('body').focus();
+    const sel = getSelection(), range = document.createRange();
+    range.setStart($('body'), 0); range.collapse(true);
+    sel.removeAllRanges(); sel.addRange(range);
+  } else if (read) {
+    const m = inbox.find(x => x.id === read.dataset.read);
+    if (m) { m.read = true; save(INBOX_KEY, inbox); renderInbox(); }
+  } else if (del) {
+    save(INBOX_KEY, inbox.filter(x => x.id !== del.dataset.delInbox));
+    renderInbox();
+  }
 });
 
 $('list').addEventListener('click', e => {
@@ -151,8 +358,54 @@ $('list').addEventListener('click', e => {
   }
 });
 
-// XP 邮箱收取后队列会变，记录的「待收取/已收取」状态即时更新
-window.addEventListener('storage', e => { if (e.key === QUEUE_KEY) renderLog(); });
+// XP 邮箱收取后队列会变，记录的「待收取/已收取」状态即时更新；
+// XP 回复投递到回信队列时即时收取进收件箱
+window.addEventListener('storage', e => {
+  if (e.key === QUEUE_KEY) renderLog();
+  if (e.key === REPLY_KEY && importReplies()) {
+    renderInbox();
+    $('msg').textContent = '收到新回复啦，看上面收件箱。';
+  }
+});
+$('attachList').addEventListener('click', e => {
+  const del = e.target.closest('[data-del-att]');
+  if (del) { attachments.splice(Number(del.dataset.delAtt), 1); renderAttachList(); }
+});
+$('imgFile').addEventListener('change', e => {
+  const file = e.target.files[0]; e.target.value = '';
+  readFileData(file, 1200, data => {
+    if (!data) { $('msg').textContent = '图片读取失败或太大。'; return; }
+    $('body').focus();
+    document.execCommand('insertHTML', false, `<img src="${data}" style="max-width:100%"><br>`);
+  });
+});
+$('attachFile').addEventListener('change', e => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (const file of files) {
+    if (file.size > 2 * 1024 * 1024 && !(file.type || '').startsWith('image/')) {
+      $('msg').textContent = `附件「${file.name}」超过 2MB，不能添加。`; continue;
+    }
+    readFileData(file, 1600, data => {
+      if (!data || data.length > 2800000) {
+        $('msg').textContent = `附件「${file.name}」太大（限 2MB），不能添加。`; return;
+      }
+      attachments.push({name: file.name, size: Math.round(data.length * 3 / 4),
+        type: file.type || '', data});
+      renderAttachList();
+    });
+  }
+});
+// 收件邮箱切换：同步默认收件帐号和发送按钮文案
+const DEST_DEFAULT_TO = {qq: 'annie@qq.com', outlook: 'annie@outlook.com'};
+function syncDest() {
+  const dest = $('dest').value;
+  if (Object.values(DEST_DEFAULT_TO).includes($('to').value.trim()))
+    $('to').value = DEST_DEFAULT_TO[dest];
+  $('sendBtn').textContent = dest === 'outlook' ? '发送到 Outlook' : '发送到 QQ邮箱';
+}
+$('dest').addEventListener('change', syncDest);
+importReplies();
+renderInbox();
 renderLog();
 </script>
 </body>
