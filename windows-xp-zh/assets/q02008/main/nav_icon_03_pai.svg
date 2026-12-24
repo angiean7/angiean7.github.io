@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 108" width="416" height="432"><defs>
+<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#00afdb"/><stop offset=".35" stop-color="#00aedb"/>
+<stop offset=".52" stop-color="#0087c4"/><stop offset="1" stop-color="#0091cb"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".42" r=".9">
+<stop offset=".6" stop-color="#006da8" stop-opacity="0"/><stop offset="1" stop-color="#006da8" stop-opacity=".16"/></radialGradient>
+
+<filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="soft4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+<linearGradient id="spec" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.921"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.03"/></linearGradient>
+<radialGradient id="pai" cx=".36" cy=".3" r=".95">
+<stop offset="0" stop-color="#ffaf20"/><stop offset=".38" stop-color="#e98600"/>
+<stop offset=".72" stop-color="#ca5c00"/><stop offset="1" stop-color="#e06100"/></radialGradient>
+<clipPath id="paiclip"><circle cx="52" cy="52" r="40"/></clipPath>
+<!-- v3 glass shell defs -->
+<linearGradient id="g3tint" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>
+<stop offset=".38" stop-color="#d2f2ff" stop-opacity="0.03"/>
+<stop offset=".62" stop-color="#58d0ff" stop-opacity=".02"/>
+<stop offset="1" stop-color="#21beff" stop-opacity=".20"/></linearGradient>
+<linearGradient id="g3cap" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
+<stop offset=".55" stop-color="#ffffff" stop-opacity="0.09"/>
+<stop offset=".88" stop-color="#ddf5ff" stop-opacity="0.03"/>
+<stop offset="1" stop-color="#ddf5ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="g3spec" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.873"/>
+<stop offset=".45" stop-color="#ffffff" stop-opacity="0.21"/>
+<stop offset=".78" stop-color="#ffffff" stop-opacity="0.0525"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="g3bot" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+<stop offset=".5" stop-color="#7ce0ff" stop-opacity="0.357"/>
+<stop offset="1" stop-color="#7ce0ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="g3rim" x1="0" y1="0" x2=".7" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.697"/>
+<stop offset=".32" stop-color="#ddfaff" stop-opacity="0.285"/>
+<stop offset=".58" stop-color="#4bc7ff" stop-opacity=".20"/>
+<stop offset=".82" stop-color="#ffffff" stop-opacity="0.391"/>
+<stop offset="1" stop-color="#72dfff" stop-opacity=".76"/></linearGradient>
+<linearGradient id="g3sweep" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+<stop offset=".5" stop-color="#ffffff" stop-opacity="0.357"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<filter id="g3b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<filter id="g3b25" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<clipPath id="g3clip0"><circle cx="52" cy="52" r="40" /></clipPath></defs><g transform="translate(0,4.16) scale(1,0.92)"><g><!-- v3 glass thickness --><circle cx="52" cy="52" r="40" transform="translate(5,7)" fill="#e05b00" opacity=".42"/><circle cx="52" cy="52" r="40" transform="translate(3,4.2)" fill="#e05b00" opacity=".58"/><circle cx="52" cy="52" r="40" transform="translate(1.4,2)" fill="#ddfaff" opacity=".6"/></g><g>
+<circle cx="54" cy="55" r="40" fill="#e05c00"/>
+<circle cx="52" cy="52" r="40" fill="url(#pai)"/>
+<g clip-path="url(#paiclip)">
+<circle cx="52" cy="52" r="34" fill="none" stroke="#ffffff" stroke-width="1.79" opacity=".35"/>
+<circle cx="52" cy="52" r="34" fill="none" stroke="#e05c00" stroke-width="3.36" opacity=".35" stroke-dasharray="2 5"/>
+<path d="M84,24 C96,44 94,70 78,88 C90,66 90,42 84,24Z" fill="#e05a00" opacity=".35"/>
+<ellipse cx="36" cy="28" rx="20" ry="12" fill="url(#spec)" opacity=".75" transform="rotate(-26 36 28)"/>
+<path d="M24,76 Q52,92 80,76 Q52,98 24,76Z" fill="#ffb81b" opacity=".4"/>
+</g>
+<circle cx="52" cy="52" r="40" fill="none" stroke="#e05c00" stroke-width="2.02"/>
+<text x="52" y="72" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="54" font-weight="900" text-anchor="middle" fill="#e05600" opacity=".55">拍</text>
+<text x="52" y="70" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif" font-size="54" font-weight="900" text-anchor="middle" fill="#ffffff">拍</text>
+</g><g><!-- v3 glass shell --><g clip-path="url(#g3clip0)" pointer-events="none"><circle cx="52" cy="52" r="40" fill="url(#g3tint)" opacity="1" style="mix-blend-mode:screen"/><path d="M10,10 L94,10 L94,44 Q52,60 10,44 Z" fill="url(#g3cap)" opacity="0.3"/><ellipse cx="36" cy="25" rx="26" ry="12" fill="url(#g3spec)" opacity="0.95" transform="rotate(-16 36 25)"/><ellipse cx="39" cy="22" rx="14" ry="7" fill="url(#g3spec)" opacity="1" transform="rotate(-18 39 22)"/><polygon points="25,96 41,96 85,8 69,8" fill="url(#g3sweep)" opacity="0.34" filter="url(#g3b1)"/><polygon points="54,96 61,96 105,8 98,8" fill="url(#g3sweep)" opacity="0.18700000000000003" filter="url(#g3b1)"/><ellipse cx="52" cy="90" rx="35" ry="24" fill="url(#g3bot)" opacity="0.55"/><path d="M23,81 Q52,94 81,81 Q52,87 23,81Z" fill="#ffffff" opacity=".5" filter="url(#g3b1)"/><circle cx="52" cy="52" r="40" fill="none" stroke="#006da8" stroke-width="7.84" opacity=".16" filter="url(#g3b25)"/></g><circle cx="52" cy="52" r="40" fill="none" stroke="#006da8" stroke-width="1.23" opacity=".38"/><circle cx="52" cy="52" r="40" fill="none" stroke="url(#g3rim)" stroke-width="2.35" opacity=".95"/><g transform="translate(52.0,52.0) scale(.955) translate(-52.0,-52.0)"><circle cx="52" cy="52" r="40" fill="none" stroke="#ffffff" stroke-width="1.46" opacity=".65"/></g><circle cx="39" cy="22" r="2.8" fill="#ffffff" opacity=".98" filter="url(#g3b1)"/></g></g></svg>

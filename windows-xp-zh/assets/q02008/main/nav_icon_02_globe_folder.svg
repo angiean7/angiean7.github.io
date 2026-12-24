@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 108" width="416" height="432"><defs>
+<linearGradient id="rail" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#00b6e3"/><stop offset=".35" stop-color="#00b6e3"/>
+<stop offset=".52" stop-color="#00a2d8"/><stop offset="1" stop-color="#00b6e3"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".42" r=".9">
+<stop offset=".6" stop-color="#006da8" stop-opacity="0"/><stop offset="1" stop-color="#006da8" stop-opacity=".16"/></radialGradient>
+
+<filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="soft4" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+<linearGradient id="spec" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.921"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.03"/></linearGradient>
+<radialGradient id="ocean" cx=".34" cy=".28" r=".95">
+<stop offset="0" stop-color="#c8e8ff"/><stop offset=".35" stop-color="#15d3ff"/>
+<stop offset=".68" stop-color="#007bb7"/><stop offset="1" stop-color="#0077b5"/></radialGradient>
+<linearGradient id="folderfront" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff6c9"/><stop offset=".28" stop-color="#ffb604"/>
+<stop offset=".75" stop-color="#db8700"/><stop offset="1" stop-color="#cd6a00"/></linearGradient>
+<linearGradient id="folderback" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffb604"/><stop offset="1" stop-color="#cd7600"/></linearGradient>
+<clipPath id="globeclip"><circle cx="49" cy="48" r="33"/></clipPath>
+<!-- v3 glass shell defs -->
+<linearGradient id="g3tint" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>
+<stop offset=".38" stop-color="#d2f2ff" stop-opacity="0.03"/>
+<stop offset=".62" stop-color="#63d3ff" stop-opacity=".02"/>
+<stop offset="1" stop-color="#2bc1ff" stop-opacity=".20"/></linearGradient>
+<linearGradient id="g3cap" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.24"/>
+<stop offset=".55" stop-color="#ffffff" stop-opacity="0.09"/>
+<stop offset=".88" stop-color="#ddf5ff" stop-opacity="0.03"/>
+<stop offset="1" stop-color="#ddf5ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="g3spec" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.873"/>
+<stop offset=".45" stop-color="#ffffff" stop-opacity="0.21"/>
+<stop offset=".78" stop-color="#ffffff" stop-opacity="0.0525"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="g3bot" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+<stop offset=".5" stop-color="#88e2ff" stop-opacity="0.357"/>
+<stop offset="1" stop-color="#88e2ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="g3rim" x1="0" y1="0" x2=".7" y2="1">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0.697"/>
+<stop offset=".32" stop-color="#ddfaff" stop-opacity="0.285"/>
+<stop offset=".58" stop-color="#55caff" stop-opacity=".20"/>
+<stop offset=".82" stop-color="#ffffff" stop-opacity="0.391"/>
+<stop offset="1" stop-color="#7ee2ff" stop-opacity=".76"/></linearGradient>
+<linearGradient id="g3sweep" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+<stop offset=".5" stop-color="#ffffff" stop-opacity="0.357"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<filter id="g3b1" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<filter id="g3b25" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
+<clipPath id="g3clip0"><circle cx="49" cy="48" r="33" /></clipPath><clipPath id="g3clip1"><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" /></clipPath></defs><g transform="translate(0,4.32) scale(1,0.92)"><!-- v7 layer order: globe (thickness+body+glass) below, folder (shadow+thickness+body+glass) above, fully occluding --><g><!-- globe thickness --><circle cx="49" cy="48" r="33" transform="translate(5,7)" fill="#006da4" opacity=".42"/><circle cx="49" cy="48" r="33" transform="translate(3,4.2)" fill="#006da4" opacity=".58"/><circle cx="49" cy="48" r="33" transform="translate(1.4,2)" fill="#ddfaff" opacity=".6"/></g><g>
+<circle cx="49" cy="48" r="33" fill="url(#ocean)"/>
+<g clip-path="url(#globeclip)"><g fill="#d5ec7b" stroke="#239dd3" stroke-width="1.01" opacity=".92">
+<path d="M24,34 Q28,22 42,19 Q58,17 64,26 Q66,33 58,35 Q60,41 52,43 Q48,49 42,46 Q38,52 33,48 Q28,44 30,39 Q23,39 24,34Z"/>
+<path d="M52,36 Q62,34 66,40 Q62,47 55,46 Q50,42 52,36Z"/>
+<path d="M38,42 Q45,41 46,48 Q42,55 37,52 Q34,46 38,42Z"/>
+<path d="M55,54 Q66,52 69,59 Q64,66 55,64 Q50,59 55,54Z"/>
+<path d="M24,48 Q30,46 31,52 Q27,58 23,55 Q21,50 24,48Z"/></g>
+<g fill="none" stroke="#ffffff" stroke-width="1.12" opacity=".35">
+<ellipse cx="49" cy="48" rx="14" ry="33"/><ellipse cx="49" cy="48" rx="26" ry="33"/>
+<path d="M16,38 Q49,48 82,38"/><path d="M16,58 Q49,68 82,58"/></g>
+<path d="M70,22 C84,38 84,62 68,78 C80,60 80,38 70,22Z" fill="#006da8" opacity=".38"/>
+<ellipse cx="36" cy="30" rx="17" ry="11" fill="url(#spec)" opacity=".8" transform="rotate(-28 36 30)"/>
+<circle cx="31" cy="26" r="4" fill="#ffffff" opacity=".9" filter="url(#soft2)"/>
+<path d="M24,70 Q49,84 74,70 Q49,90 24,70Z" fill="#7fdfff" opacity=".35"/>
+</g>
+<circle cx="49" cy="48" r="33" fill="none" stroke="#006da4" stroke-width="1.79"/>
+</g><g><!-- globe glass shell (under folder) --><g clip-path="url(#g3clip0)" pointer-events="none"><circle cx="49" cy="48" r="33" fill="url(#g3tint)" opacity="1" style="mix-blend-mode:screen"/><path d="M14,13 L84,13 L84,41 Q49,55 14,41 Z" fill="url(#g3cap)" opacity="0.36"/><ellipse cx="36" cy="26" rx="22" ry="10" fill="url(#g3spec)" opacity="0.95" transform="rotate(-16 36 26)"/><ellipse cx="38" cy="24" rx="11" ry="6" fill="url(#g3spec)" opacity="1" transform="rotate(-18 38 24)"/><polygon points="27,85 40,85 76,11 63,11" fill="url(#g3sweep)" opacity="0.34" filter="url(#g3b1)"/><polygon points="50,85 56,85 93,11 87,11" fill="url(#g3sweep)" opacity="0.18700000000000003" filter="url(#g3b1)"/><ellipse cx="49" cy="79" rx="29" ry="20" fill="url(#g3bot)" opacity="0.55"/><path d="M25,72 Q49,82 73,72 Q49,77 25,72Z" fill="#ffffff" opacity=".5" filter="url(#g3b1)"/><circle cx="49" cy="48" r="33" fill="none" stroke="#006da8" stroke-width="6.72" opacity=".16" filter="url(#g3b25)"/></g><circle cx="49" cy="48" r="33" fill="none" stroke="#006aa3" stroke-width="1.23" opacity=".38"/><circle cx="49" cy="48" r="33" fill="none" stroke="url(#g3rim)" stroke-width="2.35" opacity=".95"/><g transform="translate(49.0,48.0) scale(.955) translate(-49.0,-48.0)"><circle cx="49" cy="48" r="33" fill="none" stroke="#ffffff" stroke-width="1.46" opacity=".65"/></g><circle cx="38" cy="24" r="2.3" fill="#ffffff" opacity=".98" filter="url(#g3b1)"/></g><!-- v7 folder contact shadow cast on globe (clipped to globe, folder covers the rest) --><g clip-path="url(#globeclip)"><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" transform="translate(-2,-2.5)" fill="#006da8" opacity=".5" filter="url(#soft2)"/><path d="M42,68 Q42,64 46,64 L88,64 Q92,64 92,68 L92,88 Q92,92 88,92 L46,92 Q42,92 42,88Z" transform="translate(-2,-2.5)" fill="#006da8" opacity=".5" filter="url(#soft2)"/></g><g><!-- folder thickness --><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" transform="translate(5,7)" fill="#e07b00" opacity=".42"/><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" transform="translate(3,4.2)" fill="#e07b00" opacity=".58"/><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" transform="translate(1.4,2)" fill="#ddfaff" opacity=".6"/></g><g><!-- folder 3D: back+tab, paper, front, thickness -->
+<path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="url(#folderback)" stroke="#e07500" stroke-width="1.57"/>
+<path d="M49,63 L88,63 L88,88 L49,88Z" fill="#fff9db"/>
+<path d="M42,68 Q42,64 46,64 L88,64 Q92,64 92,68 L92,88 Q92,92 88,92 L46,92 Q42,92 42,88Z" fill="url(#folderfront)" stroke="#e07500" stroke-width="1.79"/>
+<path d="M42,68 Q42,64 46,64 L88,64 Q92,64 92,68 L92,76 L42,76Z" fill="#ffffff" opacity=".5"/><path d="M46,80 L88,80" stroke="#b26800" stroke-width="1.79" opacity=".5"/>
+<path d="M42,86 L92,86 L92,88 Q92,92 88,92 L46,92 Q42,92 42,88Z" fill="#b26800" opacity=".55"/>
+<path d="M46,64 L88,64" stroke="#fff088" stroke-width="2.24"/>
+<path d="M88,64 L92,68 L92,88 Q92,92 88,92" fill="none" stroke="#e07500" stroke-width="2.69" opacity=".65"/>
+</g><g><!-- folder glass shell --><g clip-path="url(#g3clip1)" pointer-events="none"><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="url(#g3tint)" opacity="0.25" style="mix-blend-mode:screen"/><path d="M43,54 L94,54 L94,70 Q68,78 43,70 Z" fill="url(#g3cap)" opacity="0.18"/><ellipse cx="59" cy="62" rx="16" ry="5" fill="url(#g3spec)" opacity="0.95" transform="rotate(-16 59 62)"/><ellipse cx="61" cy="61" rx="8" ry="3" fill="url(#g3spec)" opacity="1" transform="rotate(-18 61 61)"/><polygon points="53,96 62,96 82,52 72,52" fill="url(#g3sweep)" opacity="0.34" filter="url(#g3b1)"/><polygon points="69,96 74,96 93,52 89,52" fill="url(#g3sweep)" opacity="0.18700000000000003" filter="url(#g3b1)"/><ellipse cx="68" cy="91" rx="21" ry="11" fill="url(#g3bot)" opacity="0.55"/><path d="M52,87 Q68,93 85,87 Q68,90 52,87Z" fill="#ffffff" opacity=".5" filter="url(#g3b1)"/><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="none" stroke="#006da8" stroke-width="5.6" opacity=".16" filter="url(#g3b25)"/></g><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="none" stroke="#006aa3" stroke-width="1.23" opacity=".38"/><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="none" stroke="url(#g3rim)" stroke-width="2.13" opacity=".95"/><g transform="translate(68.5,74.0) scale(.955) translate(-68.5,-74.0)"><path d="M45,92 L45,60 Q45,56 49,56 L63,56 L68,61 L89,61 Q92,61 92,65 L92,92Z" fill="none" stroke="#ffffff" stroke-width="1.46" opacity=".65"/></g><circle cx="61" cy="61" r="2.2" fill="#ffffff" opacity=".98" filter="url(#g3b1)"/></g></g></svg>

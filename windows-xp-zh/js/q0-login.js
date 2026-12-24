@@ -5,6 +5,7 @@
   // 坐标系：图面 340×221（原图 y29 起），百分比定位随窗口缩放。
   XP.register('q0', () => {
     if (!XP.zhEdition) return; // 只在中文系统
+    if (XP.singleton('q0-main')) return; // 已登录主面板在，点快捷方式回主面板
     if (XP.singleton('q0')) return;
     const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0', className: 'q0-window', width: 346, height: 253, minWidth: 260, minHeight: 200});
     w.body.innerHTML = `<div class="q0-login"><div class="q0-login-frame">
@@ -24,13 +25,6 @@
       <button type="button" class="q0-btn q0-settings" aria-label="设置"></button>
       <button type="button" class="q0-btn q0-submit" aria-label="登录"><span class="q0-submit-text" hidden>登录中…</span></button>
       <div class="q0-tip" role="status" hidden></div>
-      <div class="q0-success" hidden>
-        <div class="q0-success-box">
-          <p class="q0-success-title">登录成功</p>
-          <p class="q0-success-info"></p>
-          <button type="button" class="q0-logout">退出登录</button>
-        </div>
-      </div>
     </div></div>`;
 
     const $ = s => w.body.querySelector(s);
@@ -38,7 +32,7 @@
     const remember = $('.q0-remember'), auto = $('.q0-auto');
     const statusBtn = $('.q0-status'), statusList = $('.q0-status-list');
     const submit = $('.q0-submit'), submitText = $('.q0-submit-text');
-    const tip = $('.q0-tip'), success = $('.q0-success');
+    const tip = $('.q0-tip');
     let status = '在线', busy = false, tipTimer = 0;
 
     function setStatus(s) {
@@ -119,22 +113,19 @@
       if (!password.value) return showTip('请输入密码', password);
       persist();
       setBusy(true);
+      // 点登录：短暂登录中约1秒 + 敲门声，直接跳出主面板并关登录窗，
+      // 不停在登录成功/退出登录中间页。
       setTimeout(() => {
-        setBusy(false);
-        $('.q0-success-info').textContent = `${name}（${status}）`;
-        success.hidden = false;
         try { new Audio('assets/q02008/q0-online-knock.wav').play().catch(() => {}); } catch { /* 无音频忽略 */ }
-      }, 1200);
+        const st = status;
+        w.close();
+        window.Q0Main?.open({account: name, status: st});
+      }, 1000);
     }
     submit.onclick = login;
     [account, password].forEach(el => el.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) login();
     }));
-    $('.q0-logout').onclick = () => {
-      success.hidden = true;
-      password.value = '';
-      password.focus();
-    };
     (account.value ? password : account).focus();
   });
 })();

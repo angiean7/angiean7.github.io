@@ -173,7 +173,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/if \(!XP\.zhEdition\) return;/);
  assert.match(login,/title: 'QQ2009'/);
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
- assert.match(html,/js\/q0-login\.js\?v=3/);
+ assert.match(html,/js\/q0-login\.js\?v=4/);
  assert.match(html,/q0\.css\?v=5/);
  const css=read('styles.css'),q0css=read('q0.css');
  // 中文开始按钮斜体「开始」，英文仍原图；快捷小箭头在图标左下角
@@ -188,4 +188,61 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  // 记住密码/自动登录是普通静态勾选框，不吃全局状态雪碧图的滑动移位
  assert.match(q0css,/\.q0-login-frame input\.q0-check\[type="checkbox"\]\{[^}]*background-image:none[^}]*transition:none[^}]*transform:none/);
  assert.match(q0css,/input\.q0-check\[type="checkbox"\]:checked:hover/);
+});
+
+test('Alpaca keyboard typing sound is Chinese-edition only with separate big keys',()=>{
+ const kb=read('js/keyboard-sound.js'),html=read('index.html');
+ assert.match(html,/js\/keyboard-sound\.js\?v=1/);
+ assert.match(kb,/assets\/keyboard\/alpaca\//);
+ assert.match(kb,/press\/GENERIC_R\$\{i\}\.mp3/);
+ assert.match(kb,/press\/SPACE\.mp3/);
+ assert.match(kb,/press\/ENTER\.mp3/);
+ assert.match(kb,/press\/BACKSPACE\.mp3/);
+ assert.match(kb,/release\/GENERIC\.mp3/);
+ assert.match(kb,/release\/SPACE\.mp3/);
+ assert.match(kb,/release\/ENTER\.mp3/);
+ assert.match(kb,/release\/BACKSPACE\.mp3/);
+ // 只中文系统响；只听不拦原按键
+ assert.match(kb,/if \(!zhEdition\(\)\) return;/);
+ assert.match(kb,/\{capture: true, passive: true\}/);
+ assert.doesNotMatch(kb,/\.preventDefault\(|\.stopPropagation\(/);
+});
+
+test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=>{
+ const ms=read('js/mouse-sound.js'),html=read('index.html');
+ assert.match(html,/js\/mouse-sound\.js\?v=1/);
+ assert.match(ms,/assets\/mouse\/mouse-down\.mp3/);
+ assert.match(ms,/assets\/mouse\/mouse-up\.mp3/);
+ // 按下/松开分开检测，拖拽移动不监听
+ assert.match(ms,/addEventListener\('pointerdown'/);
+ assert.match(ms,/addEventListener\('pointerup'/);
+ assert.doesNotMatch(ms,/pointermove|mousemove/);
+ // 触摸 tap 不响，只认 mouse/pen
+ assert.match(ms,/pointerType === 'mouse' \|\| e\.pointerType === 'pen'/);
+ // 只中文系统响；只听不拦原点击（右键菜单照常）
+ assert.match(ms,/if \(!zhEdition\(\) \|\| !isMouseLike\(e\)\) return;/);
+ assert.match(ms,/\{capture: true, passive: true\}/);
+ assert.doesNotMatch(ms,/\.preventDefault\(|\.stopPropagation\(/);
+});
+
+test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
+ const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
+ assert.match(html,/js\/q0-main\.js\?v=2/);
+ assert.match(html,/q0-main\.css\?v=2/);
+ // 点登录短暂登录中后直接跳主面板关登录窗，不停成功中间页
+ assert.match(login,/window\.Q0Main\?\.open\(\{account: name, status: st\}\)/);
+ assert.doesNotMatch(login,/q0-success/);
+ assert.match(login,/XP\.singleton\('q0-main'\)/);
+ // 只中文系统；295×600 定版；素材本地化
+ assert.match(main,/if \(!XP\.zhEdition\) return;/);
+ assert.match(main,/width: 295, height: 600/);
+ assert.match(main,/assets\/q02008\/main\//);
+ assert.doesNotMatch(main,/https?:\/\//);
+ assert.match(css,/\.q0m\{[^}]*width:295px;height:600px/);
+ // 状态四档文字与颜色、侧栏/标签/搜索/三按钮/托盘
+ for(const label of ['[我在线上]','[隐身]','[忙碌]','[离开]']) assert.ok(main.includes(label),label);
+ assert.match(main,/q0m-cap-min/); assert.match(main,/XP\.minimize\(w\)/);
+ assert.match(main,/q0m-cap-max/); assert.match(main,/XP\.maximize\(w\)/);
+ assert.match(main,/q0m-cap-close/); assert.match(main,/tray-q0/);
+ assert.match(main,/dataset\.search\.includes\(q\)/);
 });
