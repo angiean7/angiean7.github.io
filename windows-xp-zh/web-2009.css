@@ -13,15 +13,15 @@
 .ie-hist-menu{min-width:230px;max-width:340px}
 .ie-hist-menu .ie-hist-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.w09{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:1.6;padding:8px 10px 30px}
+.w09{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:1.6;padding:8px 10px 30px}
 .w09 .wrap{width:960px;max-width:100%;margin:0 auto}
 .w09 button.lnk{background:none;border:0;padding:0;font:inherit;color:#00c;text-decoration:underline;cursor:pointer}
 .w09 button.lnk:hover{color:#f60}
 .w09 button.lnk:visited{color:#551a8b}
 .w09 .red{color:#c00}.w09 .gray{color:#666}.w09 .green{color:#008000}
 .w09 table{border-collapse:collapse;width:100%}
-.w09 input[type=text]{font:12px "WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;height:20px}
-.w09 .btn09{font:12px "WinXP SimSun Pixel",SimSun,serif;background:#ece9d8;border:1px solid #aca899;padding:3px 14px;cursor:pointer}
+.w09 input[type=text]{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;height:20px}
+.w09 .btn09{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;background:#ece9d8;border:1px solid #aca899;padding:3px 14px;cursor:pointer}
 .w09 .btn09:active{background:#dedacc}
 .w09 .topbar{display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:3px;margin-bottom:8px}
 .w09 .foot{text-align:center;color:#666;border-top:1px solid #ccc;margin-top:18px;padding-top:8px;line-height:1.9}
@@ -35,13 +35,13 @@
 .hai-head{display:flex;gap:14px;align-items:stretch}
 .hai-logo{width:190px;flex-shrink:0}
 .hai-logo-cn{font-size:38px;font-weight:bold;color:#009a44;letter-spacing:2px;line-height:1.1;
-  font-family:"WinXP SimSun Pixel",SimSun,serif}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .hai-logo-url{font-size:17px;color:#f60;font-weight:bold}
 .hai-logo-url b{color:#e60012}
 .hai-mail{display:flex;flex-direction:column;gap:3px;color:#333;justify-content:center}
-.hai-mail input{width:118px;height:17px;border:1px solid #9db8d2;padding:1px 3px;font:12px "WinXP SimSun Pixel",SimSun,serif}
-.hai-mail select{width:126px;height:19px;font:12px "WinXP SimSun Pixel",SimSun,serif}
-.hai-login{background:#2e8be6;color:#fff;border:1px solid #1b6fc4;border-radius:8px;padding:1px 12px;cursor:pointer;font:12px "WinXP SimSun Pixel",SimSun,serif}
+.hai-mail input{width:118px;height:17px;border:1px solid #9db8d2;padding:1px 3px;font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
+.hai-mail select{width:126px;height:19px;font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
+.hai-login{background:#2e8be6;color:#fff;border:1px solid #1b6fc4;border-radius:8px;padding:1px 12px;cursor:pointer;font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .hai-ad{border:1px solid #b5d99a;padding:5px 9px;flex:1;display:flex;flex-direction:column;justify-content:center}
 .hai-ad i{font-style:normal;color:#666}
 .hai-ad1 b{color:#e47911;font-size:19px}.hai-ad1 b span{color:#146eb4;font-size:13px}
@@ -56,7 +56,7 @@
 .hai-baidu{flex:none}
 .hai-search input[type=text]{flex:0 0 430px;height:24px;border:1px solid #6fa8dc;padding:2px 5px;font-size:14px}
 .hai-search button,.hai-kw button{background:#3385ff;color:#fff;border:1px solid #2d78f4;
-  border-radius:11px;padding:4px 22px;cursor:pointer;font:13px "WinXP SimSun Pixel",SimSun,serif}
+  border-radius:11px;padding:4px 22px;cursor:pointer;font:13px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .hai-search-side{margin-left:auto;color:#333;white-space:nowrap}
 .hai-main{display:flex;gap:8px;margin-top:8px;align-items:stretch}
 .hai-left{width:196px;flex-shrink:0;border:1px solid #7bb342;padding:6px 10px;background:#fbfff7}
@@ -156,7 +156,7 @@
 .baidu-login{text-align:right;line-height:19px;margin-bottom:6px}
 .baidu-nav{margin:14px 0 10px}
 .baidu-form{align-items:flex-start}
-.baidu-form input{width:420px;height:1.78em;font:16px Verdana,sans-serif;padding-top:2px}
+.baidu-form input{width:420px;height:1.78em;font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;padding-top:2px}
 .baidu-submit{height:2em;width:5.6em;font-size:14px;padding:0}
 .baidu-adv{text-align:left;line-height:1.5;margin-left:2px}
 .baidu-km{margin:18px 0 8px}
@@ -191,7 +191,7 @@
 
 /* 贴吧 2009 年初首页：参数取自用户压缩包内 2009-01-03 贴吧首页原始 CSS
    （版心 984、主栏 760/侧栏 194、12px/18px、链接 #0062F7、标题条 31px 等） */
-.tb09{font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:16px;padding:0 0 6px}
+.tb09{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:16px;padding:0 0 6px}
 .tb09>p{margin:4px 0}
 .tb09 .wrap{width:984px}
 .tb09 button.lnk{color:#0062f7;text-decoration:underline}
@@ -203,7 +203,7 @@
 .tb09-nav button.lnk{color:#00c}
 .tb09-nav .tb09-login{margin-left:auto;font-size:12px;line-height:19px}
 .tb09-search{margin-top:2px}
-.tb09-search input[type=text]{width:430px;height:28px;font-size:16px;font-family:Arial,"WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:2px 4px;vertical-align:middle}
+.tb09-search input[type=text]{width:430px;height:28px;font-size:16px;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:2px 4px;vertical-align:middle}
 .tb09-go{background:linear-gradient(180deg,#5ea9f7,#2b7de0);color:#fff;border:1px solid #1b5fb8;border-radius:11px;padding:3px 18px;font-size:12px;cursor:pointer;margin:0 8px;vertical-align:middle}
 .tb09-radios{margin-top:3px;font-size:14px;display:flex;gap:20px;line-height:19px}
 .tb09-radios input{width:14px;height:14px;vertical-align:-2px}
@@ -211,7 +211,7 @@
 .tb09-main{width:760px;flex-shrink:0;min-width:0}
 .tb09-side{width:194px;flex-shrink:0;background:#fff;border-right:2px solid #c0c0c0;padding-bottom:4px}
 .tb09-box{background:#fff;border-right:2px solid #c0c0c0;border-radius:8px;margin:6px 0;overflow:hidden}
-.tb09-box h3{margin:0;height:26px;padding:0 0 0 10px;font:700 14px/26px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#185000;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-box h3{margin:0;height:26px;padding:0 0 0 10px;font:700 14px/26px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;color:#185000;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
 .tb09-focus{background:#93d076;border-right:2px solid #c0c0c0}
 .tb09-focus h3{height:28px;line-height:28px;color:#fff;font-size:16px;background:#93d076}
 .tb09-focus-in{display:flex;background:#93d076;padding:0 6px 5px}
@@ -253,7 +253,7 @@
 .tb09-zhidao span{color:#e65100}
 .tb09-zhidao i{color:#bf360c}
 .tb09-sidebox{background:#fff;margin-bottom:0;overflow:hidden;padding:0 8px 6px}
-.tb09-sidebox h3{margin:0 -8px 0;height:26px;padding:0 0 0 20px;font:700 14px/26px Arial,"WinXP SimSun Pixel",SimSun,serif;color:#2c5400;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
+.tb09-sidebox h3{margin:0 -8px 0;height:26px;padding:0 0 0 20px;font:700 14px/26px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;color:#2c5400;background:linear-gradient(180deg,#e6f3d8,#d6f2bc 55%,#c6f09c)}
 .tb09-sidebox ul{margin:0;padding:5px 0;list-style:none;line-height:18px}
 .tb09-sidebox p{margin:0;padding-top:3px;line-height:16px}
 .tb09-hi{padding:0 3px 6px 5px}

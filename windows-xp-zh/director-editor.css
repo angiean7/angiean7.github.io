@@ -6,8 +6,8 @@ body {
     radial-gradient(circle at 92% 18%, rgba(174, 220, 255, .6) 0 110px, transparent 111px),
     linear-gradient(180deg, #fff8ef 0%, #fff3f7 48%, #eef7ff 100%);
   color: #4a3a42;
-  font: 14px/1.65 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
-    "WinXP SimSun Pixel", SimSun, sans-serif;
+  font: 14px/1.65 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif;
+  -webkit-font-smoothing: none; text-rendering: optimizeSpeed;
 }
 button, input, textarea, select { font-family: inherit; font-size: 14px; }
 main { max-width: 980px; }

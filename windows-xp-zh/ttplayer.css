@@ -11,7 +11,7 @@
 .tt-window .title-bar{height:24px;margin:0 -1px;border-radius:7px 7px 0 0;color:#e8e6f5;
   background:linear-gradient(180deg,#3a3b55 0%,#1c1c2e 45%,#10101c 100%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.8);
-  font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;text-shadow:0 1px 2px #000}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;text-shadow:0 1px 2px #000}
 .tt-window.inactive .title-bar{background:linear-gradient(180deg,#2c2c40,#14141f);color:#b9b6d4}
 .tt-window .window-controls{gap:3px;transform:none}
 body:not([data-theme=classic]) .window.tt-window .window-controls .window-control,
@@ -51,7 +51,7 @@ body:not([data-theme=classic]) .window.tt-window .window-controls .window-contro
 .tt-window .window-content{padding:0;background:transparent}
 .tt-shell button,.tt-shell input{font-family:inherit}
 .tt-shell{position:relative;display:flex;flex-direction:column;height:100%;overflow:auto;gap:0;padding:0;
-  font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#dcd9f2;background:#14141f}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#dcd9f2;background:#14141f}
 .tt-pane{flex:none;position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;
   border-top:1px solid #55566e;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .tt-pane-head{display:flex;align-items:center;gap:4px;padding:3px 8px;color:#e8e6f5;font-size:12px;

@@ -1,13 +1,13 @@
 /* QQ邮箱 2009 年版内置页：浅蓝配色照用户截图吸色，点阵宋体 12px。 */
-.mail{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:18px;padding:6px 10px 18px;
+.mail{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000;background:#fff;line-height:18px;padding:6px 10px 18px;
   --mb:#7fb2d9;--mbg:#e8f2fa;--mhead:#cfe6f5;--mlink:#1e5a96;--mdeep:#2f7fc1}
 .mail.skin-green{--mb:#8fbf7f;--mbg:#eef7e8;--mhead:#d9efc9;--mlink:#3d7027;--mdeep:#5da244}
 .mail.skin-pink{--mb:#e8a4c0;--mbg:#fdf0f5;--mhead:#fbdce9;--mlink:#b03a6b;--mdeep:#d96a9c}
 .mail .wrap{width:960px;max-width:100%;margin:0 auto}
 .mail button.lnk{background:none;border:0;padding:0;font:inherit;color:var(--mlink);text-decoration:none;cursor:pointer}
 .mail button.lnk:hover{text-decoration:underline;color:#f60}
-.mail input[type=text],.mail input[type=password],.mail textarea,.mail select{font:12px "WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;background:#fff}
-.mail .btn{font:12px "WinXP SimSun Pixel",SimSun,serif;background:linear-gradient(#fdfdfd,#e3edf7);border:1px solid #8aa9c4;border-radius:3px;padding:3px 16px;cursor:pointer}
+.mail input[type=text],.mail input[type=password],.mail textarea,.mail select{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;border:1px solid #7f9db9;padding:3px;background:#fff}
+.mail .btn{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;background:linear-gradient(#fdfdfd,#e3edf7);border:1px solid #8aa9c4;border-radius:3px;padding:3px 16px;cursor:pointer}
 .mail .btn:hover{background:linear-gradient(#fff,#d2e5f5)}
 .mail .gray{color:#666}.mail .red{color:#c00}
 

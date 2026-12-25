@@ -499,7 +499,7 @@ function soundProperties(initial='volume'){
   },
   draw(tab,panel){
    if(tab==='volume'){
-    panel.innerHTML=`<div class="system-brand">${icon('volume')}<div><strong style="font:bold 13px Tahoma">${esc(t("text_windows_audio_device"))}</strong></div></div><label class="settings-field"><span>${esc(t("text_device_volume"))}</span><input type="range" name="volume" min="0" max="100" value="${draft.volume}"></label><label class="settings-field"><input type="checkbox" name="mute" ${draft.sounds?'':'checked'}> ${esc(t("text_mute"))}</label><label class="settings-field"><input type="checkbox" checked disabled> ${esc(t("text_place_volume_icon_in_the_taskbar"))}</label>`;
+    panel.innerHTML=`<div class="system-brand">${icon('volume')}<div><strong style="font:bold 13px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif">${esc(t("text_windows_audio_device"))}</strong></div></div><label class="settings-field"><span>${esc(t("text_device_volume"))}</span><input type="range" name="volume" min="0" max="100" value="${draft.volume}"></label><label class="settings-field"><input type="checkbox" name="mute" ${draft.sounds?'':'checked'}> ${esc(t("text_mute"))}</label><label class="settings-field"><input type="checkbox" checked disabled> ${esc(t("text_place_volume_icon_in_the_taskbar"))}</label>`;
     $('[name=volume]',panel).oninput=e=>{draft.volume=Number(e.target.value);};
    }
    if(tab==='sounds'){

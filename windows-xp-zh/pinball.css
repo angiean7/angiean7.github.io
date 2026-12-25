@@ -5,6 +5,6 @@
 .pinball-actions,.pinball-touch{display:flex;justify-content:center;gap:6px}
 .pinball-touch{margin-top:5px}
 .pinball-touch button{min-width:90px;flex:1;max-width:200px;min-height:32px;touch-action:none;user-select:none}
-.pinball-touch kbd{font:10px "WinXP SimSun Pixel",Tahoma,sans-serif;color:#666;padding-left:5px}
+.pinball-touch kbd{font:10px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;color:#666;padding-left:5px}
 .pinball-touch .pressed{background:#c1d2ee;box-shadow:inset 1px 1px 3px #607ca8}
 .pinball-window .status-bar{flex-shrink:0}

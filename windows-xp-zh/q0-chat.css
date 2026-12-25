@@ -7,7 +7,7 @@
 .q0c-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .q0c{position:relative;flex:none;width:620px;height:540px;overflow:hidden;border-radius:7px 7px 4px 4px;
   display:flex;flex-direction:column;
-  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;color:#12222e;
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;color:#12222e;
   background:linear-gradient(180deg,#95edfe 0,#4be5fd 3px,#48d1f9 10px,#32c6f5 28px,#26b6f0 58px,#0daeee 86px,#069ae7 120px,#0daeee 470px,#26b6f0 540px);
   box-shadow:inset 0 0 0 1px #7ae7fe,inset 0 0 0 2px rgba(0,90,160,.35)}
 .q0c *{margin:0;padding:0;box-sizing:border-box}
@@ -31,14 +31,14 @@
 /* 私聊左上ID+QQ号换古早细宋体：WinXP SimSun Pixel 400不合成加粗，
    内部17px×0.9显示约15.3px；只私聊，群窗标题/副行走Fusion Pixel点阵（见.q0c-group .q0c-nick）。
    像素字关平滑同消息区，英文数字括号不糊。 */
-.q0c:not(.q0c-group) .q0c-nick{font-family:"WinXP SimSun Pixel",SimSun,serif;
+.q0c:not(.q0c-group) .q0c-nick{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
   font-weight:400;font-synthesis:none;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0c:not(.q0c-group) .q0c-nick span{font-weight:400}
-/* 离开好友昵称旁 [离开] 标记：小一号深黄褐，与昵称拉开；小标签留现代小黑体保可读 */
-.q0c-nick .q0c-away-tag{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+/* 离开好友昵称旁 [离开] 标记：小一号深黄褐，与昵称拉开；小标签像素宋体、英文数字 Latin 点阵 */
+.q0c-nick .q0c-away-tag{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
   font-size:12px;font-weight:400;color:#8a6200;margin-left:6px}
 /* 测试人延时回复「对方正在输入…」：昵称旁小一号灰字，回复到齐隐藏 */
-.q0c-nick .q0c-typing{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+.q0c-nick .q0c-typing{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
   font-size:12px;font-weight:400;color:#3d5a6e;margin-left:8px}
 .q0c-sig{position:absolute;left:60px;top:35px;max-width:400px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:15px;line-height:19px;color:#0a2436}
@@ -77,7 +77,7 @@
 .q0c-msgs-wrap{position:relative;flex:1;min-height:0;display:flex}
 .q0c-msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fdfefe;
   border:1px solid #9fd3ef;border-top:0;padding:10px 30px 14px 12px;
-  font-family:"WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;font-size:12px;line-height:18px;
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:18px;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
   scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .q0c-msgs::-webkit-scrollbar{display:none}
@@ -115,7 +115,10 @@
 .q0c-msg{margin:0 0 10px}
 .q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:12px;line-height:16px}
 .q0c-msg.own .q0c-msg-head{color:#0a7a42}
-.q0c-msg-text{padding-left:22px;color:#111;white-space:pre-wrap;word-break:break-word}
+/* 消息正文与输入框同字体：中文 WinXP SimSun Pixel、英文数字 Fusion Latin 点阵 13px/19px（显示约11.7px），打字发送不跳字号 */
+.q0c-msg-text{padding-left:22px;color:#111;white-space:pre-wrap;word-break:break-word;
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:13px;line-height:19px;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 /* 离开自动回复整条深灰（昵称/时间/正文 #555），点阵宋体消息字体不变 */
 .q0c-msg.auto .q0c-msg-head,.q0c-msg.auto .q0c-msg-text{color:#555}
 .q0c-format{flex:none;height:37px;display:flex;align-items:center;gap:5px;padding:0 5px;
@@ -141,8 +144,9 @@
   border-top:5px solid #33566e}
 .q0c-input{flex:none;height:86px;width:100%;resize:none;outline:none;padding:7px 9px;
   background:#fdfefe;border:1px solid #9fd3ef;border-top:0;border-radius:0 0 3px 3px;
-  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
-  font-size:14px;line-height:1.5;color:#111}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
+  font-size:13px;line-height:19px;color:#111;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0c-input:focus{box-shadow:inset 0 0 0 1px rgba(124,201,242,.65)}
 .q0c-foot{flex:none;height:40px;display:flex;align-items:center;gap:8px;padding-top:5px}
 .q0c-ad{flex:1;min-width:0;height:20px;overflow:hidden;
@@ -192,7 +196,7 @@
 .q0c-pop{position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);
   width:300px;border-radius:7px 7px 4px 4px;overflow:hidden;background:#fdfefe;
   border:1px solid #5db6e8;box-shadow:2px 5px 16px rgba(0,50,100,.45),inset 0 0 0 1px rgba(255,255,255,.7);
-  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .q0c-pop[hidden]{display:none}
 .q0c-pop-title{height:30px;display:flex;align-items:center;justify-content:space-between;
   padding:0 6px 0 12px;cursor:move;touch-action:none;user-select:none;
@@ -215,7 +219,7 @@
 .q0c-emo-panel{position:absolute;z-index:18;left:8px;bottom:172px;width:424px;
   background:#fdfefe;border:1px solid #9fd3ef;border-radius:3px;
   box-shadow:2px 4px 14px rgba(0,50,100,.35),inset 0 0 0 1px rgba(255,255,255,.7);
-  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .q0c-emo-panel[hidden]{display:none}
 .q0c-emo-grid{display:grid;grid-template-columns:repeat(15,28px);grid-auto-rows:28px;padding:1px}
 .q0c-emo-cell{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
@@ -252,11 +256,11 @@
 /* 群窗标题/副行点阵：英文数字与中文同走Fusion Pixel（子集含ASCII全字形），
    关平滑保颗粒；字重400不合成加粗糊点阵，字号沿用17/15布局不变 */
 .q0c-group .q0c-nick{max-width:540px;font-weight:400;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0c-group .q0c-nick span{font-weight:400}
 .q0c-group .q0c-sig{max-width:540px;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-tools{height:36px}
 .q0c-group .q0c-msgs{border-top:1px solid #9fd3ef;border-radius:3px 3px 0 0}
@@ -270,11 +274,11 @@
 .q0g-dynamic{flex:none;height:163px;margin:-1px 6px 0;background:#fdfefe;
   border:1px solid #c9eafb;border-radius:2px;padding:9px 10px 10px;
   display:flex;flex-direction:column;overflow:hidden}
-.q0g-dynamic-head{flex:none;font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+.q0g-dynamic-head{flex:none;font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   font-size:14px;font-weight:400;color:#24333d;-webkit-font-smoothing:none;text-rendering:optimizeSpeed;
   padding-bottom:7px;margin-bottom:8px;border-bottom:1px solid #d7eefb}
 .q0g-dynamic-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   font-size:13px;line-height:19px;color:#3d5a6e;word-break:break-word;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
   scrollbar-width:thin;scrollbar-color:#8fd4f5 #e8f6fd}
@@ -283,18 +287,18 @@
 .q0g-dynamic-body::-webkit-scrollbar-thumb{background:#b9e4f9;border-radius:2px}
 .q0g-member-search{flex:none;height:23px;margin:5px 6px 2px;padding:0 6px;outline:none;
   background:#fff;border:1px solid #b9d9ec;border-radius:2px;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   font-size:13px;color:#12222e;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-member-search:focus{border-color:#7cc9f2;box-shadow:inset 0 0 0 1px rgba(124,201,242,.5)}
 /* 群消息头行：别人昵称与时间深蓝（会员不红），括号QQ号链接蓝下划线（见.q0g-msg-account），
    自己「雪美 时间」整行绿色#0a7a42与私聊自己行同款（老大：和私聊那种差不多）；
    点阵黑体只稍微压扁scaleY .93，接近正常留一点宽扁像素感（.85太扁老大否了），行高占位不变不重叠 */
 .q0g-msg .q0c-msg-head{color:#1b3fae;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   font-size:14px;line-height:18px;transform:scaleY(.93);transform-origin:left center;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-msg.own .q0c-msg-head{color:#0a7a42}
-.q0g-msg-text{padding-left:18px;font-family:"WinXP SimSun Pixel",SimSun,serif;
+.q0g-msg-text{padding-left:18px;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
   font-size:13px;line-height:19px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-side{flex:none;width:168px;margin-top:36px;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,#fdfefe,#eef8fd);border:1px solid #9fd3ef;border-radius:3px}
@@ -302,7 +306,7 @@
 .q0g-side-head{flex:none;height:30px;display:flex;align-items:center;padding:0 9px;
   font-size:13px;font-weight:400;color:#111;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   background:linear-gradient(180deg,#f4fbfe,#d9f1fd);border-bottom:1px solid #c9eafb}
 .q0g-members{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3px 0;
   scrollbar-width:thin;scrollbar-color:#8fd4f5 #e8f6fd;overscroll-behavior:contain}
@@ -325,7 +329,7 @@
   line-height:0;pointer-events:none;z-index:1;
   filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
 .q0g-member-nick{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif;
   font-size:13px;color:#000;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-away-clock svg{width:11px;height:11px;display:block}
 .q0g-member.off .q0g-member-nick{color:#777}
@@ -335,5 +339,8 @@
 /* 群主只是昵称后的括号普通文字：点阵小字灰黑，无黄牌底色边框 */
 .q0g-owner-note{flex:none;font-size:11px;line-height:14px;color:#555;margin-left:-3px;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
-  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+  font-family:'Fusion Pixel 12px',"WinXP SimSun Pixel",SimSun,serif}
 .q0g-member.sel .q0g-owner-note{color:#e8f6fd}
+
+/* 默认像素宋体+英文数字点阵：关平滑保颗粒 */
+.q0c,.q0c-pop,.q0c-emo-panel{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}

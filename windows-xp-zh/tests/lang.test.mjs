@@ -180,10 +180,21 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=109/);
+ assert.match(html,/styles\.css\?v=110/);
  // 记事本正文复古像素字只中文版（英文原Lucida Console），14px/1.5白底黑字关平滑
- assert.match(css,/html\[data-edition="zh"\] \.notepad-text\{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1\.5;color:#000;background:#fff;-webkit-font-smoothing:none/);
+ assert.match(css,/html\[data-edition="zh"\] \.notepad-text\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1\.5;color:#000;background:#fff;-webkit-font-smoothing:none/);
  assert.match(css,/\.notepad-text\{[^}]*font:14px "Lucida Console",Consolas,monospace/);
+ // 全项目默认：中文像素宋体、英文数字 Fusion Latin 点阵（unicode-range 只 ASCII）；品牌/等宽例外保留
+ assert.match(css,/@font-face\{font-family:'Fusion Pixel Latin';src:url\('assets\/fonts\/fusion-pixel-12px-zh-hans-subset\.woff2\?v=2'\) format\('woff2'\);font-weight:400;font-style:normal;font-display:swap;unicode-range:U\+0020-007E\}/);
+ assert.match(css,/body\{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.match(css,/html\[lang="zh"\] \.welcome-user strong\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.match(read('director-editor.css'),/font: 14px\/1\.65 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/);
+ assert.match(read('control.html'),/font-family: 'Fusion Pixel Latin'[\s\S]*unicode-range: U\+0020-007E/);
+ assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.doesNotMatch(read('player.css'),/Arial/);
+ assert.match(read('mail.css'),/\.mail-logo\{[^}]*font-family:Arial,Helvetica,sans-serif/);
+ assert.match(read('ttplayer.css'),/\.tt-time\{font-family:"Courier New",monospace/);
  assert.match(q0css,/\.desktop-icon\[data-icon-id="q0"\]\.shortcut:before\{top:34px\}/);
  // 真登录控件：帐号/密码/勾选/状态/登录按钮 + 敲门声，淡蓝阴影改淡
  assert.match(login,/class="q0-field q0-account" type="text"/);
@@ -275,21 +286,20 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  // 在线头像彩色微提饱和、离线全灰（主面板）
  assert.match(css,/\.q0m-row img\{[^}]*filter:saturate\(1\.15\)/);
  assert.match(css,/\.q0m-row\.off img\{filter:grayscale\(1\);opacity:\.72\}/);
- assert.match(html,/q0-main\.css\?v=49/);
+ assert.match(html,/q0-main\.css\?v=50/);
  // 联系人昵称黑色、个性签名深灰区别开；离线昵称#777签名再浅一档#ababab
  assert.match(css,/\.q0m-row \.q0m-n\{[^}]*color:#000\}/);
  assert.match(css,/\.q0m-row \.q0m-s\{[^}]*color:#6e6e6e\}/);
  assert.match(css,/\.q0m-row\.off \.q0m-n\{color:#777\}/);
  assert.match(css,/\.q0m-row\.off \.q0m-s\{color:#ababab\}/);
- // 点阵黑体：好友昵称签名+分组名计数改名框+资料卡全部文字 Fusion，其余原黑体
+ // 点阵黑体：好友昵称签名+分组名计数改名框+资料卡全部文字 Fusion；其余中文像素宋体、英文数字 Latin 点阵
  assert.match(css,/@font-face\{font-family:'Fusion Pixel 12px';src:url\('assets\/fonts\/fusion-pixel-12px-zh-hans-subset\.woff2\?v=2'\)/);
  assert.match(css,/\.q0m-row \.q0m-n\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
  assert.match(css,/\.q0m-row \.q0m-s\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
  assert.match(css,/\.q0m-group-name\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
  assert.match(css,/\.q0m-group-count\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
  assert.match(css,/\.q0m-group-edit\{[^}]*font-family:'Fusion Pixel 12px'[^}]*font-size:12px;font-weight:400/);
- assert.match(css,/\.q0m\{[^}]*font-family:"Noto Sans CJK SC"/);
- assert.doesNotMatch(css,/\.q0m\{[^}]*Fusion/);
+ assert.match(css,/\.q0m\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(css,/\.q0m-nick\{[^}]*font-size:12px;font-weight:700/);
  assert.match(css,/\.q0m-search input\{[^}]*font-size:13px;letter-spacing:\.5px/);
  assert.equal((css.match(/font-family:'Fusion Pixel 12px'/g)||[]).length,11); // @font-face1+联系人5+资料卡1+群页4处(子标签/+/群名/在线数)
@@ -363,7 +373,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
  assert.match(html,/js\/q0-chat\.js\?v=30/);
- assert.match(html,/q0-chat\.css\?v=38/);
+ assert.match(html,/q0-chat\.css\?v=40/);
  // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
  assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
  assert.match(css,/\.q0c-head \.q0c-avatar\{[^}]*filter:saturate\(1\.15\)/);
@@ -377,24 +387,25 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  // 620×540、主面板同套青蓝渐变、切图本地化
  assert.match(chat,/width: 558, height: 486/);
  assert.match(css,/\.q0c\{[^}]*width:620px;height:540px/);
- // 聊天窗全回退原样：黑体UI（昵称16/签名13/安全12.5/输入14/按钮新闻13），消息区WinXP SimSun点阵宋体
- assert.match(css,/\.q0c\{[^}]*font-family:"Noto Sans CJK SC"/);
- assert.equal((css.match(/Fusion Pixel/g)||[]).length,11); // 私聊UI黑体不变，点阵只群相关9处(标题/副行/动态标题/公告/搜索/消息头/成员标题/成员昵称/群主标)+注释2处，英文数字同点阵
- assert.match(css,/\.q0c-msgs\{[^}]*font-family:"WinXP SimSun Pixel"[^}]*font-size:12px;line-height:18px/);
+ // 聊天窗默认中文像素宋体、英文数字 Latin 点阵（字号布局不变），已定点阵区保持 Fusion 全字
+ assert.match(css,/\.q0c\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.equal((css.match(/Fusion Pixel/g)||[]).length,21); // 群相关 Fusion 全字9处+注释2处+Latin点阵栈10处
+ assert.match(css,/\.q0c-msgs\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel"[^}]*font-size:12px;line-height:18px/);
  assert.match(css,/\.q0c-msg-head\{[^}]*font-size:12px;line-height:16px/);
  assert.match(css,/\.q0c-nick\{[^}]*font-size:17px;line-height:22px;font-weight:700/);
- // 私聊左上ID+QQ号古早细宋体400不合成加粗；群窗标题/副行Fusion Pixel点阵400（英文数字同点阵），私聊签名仍现代黑体15px
- assert.match(css,/\.q0c:not\(\.q0c-group\) \.q0c-nick\{font-family:"WinXP SimSun Pixel",SimSun,serif;\s*font-weight:400;font-synthesis:none;-webkit-font-smoothing:none;text-rendering:optimizeSpeed\}/);
+ // 私聊左上ID+QQ号古早细宋体400不合成加粗（英文数字 Latin 点阵）；群窗标题/副行Fusion Pixel点阵400，私聊签名像素宋体15px
+ assert.match(css,/\.q0c:not\(\.q0c-group\) \.q0c-nick\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;\s*font-weight:400;font-synthesis:none;-webkit-font-smoothing:none;text-rendering:optimizeSpeed\}/);
  assert.match(css,/\.q0c:not\(\.q0c-group\) \.q0c-nick span\{font-weight:400\}/);
- assert.doesNotMatch(css,/\.q0c-group \.q0c-nick\{[^}]*WinXP SimSun Pixel/);
+ assert.doesNotMatch(css,/\.q0c-group \.q0c-nick\{[^}]*font-family:"(Fusion Pixel Latin|WinXP SimSun Pixel)"/);
  assert.match(css,/\.q0c-group \.q0c-nick\{[^}]*font-weight:400;\s*font-family:'Fusion Pixel 12px'[^}]*-webkit-font-smoothing:none/);
  assert.match(css,/\.q0c-group \.q0c-sig\{[^}]*font-family:'Fusion Pixel 12px'[^}]*-webkit-font-smoothing:none/);
  assert.match(css,/\.q0c-sig\{[^}]*font-size:15px;line-height:19px/);
  assert.match(css,/\.q0c-notice\{[^}]*font-size:12\.5px/);
- assert.match(css,/\.q0c-input\{[^}]*font-family:"Noto Sans CJK SC"[^}]*font-size:14px;line-height:1\.5/);
+ assert.match(css,/\.q0c-input\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;[^}]*font-size:13px;line-height:19px;color:#111;[^}]*-webkit-font-smoothing:none/);
+ assert.match(css,/\.q0c-msg-text\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:13px;line-height:19px/); // 输入框与消息正文同字体字号行高
  assert.match(css,/\.q0c-ad\{[^}]*font-size:13px;line-height:20px/);
- assert.match(css,/\.q0c-pop\{[^}]*font-family:"Noto Sans CJK SC"/);
- assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Noto Sans CJK SC"/);
+ assert.match(css,/\.q0c-pop\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  // 登录窗回退原样：DOM原字号、SVG中文恢复<text>原渲染（无路径烘入）
  const loginCss=read('q0.css'),loginSvg=read('assets/q02008/q0-login.svg');
  assert.match(html,/q0\.css\?v=8/); assert.match(html,/js\/q0-login\.js\?v=6/);
@@ -486,7 +497,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
 test('QQ incoming message: control queue, avatar diagonal bounce, group flash',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),control=read('control.html');
- assert.match(html,/q0-main\.css\?v=49/); assert.match(html,/js\/q0-main\.js\?v=38/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
  // 控制台 QQ 来消息+好友状态两区各17人下拉（13好友+4测试人）+文字+发送，写同源队列，像素宋体现状
  assert.match(control,/QQ 来消息/);
  assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
@@ -526,7 +537,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(main,/if \(!unread\.length\) \{ XP\.focus\(w\); return; \}/);
  assert.match(css,/@keyframes q0m-tray-blink\{\s*0%,49\.9%\{opacity:1;visibility:visible\}\s*50%,100%\{opacity:0;visibility:hidden\}\}/);
  assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
- assert.match(html,/q0-main\.css\?v=49/);
+ assert.match(html,/q0-main\.css\?v=50/);
  assert.match(html,/js\/q0-main\.js\?v=38/);
  assert.match(html,/js\/q0-chat\.js\?v=30/);
  // 全状态：主面板X最小化到托盘不退出、托盘右键退出QQ、单击托盘先恢复主面板再开聊天
@@ -550,8 +561,8 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
 test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per window',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),csv=read('data/contacts.csv');
- assert.match(html,/q0-main\.css\?v=49/); assert.match(html,/js\/q0-main\.js\?v=38/);
- assert.match(html,/q0-chat\.css\?v=38/); assert.match(html,/js\/q0-chat\.js\?v=30/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
+ assert.match(html,/q0-chat\.css\?v=40/); assert.match(html,/js\/q0-chat\.js\?v=30/);
  // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CSV status=away）
  assert.match(csv,/^c3,无心╰☆╮,[^,]*,g1,[^,]*,away,/m);
  assert.match(csv,/^c4,乖乖猪╭⌒☆,[^,]*,g2,[^,]*,away,/m);
@@ -584,7 +595,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    chatCss=read('q0-chat.css'),control=read('control.html'),csv=read('data/contacts.csv');
  assert.match(html,/js\/q0-main\.js\?v=38/); assert.match(html,/js\/q0-chat\.js\?v=30/);
- assert.match(html,/q0-chat\.css\?v=38/);
+ assert.match(html,/q0-chat\.css\?v=40/);
  // 测试组在陌生人前，4人签名写清pattern，reply_pattern列驱动延时回复
  assert.match(csv,/^c12,秒回小雪,.*测试：1秒延时回复.*fast$/m);
  assert.match(csv,/^c13,慢回阿夜,.*测试：5秒慢回复.*slow$/m);
@@ -602,7 +613,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
  // 队列排队不重叠、正在输入显隐、关窗/最小化回复变未读事件
  assert.match(chat,/const tail = \(replyQueues\.get\(friend\.id\) \|\| Promise\.resolve\(\)\)\.then\(run, run\)/);
  assert.match(chat,/typingEl\.textContent = '对方正在输入…'/);
- assert.match(chatCss,/\.q0c-nick \.q0c-typing\{font-family:\"Noto Sans CJK SC\"[^}]*font-size:12px/);
+ assert.match(chatCss,/\.q0c-nick \.q0c-typing\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;[^}]*font-size:12px/);
  assert.match(chat,/new CustomEvent\('q0-incoming', \{detail: \{friendId: friend\.id\}\}\)/);
  assert.match(main,/addEventListener\('q0-incoming', onChatIncoming\)/);
  assert.match(chat,/sounds-qq2006\/msg\.mp3/); // 收到消息统一在receive播msg音
@@ -633,7 +644,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
 
 test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-main.css'),chatCss=read('q0-chat.css');
- assert.match(html,/q0-main\.css\?v=49/); assert.match(html,/js\/q0-main\.js\?v=38/); assert.match(html,/q0-chat\.css\?v=38/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/); assert.match(html,/q0-chat\.css\?v=40/);
  // 17人确定性资料、会员样例3位（淡莣VIP1/-恋☆梦-VIP2/秒回小雪VIP1）
  const csv=read('data/contacts.csv'),dataJs=read('js/contacts-data.js'),gen=read('tools/gen-contacts.mjs');
  assert.match(html,/js\/contacts-data\.js\?v=4/);
@@ -690,7 +701,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
  assert.match(html,/js\/internet\.js\?v=25/); assert.match(html,/js\/web-qzone\.js\?v=3/);
- assert.match(html,/qzone\.css\?v=3/);
+ assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);
  assert.match(webQzone,/id: 'qzone-friend'/);
@@ -750,8 +761,8 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),control=read('control.html'),
    groupsCsv=read('data/groups.csv'),gen=read('tools/gen-contacts.mjs'),
    dataJs=read('js/contacts-data.js');
- assert.match(html,/q0-main\.css\?v=49/); assert.match(html,/js\/q0-main\.js\?v=38/);
- assert.match(html,/q0-chat\.css\?v=38/); assert.match(html,/js\/q0-chat\.js\?v=30/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
+ assert.match(html,/q0-chat\.css\?v=40/); assert.match(html,/js\/q0-chat\.js\?v=30/);
  assert.match(html,/js\/contacts-data\.js\?v=4/);
  // 群表3群+1讨论组(type列)：动漫8人/老同学6人/游戏开黑5人含测试人/
  // 周末补番讨论组7人，群号固定唯一
@@ -800,7 +811,7 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
  assert.match(chatCss,/\.q0c-msg\.own \.q0c-msg-head\{color:#0a7a42\}/);
  assert.match(chatCss,/\.q0g-msg \.q0c-msg-head\{color:#1b3fae;[^}]*font-family:'Fusion Pixel 12px'[^}]*transform:scaleY\(\.93\);transform-origin:left center;/s);
  assert.doesNotMatch(chatCss,/\.q0g-msg-account\{color:/); assert.doesNotMatch(chatCss,/\.q0g-msg-time\{color:/);
- assert.match(chatCss,/\.q0g-msg-text\{padding-left:18px;font-family:"WinXP SimSun Pixel"/);
+ assert.match(chatCss,/\.q0g-msg-text\{padding-left:18px;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel"/);
  assert.match(css,/\.q0m-group-row\.q0m-unread \.q0m-group-avatar\{animation:q0m-away-bounce/);
  assert.match(main,/updateGroupCounts/); // [在线/总数]离开算在线、状态变更同步
  // 群聊窗680x540照参考图：标题头群名+（普通群）/讨论组：主题-××两行、

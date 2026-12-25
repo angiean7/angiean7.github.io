@@ -82,7 +82,7 @@ register('paint',(fileId,recoveryId=null)=>{
     if(e.button!==0)return;e.preventDefault();const p=point(e);
     if(tool==='picker'){const d=ctx.getImageData(p.x,p.y,1,1).data;setColor('#'+[...d.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join(''));return;}
     if(tool==='magnifier'){zoom=zoom>=4?1:zoom*2;applyZoom();return;}
-    if(tool==='text'){const text=await XP.prompt(t("text_text"),t("text_text_to_place_on_the_picture"));if(text){checkpoint();ctx.fillStyle=color;ctx.font=`${Math.max(14,size*4)}px Arial`;ctx.fillText(text,p.x,p.y);saveDraft();}return;}
+    if(tool==='text'){const text=await XP.prompt(t("text_text"),t("text_text_to_place_on_the_picture"));if(text){checkpoint();ctx.fillStyle=color;ctx.font=`${Math.max(14,size*4)}px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif`;ctx.fillText(text,p.x,p.y);saveDraft();}return;}
     if(tool==='polygon'){
       if(!polygon.length){checkpoint();snapshot=ctx.getImageData(0,0,canvas.width,canvas.height);}
       polygon.push(p);return;

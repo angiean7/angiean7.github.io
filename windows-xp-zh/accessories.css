@@ -63,7 +63,7 @@
 /* Paint tools drawn as glyphs (the sprite sheet has no slots for them). */
 .paint-tool[data-tool=select]:before,.paint-tool[data-tool=curve]:before,.paint-tool[data-tool=polygon]:before,
 .paint-tool[data-tool=airbrush]:before,.paint-tool[data-tool=magnifier]:before,.paint-tool[data-tool=roundrect]:before{
-  background:none;font:bold 15px Arial;line-height:16px;text-align:center;color:#111}
+  background:none;font:bold 15px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;line-height:16px;text-align:center;color:#111}
 .paint-tool[data-tool=select]:before{content:'⬚'}
 .paint-tool[data-tool=curve]:before{content:'⌒'}
 .paint-tool[data-tool=polygon]:before{content:'⬠'}

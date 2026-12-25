@@ -35,11 +35,11 @@
   padding:4px 8px;text-align:left;font-weight:normal;color:var(--qz-nick)}
 .qz-table td{border:1px solid #e3e3e3;padding:5px 8px}
 .qz-blog-body{white-space:pre-wrap;line-height:1.95;padding:8px 4px;min-height:120px}
-.qz-editor{width:100%;box-sizing:border-box;font:12px "WinXP SimSun Pixel",SimSun,serif;
+.qz-editor{width:100%;box-sizing:border-box;font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
   border:1px solid #7f9db9;padding:6px;line-height:1.7;resize:vertical}
 .qz-editor-bar{display:flex;gap:14px;background:#f3f3f3;border:1px solid #ccc;
   border-bottom:0;padding:4px 10px;color:#444}
-.qz select{font:12px "WinXP SimSun Pixel",SimSun,serif}
+.qz select{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 .qz-album{display:flex;flex-wrap:wrap;gap:10px}
 .qz-album figure{margin:0;width:150px;text-align:center}
 .qz-album img{width:150px;height:100px;object-fit:cover;border:1px solid #ccc;background:#fff}
