@@ -28,12 +28,8 @@
 .mail-login-links .lnk{margin:0 4px}
 .mail-login-main{display:flex;gap:30px;margin-top:26px;padding:0 26px}
 .mail-login-left{flex:1.15}
-.mail-login-illus{float:left;width:150px;height:190px;margin:0 18px 10px 0;border:1px solid #b9d4e8;position:relative;overflow:hidden;
-  background:linear-gradient(#7ec3ea 0%,#cdeefb 45%,#3f9fd8 46%,#1b6fae 100%)}
-.mail-login-illus::before{content:'';position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;
-  background:radial-gradient(circle,#fff 30%,rgba(255,255,255,.25) 70%,transparent)}
-.mail-login-illus::after{content:'〰〰〰\A〰〰〰〰\A〰〰〰';white-space:pre;position:absolute;left:14px;bottom:16px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.5}
-.mail-login-illus .hand{position:absolute;left:34px;top:52px;font-size:52px;color:rgba(255,255,255,.9);transform:rotate(-8deg)}
+.mail-login-illus{float:left;width:150px;height:190px;margin:0 18px 10px 0;border:1px solid #b9d4e8;overflow:hidden;background:#bfe6fb}
+.mail-login-illus img{display:block;width:100%;height:100%;object-fit:cover}
 .mail-login-left h3{margin:4px 0 12px;font-size:14px}
 .mail-login-left h3 .lnk{color:#1b4f9c;text-decoration:underline}
 .mail-login-left .poem{font-size:14px;line-height:2}

@@ -156,7 +156,7 @@
   // 帖子标题与楼层来自用户自己保存的 2009 年贴吧存档样本。
   const tiebaThreads = [{"bar": "henry", "title": "da jia hao! wo shi henry!!!!", "author": "hL891011", "replies": 2952, "date": "2008-12-24 19:45", "floors": [{"a": "hL891011", "d": "2008-12-24 19:45", "c": "da jia hao! wo shi henry!!!!\njintian wo wei le nimen shenqing le zhe ge Baidu ID.\nzhu ni m"}, {"a": "被被张", "d": "2008-12-24 19:47", "c": "bu guan shi zhen de hai shi jia de\nHenry wo men yong yuan zhi chi ni !\njia you ~\nMerry Chr"}, {"a": "JIN家JIN", "d": "2008-12-24 19:51", "c": "shi zhen de hai shi jia de yi jing bu zhong yao le ..\nzhong dian shi women shou hu HENRYde"}, {"a": "JungYoonhee", "d": "2008-12-24 19:51", "c": "Henry A~\nbuguan ni shi bushi zhen de .\nwo xiang gen ni shuo.\njiayou!women yizhi zhichi ni."}, {"a": "爱LONEHENRY", "d": "2008-12-24 19:53", "c": "henry,jin tian shi ping an ye o ,\nna li tian qi hen leng ba ,\nyao ji de zhao gu hao zi ji "}, {"a": "哼厉害", "d": "2008-12-24 19:53", "c": "= ="}]}, {"bar": "80后突击", "title": "29&66抽疯贴", "author": "66☆561249", "replies": 1477, "date": "2008-7-29 11:56", "floors": [{"a": "66☆561249", "d": "2008-7-29 11:59", "c": "为没有QQ的66行个方便吧，团长不会删掉的哦~~"}, {"a": "流浪无双", "d": "2008-7-29 12:07", "c": "嫩这个ID是？？？？"}, {"a": "流浪无双", "d": "2008-7-29 12:08", "c": "唉~~上午聊个天还真不容易！"}, {"a": "66☆561249", "d": "2008-7-29 12:08", "c": "29嫩为啥还不来！！！"}, {"a": "66☆561249", "d": "2008-7-29 12:09", "c": "啊~~我没刷新……"}]}, {"bar": "魔兽世界", "title": "窝窝们速度膜拜此人！", "author": "222.209.208.*", "replies": 1229, "date": "2008-11-28 20:57", "floors": [{"a": "222.209.208.*", "d": "2008-11-28 20:57", "c": "东方勃起"}, {"a": "222.93.82.*", "d": "2008-11-28 21:01", "c": "笑死我了...膜拜膜拜~~"}, {"a": "月末风语", "d": "2008-11-28 21:03", "c": "真快啊~~~~~~~·"}, {"a": "洞房伸乞", "d": "2008-11-28 21:06", "c": "够速度"}, {"a": "I_M_not_Gay", "d": "2008-11-28 21:06", "c": "前10!"}, {"a": "60.8.230.*", "d": "2008-11-28 21:06", "c": "顶啊"}]}, {"bar": "东方卫视", "title": "【视频】东方卫视自制偶像剧《网球王子》134秒版预告片", "author": "Q族寡人", "replies": 980, "date": "2008-6-25 16:04", "floors": [{"a": "Q族寡人", "d": "2008-6-25 16:04", "c": "2008年7月暑期黄金档，东方卫视全球独家首播真人版《网球王子》为奥运加油，欢迎收看！"}, {"a": "Q族寡人", "d": "2008-6-25 16:07", "c": "里面晓波的怒吼好雷\n那些特技好雷\n－－"}, {"a": "mitsuke51244", "d": "2008-6-25 16:12", "c": "恐怖片？？？？\nまだまだだね"}, {"a": "", "d": "2008-6-25 16:33", "c": "感觉还是不错\n没想象的那么差（只是造型方面出问题了，哈哈！——"}, {"a": "帅气♂土豆", "d": "2008-6-25 16:53", "c": "感觉。。。男女演员不平衡。。。"}, {"a": "挪威的森林草", "d": "2008-6-25 17:29", "c": "哈哈，表演的都不错，晓波的怒吼声好雷，震撼！！"}]}, {"bar": "士兵突击", "title": "【广播剧】女声版士兵突击 1-5集完整版", "author": "yecathryn", "replies": 863, "date": "2007-12-2 17:07", "floors": [{"a": "yecathryn", "d": "2007-12-2 17:07", "c": "【广播剧】女声版士兵突击第一集 连长的烦恼\n地址一：http://tv.mofile.com/6UYISKWJ/\n地址二： http://www.tudou.com/program"}, {"a": "yecathryn", "d": "2007-12-2 17:08", "c": "复制,以慰百度\n【广播剧】女声版士兵突击第一集 连长的烦恼\n地址一：http://tv.mofile.com/6UYISKWJ/\n地址二： http://www.tudou.com"}, {"a": "yecathryn", "d": "2007-12-2 17:13", "c": "从８月份，我就想做这个广播剧，却一直拖着，因为找不到演员。直到１１月份，有了寞野的支持，找人的工作忽然变得非常顺畅，一个星期之内吧，就顺利的找到了乖桑的连长、小希的成才、红袖的六一"}, {"a": "天生那个丽质", "d": "2007-12-2 17:13", "c": "有营养地水贴\n有营养地水贴\n有营养地水贴\n以下分流\n【广播剧】女声版士兵突击第一集 连长的烦恼\nhttp://tv.mofile.com/1O8KEGCO/\n【广播剧】女声版士兵突"}, {"a": "yecathryn", "d": "2007-12-2 17:13", "c": "做广播剧的这些天一直熬夜，睡眠严重不足，却十分兴奋，昨天终于把第一集呈现出来，看了红袖、狐狸和小希的评论，我的眼睛湿湿的。\n我起了做广播剧的念头，可我不是擅长孤军奋战的人，我需要一"}, {"a": "奇风幻想", "d": "2007-12-2 17:13", "c": "我就等着呢。几天了。总算出来了。\n辛苦了．"}]}, {"bar": "武林外史", "title": "【七七--七月七】七月七日长生殿 夜半无人私语时", "author": "心依恋恋", "replies": 857, "date": "2008-7-31 21:29", "floors": [{"a": "心依恋恋", "d": "2008-7-31 21:29", "c": "七月七日长生殿，夜半无人私语时。在天愿作比翼鸟，在地愿为连理枝。\n白驹过隙，转眼间又到了一年一度的七夕情人节哦，七月七--七七的生日耶！\n2008年08月07日，没几天了耶，一起来"}, {"a": "Y七七Y", "d": "2008-7-31 21:29", "c": "坐~"}, {"a": "沧海一粟23", "d": "2008-7-31 21:30", "c": "努力~~~~~~"}, {"a": "心依恋恋", "d": "2008-7-31 21:32", "c": "望七七~~\n首先抢7楼~~~"}, {"a": "心依恋恋", "d": "2008-7-31 21:34", "c": "PP的77~~"}, {"a": "心依恋恋", "d": "2008-7-31 21:35", "c": "只喜欢七七！"}]}, {"bar": "2009我们一起飞", "title": "大家好，谁有学习方面的问题来问我", "author": "58.31.73.*", "replies": 717, "date": "2008-9-3 23:42", "floors": [{"a": "58.31.73.*", "d": "2008-9-3 23:42", "c": "我是原高考吧yingyu100197老师，由于高考吧违规收费，我离开了高考吧，那个吧主也被，我一直接受学生咨询，两个帖子点击率已过十万。我以后在这里回复大家问题了，只要是学习方面的"}, {"a": "zhengtaozt", "d": "2008-9-4 00:10", "c": "恩..老师您到这里来了,欢迎..我在高考吧里给你留过言..真是个不错的老师啊.."}, {"a": "221.0.241.*", "d": "2008-9-4 01:57", "c": "老师你好,我想问问你 化学零基础该怎么办?我因病休学 一直没上过一节化学课,元素什么的都不懂.我没办法去学校了\n有没有那种把化学从头开始讲的那种书呢?我找了好久都没发现,我现在该怎"}, {"a": "211.138.147.*", "d": "2008-9-4 15:29", "c": "老师好"}, {"a": "58.31.73.*", "d": "2008-9-4 17:11", "c": "大家好！吧主好！\n我以后在这里给大家回答问题了，大家有什么在学习方面的问题可以来问我，我离开高考吧的原因已经在高三吧里面阐述了，希望那些报复的帖子不要在这里出现！http://ti"}, {"a": "58.31.73.*", "d": "2008-9-4 17:24", "c": "回复2楼，谢谢你的支持！希望你继续努力！"}]}, {"bar": "勇往直前", "title": "【投票】你支持王渊源继续和谢娜一起主持节目吗？期待您宝贵的一票", "author": "圆桌勇士", "replies": 714, "date": "2008-4-13 20:59", "floors": [{"a": "圆桌勇士", "d": "2008-4-13 20:59", "c": "ForumFlashBuilder.buildEmbed(\"voteFlashPanel\", {\nid:\"voteFlash\",\nclassName:\"BDE_Flash\",\nwi"}, {"a": "圆桌勇士", "d": "2008-4-13 21:01", "c": "今天晚上播出了由王渊源和谢娜一起主持的节目，不知道大家对他们的主持有什么看法呢，满意王渊源的主持吗？\n麻烦大家投上宝贵的一票，并回帖说出您支持（不支持）的理由，谢谢大家的大力支持~"}, {"a": "八卦小天後", "d": "2008-4-13 21:02", "c": "支持…可惜手机投不起…不过,我更希望张杰跟娜娜主持…嘿嘿"}, {"a": "59.80.224.*", "d": "2008-4-13 21:02", "c": "更希望娜娜和张杰主持"}, {"a": "梦凌芬舞", "d": "2008-4-13 21:04", "c": "同意楼上的，娜娜和张杰主持最棒！！！"}, {"a": "东方晨雪", "d": "2008-4-13 21:04", "c": "同意楼上的，娜娜和张杰主持最棒！！！"}]}, {"bar": "胡杏儿", "title": "谢谢您!!!!!!!", "author": "myoliemyolie", "replies": 635, "date": "2008-2-10 23:45", "floors": [{"a": "myoliemyolie", "d": "2008-2-10 23:45", "c": "大家好, 我是杏儿! 其实我每天也会来百度查看, 我发觉这里可以几乎找到我所有的新闻! 所以我希望对把它们贴在这里的朋友说声谢谢!!! 我真的很感动!! 这是多亏您们的努力, 也知"}, {"a": "琳小精", "d": "2008-2-10 23:47", "c": "沙发"}, {"a": "琳小精", "d": "2008-2-10 23:48", "c": "真的是杏儿吗？？？"}, {"a": "winnie2628", "d": "2008-2-10 23:49", "c": "真的是杏儿吗？我太激动了啊！哈哈~~~"}, {"a": "myoliemyolie", "d": "2008-2-10 23:50", "c": "yes, it's me, actually my assistant type the chinese for me, so, i hope you guys can share"}, {"a": "琳小精", "d": "2008-2-10 23:50", "c": "是今天注册的啊，不知道杏儿之前来过帖吧没，有专用IF吗 win知道吗\n谁能核实\n太激动鸟"}]}, {"bar": "日剧", "title": "【求助】一个圆眼珠子上面有几根毛的台标是什么电视台", "author": "自宪民", "replies": 622, "date": "2008-6-5 19:57", "floors": [{"a": "BubblesTwins", "d": "2008-6-5 19:57", "c": "新浪。。。=="}, {"a": "爱上花样少年", "d": "2008-6-5 19:58", "c": "弱弱的说一句 偶以前一直以为是猪猪的便便"}, {"a": "BubblesTwins", "d": "2008-6-5 19:58", "c": "。。。"}, {"a": "10元你最美", "d": "2008-6-5 19:58", "c": "富士"}, {"a": "自宪民", "d": "2008-6-5 20:00", "c": "是富士吗????给个图看看~"}]}, {"bar": "北京", "title": "8月8日我们结婚啦", "author": "舸念", "replies": 609, "date": "2008-7-31 13:49", "floors": [{"a": "222.131.16.*", "d": "2008-7-31 13:49", "c": ".......真喜庆\n恭喜昂"}, {"a": "奶罩裏有殺氣兒", "d": "2008-7-31 13:50", "c": "这么年轻就结婚~！不觉得惋惜？"}, {"a": "我用这ID", "d": "2008-7-31 13:50", "c": "恭喜~~~~~~~~~~~"}, {"a": "守护曾经的爱", "d": "2008-7-31 13:50", "c": "恭喜！"}, {"a": "王府饭店", "d": "2008-7-31 13:50", "c": "恭喜啊"}]}];
   const tiebaBars = ['魔兽世界', '李毅', '动漫', '高考', '快乐女声', '贾君鹏', '北京', '日剧', '士兵突击', '武林外史', '东方卫视', '胡杏儿'];
-  let tiebaBarName = '魔兽世界';
+  let tiebaBarName = '日剧';
   // 2009 年初贴吧首页（用户截图复刻）：页眉导航+搜索单选
   const tiebaHead = `<div class="tb09-head">
       <button type="button" class="lnk tb09-logo" data-url="tieba.baidu.com"><img class="baidn-logo" src="assets/tieba-logo.png" alt="Baidn 贴吧" style="width:148px"></button>
@@ -199,147 +199,468 @@
       ©2009 Baidu ${L('www.baidu.com', '使用百度前必读')} ${L('tieba.baidu.com', '贴吧协议')}</div>`;
   function tiebaHandle(event, api) {
     if (event.type === 'click') {
+      const tab = event.target.closest('[data-tb-tab]');
+      if (tab) {
+        tbBarState.tab = tab.dataset.tbTab;
+        tab.closest('.tbbar-tabs').querySelectorAll('.tbbar-tab')
+          .forEach(b => b.classList.toggle('on', b === tab));
+        return;
+      }
+      const pg = event.target.closest('[data-tb-page]');
+      if (pg) {
+        const v = pg.dataset.tbPage;
+        tbBarState.page = v === 'next' ? Math.min(10, tbBarState.page + 1)
+          : v === 'last' ? 10 : Number(v);
+        pg.closest('.tbbar-pages').querySelectorAll('[data-tb-page]').forEach(b =>
+          b.classList.toggle('on', Number(b.dataset.tbPage) === tbBarState.page));
+        return;
+      }
+      if (event.target.closest('[data-tb-newpost]')) {
+        const input = event.target.closest('.tbbar').querySelector('.tbbar-post-title');
+        input.scrollIntoView({block: 'center'}); input.focus(); return;
+      }
+      const th = event.target.closest('[data-tb-thread]');
+      if (th) {
+        tbThreadState.title = th.dataset.title || tbThreadState.title;
+        tbThreadState.bar = th.dataset.bar || tiebaBarName || '日剧';
+        const bd = tbBarData[tbThreadState.bar];
+        tbThreadState.floors = bd && th.dataset.title === bd.threadTitle ? bd.floors : null;
+        tbThreadState.extra = [];
+        tbThreadState.page = 1;
+        api.navigate('tieba.baidu.com/thread'); return;
+      }
+      if (event.target.closest('[data-tth-reply]')) {
+        const ta = event.target.closest('.tbth').querySelector('.tbth-reply-text');
+        ta.scrollIntoView({block: 'center'}); ta.focus(); return;
+      }
+      const tp = event.target.closest('[data-tth-page]');
+      if (tp) {
+        const v = tp.dataset.tthPage;
+        tbThreadState.page = v === 'next' ? Math.min(10, tbThreadState.page + 1)
+          : v === 'last' ? 10 : Number(v);
+        event.target.closest('.tbth').querySelectorAll('[data-tth-page]').forEach(b => {
+          const n = Number(b.dataset.tthPage);
+          b.classList.toggle('on', n === tbThreadState.page);
+          if (n) b.textContent = n === tbThreadState.page ? String(n) : `[${n}]`;
+        });
+        return;
+      }
+      if (event.target.closest('[data-tth-bar]')) {
+        tiebaBarName = tbThreadState.bar;
+        api.navigate('tieba.baidu.com/bar'); return;
+      }
       const t = event.target.closest('[data-thread]');
-      if (t) { tiebaThread = Number(t.dataset.thread); api.navigate('tieba.baidu.com/thread'); return; }
+      if (t) {
+        tiebaThread = Number(t.dataset.thread);
+        const th = tiebaThreads[tiebaThread];
+        if (th) { tbThreadState.title = th.title; tbThreadState.bar = th.bar; tbThreadState.floors = null; tbThreadState.extra = []; tbThreadState.page = 1; }
+        api.navigate('tieba.baidu.com/thread'); return;
+      }
+      if (event.target.closest('[data-tb-insearch]')) {
+        const form = event.target.closest('.tbbar,.tbth').querySelector('.tbbar-search');
+        const radio = form.querySelector('input[name="mode"][value="post"]');
+        if (radio) radio.checked = true;
+        const input = form.querySelector('input[name="q"]');
+        input.focus(); input.select(); return;
+      }
       const b = event.target.closest('[data-bar]');
-      if (b) { tiebaBarName = b.dataset.bar; api.navigate('tieba.baidu.com/bar'); }
+      if (b) {
+        tiebaBarName = b.dataset.bar.replace(/吧$/, '');
+        tbBarState.tab = 'bar'; tbBarState.page = 1;
+        api.navigate('tieba.baidu.com/bar');
+      }
     }
     if (event.type === 'submit') {
+      if (event.target.classList.contains('tbth-reply')) {
+        const ta = event.target.querySelector('.tbth-reply-text');
+        const text = ta.value.trim();
+        if (!text) { ta.focus(); return; }
+        const now = new Date();
+        const d = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()} ` +
+          `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const floor = {a: '匿名', d, c: text};
+        tbThreadState.extra.push(floor);
+        const n = (tbThreadState.floors || tbThreadFloors).length + tbThreadState.extra.length;
+        const list = event.target.closest('.tbth').querySelector('.tbth-floors');
+        list.insertAdjacentHTML('beforeend', tbFloorHtml(n, floor));
+        ta.value = '';
+        list.lastElementChild.scrollIntoView({block: 'center'});
+        return;
+      }
+      if (event.target.classList.contains('tbbar-post')) {
+        const title = event.target.querySelector('.tbbar-post-title');
+        const text = title.value.trim();
+        if (!text) { title.focus(); return; }
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const row = [0, 0, text, '匿名', hh, '----'];
+        tbBarState.extra.unshift(row);
+        const tbody = event.target.closest('.tbbar').querySelector('.tbbar-list tbody');
+        tbody.insertAdjacentHTML('afterbegin', tbRow(row));
+        title.value = '';
+        event.target.querySelector('.tbbar-post-content').value = '';
+        tbody.querySelector('tr').scrollIntoView({block: 'center'});
+        return;
+      }
       const fd = new FormData(event.target);
       const q = (fd.get('q') || '').trim();
       if (!q) return;
       const mode = fd.get('mode') || 'bar';
-      if (mode === 'bar') { tiebaBarName = q.replace(/吧$/, ''); api.navigate('tieba.baidu.com/bar'); }
-      else { baiduQuery = q; api.navigate('www.baidu.com/s'); }
+      if (mode === 'bar' || mode === 'ibar') {
+        tiebaBarName = q.replace(/吧$/, '');
+        tbBarState.tab = 'bar'; tbBarState.page = 1;
+        api.navigate('tieba.baidu.com/bar');
+      } else {
+        // 贴子/作者搜索：吧内搜索结果页（同一帖子模板入口），点标题进帖子页
+        tbSearchState.q = q; tbSearchState.mode = mode;
+        tbSearchState.bar = event.target.closest('.tbth') ? tbThreadState.bar : (tiebaBarName || '日剧');
+        api.navigate('tieba.baidu.com/search');
+      }
     }
   }
-  add({
-    id: 'tieba', title: '百度贴吧――全球最大中文社区', url: 'tieba.baidu.com',
-    keywords: '贴吧 tieba 百度贴吧 吧',
-    description: '百度贴吧，2009年版首页，贴吧聚焦与贴吧目录。',
-    handle: tiebaHandle,
-    render: () => `<div class="w09 tb09"><div class="wrap">
-      ${tiebaHead}
-      <div class="tb09-body">
-      <div class="tb09-main">
-        <div class="tb09-box tb09-focus">
-          <h3>🔍 贴吧聚焦</h3>
-          <div class="tb09-focus-in">
-            <ul class="tb09-focus-list">${tiebaFocus.map(([t, bar], i) =>
-              `<li${i === 0 ? ' class="on"' : ''}><b>${esc(t)}</b><span>◷ 全天　${barBtn(bar)}</span></li>`).join('')}</ul>
-            <div class="tb09-focus-art">
-              <div class="tb09-focus-text">
-                <button type="button" class="lnk tb09-focus-title" data-bar="魏晨">09乐橙牛年狂欢嘉年华</button>
-                <p>　　大喜大悲的2008已经离我们而去，欢欢喜喜的2009悄然而至。来来来，让我们大家一起开开心心加入晨吧嘉年华，庆祝2009牛年的到来！</p>
-                <p>相关贴吧：${barBtn('魏晨')}</p>
-                <ul>
-                  <li>${L('tieba.baidu.com', '元旦狂欢第一站：四格短剧创意赛')}</li>
-                  <li>${L('tieba.baidu.com', '元旦狂欢第二站：找茬疯来啦！')}</li>
-                  <li>${L('tieba.baidu.com', '狂欢“找茬疯”预选赛果+终极PK')}</li>
-                  <li>${L('tieba.baidu.com', '跨年演唱会有感（后记+图）')}</li>
-                </ul>
-              </div>
-              <div class="tb09-focus-img"><img src="assets/tieba/yangge.jpg" alt="庆元旦迎新年"><span>快乐找茬大PK</span></div>
-            </div>
+  /* 日剧吧吧内页（Wayback 2010-02-18 截图一比一复刻，替换原贴吧首页默认页；
+     原首页数据 tiebaFocus/tiebaWatch/tiebaDir09 保留在上方代码中） */
+  const tbBarRows = [
+    [237538,1713,'【举报】日剧吧垃圾帖子举报[精品][置顶]','东迷就是我','17:12','----'],
+    [23829,157,'【活动】日剧吧2009年度日剧大票选：3强争霸冠军淘汰赛[终][投票][置顶]','jolin_jay','17:14','下一站の失忆'],
+    [39,5,'【水】亮亮id','亚麻是神','17:23','66来了'],
+    [746,63,'【水】我想看看大家的书包，有没有好看的推荐？','星光の泪','17:23','shelter_7'],
+    [1304,74,'【水】黑人终于向范范求婚了~','墨尔本晴','17:23','破烂小铁'],
+    [143,10,'【崇拜水】我凹凸了！！！申雪赵宏博03年的《图兰朵》太震撼...','肚子不饿煎鸡蛋','17:23','肚子不饿煎鸡蛋'],
+    [4,0,'【白痴水】鬼来电3里面的安奴居然是张根锡','贫乏栗子','17:23','贫乏栗子'],
+    [1523,118,'【餐具】有半个多月没洗澡的吗','番茄小岚','17:23','墨尔本晴'],
+    [270,20,'【水】万能日剧吧赐我个英文名吧，英语帝速入!!!','99.232.32.*','17:23','KT夏日の横杠君'],
+    [159,23,'吧里喜欢恭子的多不多？','吖恒','17:23','水野太太'],
+    [14980,577,'【水】控系列之最终回（昭和明星のloli正太时期）不喜勿入','p小呆 仁小胖','17:23','呆子de宝贝莱莱'],
+    [441,29,'【求】此图是哪部日剧','超绝对可怜小孩','17:22','墨尔本晴'],
+    [548,21,'洞房神器赴美 加入“迈克杰克逊的送葬乐队”J家全体效送','谈琴说爱','17:22','183.163.19.*'],
+    [768,42,'【水】你们知道现在天朝最冷的地方在哪里吗，是广东！！！！','218.13.166.*','17:22','兰州真可爱'],
+    [112,5,"[Johnny's] Hey! Say! JUMP山田凉介拍摄电视剧的感性演技",'122.234.62.*','17:22','灸亓长茗·芭'],
+    [15289,392,'【图楼】各位SAMA的幼齿期','阿粒有点希','17:22','墨尔本晴'],
+    [2243,51,'【八卦水】岚樱井翔疑与原早安少女安倍夏美秘密拍拖','60.185.183.*','17:22','破烂小铁'],
+    [728,39,'【杯具还是洗具】谁的哭戏你想笑！','119.96.18.*','17:21','Athenaaoao'],
+    [1490,45,'【极度餐具水】有半个月没H的吗','218.200.129.*','17:21','墨尔本晴'],
+    [518,18,'大家都错了...LG和CB的结局其实是这样的','阿黄不爱我','17:21','119.96.168.*'],
+    [20804,671,'木村的《change》,好看。恩，是的。','MSN气死QQ','17:20','BabyFace♀有天'],
+    [1838,79,'【发现水】「决定不哭的日子」主题歌[PV]VS兔斯基表情~喜感！','你长得为所欲为','17:20','哆啦A梦的腹肌'],
+    [107940,11902,'【Code Blue2】蓝色羽翼·耕作の急诊室~\\(≥▽≤)/~','p酱 形仔','17:20','卡臂团是我本命'],
+    [620,27,'【岚水】纪晓岚4里，杨千嬅那一集，她妈叫岚，他爹叫山风.....','fyzlxl','17:19','山Pの决定子yi'],
+    [3259,78,'【视频】话说岚的中文也很好啊，这个看一次感动一次','XC0929','17:19','三乘十七Sung'],
+    [1121,36,'杰尼斯事务所 艾回与SM三方达成一致 将推出限定组合','山下智久的妹妹','17:19','兰州真可爱'],
+    [3860,83,'本人正式向日剧吧宣布：我不再追血色星期一了！！！！！！！','202.105.27.*','17:19','仙人掌团子'],
+    [527,30,'谁有我的ID强我就管谁叫爸！','鳖哥人生很虐剧','17:19','简调'],
+    [1271,35,'日本新生代男星中还有没有竹野内丰这种类型的？','123.145.190.*','17:18','茶茶滴'],
+    [2583,50,'被萌到了~~~芒果经济台的<<源氏物语>>~~~~~','隔壁的多多洛','17:18','吉光·羽'],
+    [35670,924,'【图楼】截图君，你太不厚道了！idol被截残的截图楼~较真勿进','66来了','17:18','yamapcomeon'],
+    [1659,53,'(抄袭水)《古灵精探》有谁看过？','123.183.47.*','17:18','shir0512'],
+    [127,8,'【水】大家推荐个贴吧吧','墨尔本晴','17:18','灸亓长茗·芭'],
+    [482,21,'【杯具】有半个多月没洗头的吗','1m_lu','17:18','113.86.172.*'],
+    [53699,1194,'【山风BEST】山城十年筑，风雨戏人生[精品]','云居雁','17:18','樱井家小媳妇'],
+    [45477,366,'言情小说封面上的日本男人','老囧囧','17:17','amira'],
+    [216,11,'【水】这种图是不是有专门的生成地- -','红啊黄啊肥肥肥','17:17','灸亓长茗·芭'],
+    [2552,99,'喜欢堂本刚的同学们，我想问......','萌谁不是萌呀','17:17','幽幽紫月儿'],
+    [668,12,'有没有男主角生病的日剧啊？','无所不在713','17:17','兰州真可爱'],
+    [13375,1633,'【版聊】日剧吧版聊区『10.02.14～02.20专用』[欢度新春]','俺看上砂糖君了','17:16','125.84.150.*'],
+    [141,15,'【百度日剧吧】谁还记得手足情深的~','东迷就是我','17:16','wtd52112'],
+    [2520,90,'【水】今天买了一包大白兔','阿拉有点希','17:15','小小十月'],
+    [4082,252,'发现最近CTKT越来越好看了','222.210.127.*','17:15','蹄蹄forever'],
+    [13513,354,'【贴图楼】八一八日本艺能界的90后','爱兆兆的PP','17:15','weilaidaoyou'],
+    [7660,91,'【非黑】日本演艺圈哪些CP，可信度最低，可能是炒作[投票]','淘宝由里子','17:14','218.206.252.*'],
+    [349,24,'这图是动漫吗？叫什么名字的？','横山君','17:14','伞哥の熊猫君'],
+    [157,8,'【水】猛然发觉霓虹的纯音乐真不是盖的','116.30.222.*','17:13','KT夏日の横杠君'],
+    [370,17,'冬季档的劳模君~','大野智の纯颜饭','17:12','玻璃蓝莓'],
+    [210,9,'【日音水】NEWS新单改时间了','以ka之名','17:12','以ka之名'],
+    [325,21,'【Out 水】囧囧有神的图~','红豆米粥不加糖','17:12','红豆米粥不加糖']
+  ];
+  const tbBarData = {"动漫": {"owners": ["樱花飘落时", "二次元守望者"], "memberCount": "28654", "topics": "96412", "posts": "3120456", "engine": ["【百度动漫吧】百度动漫吧发贴规则和版规", "【百度动漫吧】新番导视", "【百度动漫吧】动漫在线", "【百度动漫吧】Easy官网", "【百度动漫吧】同人专区"], "friends": ["火影忍者", "海贼王", "死神", "银魂", "轻音少女"], "jing": ["本吧吧务", "投票讨论", "动漫贴图", "下载资源", "同人作品", "声优情报", "新番推荐", "相关资料"], "calendar": {"title": "2009年12月", "on": "12-25", "rows": [["12-21", "周一"], ["12-22", "周二"], ["12-23", "周三"], ["12-24", "周四"], ["12-25", "周五"], ["12-26", "周六"], ["12-27", "周日"]]}, "threadTitle": "【讨论】2009年最让你感动的动画是哪一部？大家都来说说吧[精品][置顶]", "rows": [[98231, 3421, "【置顶】动漫吧版规与新人报到帖——发帖前先看这里[置顶]", "樱花飘落时", "21:58", "团长大人"], [45678, 1876, "【讨论】2009年最让你感动的动画是哪一部？大家都来说说吧[精品][置顶]", "二次元守望者", "21:55", "小樱桃丸子"], [31046, 869, "【新番】轻音少女第二季到底还出不出啊 等得花都谢了", "宅男一枚", "21:52", "补番狂魔"], [30509, 852, "【求推荐】看完《龙与虎》心里空空的 求类似的校园番", "小樱桃丸子", "21:49", "月光下的猫"], [29972, 835, "【图楼】自己画的凉宫同人图 画了三天求轻拍[精品]", "夜行者阿宅", "21:46", "雪之下"], [29435, 818, "【投票】本季新番你追了几部？进来投个票[投票]", "萌系生物", "21:43", "追番少女"], [28898, 801, "【水】今天学校停电 回家把银魂从头补了一遍", "纸片人老婆", "21:40", "阿宅的日常"], [28361, 784, "【声优】钉宫理惠的声音为什么这么有魔性啊", "补番狂魔", "21:37", "星空物语"], [27824, 767, "【COS】上周漫展拍的照片整理好了 大家看看还原度", "月光下的猫", "21:34", "萌系生物"], [27287, 750, "【讨论】钢之炼金术师FA更新到哪了 漫画党别剧透", "动漫小王子", "21:31", "夜行者阿宅"], [26750, 733, "【求资源】谁有《夏日大作战》的清晰版啊 画质太糊了", "雪之下", "21:28", "团长大人"], [26213, 716, "【水】我妈问我为什么对着电脑傻笑 我说我在看日常番", "团长大人", "21:25", "小樱桃丸子"], [25676, 699, "【同人】写了个火影同人短篇 佐助视角的 进来看看", "阿宅的日常", "21:22", "补番狂魔"], [25139, 682, "【新番】化物语的台词量也太大了 看一集要暂停好几次", "星空物语", "21:19", "月光下的猫"], [24602, 665, "【求推荐】有没有那种一集一个故事的治愈番", "小透明君", "21:16", "雪之下"], [24065, 648, "【图楼】收集的EVA壁纸打包分享 桌面换起来", "追番少女", "21:13", "追番少女"], [23528, 631, "【讨论】海贼王顶上战争这段 漫画看得我手都在抖", "老白干", "21:10", "阿宅的日常"], [22991, 614, "【水】贴吧等级又升了 每天签到水经验的日子", "风见幽香", "21:07", "星空物语"], [22454, 597, "【声优】花泽香菜唱歌居然这么好听 之前都不知道", "宅在家中", "20:04", "萌系生物"], [21917, 580, "【COS】想出一次炮姐的COS 假发在哪买比较好", "漫画收藏家", "20:01", "夜行者阿宅"], [21380, 563, "【讨论】CLANNAD后半段我哭了三次 你们呢", "樱花飘落时", "20:58", "团长大人"], [20843, 546, "【求助】电脑里存的番太多了 硬盘快满了怎么办", "二次元守望者", "20:55", "小樱桃丸子"], [20306, 529, "【新番】东之伊甸剧场版什么时候上映啊", "宅男一枚", "20:52", "补番狂魔"], [19769, 512, "【水】同桌把我的漫画书借走一个月了 还不还", "小樱桃丸子", "20:49", "月光下的猫"], [19232, 495, "【图楼】手绘的初音未来 铅笔稿 求大神指点", "夜行者阿宅", "20:46", "雪之下"], [18695, 478, "【投票】最想去的动漫圣地是哪里？[投票]", "萌系生物", "20:43", "追番少女"], [18158, 461, "【讨论】火影佩恩篇动画做得怎么样 我觉得还行", "纸片人老婆", "20:40", "阿宅的日常"], [17621, 444, "【同人】画了张银魂全员的贺图 提前祝大家新年快乐", "补番狂魔", "20:37", "星空物语"], [17084, 427, "【求推荐】机战番看腻了 求点轻松搞笑的", "月光下的猫", "20:34", "萌系生物"], [16547, 410, "【声优】杉田智和的吐槽为什么总是这么精准", "动漫小王子", "20:31", "夜行者阿宅"], [16010, 393, "【水】冬天窝在被子里看番是最幸福的事情了", "雪之下", "20:28", "团长大人"], [15473, 376, "【新番】狼与香辛料第二季看完了 赫萝还是那么可爱", "团长大人", "20:25", "小樱桃丸子"], [14936, 359, "【讨论】天元突破的热血台词 哪句最戳你", "阿宅的日常", "20:22", "补番狂魔"], [14399, 342, "【图楼】自制动漫吧吧刊封面 投票选一张吧", "星空物语", "20:19", "月光下的猫"], [13862, 325, "【求资源】《穿越时空的少女》原声带谁有啊", "小透明君", "20:16", "雪之下"], [13325, 308, "【COS】漫展门票涨价了 学生党伤不起", "追番少女", "20:13", "追番少女"], [12788, 291, "【水】今天把《寒蝉鸣泣之时》补完了 晚上睡不着了", "老白干", "19:10", "阿宅的日常"], [12251, 274, "【讨论】宫崎骏的电影里你最喜欢哪一部", "风见幽香", "19:07", "星空物语"], [11714, 257, "【同人】写了首动漫风的歌词 求谱曲的大神合作", "宅在家中", "19:04", "萌系生物"], [11177, 240, "【求推荐】给妹妹推荐动画 她今年十岁 看什么好", "漫画收藏家", "19:01", "夜行者阿宅"], [10640, 223, "【新番】潘多拉之心结局没看懂 谁来给我讲讲", "樱花飘落时", "19:58", "团长大人"], [10103, 206, "【声优】小野大辅和神谷浩史的广播节目太好笑了", "二次元守望者", "19:55", "小樱桃丸子"], [9566, 189, "【图楼】晒晒我的手办柜 攒了两年才这么点", "宅男一枚", "19:52", "补番狂魔"], [9029, 172, "【水】期末考试前把番都删了 考完又下回来了", "小樱桃丸子", "19:49", "月光下的猫"], [8492, 155, "【讨论】字幕组翻译哪家强 大家平时看哪家的", "夜行者阿宅", "19:46", "雪之下"], [7955, 138, "【投票】2009年最佳OP是哪首？进来选[投票]", "萌系生物", "19:43", "追番少女"], [7418, 121, "【求助】想学日语看生肉 有没有入门的方法", "纸片人老婆", "19:40", "阿宅的日常"], [6881, 104, "【同人】原创角色设定图 名字还没想好帮我想想", "补番狂魔", "19:37", "星空物语"], [6344, 87, "【水】吧里有没有一起去冬漫展的 组个队啊", "月光下的猫", "19:34", "萌系生物"], [5807, 890, "【讨论】十年后我们还会像现在这样看动画吗", "动漫小王子", "19:31", "夜行者阿宅"]], "floors": [{"a": "樱花飘落时", "d": "2009-12-20 20:14", "c": "今年看的番不少，真要说最感动的，我投《CLANNAD》后半段一票。\n\n小汐那段我一个大老爷们在宿舍哭得稀里哗啦，室友还以为我失恋了。"}, {"a": "小樱桃丸子", "d": "2009-12-20 20:21", "c": "轻音少女！放学后茶会那几个人太治愈了，每天写完作业看一集，整个人都放松了。\n\n唯抱着吉他傻笑的样子我能看一百遍。"}, {"a": "补番狂魔", "d": "2009-12-20 20:33", "c": "钢炼FA必须有名字。休斯那集我直接关了电脑缓了十分钟。\n\n等价交换这个设定越想越难受，什么都想要，什么都得付出代价。"}, {"a": "月光下的猫", "d": "2009-12-20 20:47", "c": "《夏日大作战》！奶奶打电话那段我哭了，老人家一个个打电话拜托大家，那种大家一起努力的感觉太好了。"}, {"a": "团长大人", "d": "2009-12-20 21:02", "c": "楼上说的都对，但我选《龙与虎》圣诞节那集。大河哭着喊龙儿的时候，我心里咯噔一下。\n\n傲娇不是重点，重点是她终于敢说真话了。"}, {"a": "雪之下", "d": "2009-12-20 21:15", "c": "化物语其实也挺感动的，就是台词太密了。战场原说那句「我把体重都交给你了」的时候，我暂停了好久。"}, {"a": "宅男一枚", "d": "2009-12-20 21:28", "c": "海贼王梅丽号那段算吗？虽然是前几年的了，但我今年重看还是哭。\n\n「对不起，我本来想载大家去更远的地方」——这谁顶得住啊。"}, {"a": "追番少女", "d": "2009-12-20 21:41", "c": "狼与香辛料第二季！赫萝和罗伦斯吵架又和好那段，两个人明明都在意得要命还嘴硬。\n\n这种成年人的感情写得真好，不狗血。"}, {"a": "阿宅的日常", "d": "2009-12-20 21:56", "c": "东之伊甸结局我看了两遍。泷泽最后那个选择，我觉得特别帅。\n\n不是拯救世界那种帅，是普通人决定站出来的帅。"}, {"a": "星空物语", "d": "2009-12-20 22:10", "c": "《穿越时空的少女》我每年都要重看一次。真琴一次次跳回去想改掉后悔的事，最后发现有些事改不了。\n\n「我在未来等你」这句台词我记了三年。"}, {"a": "萌系生物", "d": "2009-12-20 22:24", "c": "潘多拉之心！奥兹和吉尔的友情我哭死。\n\n虽然结局有点赶，但中间那段回忆杀太狠了，音乐一响我就绷不住。"}, {"a": "纸片人老婆", "d": "2009-12-20 22:37", "c": "说个冷门的，《空中秋千》你们看过吗？画风怪怪的，但每一集看完心里都暖暖的。\n\n医生那个人虽然不靠谱，但他是真的在帮人。"}, {"a": "夜行者阿宅", "d": "2009-12-20 22:51", "c": "天元突破卡米纳那集不算感动算燃哭。\n\n「我的钻头是突破天际的钻头」——我高考前把这句写在笔记本第一页，现在大一了还留着。"}, {"a": "动漫小王子", "d": "2009-12-20 23:05", "c": "银魂将军理发那集我笑到肚子疼，但银魂认真起来也是真催泪。\n\n红樱篇阿银说「我的灵魂」那段，我直接起立了。"}, {"a": "小透明君", "d": "2009-12-20 23:18", "c": "我选《悬崖上的金鱼姬》，虽然是去年的电影。宗介说「不管波妞是鱼还是人我都喜欢」的时候，\n\n小孩子的喜欢就是这么简单直接，大人反而想太多。"}, {"a": "老白干", "d": "2009-12-20 23:32", "c": "火影自来也那段。\n\n他倒下去之前想的不是自己，是鸣人。写了大半辈子故事的人，最后把故事托付给了徒弟。这一集我看了三遍，三遍都哭。"}, {"a": "风见幽香", "d": "2009-12-20 23:47", "c": "寒蝉祭囃篇大家一起努力打破轮回那段，之前虐了那么久，终于看到希望的时候我鸡皮疙瘩都起来了。\n\n梨花等这一天等了多少年啊。"}, {"a": "漫画收藏家", "d": "2009-12-21 00:03", "c": "EVA破！真嗣最后那一下我整个人从椅子上站起来了。\n\n以前总觉得他懦弱，这次他是真的为了一个人拼命了。等下一部等得我头发都要白了。"}, {"a": "二次元守望者", "d": "2009-12-21 00:19", "c": "看了大家的回复，感觉2009年真是个好年份，什么类型的番都有。\n\n我自己的答案是轻音，理由很简单：它让我想起了自己的高中生活，虽然我们放学后只会去小卖部。"}, {"a": "樱花飘落时", "d": "2009-12-21 00:26", "c": "没想到这么多人回帖，谢谢大家。\n\n看完大家的答案我列了个补番清单，寒假有的看了。明年也一起追番吧，这个帖子我置顶一段时间，大家继续聊。"}]}};
+  const tbBarState = {tab: 'bar', page: 1, extra: []};
+  const tbTag = title => esc(title)
+    .replace(/\[(精品|置顶)\]/g, '[<span class="tbbar-red">$1</span>]')
+    .replace(/\[(投票)\]/g, '[<span class="tbbar-green">$1</span>]');
+  const tbWho = name => /^[\d.]+\*$/.test(name) || name === '----'
+    ? esc(name) : `<button type="button" class="lnk tbbar-who" data-url="tieba.baidu.com/bar">${esc(name)}</button>`;
+  const tbRow = (r, bar) => `<tr><td class="c1">${r[0]}</td><td class="c2">${r[1]}</td>
+    <td class="c3"><button type="button" class="lnk tbbar-title" data-tb-thread data-bar="${esc(bar || tiebaBarName || '日剧')}" data-title="${esc(r[2])}">${tbTag(r[2])}</button></td>
+    <td class="c4">${tbWho(r[3])}</td><td class="c5">${esc(r[4])}</td><td class="c6">${tbWho(r[5])}</td></tr>`;
+  const tbSideBox = (title, inner, cls) =>
+    `<div class="tbbar-box ${cls || ''}"><h4>${title}</h4><div class="tbbar-box-in">${inner}</div></div>`;
+  const tbOwners = bar => (tbBarData[bar] && tbBarData[bar].owners)
+    || (bar === '日剧' ? ['东迷就是我', 'jolin_jay']
+    : bar === '赵敏' ? ['冰璃儿', '敷衍★破碎', '流云逐烟'] : [`${bar}吧吧主`]);
+  const tbBarLink = name => `<button type="button" class="lnk" data-bar="${esc(name.replace(/吧$/, ''))}">${esc(name)}</button>`;
+  const tbBarSide = bar => { const d = tbBarData[bar] || {}; return `
+    ${tbSideBox('<span class="tbbar-ico">▦</span>本吧信息', `
+      <p>吧主：${tbOwners(bar).map((o, i) => i === 0 ? L('tieba.baidu.com/bar', o)
+        : `<br><span class="tbbar-indent">${L('tieba.baidu.com/bar', o)}</span>`).join('')}</p>
+      <p>会员：<span class="tbbar-orange">${esc(bar)}迷</span>${L('tieba.baidu.com/bar', d.memberCount || '13472')}</p>
+      <p><button type="button" class="tbbar-apply" data-url="tieba.baidu.com/bar">申请加入</button> ${L('tieba.baidu.com/bar', '了解会员特权')}</p>
+      <p class="tbbar-dirline">目录：${L('tieba.baidu.com/bar', bar)}</p>`)}
+    ${tbSideBox('<span class="tbbar-ico tbbar-ico-diamond">◆</span>引擎', `<ul class="tbbar-links">${
+      (d.engine || (bar === '日剧'
+        ? ['【百度日剧吧】[01.28更新]百度日剧吧发贴规则和版规', '【百度日剧吧】俱乐部[doraclub]',
+           '【百度日剧吧】日剧在线', '【百度日剧吧】Easy官网', '【百度日剧吧】九州在线日娱频道']
+        : [`【百度${bar}吧】百度${bar}吧发贴规则和版规`, `【百度${bar}吧】俱乐部`,
+           `【百度${bar}吧】${bar}在线`, `【百度${bar}吧】Easy官网`, `【百度${bar}吧】相关频道`]))
+        .map(t => `<li>${L('tieba.baidu.com/bar', t)}</li>`).join('')}</ul>`)}
+    ${tbSideBox('<span class="tbbar-ico">▦</span>' + L('tieba.baidu.com/bar', '视界奇妙物语'), `
+      <div class="tbbar-film"><div class="tbbar-film-in">
+        <div class="tbbar-film-cell"><span class="tbbar-film-q">?</span><i>亚瑟和他的迷你王国</i></div>
+        <div class="tbbar-film-cell"><i>岚[麒麟之翼]</i></div>
+      </div></div>
+      <p class="tbbar-count">目前共有 ${L('tieba.baidu.com/bar', '2169')} 个视频</p>`)}
+    ${tbSideBox('<span class="tbbar-ico tbbar-ico-green">▣</span>' + L('tieba.baidu.com/bar', bar + '吧封面女郎'), `
+      <div class="tbbar-cover"><div class="tbbar-cover-ring"><span>△</span></div><i>参数错误</i></div>
+      <p class="tbbar-count">目前共有 ${L('tieba.baidu.com/bar', '20647')} 张图片</p>`)}
+    ${tbSideBox('友情贴吧', `<ul class="tbbar-links tbbar-links-plain">${
+      (d.friends || ['恐怖片', '叫他第一名', '血色星期一', '决定不哭的日子', '动漫', '日剧'])
+        .map(t => `<li>${t === '日剧'
+          ? '<button type="button" class="lnk" data-bar="日剧">日剧吧相关链接</button>' : tbBarLink(t)}</li>`).join('')}</ul>`)}
+    ${tbSideBox('<span class="tbbar-ico tbbar-ico-star">★</span>' + L('tieba.baidu.com/bar', '同一屋檐下'), `
+      <ul class="tbbar-links tbbar-links-plain">${['云吞面', '水野太太', '池内豆腐店']
+        .map(t => `<li>${tbBarLink(t)}</li>`).join('')}</ul>`)}
+    ${tbSideBox('<span class="tbbar-cal-ico">31</span>' + L('tieba.baidu.com/bar', '日历'), `
+      <div class="tbbar-cal-head"><span>◀</span><b>${(d.calendar || {}).title || '2010年02月'}</b><span>▶</span></div>
+      ${((d.calendar || {}).rows || [['02-15', '周一'], ['02-16', '周二'], ['02-17', '周三'], ['02-18', '周四'],
+         ['02-19', '周五'], ['02-20', '周六'], ['02-21', '周日']])
+        .map(([dd, w]) => `<div class="tbbar-cal-row${dd === ((d.calendar || {}).on || '02-18') ? ' on' : ''}">${dd}　${w}</div>`).join('')}
+      <p class="tbbar-cal-all">${L('tieba.baidu.com/bar', '查看全部日历>>')}</p>`)}
+    ${tbSideBox('<span class="tbbar-ico">▦</span>' + L('tieba.baidu.com/bar', '遥远的羁绊') +
+      '<span class="tbbar-box-num">(2)</span><span class="tbbar-box-right">' + L('tieba.baidu.com/bar', '下载Hi') + '</span>', `
+      <p><span class="tbbar-hi">Hi</span> 百度${esc(bar)}吧1群_满：${L('tieba.baidu.com/bar', '1097246')}</p>
+      <p><span class="tbbar-hi">Hi</span> 百度${esc(bar)}吧2群：${L('tieba.baidu.com/bar', '1030688')}</p>`)}
+    ${tbSideBox('<span class="tbbar-ico tbbar-ico-diamond">◆</span>精品区', `
+      <div class="tbbar-jing">${(d.jing || ['本吧吧务', '投票讨论', bar + '贴图', '下载资源',
+        '明星贴图', '美文剧评', bar + '推荐', '相关资料'])
+        .map(t => L('tieba.baidu.com/bar', t)).join('')}</div>`)}`; };
+  function tiebaBarRender() {
+    const bar = tiebaBarName || '日剧';
+    const bd = tbBarData[bar] || {};
+    const rows = [...tbBarState.extra, ...(bd.rows || tbBarRows)].map(r => (bar === '日剧' || bd.rows) ? r
+      : [r[0], r[1], r[2].replace(/日剧吧/g, bar + '吧').replace(/日剧/g, bar), r[3], r[4], r[5]]);
+    return `<div class="w09 tb09 tbbar"><div class="wrap tbbar-wrap">
+      <div class="tbbar-top">${L('www.baidu.com', '注册')} | ${L('www.baidu.com', '登录')}</div>
+      <div class="tbbar-head">
+        <button type="button" class="lnk tbbar-logo" data-url="tieba.baidu.com" aria-label="Baidn贴吧"><img src="assets/tieba-logo.png" alt="Baidn 贴吧"></button>
+        <div class="tbbar-headmain">
+          <div class="tbbar-nav">${['新闻', '网页', '贴吧', '知道', 'MP3', '图片', '视频', '百科'].map(n =>
+            n === '贴吧' ? `<b>${n}</b>` : L('www.baidu.com', n)).join('')}</div>
+          <form class="tbbar-search"><input type="text" name="q" value="${esc(bar)}" autocomplete="off">
+            <button class="tbbar-go" type="submit">百度一下</button>
+            <button type="button" class="lnk" data-tb-insearch>吧内搜索</button> | ${L('www.baidu.com', '帮助')}
+            <div class="tbbar-radios">
+              <label><input type="radio" name="mode" value="bar" checked>进入贴吧</label>
+              <label><input type="radio" name="mode" value="ibar">进入i贴吧</label>
+              <label><input type="radio" name="mode" value="post">贴子搜索</label>
+            </div></form>
+        </div>
+      </div>
+      <div class="tbbar-cols">
+      <div class="tbbar-main">
+        <div class="tbbar-banner">
+          <div class="tbbar-banner-left">
+            <div class="tbbar-banner-btn">登贴吧收豆豆</div>
+            <p>没有百度账号？${L('www.baidu.com', '注册')}</p>
+          </div>
+          <div class="tbbar-banner-text">
+            <p class="tbbar-banner-title">立即登录贴吧，抢收贴吧豆！<span class="tbbar-banner-red">贴吧开发团队给您拜年了！</span></p>
+            <p>· 登录贴吧进行各种操作，即可${L('tieba.baidu.com/bar', '收获贴吧豆')}。春节期间，2月7号到19号，奖励双倍贴吧豆。</p>
+            <p>· 3月份，贴吧商城将闪亮登场，你可以通过贴吧豆购买各种神奇道具。</p>
           </div>
         </div>
-        <div class="tb09-banner"><b>因为公益我们走到一起　贴吧五周年精选公益活动回放！</b><img src="assets/tieba/lianhuan.jpg" alt="元旦联欢会"><span>Bai贴吧</span></div>
-        <div class="tb09-box">
-          <h3>今天你需要关注的贴吧</h3>
-          <div class="tb09-watch">${tiebaWatch.map(([bar, desc]) =>
-            `<div>${bar === '江苏卫视' ? '<img class="tb09-watch-img" src="assets/tieba/litang.jpg" alt="跨年演唱会现场">' : ''}${barBtn(bar)}<p>• ${L('tieba.baidu.com', desc)}</p></div>`).join('')}</div>
+        <div class="tbbar-tabs">
+          <button type="button" class="tbbar-tab${tbBarState.tab === 'bar' ? ' on' : ''}" data-tb-tab="bar">${esc(bar)}吧</button>
+          <button type="button" class="tbbar-tab${tbBarState.tab === 'jing' ? ' on' : ''}" data-tb-tab="jing">精品区</button>
+          <span class="tbbar-tab-sep">|</span>
+          <button type="button" class="tbbar-tab${tbBarState.tab === 'vote' ? ' on' : ''}" data-tb-tab="vote">投票区</button>
+          <button type="button" class="tbbar-newpost" data-tb-newpost>发表新帖</button>
         </div>
-        <div class="tb09-box">
-          <h3>贴吧目录</h3>
-          <table class="tb09-dir">${tiebaDir09.map(row => `<tr>${row.map(cell => cell ?
-            `<td><span class="tb09-cat">|${esc(cell[0])}|</span> ${cell[1].map(x =>
-              `<button type="button" class="lnk" data-bar="${esc(x)}">${esc(x)}</button>`).join(' ')}
-              <span class="tb09-more">${L('tieba.baidu.com', '更多>>')}</span></td>` : '<td></td>').join('')}</tr>`).join('')}
-          </table>
-        </div>
-        <div class="tb09-zhidao"><b>Bai知道</b><span>light.baidu.com</span><i>百度·小桔灯</i><img src="assets/tieba/huopen.jpg" alt="冬日火盆"></div>
+        <table class="tbbar-list">
+          <colgroup><col class="w1"><col class="w2"><col><col class="w4"><col class="w5"><col class="w6"></colgroup>
+          <thead><tr><th>点击</th><th>回复</th><th>标题</th><th>作者</th><th colspan="2">最后回复</th></tr></thead>
+          <tbody>${rows.map(r => tbRow(r, bar)).join('')}</tbody>
+        </table>
+        <div class="tbbar-stats">共有主题数<span class="tbbar-red">${bd.topics || '183447'}</span>个，贴子数<span class="tbbar-red">${bd.posts || '5208984'}</span>篇，
+          ${L('tieba.baidu.com/bar', bar + '迷')}数<span class="tbbar-red">${bd.memberCount || '13472'}</span>
+          <span class="tbbar-stats-right">${L('tieba.baidu.com/bar', '贴吧投诉')}</span></div>
+        <div class="tbbar-pages">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+          `<button type="button" class="tbbar-page${tbBarState.page === n ? ' on' : ''}" data-tb-page="${n}">${n}</button>`).join('')}
+          <button type="button" class="tbbar-page" data-tb-page="next">下一页</button>
+          <button type="button" class="tbbar-page" data-tb-page="last">尾页</button></div>
+        <form class="tbbar-post">
+          <div class="tbbar-post-row"><label>标　题：</label><input type="text" name="title" class="tbbar-post-title" autocomplete="off"></div>
+          <div class="tbbar-post-row"><label>内　容：</label><textarea name="content" class="tbbar-post-content" rows="4"></textarea></div>
+          <div class="tbbar-post-row"><label>用户名：</label><span>您目前是匿名发表 ${L('www.baidu.com', '登录')} | ${L('www.baidu.com', '注册')}</span></div>
+          <div class="tbbar-post-row"><label></label><button type="submit" class="tbbar-publish">发表</button></div>
+        </form>
       </div>
-      <div class="tb09-side">
-        <div class="tb09-sidebox tb09-hi">
-          <h3><span class="tb09-hiicon">Hi!</span> 百度Hi</h3>
-          <p>百度Hi是一款功能强大的即时通讯软件。您能通过它与吧友在线聊天，参加百度Hi群讨论... ${L('tieba.baidu.com', '详细')}</p>
-          <button type="button" class="tb09-dl" data-url="tieba.baidu.com">免费下载</button>
-        </div>
-        <div class="tb09-sidebox">
-          <h3>投票ing</h3>
-          <ul>
-            <li>${L('tieba.baidu.com', '曾经流行的物品，你有几件？')}<br>&gt;俄罗斯方块掌上游戏机<br>&gt;walkman随身听<br>……　<span class="tb09-right">${L('tieba.baidu.com', '我要投票>>')}</span></li>
-            <li>${L('tieba.baidu.com', '步入09年，你有什么愿望？')}</li>
-            <li>${L('tieba.baidu.com', '09年你的第一条短信发给谁？')}</li>
-            <li>${L('tieba.baidu.com', '09年，你最想换掉什么东西？')}</li>
-          </ul>
-        </div>
-        <div class="tb09-fengyun">一个国家的年度记忆<br><b>2008百度搜索风云榜</b></div>
-        <div class="tb09-sidebox">
-          <h3><span class="tb09-hot">热</span> 吧主招募</h3>
-          <p>热门明星、经典影视、游戏动漫...各类趣味贴吧在等待吧主！今日 <b>85</b> 个贴吧热招中...</p>
-          <p class="tb09-center"><button type="button" class="lnk tb09-big" data-url="tieba.baidu.com">我要做吧主！</button></p>
-        </div>
-        <div class="tb09-sidebox">
-          <h3>贴吧看点</h3>
-          <img class="tb09-side-img" src="assets/tieba/hongtan.jpg" alt="雪人红毯迎新年">
-          <ul>
-            <li>${L('tieba.baidu.com', '《丑女无敌》季终盘点等着您')}</li>
-            <li>${L('tieba.baidu.com', '元旦吧新年贺卡设计大赛')}</li>
-            <li>${L('tieba.baidu.com', '空间“管理中心”全新上线！')}</li>
-          </ul>
+      <aside class="tbbar-side">${tbBarSide(bar)}</aside>
+      </div>
+      <div class="tbbar-foot">©2010 Baidu ${L('tieba.baidu.com/bar', '贴吧协议')} ${L('www.baidu.com', '意见反馈')}</div>
+    </div></div>`;
+  }
+  /* 赵敏吧帖子页（Wayback 2009-04-27 存档 kz=540802938 截图一比一复刻）：
+     默认数据为该帖 32 楼；截图缺的 5,6,13-18,24-28 楼为同风格补齐。 */
+  const tbThreadFloors = [
+    {a: '冰璃儿', d: '2009-2-15 13:36', c: '', vote: true},
+    {a: '冰璃儿', d: '2009-2-15 13:37', c: '死亡 衰老 后悔'},
+    {a: '柔儿飞飞', d: '2009-2-15 13:44', c: '我最害怕的不是死亡，是求死不得。\n\n我常常跟人说，若将来能平安健康也就罢了。如果常年卧床累人累己，我宁愿安乐掉。\n\n当然，要想方设法避免这个。'},
+    {a: '冰璃儿', d: '2009-2-15 13:48', c: '我忘了加其他了==\n\n大家多补充哈'},
+    {a: '小敏敏', d: '2009-2-15 13:52', c: '孤单吧 一个人呆着的时候最怕了'}, // 补5楼
+    {a: '敏迷小筑', d: '2009-2-15 14:05', c: '背叛，被最信任的人背叛'}, // 补6楼
+    {a: 'e0982001', d: '2009-2-15 16:54', c: '绝望,还有一项,璃儿没写,就是寂寞,我不怕孤独,可我怕寂寞'},
+    {a: '紫霄黄泉', d: '2009-2-15 18:40', c: '永恒'},
+    {a: '梦幻绿柳', d: '2009-2-15 18:47', c: '后悔、人心\n\n恩，求死不得是挺郁闷'},
+    {a: '红尘中的精灵', d: '2009-2-15 19:02', c: '轻视、孤单、绝望'},
+    {a: '流云逐烟', d: '2009-2-15 19:09', c: '过去的才可怕'},
+    {a: '清墨天下无双', d: '2009-2-15 20:02', c: '背叛\n绝望\n后悔\n人心\n死亡\nPS：死亡指的不是我\n而是我父母'},
+    {a: '画眉鸟', d: '2009-2-15 20:21', c: '最怕老了以后没人陪'}, // 补13楼
+    {a: '香榭丽舍', d: '2009-2-15 20:47', c: '疾病吧 躺在床上什么都做不了'}, // 补14楼
+    {a: '敏儿乖乖', d: '2009-2-15 21:13', c: '我怕被遗忘，怕没人记得我来过'}, // 补15楼
+    {a: '123.112.45.*', d: '2009-2-15 21:40', c: '死亡'}, // 补16楼
+    {a: '夜未央', d: '2009-2-15 22:06', c: '绝望。没有希望的那种感觉最可怕'}, // 补17楼
+    {a: '小楼听雨', d: '2009-2-15 23:18', c: '后悔，怕自己选错了路'}, // 补18楼
+    {a: '叶中好淋', d: '2009-2-16 00:06', c: '绝望 20(10.8%)没有希望还好，有了绝望宁可死了好\n\n利用 10(5.4%)我不是谁的棋子'},
+    {a: '倚天真英雄', d: '2009-2-16 09:45', c: '这个问题没想过，太深奥了'},
+    {a: '金玉格', d: '2009-2-16 10:13', c: '死亡', sig: true},
+    {a: '千山飞雪狐', d: '2009-2-16 13:34', c: '疾病 绝望 爱别离 求不得'},
+    {a: '镜河无忌', d: '2009-2-16 19:12', c: '唉，最怕的是没人能懂我，知音难求啊……'},
+    {a: '敏敏特穆尔', d: '2009-2-17 08:31', c: '怕失去现在拥有的一切'}, // 补24楼
+    {a: '赵家小妹', d: '2009-2-18 12:04', c: '孤独终老吧，想想就难受'}, // 补25楼
+    {a: '60.191.83.*', d: '2009-2-20 16:27', c: '背叛'}, // 补26楼
+    {a: '倚天屠龙记', d: '2009-3-02 20:15', c: '人心最可怕，猜不透'}, // 补27楼
+    {a: '画眉香榭', d: '2009-4-23 17:41', c: '顶一下，看看还有没有人怕的'}, // 补28楼
+    {a: '从心忘记你', d: '2009-4-23 17:55', c: '背叛 死亡 后悔 我爱的人不爱我'},
+    {a: 'er三四', d: '2009-4-23 18:01', c: '所有'},
+    {a: '220.161.93.*', d: '2009-4-23 18:01', c: '疾病'},
+    {a: '海的泪珠', d: '2009-4-23 18:04', c: '永恒多可怕'}
+  ];
+  const tbThreadState = {
+    bar: '赵敏', title: '【画眉香榭】【调查】我们的心底最害怕什么？', page: 1, extra: []
+  };
+  const tbFloorHtml = (n, f) => `<div class="tbth-floor" data-floor="${n}">
+      <div class="tbth-num">${n}</div>
+      <div class="tbth-body">
+        <div class="tbth-title">${n === 1 ? esc(tbThreadState.title) : '回复：' + esc(tbThreadState.title)}${
+          f.vote ? `<button type="button" class="lnk tbth-vote" data-url="tieba.baidu.com/bar">查看本吧其它投票</button>` : ''}</div>
+        ${f.c ? `<div class="tbth-text">${esc(f.c)}</div>` : ''}
+        ${f.sig ? '<img class="tbth-sig" src="assets/tieba-sig-21.jpg" alt="金玉格签名图">' : ''}
+        <div class="tbth-author"><span class="tbth-author-who">作者：${tbWho(f.a)}</span><span class="tbth-time">${esc(f.d)}</span><button type="button" class="lnk tbth-reply-link" data-tth-reply>回复此发言</button></div>
+      </div>
+    </div>`;
+  const tbThreadPages = () => `<span class="tbth-pages">共有<span class="tbbar-red">445</span>篇贴子　${
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n =>
+      `<button type="button" class="tbth-page${tbThreadState.page === n ? ' on' : ''}" data-tth-page="${n}">${
+        tbThreadState.page === n ? n : `[${n}]`}</button>`).join(' ')}
+    <button type="button" class="tbth-page" data-tth-page="next">下一页</button>
+    <button type="button" class="tbth-page" data-tth-page="last">尾页</button></span>`;
+  function tiebaThreadRender() {
+    const bar = tbThreadState.bar || '赵敏';
+    const owners = tbOwners(bar).map(o => L('tieba.baidu.com/bar', o)).join(' ');
+    const floors = [...(tbThreadState.floors || tbThreadFloors), ...tbThreadState.extra];
+    return `<div class="w09 tb09 tbth"><div class="wrap tbth-wrap">
+      <div class="tbth-top">${L('www.baidu.com', '百度首页')} | ${L('www.baidu.com', '登录')}</div>
+      <div class="tbbar-head">
+        <button type="button" class="lnk tbbar-logo" data-url="tieba.baidu.com" aria-label="Baidn贴吧"><img src="assets/tieba-logo.png" alt="Baidn 贴吧"></button>
+        <div class="tbbar-headmain">
+          <div class="tbbar-nav">${['新闻', '网页', '贴吧', '知道', 'MP3', '图片', '视频', '百科'].map(n =>
+            n === '贴吧' ? `<b>${n}</b>` : L('www.baidu.com', n)).join('')}</div>
+          <form class="tbbar-search"><input type="text" name="q" value="${esc(bar)}" autocomplete="off">
+            <button class="tbbar-go" type="submit">百度一下</button>
+            <button type="button" class="lnk" data-tb-insearch>吧内搜索</button> | ${L('www.baidu.com', '帮助')}
+            <div class="tbbar-radios">
+              <label><input type="radio" name="mode" value="bar" checked>进入贴吧</label>
+              <label><input type="radio" name="mode" value="post">贴子搜索</label>
+              <label><input type="radio" name="mode" value="author">按作者搜索</label>
+            </div></form>
         </div>
       </div>
+      <div class="tbth-crumb"><span><button type="button" class="lnk" data-tth-bar>百度贴吧</button> &gt; <button type="button" class="lnk" data-tth-bar>${esc(bar)}吧</button> &gt; 浏览贴子</span><span class="tbth-owners">吧主：${owners}</span></div>
+      <div class="tbth-bluebar"><span><button type="button" class="tbth-blue-link" data-url="tieba.baidu.com/bar">添加到搜藏</button> | <button type="button" class="tbth-blue-link" data-tth-reply>快速回复</button></span><button type="button" class="tbth-blue-link" data-url="tieba.baidu.com/bar">贴吧投诉</button></div>
+      <div class="tbth-pagerow">${tbThreadPages()}<button type="button" class="tbth-newver" data-url="tieba.baidu.com/thread">切换到新版本&gt;&gt;</button></div>
+      <div class="tbth-ad" aria-hidden="true">
+        <div class="tbth-ad-top">年度大作</div>
+        <div class="tbth-ad-title">成吉思汗</div>
+        <div class="tbth-ad-nums"><span><b>135</b>元人民币</span><span><b>150</b>微暇星尘</span><span><b>100</b>无暇星尘</span><span><b>200</b>完美星尘</span></div>
+        <div class="tbth-ad-wing">⌒⌒</div>
+        <div class="tbth-ad-btn"><i>&gt;&gt;</i><span>免费领取</span><i>&lt;&lt;</i></div>
+        <div class="tbth-ad-foot">Bai<span>du</span>玩吧</div>
       </div>
-      ${tiebaFoot}
-    </div></div>`
+      <div class="tbth-floors">${floors.map((f, i) => tbFloorHtml(i + 1, f)).join('')}</div>
+      <div class="tbth-pagerow tbth-pagerow-bottom">${tbThreadPages()}</div>
+      <form class="tbth-reply">
+        <div class="tbth-reply-head">发表回复</div>
+        <div class="tbth-reply-row"><label>内　容：</label><textarea class="tbth-reply-text" name="content"></textarea></div>
+        <div class="tbth-reply-row"><label>用户名：</label><span>您目前是匿名发表 ${L('www.baidu.com', '登录')} | ${L('www.baidu.com', '注册')}</span></div>
+        <div class="tbth-reply-row"><label></label><button type="submit" class="tbth-publish">发表贴子</button></div>
+      </form>
+      <div class="tbth-foot">©2009 Baidu ${L('tieba.baidu.com/bar', '贴吧协议')}</div>
+    </div></div>`;
+  }
+  const tbSearchState = {q: '', mode: 'post', bar: '日剧'};
+  function tiebaSearchRender() {
+    const {q, mode, bar} = tbSearchState;
+    const all = [...tbBarState.extra, ...tbBarRows];
+    const hits = all.filter(r => mode === 'author'
+      ? (r[3].includes(q) || r[5].includes(q)) : r[2].includes(q));
+    const rows = hits.length ? hits : all.slice(0, 10);
+    return `<div class="w09 tb09 tbbar"><div class="wrap tbbar-wrap">
+      <div class="tbbar-top">${L('www.baidu.com', '注册')} | ${L('www.baidu.com', '登录')}</div>
+      <div class="tbbar-head">
+        <button type="button" class="lnk tbbar-logo" data-url="tieba.baidu.com" aria-label="Baidn贴吧"><img src="assets/tieba-logo.png" alt="Baidn 贴吧"></button>
+        <div class="tbbar-headmain">
+          <div class="tbbar-nav">${['新闻', '网页', '贴吧', '知道', 'MP3', '图片', '视频', '百科'].map(n =>
+            n === '贴吧' ? `<b>${n}</b>` : L('www.baidu.com', n)).join('')}</div>
+          <form class="tbbar-search"><input type="text" name="q" value="${esc(q)}" autocomplete="off">
+            <button class="tbbar-go" type="submit">百度一下</button>
+            <button type="button" class="lnk" data-tb-insearch>吧内搜索</button> | ${L('www.baidu.com', '帮助')}
+            <div class="tbbar-radios">
+              <label><input type="radio" name="mode" value="bar">进入贴吧</label>
+              <label><input type="radio" name="mode" value="post"${mode === 'post' ? ' checked' : ''}>贴子搜索</label>
+              <label><input type="radio" name="mode" value="author"${mode === 'author' ? ' checked' : ''}>按作者搜索</label>
+            </div></form>
+        </div>
+      </div>
+      <div class="tbth-crumb"><span><button type="button" class="lnk" data-bar="${esc(bar)}">百度贴吧</button> &gt; <button type="button" class="lnk" data-bar="${esc(bar)}">${esc(bar)}吧</button> &gt; ${mode === 'author' ? '按作者搜索' : '贴子搜索'}</span></div>
+      <p class="tbsearch-note">在${esc(bar)}吧内${mode === 'author' ? '按作者' : ''}搜索“${esc(q)}”，共找到 ${hits.length} 篇贴子${hits.length ? '' : '（无匹配，以下为吧内最新贴子）'}：</p>
+      <table class="tbbar-list">
+        <colgroup><col class="w1"><col class="w2"><col><col class="w4"><col class="w5"><col class="w6"></colgroup>
+        <thead><tr><th>点击</th><th>回复</th><th>标题</th><th>作者</th><th colspan="2">最后回复</th></tr></thead>
+        <tbody>${rows.map(r => tbRow(r, bar)).join('')}</tbody>
+      </table>
+      <div class="tbbar-foot">©2010 Baidu ${L('tieba.baidu.com/bar', '贴吧协议')} ${L('www.baidu.com', '意见反馈')}</div>
+    </div></div>`;
+  }
+  add({
+    id: 'tieba-search', title: '贴吧搜索_百度贴吧', url: 'tieba.baidu.com/search',
+    titleFor: () => `${tbSearchState.bar}吧吧内搜索_百度贴吧`,
+    keywords: '贴吧 吧内搜索 贴子搜索', description: '百度贴吧吧内搜索结果。',
+    handle: tiebaHandle,
+    render: () => tiebaSearchRender()
   });
   add({
-    id: 'tieba-bar', title: '百度贴吧_吧', url: 'tieba.baidu.com/bar',
+    id: 'tieba', title: '日剧吧_百度贴吧', url: 'tieba.baidu.com',
+    titleFor: () => `${tiebaBarName || '日剧'}吧_百度贴吧`,
+    keywords: '贴吧 tieba 百度贴吧 吧',
+    description: '百度贴吧日剧吧吧内帖子列表，2010年2月18日版式复刻。',
+    handle: tiebaHandle,
+    render: () => tiebaBarRender()
+  });
+  add({
+    id: 'tieba-bar', title: '日剧吧_百度贴吧', url: 'tieba.baidu.com/bar',
+    titleFor: () => `${tiebaBarName || '日剧'}吧_百度贴吧`,
     keywords: '贴吧 吧 帖子列表', description: '贴吧吧内帖子列表，2009年存档样本。',
     handle: tiebaHandle,
-    render: () => `<div class="w09 tb09"><div class="wrap">
-      ${tiebaHead}
-      <p>${L('tieba.baidu.com', '贴吧首页')} &gt; <b>${esc(tiebaBarName)}吧</b>　<span class="gray">热门贴吧：${tiebaBars.map(b =>
-        `<button type="button" class="lnk" data-bar="${esc(b)}">${esc(b)}吧</button>`).join('　')}</span></p>
-      <table class="tieba-list">
-        <tr><th class="n">回复</th><th>贴子标题</th><th>作者</th><th>最后回复</th></tr>
-        ${tiebaThreads.map((t, i) => `<tr>
-          <td class="n">${t.replies}</td>
-          <td><button type="button" class="lnk" data-thread="${i}">${esc(t.title)}</button>
-              <span class="gray">[${esc(t.bar)}吧]</span></td>
-          <td class="a">${esc(t.author)}</td>
-          <td class="a">${esc(t.date)}</td></tr>`).join('')}
-      </table>
-      <p class="gray">第1页 共1页　下一页　尾页（帖子为2009年存档样本）</p>
-      ${tiebaFoot}
-    </div></div>`
+    render: () => tiebaBarRender()
   });
   add({
-    id: 'tieba-thread', title: '百度贴吧_贴子', url: 'tieba.baidu.com/thread',
-    keywords: '贴吧 贴子 楼层', description: '贴吧贴子楼层页。',
-    handle(event, api) {
-      if (event.type === 'submit') {
-        const q = new FormData(event.target).get('q').trim();
-        if (q) { baiduQuery = q; api.navigate('www.baidu.com/s'); }
-      }
-    },
-    render() {
-      const t = tiebaThreads[tiebaThread] || tiebaThreads[0];
-      return `<div class="w09 tb09"><div class="wrap">
-        ${tiebaHead}
-        <p>${L('tieba.baidu.com', '贴吧首页')} &gt; ${L('tieba.baidu.com', t.bar + '吧')} &gt; <b>${esc(t.title)}</b></p>
-        ${t.floors.map((f, i) => `<div class="tieba-floor">
-          <div class="fh"><span>${esc(f.a)}${i === 0 ? ' <span class="red">楼主</span>' : ''}</span><span>${i + 1}楼</span></div>
-          <div class="fb">${esc(f.c)}</div>
-          <div class="ff">${esc(f.d)}　回复</div></div>`).join('')}
-        <p class="gray">回复数 ${t.replies}　第1页　下一页　尾页</p>
-        <p><button class="btn09" type="button" data-url="tieba.baidu.com">返回贴吧首页</button></p>
-        ${tiebaFoot}
-      </div></div>`;
-    }
+    id: 'tieba-thread', title: '百度_赵敏吧_【画眉香榭】【调查】我们的心底最害怕什么？',
+    url: 'tieba.baidu.com/thread',
+    titleFor: () => `百度_${tbThreadState.bar}吧_${tbThreadState.title}`,
+    keywords: '贴吧 贴子 楼层 赵敏吧',
+    description: '百度贴吧赵敏吧帖子页，2009年4月27日存档版式复刻。',
+    handle: tiebaHandle,
+    render: () => tiebaThreadRender()
   });
-
   /* ---------------- 天涯社区 ---------------- */
   const tianyaBoards = ['天涯杂谈', '情感天地', '娱乐八卦', '煮酒论史', '莲蓬鬼话', '仗剑天涯', '国际观察', '经济论坛', '贴图专区', '影视评论', '舞文弄墨', '天涯真我'];
   const tianyaPosts = [

@@ -226,7 +226,7 @@
       </div></div>
     <div class="mail-login-main">
       <div class="mail-login-left">
-        <div class="mail-login-illus"><span class="hand">✋</span></div>
+        <div class="mail-login-illus"><img src="assets/mail/login-illus.jpg" alt="地球仪、老电脑与飞翔的信封"></div>
         <h3><button class="lnk" data-m="dead">QQ邮箱，常联系！</button></h3>
         <div class="poem">从明天起，和每个亲人通信<br>告诉他们我的幸福<br>那幸福的闪电告诉我的<br>我将告诉每一个人<br><br>——摘自 海子《面朝大海 春暖花开》</div>
         <ul>
