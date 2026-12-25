@@ -60,6 +60,11 @@ if(XP.zhEdition&&!state.favoritesSeeded2cha){
     if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
   state.favoritesSeeded2cha=true;persist();
 }
+const defaultHome=XP.zhEdition?'www.baidu.com':'google.hu';
+if(XP.zhEdition&&!state.browserHomeBaidu){
+  if(!state.browserHome||state.browserHome==='google.hu')state.browserHome='www.baidu.com';
+  state.browserHomeBaidu=true;persist();
+}
 register('ie',(initial)=>{
 const w=createWindow({title:t("text_google_microsoft_internet_explorer"),icon:'ie',app:'ie',width:920,height:Math.min(660,XP.logicalHeight()-130)});
 let history=[],pos=-1,current={kind:'home'},favoriteOpen=false;
@@ -141,7 +146,7 @@ function showHistMenu(dir,anchor){
 document.addEventListener('mousedown',e=>{
   if(histMenu&&!histMenu.contains(e.target)&&!e.target.closest('[data-nav="back-menu"],[data-nav="forward-menu"]'))closeHistMenu();
 });
-toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];render();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];render();}if(action==='home')navigate(state.browserHome||'google.hu');if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');
+toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];render();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];render();}if(action==='home')navigate(state.browserHome||defaultHome);if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');
 if(action==='back-menu')showHistMenu('back',b);
 if(action==='forward-menu')showHistMenu('forward',b);};
 function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
@@ -199,7 +204,7 @@ if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();newTab
 if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();closeTab(activeTab);}
 if(e.key==='Escape')closeHistMenu();});
 const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{closeHistMenu();document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);});
-navigate(initial||state.browserHome||'google.hu');
+navigate(initial||state.browserHome||defaultHome);
 // 外部入口（如QQ主面板星星）打开网页：已有IE聚焦并复用已开的同页标签，
 // 没有同页才新开标签，不重复开IE窗口。
 w.openWebTab=url=>{
