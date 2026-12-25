@@ -1,0 +1,17 @@
+/* 导演分段播放器假鼠标光标/点击涟漪（js/director.js，只中文版播放时出现） */
+.xp-director-cursor {
+  position: fixed; left: 0; top: 0; width: 22px; height: 30px;
+  z-index: 2147483000; pointer-events: none;
+  filter: drop-shadow(1px 1px 1px rgba(0,0,0,.45));
+  will-change: transform;
+}
+.xp-director-ripple {
+  position: fixed; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border: 2px solid rgba(27,106,201,.9); border-radius: 50%;
+  z-index: 2147482999; pointer-events: none;
+  animation: xp-director-ripple .45s ease-out forwards;
+}
+@keyframes xp-director-ripple {
+  from { transform: scale(.4); opacity: 1; }
+  to { transform: scale(2.6); opacity: 0; }
+}

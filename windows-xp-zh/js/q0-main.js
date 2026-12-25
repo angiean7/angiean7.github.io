@@ -1179,6 +1179,57 @@
         if (m) applyStatus(m, item.status);
       });
     };
+    // 导演分段播放器钩子（js/director.js）：与导演队列同一套收取逻辑
+    // （msg.mp3/头像跳/托盘闪/任务栏淡橙全复用），只是即时执行不等
+    // 1 秒轮询。主面板关闭即摘钩子，播放器回退原队列等下次登录收取。
+    const directorHook = {
+      receivePrivate: (friendId, text) => {
+        const m = memberById.get(friendId);
+        if (!m || !String(text || '').trim()) return false;
+        const result = window.Q0Chat?.receive(m, String(text).trim());
+        const row = rows.find(r => r.dataset.id === m.id);
+        if (row) row.classList.toggle('q0m-unread', result !== 'open');
+        applyList();
+        updateTrayBlink();
+        return true;
+      },
+      receiveGroup: (groupId, memberId, text) => {
+        const group = chatGroupById.get(groupId);
+        const member = group?.members.find(m => m.id === memberId);
+        if (!group || !member || !String(text || '').trim()) return false;
+        const result = window.Q0Chat?.receiveGroup?.(group, member, String(text).trim());
+        group.row.classList.toggle('q0m-unread', result !== 'open');
+        applyList();
+        updateTrayBlink();
+        return true;
+      },
+      setStatus: (friendId, status) => {
+        const m = memberById.get(friendId);
+        if (!m) return false;
+        applyStatus(m, status);
+        return true;
+      },
+      openPrivate: friendId => {
+        const m = memberById.get(friendId);
+        if (!m) return false;
+        hideProfileCard();
+        rows.find(r => r.dataset.id === m.id)?.classList.remove('q0m-unread');
+        applyList();
+        window.Q0Chat?.open(m);
+        updateTrayBlink();
+        return true;
+      },
+      openGroup: groupId => {
+        const group = chatGroupById.get(groupId);
+        if (!group) return false;
+        openGroupRow(group);
+        return true;
+      },
+    };
+    window.__q0Director = directorHook;
+    w.cleanup.push(() => {
+      if (window.__q0Director === directorHook) delete window.__q0Director;
+    });
     const onMsgStorage = e => {
       if (e.key === MSG_QUEUE_KEY) consumeMsgQueue();
       if (e.key === GROUP_QUEUE_KEY) consumeGroupQueue();

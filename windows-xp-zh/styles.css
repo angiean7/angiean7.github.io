@@ -557,3 +557,5 @@ html[lang="zh"] body:not([data-theme="classic"]) #start-button{width:118px;min-w
 html[lang="zh"] body:not([data-theme="classic"]) #start-button>*{visibility:visible}
 html[lang="zh"] body:not([data-theme="classic"]) #start-button img{width:20px;height:18px;filter:drop-shadow(1px 1px 1px #14420f)}
 html[lang="zh"] body:not([data-theme="classic"]) #start-button span{display:inline-block;font:italic 800 22px/1 "PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC",sans-serif;letter-spacing:3px;color:rgba(255,255,255,.80);text-shadow:1px 1px 0 #072605,1px 2px 1px rgba(7,38,5,.9);transform:translate(5px,0) skewX(-13deg) scale(1,.94)}
+/* 记事本复古像素字（中文版）：WinXP SimSun Pixel优先，中英数字同像素颗粒关平滑；英文版保持原Lucida Console，菜单/标题栏不动 */
+html[data-edition="zh"] .notepad-text{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1.5;color:#000;background:#fff;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}

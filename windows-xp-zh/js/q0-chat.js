@@ -164,6 +164,119 @@
     msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
   const scrollBottom = msgs => { msgs.scrollTop = msgs.scrollHeight; };
 
+  // 消息框自绘滚动条（私聊/群聊/讨论组统一，照参考图QQ2009浅蓝玻璃）：
+  // 藏原生条，只留上下两个箭头块，滑块高按可见比例、拖滑块/点轨道
+  // 翻页/上下钮步进长按连滚；滚轮触摸走原生滚动，scroll事件同步滑块；
+  // 内容增减（MutationObserver）/窗体缩放（ResizeObserver）/表情图载入
+  // 都重算；不溢出时轨道箭头仍在、滑块占满淡显。
+  const MSGS_HTML = `<div class="q0c-msgs-wrap"><div class="q0c-msgs" aria-live="polite"></div>` +
+    `<div class="q0c-scrollbar" aria-label="消息滚动条">` +
+    `<button type="button" class="q0c-scroll-btn q0c-scroll-up" title="向上滚动" aria-label="向上滚动"><span></span></button>` +
+    `<div class="q0c-scroll-track"><div class="q0c-scroll-thumb"></div></div>` +
+    `<button type="button" class="q0c-scroll-btn q0c-scroll-down" title="向下滚动" aria-label="向下滚动"><span></span></button>` +
+    `</div></div>`;
+  function attachMsgScrollbar(w, msgs) {
+    const bar = msgs.parentElement.querySelector('.q0c-scrollbar');
+    if (!bar) return;
+    const track = bar.querySelector('.q0c-scroll-track');
+    const thumb = bar.querySelector('.q0c-scroll-thumb');
+    const upBtn = bar.querySelector('.q0c-scroll-up');
+    const downBtn = bar.querySelector('.q0c-scroll-down');
+    function update() {
+      const trackH = track.clientHeight;
+      const max = msgs.scrollHeight - msgs.clientHeight;
+      if (!trackH || max <= 0) {
+        bar.classList.add('disabled');
+        thumb.style.height = trackH + 'px';
+        thumb.style.top = '0px';
+        return;
+      }
+      bar.classList.remove('disabled');
+      // 滑块高严格按比例=轨道高×可视高/内容总高（消息少长、消息多短）；
+      // 最小16内部px（显示约14.4px≤24）只在极长内容时兜底防抓不住
+      const thumbH = Math.max(16, Math.round(trackH * msgs.clientHeight / msgs.scrollHeight));
+      const travel = Math.max(0, trackH - thumbH);
+      thumb.style.height = thumbH + 'px';
+      thumb.style.top = Math.round(travel * msgs.scrollTop / max) + 'px';
+    }
+    const queue = () => requestAnimationFrame(update);
+    msgs.addEventListener('scroll', update, {passive: true});
+    const mo = new MutationObserver(queue);
+    mo.observe(msgs, {childList: true, subtree: true, characterData: true});
+    const ro = new ResizeObserver(queue);
+    ro.observe(msgs); ro.observe(track);
+    msgs.addEventListener('load', queue, true); // 表情图片载入后内容高变，重算
+    // 字体载入后行高可能变：fonts ready/loadingdone 都重算滑块高与位置
+    if (document.fonts) {
+      document.fonts.ready.then(queue);
+      document.fonts.addEventListener?.('loadingdone', queue);
+    }
+    w.cleanup.push(() => { mo.disconnect(); ro.disconnect();
+      document.fonts?.removeEventListener?.('loadingdone', queue); });
+    bar.addEventListener('wheel', e => {
+      if (e.ctrlKey) return;
+      const max = msgs.scrollHeight - msgs.clientHeight;
+      if (max <= 0) return;
+      e.preventDefault(); e.stopPropagation();
+      const unit = e.deltaMode === 1 ? 54 : e.deltaMode === 2 ? msgs.clientHeight : 1;
+      msgs.scrollTop += e.deltaY * unit;
+      update();
+    }, {passive: false});
+    thumb.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || bar.classList.contains('disabled')) return;
+      e.preventDefault(); e.stopPropagation();
+      XP.focus(w);
+      const max = msgs.scrollHeight - msgs.clientHeight;
+      const travel = track.clientHeight - thumb.offsetHeight;
+      if (max <= 0 || travel <= 0) return;
+      const root = msgs.closest('.q0c');
+      const scale = (root ? root.getBoundingClientRect().height / 540 : 1) || 1;
+      const startY = e.clientY, startTop = msgs.scrollTop;
+      thumb.setPointerCapture(e.pointerId);
+      bar.classList.add('dragging');
+      thumb.onpointermove = ev => {
+        msgs.scrollTop = startTop + (ev.clientY - startY) / scale * max / travel;
+        update();
+      };
+      const end = () => {
+        thumb.onpointermove = null;
+        bar.classList.remove('dragging');
+        update();
+      };
+      thumb.onpointerup = end;
+      thumb.onlostpointercapture = end;
+    });
+    track.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target === thumb ||
+          bar.classList.contains('disabled')) return;
+      e.preventDefault(); e.stopPropagation();
+      XP.focus(w);
+      const r = thumb.getBoundingClientRect();
+      msgs.scrollTop += (e.clientY < r.top ? -1 : 1) * msgs.clientHeight * 0.9;
+      update();
+    });
+    const bindArrow = (btn, dir) => {
+      let delay = null, repeat = null;
+      const stop = () => { clearTimeout(delay); clearInterval(repeat); delay = repeat = null; };
+      btn.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || bar.classList.contains('disabled')) return;
+        e.preventDefault(); e.stopPropagation();
+        XP.focus(w);
+        const step = () => { msgs.scrollTop += dir * 54; update(); };
+        step();
+        delay = setTimeout(() => { repeat = setInterval(step, 60); }, 350);
+        btn.setPointerCapture(e.pointerId);
+      });
+      btn.addEventListener('pointerup', stop);
+      btn.addEventListener('pointercancel', stop);
+      btn.addEventListener('lostpointercapture', stop);
+      w.cleanup.push(stop);
+    };
+    bindArrow(upBtn, -1);
+    bindArrow(downBtn, 1);
+    queue();
+  }
+
   // skipSaved：新开窗已从聊天记录恢复（含关窗时入记录的未读），
   // drain 只清pending不重复渲染；已开窗聚焦补消息则正常渲染
   function drainPending(friend, skipSaved) {
@@ -349,7 +462,7 @@
         <div class="q0c-main">
           <div class="q0c-tools">${toolBtns}<button type="button" class="q0c-more" title="更多" aria-label="更多">&gt;&gt;</button></div>
           <div class="q0c-notice"><img src="${BASE}info.png" alt="" draggable="false">交谈中请勿轻信汇款、中奖信息，勿轻易拨打陌生电话。</div>
-          <div class="q0c-msgs" aria-live="polite"></div>
+          ${MSGS_HTML}
           <div class="q0c-format">${fmtBtns}
             <button type="button" class="q0c-history" title="消息记录"><img src="${BASE}fmt-history.png" alt="" draggable="false">消息记录<i></i></button>
           </div>
@@ -479,6 +592,7 @@
     // 第一次才塞种子一句（种子也入记录，之后不重复）。发送/收到追加
     // 底部并入记录（restore 的只渲染不重复存）。
     const msgs = $('.q0c-msgs');
+    attachMsgScrollbar(w, msgs);
     const appendMsg = (who, text, own, atTime, kind, opts = {}) => {
       const wasNear = nearBottom(msgs);
       const box = document.createElement('div');
@@ -757,9 +871,10 @@
   }
   // 自己发群消息后的成员延时回复：群里有测试 pattern 成员（秒回/话痨/慢回，
   // 在线）按各自 pattern 逐个排队回复；没有则随机一位在线普通成员延时
-  // 日常回复一句。正在输入提示显示回复者昵称；回复到达窗关/最小化存
+  // 日常回复一句。群窗标题不显示谁正在输入（老大定，私聊保留）；
+  // 回复到达窗关/最小化存
   // pending 并发 q0-incoming（friendId=group:<id>）让主面板群头像跳+托盘闪。
-  function queueGroupReplies(group, userText, typingEl) {
+  function queueGroupReplies(group, userText) {
     const testers = group.members.filter(m =>
       ['fast', 'pig', 'slow'].includes(m.pattern) && m.status === 'online');
     let plans;
@@ -775,21 +890,13 @@
     }
     const run = async () => {
       for (const {member, plan} of plans) {
-        if (typingEl) {
-          typingEl.textContent = `${member.nick} 正在输入…`;
-          typingEl.hidden = false;
-        }
-        try {
-          await sleepMs(plan.delay);
-          for (let i = 0; i < plan.texts.length; i++) {
-            if (i > 0) await sleepMs(plan.gap);
-            const result = receiveGroup(group, member, plan.texts[i]);
-            if (result === 'pending')
-              window.dispatchEvent(new CustomEvent('q0-incoming',
-                {detail: {friendId: groupKey(group)}}));
-          }
-        } finally {
-          if (typingEl) typingEl.hidden = true;
+        await sleepMs(plan.delay);
+        for (let i = 0; i < plan.texts.length; i++) {
+          if (i > 0) await sleepMs(plan.gap);
+          const result = receiveGroup(group, member, plan.texts[i]);
+          if (result === 'pending')
+            window.dispatchEvent(new CustomEvent('q0-incoming',
+              {detail: {friendId: groupKey(group)}}));
         }
       }
     };
@@ -826,7 +933,7 @@
     w.body.innerHTML = `<div class="q0c-stage"><div class="q0c q0c-group">
       <div class="q0c-head">
         <img class="q0c-avatar q0g-avatar" src="assets/q02008/group/group-avatar.png" alt="" draggable="false">
-        <div class="q0c-nick"><span class="q0g-title"></span><span class="q0c-typing q0g-typing" hidden></span></div>
+        <div class="q0c-nick"><span class="q0g-title"></span></div>
         <div class="q0c-sig"><span class="q0g-sub"></span></div>
         <img class="q0c-capimg" src="${MAIN_BASE}cap_buttons.png" alt="" draggable="false">
         <button type="button" class="q0c-cap q0c-cap-min" aria-label="最小化" title="最小化"></button>
@@ -836,7 +943,7 @@
       <div class="q0c-body">
         <div class="q0c-main">
           <div class="q0c-tools q0g-tools">${toolBtns}<button type="button" class="q0c-more" title="更多" aria-label="更多">&gt;&gt;</button></div>
-          <div class="q0c-msgs" aria-live="polite"></div>
+          ${MSGS_HTML}
           <div class="q0c-format">${fmtBtns}
             <button type="button" class="q0c-history" title="消息记录"><img src="${BASE}fmt-history.png" alt="" draggable="false">消息记录<i></i></button>
           </div>
@@ -889,7 +996,6 @@
     $('.q0c-sig').title = group.announcement;
     const dynBody = $('.q0g-dynamic-body');
     if (dynBody) dynBody.textContent = `群公告：${group.announcement}`;
-    const typingEl = $('.q0g-typing');
     const fit = () => {
       const s = Math.min(stage.clientWidth / 680, stage.clientHeight / 540);
       panel.style.transform = s && Math.abs(s - 1) > 0.001 ? `scale(${s})` : '';
@@ -925,9 +1031,10 @@
     });
 
     // 多人消息：不带头像，「昵称(QQ号) 时间」一行（昵称不分会员
-    // 统一普通成员色、QQ号与时间灰字），下一行消息体点阵宋体同私聊；自己无固定
+    // 统一深蓝、括号QQ号链接蓝下划线只样式不跳转、时间深蓝），下一行消息体点阵宋体同私聊；自己无固定
     // QQ号，只写「雪美 时间」。表情 GIF 行内混排原生循环。
     const msgs = $('.q0c-msgs');
+    attachMsgScrollbar(w, msgs);
     const appendGroupMsg = (member, text, own, opts = {}) => {
       const wasNear = nearBottom(msgs);
       const box = document.createElement('div');
@@ -1046,8 +1153,9 @@
           row.appendChild(badge);
         }
         if (m.id === group.ownerId) {
+          // 群主不挂黄色小牌，昵称后跟普通括号文字（会员红名时仍灰黑）
           const tag = document.createElement('span');
-          tag.className = 'q0g-owner-tag'; tag.textContent = '群主';
+          tag.className = 'q0g-owner-note'; tag.textContent = '（群主）';
           row.appendChild(tag);
         }
         row.onclick = () => {
@@ -1082,7 +1190,7 @@
       while (input.firstChild) frag.appendChild(input.firstChild);
       appendGroupMsg(null, frag, true);
       input.focus();
-      queueGroupReplies(group, plain, typingEl);
+      queueGroupReplies(group, plain);
     };
     $('.q0c-send-btn').onclick = send;
     input.addEventListener('keydown', e => {

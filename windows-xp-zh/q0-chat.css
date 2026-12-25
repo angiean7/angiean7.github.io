@@ -13,20 +13,23 @@
 .q0c *{margin:0;padding:0;box-sizing:border-box}
 .q0c button,.q0c textarea{font-family:inherit}
 /* 左上照参考图比例（显示558宽：头像32/ID15/签名13.5/星标14/头高50，
-   内部设计面÷0.9换算：头像36/ID17/签名15/头高56） */
+   内部设计面÷0.9换算：头像36/ID17/签名15/头高56）。
+   2026-12-25 老大参考讨论组头部图：头像/名字/描述整块右移7下移6
+   （显示约右6.3下5.4），头像离左上边内边距更明显、第二行贴近
+   工具栏上沿；头高56不变不压工具栏，右上按钮不动。 */
 .q0c-head{position:relative;flex:none;height:56px;touch-action:none}
-.q0c-head .q0c-avatar{position:absolute;left:9px;top:7px;width:36px;height:36px;object-fit:cover;
+.q0c-head .q0c-avatar{position:absolute;left:16px;top:13px;width:36px;height:36px;object-fit:cover;
   border:1px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,100,170,.45);background:#fff;
   filter:saturate(1.15)}
 /* 离线好友聊天窗顶部头像全灰，与主面板一致 */
 .q0c-head .q0c-avatar.off{filter:grayscale(1);opacity:.72}
 .q0c-head .q0c-avatar-star{display:flex;align-items:center;justify-content:center;color:#f5a400;
   font-size:26px;background:linear-gradient(180deg,#fffbe8,#ffedb3);text-shadow:0 1px 1px rgba(160,90,0,.5)}
-.q0c-nick{position:absolute;left:53px;top:3px;max-width:400px;overflow:hidden;text-overflow:ellipsis;
+.q0c-nick{position:absolute;left:60px;top:9px;max-width:400px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:17px;line-height:22px;font-weight:700;color:#06121c}
 .q0c-nick span{font-weight:700}
 /* 私聊左上ID+QQ号换古早细宋体：WinXP SimSun Pixel 400不合成加粗，
-   内部17px×0.9显示约15.3px；只私聊，群窗标题/签名仍现代黑体。
+   内部17px×0.9显示约15.3px；只私聊，群窗标题/副行走Fusion Pixel点阵（见.q0c-group .q0c-nick）。
    像素字关平滑同消息区，英文数字括号不糊。 */
 .q0c:not(.q0c-group) .q0c-nick{font-family:"WinXP SimSun Pixel",SimSun,serif;
   font-weight:400;font-synthesis:none;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
@@ -37,7 +40,7 @@
 /* 测试人延时回复「对方正在输入…」：昵称旁小一号灰字，回复到齐隐藏 */
 .q0c-nick .q0c-typing{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   font-size:12px;font-weight:400;color:#3d5a6e;margin-left:8px}
-.q0c-sig{position:absolute;left:53px;top:29px;max-width:400px;overflow:hidden;text-overflow:ellipsis;
+.q0c-sig{position:absolute;left:60px;top:35px;max-width:400px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:15px;line-height:19px;color:#0a2436}
 .q0c-sig img{width:16px;height:15px;vertical-align:-2px;margin-right:5px}
 .q0c-capimg{position:absolute;right:7px;top:0;width:93px;height:18px;z-index:3;pointer-events:none}
@@ -71,15 +74,44 @@
   background:linear-gradient(180deg,#ffffff,#eef8fd);border:1px solid #9fd3ef;border-bottom:0;
   border-radius:3px 3px 0 0;font-size:12.5px;color:#24333d;white-space:nowrap;overflow:hidden}
 .q0c-notice img{width:16px;height:18px;flex:none}
-.q0c-msgs{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fdfefe;
-  border:1px solid #9fd3ef;border-top:0;padding:10px 12px 14px;
+.q0c-msgs-wrap{position:relative;flex:1;min-height:0;display:flex}
+.q0c-msgs{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fdfefe;
+  border:1px solid #9fd3ef;border-top:0;padding:10px 30px 14px 12px;
   font-family:"WinXP SimSun Pixel",Tahoma,"Segoe UI",sans-serif;font-size:12px;line-height:18px;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
-  scrollbar-width:thin;scrollbar-color:#8fd4f5 #e8f6fd;overscroll-behavior:contain}
-.q0c-msgs::-webkit-scrollbar{width:14px}
-.q0c-msgs::-webkit-scrollbar-track{background:linear-gradient(90deg,#f7fcfe,#dcf1fc)}
-.q0c-msgs::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#eaf8fe,#8fd4f5 55%,#c9f0fd);
-  border:1px solid rgba(110,190,232,.8);border-radius:2px}
+  scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.q0c-msgs::-webkit-scrollbar{display:none}
+/* 消息框自绘滚动条：白区右边缘约16px显示宽（内部18×0.9），
+   只留顶部上三角块+轨道滑块+底部下三角块，轨道极淡蓝白，
+   滑块淡蓝玻璃渐变圆角细蓝边高按比例。私聊/群聊/讨论组统一，
+   输入框不加，成员列表条不变。 */
+.q0c-scrollbar{position:absolute;right:1px;top:1px;bottom:1px;width:18px;z-index:2;
+  display:flex;flex-direction:column;
+  background:linear-gradient(90deg,#f7fcfe,#e8f6fd 50%,#dcf1fc);
+  box-shadow:inset 1px 0 0 #cfeaf8}
+.q0c-scroll-btn{flex:none;width:18px;height:17px;padding:0;border:0;cursor:pointer;position:relative;
+  background:linear-gradient(180deg,#fdfefe,#d9f1fd 55%,#b9e4f9);
+  box-shadow:inset 0 0 0 1px rgba(143,208,238,.75),inset 0 1px 0 #fff}
+.q0c-scroll-btn span{position:absolute;left:50%;width:0;height:0;
+  border-left:4px solid transparent;border-right:4px solid transparent}
+.q0c-scroll-up span{top:50%;transform:translate(-50%,-65%);border-bottom:5px solid #5b9cc9}
+.q0c-scroll-down span{top:50%;transform:translate(-50%,-35%);border-top:5px solid #5b9cc9}
+.q0c-scroll-btn:hover{background:linear-gradient(180deg,#fff,#e6f6fe 55%,#c9ecfc)}
+.q0c-scroll-btn:active{background:linear-gradient(180deg,#b9e4f9,#d9f1fd)}
+.q0c-scroll-track{position:relative;flex:1;min-height:0;cursor:pointer;touch-action:none;
+  background:linear-gradient(90deg,#fbfdfe,#eef8fd 50%,#e2f3fc)}
+/* 滑块与上下箭头块一模一样：同宽18（显示16.2）左右无内缩、同渐变同边框同直角；
+   hover/拖动也分别与箭头块 hover/active 同色，轨道底保持极淡区分滑块位置 */
+.q0c-scroll-thumb{position:absolute;left:0;top:0;width:18px;min-height:16px;/* 高由JS按轨道×可视/总高算，16为极长兜底 */border-radius:0;cursor:grab;
+  touch-action:none;
+  background:linear-gradient(180deg,#fdfefe,#d9f1fd 55%,#b9e4f9);
+  box-shadow:inset 0 0 0 1px rgba(143,208,238,.75),inset 0 1px 0 #fff}
+.q0c-scroll-thumb:hover{background:linear-gradient(180deg,#fff,#e6f6fe 55%,#c9ecfc)}
+.q0c-scrollbar.dragging .q0c-scroll-thumb{cursor:grabbing;
+  background:linear-gradient(180deg,#b9e4f9,#d9f1fd)}
+.q0c-scrollbar.disabled .q0c-scroll-thumb{cursor:default;opacity:.4}
+.q0c-scrollbar.disabled .q0c-scroll-btn{cursor:default;opacity:.55}
+.q0c-scrollbar.disabled .q0c-scroll-track{cursor:default}
 .q0c-msg{margin:0 0 10px}
 .q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:12px;line-height:16px}
 .q0c-msg.own .q0c-msg-head{color:#0a7a42}
@@ -217,11 +249,20 @@
    两行，头下工具图标行，左大消息区，右栏群动态白框+群成员(在线/总数)
    +搜索群成员+成员列表选中蓝底；讨论组右栏只有讨论成员 */
 .q0c.q0c-group{width:680px}
-.q0c-group .q0c-nick{max-width:540px}
-.q0c-group .q0c-sig{max-width:540px}
+/* 群窗标题/副行点阵：英文数字与中文同走Fusion Pixel（子集含ASCII全字形），
+   关平滑保颗粒；字重400不合成加粗糊点阵，字号沿用17/15布局不变 */
+.q0c-group .q0c-nick{max-width:540px;font-weight:400;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+.q0c-group .q0c-nick span{font-weight:400}
+.q0c-group .q0c-sig{max-width:540px;
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-tools{height:36px}
 .q0c-group .q0c-msgs{border-top:1px solid #9fd3ef;border-radius:3px 3px 0 0}
-.q0g-msg-account{margin-left:-6px}
+/* 括号QQ号超链接样式：纯正蓝#0050d8（色相约217°零紫感）+下划线整段，只样式不跳转 */
+.q0g-msg-account{margin-left:-6px;color:#0050d8;text-decoration:underline;
+  text-underline-offset:2px;text-decoration-thickness:1px;cursor:default}
 /* 右栏整体下移工具栏高36，群动态白框上边缘与左消息白区上边缘齐平；
    框高163含上提1px抵右栏边框（显示约147，占下移后右栏441的约37%），底边保持原大框位置
    （原第4位成员附近）；成员标题/搜索/列表位置不变，列表剩余高度滚动。
@@ -245,19 +286,21 @@
   font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   font-size:13px;color:#12222e;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-member-search:focus{border-color:#7cc9f2;box-shadow:inset 0 0 0 1px rgba(124,201,242,.5)}
-/* 群消息头行：名字(QQ号)时间同色深蓝（会员不红、QQ号时间不灰，自己也同色），
+/* 群消息头行：别人昵称与时间深蓝（会员不红），括号QQ号链接蓝下划线（见.q0g-msg-account），
+   自己「雪美 时间」整行绿色#0a7a42与私聊自己行同款（老大：和私聊那种差不多）；
    点阵黑体只稍微压扁scaleY .93，接近正常留一点宽扁像素感（.85太扁老大否了），行高占位不变不重叠 */
-.q0g-msg .q0c-msg-head,.q0g-msg.own .q0c-msg-head{color:#1b3fae;
+.q0g-msg .q0c-msg-head{color:#1b3fae;
   font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   font-size:14px;line-height:18px;transform:scaleY(.93);transform-origin:left center;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+.q0g-msg.own .q0c-msg-head{color:#0a7a42}
 .q0g-msg-text{padding-left:18px;font-family:"WinXP SimSun Pixel",SimSun,serif;
   font-size:13px;line-height:19px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-side{flex:none;width:168px;margin-top:36px;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,#fdfefe,#eef8fd);border:1px solid #9fd3ef;border-radius:3px}
 .q0g-side.discussion .q0g-side-head{margin-top:-1px}
 .q0g-side-head{flex:none;height:30px;display:flex;align-items:center;padding:0 9px;
-  font-size:13px;font-weight:400;color:#063a5e;
+  font-size:13px;font-weight:400;color:#111;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
   font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   background:linear-gradient(180deg,#f4fbfe,#d9f1fd);border-bottom:1px solid #c9eafb}
@@ -267,26 +310,30 @@
 .q0g-members::-webkit-scrollbar-track{background:linear-gradient(90deg,#f7fcfe,#dcf1fc)}
 .q0g-members::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#eaf8fe,#8fd4f5 55%,#c9f0fd);
   border:1px solid rgba(110,190,232,.8);border-radius:2px}
-.q0g-member{position:relative;height:32px;display:flex;align-items:center;gap:6px;
-  padding:0 6px 0 8px;white-space:nowrap;overflow:hidden;cursor:default}
+/* 成员行窄版：行高26内部(显示23.4,原28.8压约19%)同屏多露成员，讨论成员同规则 */
+.q0g-member{position:relative;height:26px;display:flex;align-items:center;gap:5px;
+  padding:0 6px 0 7px;white-space:nowrap;overflow:hidden;cursor:default}
 .q0g-member:not(.sel):hover{background:linear-gradient(180deg,#eaf7ff,#d8f0fd)}
 .q0g-member.sel{background:linear-gradient(180deg,#4aa8dd,#2b8ac9)}
 .q0g-member.sel .q0g-member-nick{color:#fff}
 .q0g-member.sel .q0g-member-nick.vip{color:#ffd9d9}
-.q0g-member-av{position:relative;flex:none;width:24px;height:24px}
-.q0g-member-av>img{width:24px;height:24px;object-fit:cover;border-radius:2px;display:block;
+.q0g-member-av{position:relative;flex:none;width:21px;height:21px}
+.q0g-member-av>img{width:21px;height:21px;object-fit:cover;border-radius:2px;display:block;
   filter:saturate(1.15);box-shadow:0 0 0 .5px rgba(169,214,242,.85)}
 .q0g-member.off .q0g-member-av>img{filter:grayscale(1);opacity:.72}
-.q0g-away-clock{position:absolute;right:.5px;bottom:.5px;width:12.5px;height:12.5px;
+.q0g-away-clock{position:absolute;right:.5px;bottom:.5px;width:11px;height:11px;
   line-height:0;pointer-events:none;z-index:1;
   filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
 .q0g-member-nick{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
   font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
   font-size:13px;color:#000;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+.q0g-away-clock svg{width:11px;height:11px;display:block}
 .q0g-member.off .q0g-member-nick{color:#777}
 .q0g-member-nick.vip{color:#e60012}
 .q0g-member-nick.vip.off{color:#a85a5a}
-.q0g-vip-badge{flex:none;width:14px;height:16px;object-fit:contain;margin-left:-2px}
-.q0g-owner-tag{flex:none;font-size:12px;line-height:15px;padding:0 4px;color:#8a6200;
-  background:linear-gradient(180deg,#fff6d8,#ffe9a8);border:1px solid #e6cf8a;border-radius:2px;
+.q0g-vip-badge{flex:none;width:12px;height:14px;object-fit:contain;margin-left:-2px}
+/* 群主只是昵称后的括号普通文字：点阵小字灰黑，无黄牌底色边框 */
+.q0g-owner-note{flex:none;font-size:11px;line-height:14px;color:#555;margin-left:-3px;
+  -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
   font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.q0g-member.sel .q0g-owner-note{color:#e8f6fd}
