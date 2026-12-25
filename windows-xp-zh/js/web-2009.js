@@ -183,7 +183,7 @@
     ['拳皇', '囧啊……哆啦A梦版拳皇人设公开'], ['nba', '投票：2009年NBA全明星赛MVP预测'],
     ['江苏卫视', '谁是江苏卫视09年跨年演唱会人气王？']];
   const tiebaDir09 = [
-    [['明星人物', ['内地明星', '港台明星', '网络红人']], ['影视', ['电影', '内地电视剧', '韩剧']]],
+    [['明星人物', ['内地明星', '港台明星', '网络红人']], ['影视', ['电影', '内地电视剧', '韩剧', '日剧']]],
     [['体育', ['NBA球队', '国际足球明星', '08-09欧冠']], ['时尚休闲', ['时尚生活话题', '旅游', '宠物']]],
     [['音乐', ['热门歌曲', '电视金曲', '电影金曲']], ['电视节目', ['CCTV', '台湾综艺', '主持人']]],
     [['动漫', ['动漫人物', '动漫作品', '动漫周边']], ['游戏', ['网络游戏', '单机游戏', '电视游戏']]],
@@ -194,6 +194,8 @@
     [['个人空间', ['网友俱乐部', '个人贴吧']], ['贴吧伙伴', ['东方卫视', '湖南卫视', '光线传媒']]],
     [['电脑数码', ['软件', '编程', '电脑硬件与网络']], null]
   ];
+  // 地址带吧名（tieba.baidu.com/日剧、/bar?kw=动漫）时由 IE navigate 调用
+  XP.tiebaSetBar = name => { tiebaBarName = String(name || '').replace(/吧$/, '') || '日剧'; };
   const barBtn = name => `<button type="button" class="lnk" data-bar="${esc(name)}">${esc(name)}吧</button>`;
   const tiebaFoot = `<div class="tb09-foot">文明办网举报电话：${L('tieba.baidu.com', '010-82621188-6322')}　举报邮箱：webmaster@baidu.com<br>
       ©2009 Baidu ${L('www.baidu.com', '使用百度前必读')} ${L('tieba.baidu.com', '贴吧协议')}</div>`;
@@ -221,13 +223,9 @@
       }
       const th = event.target.closest('[data-tb-thread]');
       if (th) {
-        tbThreadState.title = th.dataset.title || tbThreadState.title;
-        tbThreadState.bar = th.dataset.bar || tiebaBarName || '日剧';
-        const bd = tbBarData[tbThreadState.bar];
-        tbThreadState.floors = bd && th.dataset.title === bd.threadTitle ? bd.floors : null;
-        tbThreadState.extra = [];
-        tbThreadState.page = 1;
-        api.navigate('tieba.baidu.com/thread'); return;
+        const kz = tbOpenThread(th.dataset.bar || tiebaBarName || '日剧',
+          th.dataset.title || tbThreadState.title);
+        api.navigate(tbThreadUrl(kz)); return;
       }
       if (event.target.closest('[data-tth-reply]')) {
         const ta = event.target.closest('.tbth').querySelector('.tbth-reply-text');
@@ -246,15 +244,14 @@
         return;
       }
       if (event.target.closest('[data-tth-bar]')) {
-        tiebaBarName = tbThreadState.bar;
-        api.navigate('tieba.baidu.com/bar'); return;
+        api.navigate(tbBarUrl(tbThreadState.bar)); return;
       }
       const t = event.target.closest('[data-thread]');
       if (t) {
         tiebaThread = Number(t.dataset.thread);
         const th = tiebaThreads[tiebaThread];
-        if (th) { tbThreadState.title = th.title; tbThreadState.bar = th.bar; tbThreadState.floors = null; tbThreadState.extra = []; tbThreadState.page = 1; }
-        api.navigate('tieba.baidu.com/thread'); return;
+        const kz = th ? tbOpenThread(th.bar, th.title) : tbThreadState.kz;
+        api.navigate(tbThreadUrl(kz)); return;
       }
       if (event.target.closest('[data-tb-insearch]')) {
         const form = event.target.closest('.tbbar,.tbth').querySelector('.tbbar-search');
@@ -265,9 +262,8 @@
       }
       const b = event.target.closest('[data-bar]');
       if (b) {
-        tiebaBarName = b.dataset.bar.replace(/吧$/, '');
         tbBarState.tab = 'bar'; tbBarState.page = 1;
-        api.navigate('tieba.baidu.com/bar');
+        api.navigate(tbBarUrl(b.dataset.bar));
       }
     }
     if (event.type === 'submit') {
@@ -307,9 +303,8 @@
       if (!q) return;
       const mode = fd.get('mode') || 'bar';
       if (mode === 'bar' || mode === 'ibar') {
-        tiebaBarName = q.replace(/吧$/, '');
         tbBarState.tab = 'bar'; tbBarState.page = 1;
-        api.navigate('tieba.baidu.com/bar');
+        api.navigate(tbBarUrl(q));
       } else {
         // 贴子/作者搜索：吧内搜索结果页（同一帖子模板入口），点标题进帖子页
         tbSearchState.q = q; tbSearchState.mode = mode;
@@ -318,8 +313,87 @@
       }
     }
   }
-  /* 日剧吧吧内页（Wayback 2010-02-18 截图一比一复刻，替换原贴吧首页默认页；
-     原首页数据 tiebaFocus/tiebaWatch/tiebaDir09 保留在上方代码中） */
+  /* 百度贴吧首页（2009 年初原首页恢复）：tieba.baidu.com 与收藏夹入口。
+     日剧吧只是其中一个吧，点吧名/分类/搜索吧名进吧首页（下方通用模板）。 */
+  function tiebaHomeRender() {
+    return `<div class="w09 tb09"><div class="wrap">
+      ${tiebaHead}
+      <div class="tb09-body">
+      <div class="tb09-main">
+        <div class="tb09-box tb09-focus">
+          <h3>🔍 贴吧聚焦</h3>
+          <div class="tb09-focus-in">
+            <ul class="tb09-focus-list">${tiebaFocus.map(([t, bar], i) =>
+              `<li${i === 0 ? ' class="on"' : ''}><b>${esc(t)}</b><span>◷ 全天　${barBtn(bar)}</span></li>`).join('')}</ul>
+            <div class="tb09-focus-art">
+              <div class="tb09-focus-text">
+                <button type="button" class="lnk tb09-focus-title" data-bar="魏晨">09乐橙牛年狂欢嘉年华</button>
+                <p>　　大喜大悲的2008已经离我们而去，欢欢喜喜的2009悄然而至。来来来，让我们大家一起开开心心加入晨吧嘉年华，庆祝2009牛年的到来！</p>
+                <p>相关贴吧：${barBtn('魏晨')}</p>
+                <ul>
+                  <li>${L('tieba.baidu.com', '元旦狂欢第一站：四格短剧创意赛')}</li>
+                  <li>${L('tieba.baidu.com', '元旦狂欢第二站：找茬疯来啦！')}</li>
+                  <li>${L('tieba.baidu.com', '狂欢“找茬疯”预选赛果+终极PK')}</li>
+                  <li>${L('tieba.baidu.com', '跨年演唱会有感（后记+图）')}</li>
+                </ul>
+              </div>
+              <div class="tb09-focus-img"><img src="assets/tieba/yangge.jpg" alt="庆元旦迎新年"><span>快乐找茬大PK</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tb09-banner"><b>因为公益我们走到一起　贴吧五周年精选公益活动回放！</b><img src="assets/tieba/lianhuan.jpg" alt="元旦联欢会"><span>Bai贴吧</span></div>
+        <div class="tb09-box">
+          <h3>今天你需要关注的贴吧</h3>
+          <div class="tb09-watch">${tiebaWatch.map(([bar, desc]) =>
+            `<div>${bar === '江苏卫视' ? '<img class="tb09-watch-img" src="assets/tieba/litang.jpg" alt="跨年演唱会现场">' : ''}${barBtn(bar)}<p>• ${L('tieba.baidu.com', desc)}</p></div>`).join('')}</div>
+        </div>
+        <div class="tb09-box">
+          <h3>贴吧目录</h3>
+          <table class="tb09-dir">${tiebaDir09.map(row => `<tr>${row.map(cell => cell ?
+            `<td><button type="button" class="lnk tb09-cat" data-bar="${esc(cell[0])}">|${esc(cell[0])}|</button> ${cell[1].map(x =>
+              `<button type="button" class="lnk" data-bar="${esc(x)}">${esc(x)}</button>`).join(' ')}
+              <span class="tb09-more">${L('tieba.baidu.com', '更多>>')}</span></td>` : '<td></td>').join('')}</tr>`).join('')}
+          </table>
+        </div>
+        <div class="tb09-zhidao"><b>Bai知道</b><span>light.baidu.com</span><i>百度·小桔灯</i><img src="assets/tieba/huopen.jpg" alt="冬日火盆"></div>
+      </div>
+      <div class="tb09-side">
+        <div class="tb09-sidebox tb09-hi">
+          <h3><span class="tb09-hiicon">Hi!</span> 百度Hi</h3>
+          <p>百度Hi是一款功能强大的即时通讯软件。您能通过它与吧友在线聊天，参加百度Hi群讨论... ${L('tieba.baidu.com', '详细')}</p>
+          <button type="button" class="tb09-dl" data-url="tieba.baidu.com">免费下载</button>
+        </div>
+        <div class="tb09-sidebox">
+          <h3>投票ing</h3>
+          <ul>
+            <li>${L('tieba.baidu.com', '曾经流行的物品，你有几件？')}<br>&gt;俄罗斯方块掌上游戏机<br>&gt;walkman随身听<br>……　<span class="tb09-right">${L('tieba.baidu.com', '我要投票>>')}</span></li>
+            <li>${L('tieba.baidu.com', '步入09年，你有什么愿望？')}</li>
+            <li>${L('tieba.baidu.com', '09年你的第一条短信发给谁？')}</li>
+            <li>${L('tieba.baidu.com', '09年，你最想换掉什么东西？')}</li>
+          </ul>
+        </div>
+        <div class="tb09-fengyun">一个国家的年度记忆<br><b>2008百度搜索风云榜</b></div>
+        <div class="tb09-sidebox">
+          <h3><span class="tb09-hot">热</span> 吧主招募</h3>
+          <p>热门明星、经典影视、游戏动漫...各类趣味贴吧在等待吧主！今日 <b>85</b> 个贴吧热招中...</p>
+          <p class="tb09-center"><button type="button" class="lnk tb09-big" data-url="tieba.baidu.com">我要做吧主！</button></p>
+        </div>
+        <div class="tb09-sidebox">
+          <h3>贴吧看点</h3>
+          <img class="tb09-side-img" src="assets/tieba/hongtan.jpg" alt="雪人红毯迎新年">
+          <ul>
+            <li>${L('tieba.baidu.com', '《丑女无敌》季终盘点等着您')}</li>
+            <li>${L('tieba.baidu.com', '元旦吧新年贺卡设计大赛')}</li>
+            <li>${L('tieba.baidu.com', '空间“管理中心”全新上线！')}</li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      ${tiebaFoot}
+    </div></div>`;
+  }
+  /* 吧首页通用模板（日剧吧 2010-02-18 截图一比一复刻为默认示例；
+     任意吧名动态替换，动漫吧有完整自有数据） */
   const tbBarRows = [
     [237538,1713,'【举报】日剧吧垃圾帖子举报[精品][置顶]','东迷就是我','17:12','----'],
     [23829,157,'【活动】日剧吧2009年度日剧大票选：3强争霸冠军淘汰赛[终][投票][置顶]','jolin_jay','17:14','下一站の失忆'],
@@ -380,7 +454,7 @@
   const tbWho = name => /^[\d.]+\*$/.test(name) || name === '----'
     ? esc(name) : `<button type="button" class="lnk tbbar-who" data-url="tieba.baidu.com/bar">${esc(name)}</button>`;
   const tbRow = (r, bar) => `<tr><td class="c1">${r[0]}</td><td class="c2">${r[1]}</td>
-    <td class="c3"><button type="button" class="lnk tbbar-title" data-tb-thread data-bar="${esc(bar || tiebaBarName || '日剧')}" data-title="${esc(r[2])}">${tbTag(r[2])}</button></td>
+    <td class="c3"><button type="button" class="lnk tbbar-title" data-tb-thread data-bar="${esc(bar || tiebaBarName || '日剧')}" data-kz="${tbRegisterThread(bar || tiebaBarName || '日剧', r[2])}" data-title="${esc(r[2])}">${tbTag(r[2])}</button></td>
     <td class="c4">${tbWho(r[3])}</td><td class="c5">${esc(r[4])}</td><td class="c6">${tbWho(r[5])}</td></tr>`;
   const tbSideBox = (title, inner, cls) =>
     `<div class="tbbar-box ${cls || ''}"><h4>${title}</h4><div class="tbbar-box-in">${inner}</div></div>`;
@@ -438,7 +512,7 @@
     const rows = [...tbBarState.extra, ...(bd.rows || tbBarRows)].map(r => (bar === '日剧' || bd.rows) ? r
       : [r[0], r[1], r[2].replace(/日剧吧/g, bar + '吧').replace(/日剧/g, bar), r[3], r[4], r[5]]);
     return `<div class="w09 tb09 tbbar"><div class="wrap tbbar-wrap">
-      <div class="tbbar-top">${L('www.baidu.com', '注册')} | ${L('www.baidu.com', '登录')}</div>
+      <div class="tbbar-top"><span style="float:left"><button type="button" class="lnk" data-url="tieba.baidu.com">百度贴吧</button> &gt; <button type="button" class="lnk" data-bar="${esc(bar)}">${esc(bar)}吧</button></span>${L('www.baidu.com', '注册')} | ${L('www.baidu.com', '登录')}</div>
       <div class="tbbar-head">
         <button type="button" class="lnk tbbar-logo" data-url="tieba.baidu.com" aria-label="Baidn贴吧"><img src="assets/tieba-logo.png" alt="Baidn 贴吧"></button>
         <div class="tbbar-headmain">
@@ -535,7 +609,8 @@
     {a: '海的泪珠', d: '2009-4-23 18:04', c: '永恒多可怕'}
   ];
   const tbThreadState = {
-    bar: '赵敏', title: '【画眉香榭】【调查】我们的心底最害怕什么？', page: 1, extra: []
+    bar: '赵敏', title: '【画眉香榭】【调查】我们的心底最害怕什么？',
+    kz: '540802938', page: 1, extra: []
   };
   const tbFloorHtml = (n, f) => `<div class="tbth-floor" data-floor="${n}">
       <div class="tbth-num">${n}</div>
@@ -574,7 +649,7 @@
             </div></form>
         </div>
       </div>
-      <div class="tbth-crumb"><span><button type="button" class="lnk" data-tth-bar>百度贴吧</button> &gt; <button type="button" class="lnk" data-tth-bar>${esc(bar)}吧</button> &gt; 浏览贴子</span><span class="tbth-owners">吧主：${owners}</span></div>
+      <div class="tbth-crumb"><span><button type="button" class="lnk" data-url="tieba.baidu.com">百度贴吧</button> &gt; <button type="button" class="lnk" data-tth-bar>${esc(bar)}吧</button> &gt; 浏览贴子</span><span class="tbth-owners">吧主：${owners}</span></div>
       <div class="tbth-bluebar"><span><button type="button" class="tbth-blue-link" data-url="tieba.baidu.com/bar">添加到搜藏</button> | <button type="button" class="tbth-blue-link" data-tth-reply>快速回复</button></span><button type="button" class="tbth-blue-link" data-url="tieba.baidu.com/bar">贴吧投诉</button></div>
       <div class="tbth-pagerow">${tbThreadPages()}<button type="button" class="tbth-newver" data-url="tieba.baidu.com/thread">切换到新版本&gt;&gt;</button></div>
       <div class="tbth-ad" aria-hidden="true">
@@ -620,7 +695,7 @@
             </div></form>
         </div>
       </div>
-      <div class="tbth-crumb"><span><button type="button" class="lnk" data-bar="${esc(bar)}">百度贴吧</button> &gt; <button type="button" class="lnk" data-bar="${esc(bar)}">${esc(bar)}吧</button> &gt; ${mode === 'author' ? '按作者搜索' : '贴子搜索'}</span></div>
+      <div class="tbth-crumb"><span><button type="button" class="lnk" data-url="tieba.baidu.com">百度贴吧</button> &gt; <button type="button" class="lnk" data-bar="${esc(bar)}">${esc(bar)}吧</button> &gt; ${mode === 'author' ? '按作者搜索' : '贴子搜索'}</span></div>
       <p class="tbsearch-note">在${esc(bar)}吧内${mode === 'author' ? '按作者' : ''}搜索“${esc(q)}”，共找到 ${hits.length} 篇贴子${hits.length ? '' : '（无匹配，以下为吧内最新贴子）'}：</p>
       <table class="tbbar-list">
         <colgroup><col class="w1"><col class="w2"><col><col class="w4"><col class="w5"><col class="w6"></colgroup>
@@ -630,24 +705,175 @@
       <div class="tbbar-foot">©2010 Baidu ${L('tieba.baidu.com/bar', '贴吧协议')} ${L('www.baidu.com', '意见反馈')}</div>
     </div></div>`;
   }
+
+  /* ---- 2009 乱码地址：每个吧 f?kw=<吧名 GBK 百分号编码>，
+     每个帖 f?kz=<唯一数字串>（同帖恒定，不同吧同名帖也不同） ---- */
+  let tbGbkMap = null;
+  function tbBuildGbkMap() {
+    if (tbGbkMap) return tbGbkMap;
+    tbGbkMap = new Map();
+    try {
+      const bytes = [];
+      for (let lead = 0x81; lead <= 0xfe; lead++)
+        for (let trail = 0x40; trail <= 0xfe; trail++) {
+          if (trail === 0x7f) continue;
+          bytes.push(lead, trail, 0x7c); // '|' 分隔
+        }
+      const text = new TextDecoder('gbk').decode(new Uint8Array(bytes));
+      const parts = text.split('|');
+      let i = 0;
+      for (let lead = 0x81; lead <= 0xfe; lead++)
+        for (let trail = 0x40; trail <= 0xfe; trail++) {
+          if (trail === 0x7f) continue;
+          const ch = parts[i++];
+          if (ch && ch !== '\ufffd' && !tbGbkMap.has(ch))
+            tbGbkMap.set(ch, [lead, trail]);
+        }
+    } catch (e) { /* 无 GBK 解码器时退回 UTF-8 编码 */ }
+    return tbGbkMap;
+  }
+  const tbPct = b => '%' + b.toString(16).toUpperCase().padStart(2, '0');
+  function tbGbkEncode(str) {
+    const map = tbBuildGbkMap();
+    let out = '';
+    for (const ch of String(str)) {
+      if (/[A-Za-z0-9\-._~]/.test(ch)) { out += ch; continue; }
+      const pair = map.get(ch);
+      if (pair) { out += tbPct(pair[0]) + tbPct(pair[1]); continue; }
+      for (const b of new TextEncoder().encode(ch)) out += tbPct(b);
+    }
+    return out;
+  }
+  function tbDecodeKw(raw) {
+    let s = String(raw || '').replace(/\+/g, ' ');
+    if (!s.includes('%')) return s;
+    const bytes = [];
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '%' && /^[0-9A-Fa-f]{2}$/.test(s.slice(i + 1, i + 3))) {
+        bytes.push(parseInt(s.slice(i + 1, i + 3), 16)); i += 2;
+      } else for (const b of new TextEncoder().encode(s[i])) bytes.push(b);
+    }
+    const buf = new Uint8Array(bytes);
+    let gbk = '';
+    try { gbk = new TextDecoder('gbk').decode(buf); } catch (e) {}
+    // UTF-8 百分号（如 /%E6%97%A5%E5%89%A7）也能认：能严格解出汉字且 GBK 解不出已知吧时优先
+    try {
+      const utf8 = new TextDecoder('utf-8', {fatal: true}).decode(buf);
+      if (/[\u4e00-\u9fff\u3040-\u30ff]/.test(utf8) &&
+          (!/[\u4e00-\u9fff]/.test(gbk) || gbk.includes('\ufffd'))) return utf8;
+    } catch (e) {}
+    if (gbk && !gbk.includes('\ufffd')) return gbk;
+    return /[\u4e00-\u9fffA-Za-z0-9]/.test(gbk) ? gbk.replace(/\ufffd/g, '') : s;
+  }
+  const tbBarUrl = name =>
+    'tieba.baidu.com/f?kw=' + tbGbkEncode(String(name || '日剧').replace(/吧$/, ''));
+  const tbThreadUrl = kz => 'tieba.baidu.com/f?kz=' + kz;
+  const tbKzRegistry = new Map();   // kz -> {bar, title}
+  const tbThreadExtras = new Map(); // kz -> 本帖追加楼层（历史回退不丢）
+  const tbBarExtras = new Map();    // 吧名 -> 本吧新发主题行
+  const TB_KZ_FIXED = {
+    '赵敏\0【画眉香榭】【调查】我们的心底最害怕什么？': '540802938',
+    '动漫\0【讨论】2009年最让你感动的动画是哪一部？大家都来说说吧[精品][置顶]': '689123456'
+  };
+  function tbRegisterThread(bar, title) {
+    bar = String(bar || '日剧').replace(/吧$/, '');
+    title = String(title || '');
+    const key = bar + '\0' + title;
+    let kz = TB_KZ_FIXED[key];
+    if (!kz) {
+      let h = 0x811c9dc5;
+      for (const ch of key) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      let n = 100000000 + (h % 899999999);
+      kz = String(n);
+      while (tbKzRegistry.has(kz) &&
+             (tbKzRegistry.get(kz).bar !== bar || tbKzRegistry.get(kz).title !== title))
+        kz = String(++n > 999999999 ? (n = 100000000) : n);
+    }
+    if (!tbKzRegistry.has(kz)) tbKzRegistry.set(kz, {bar, title});
+    return kz;
+  }
+  function tbApplyThread(kz) {
+    kz = String(kz || '540802938');
+    const rec = tbKzRegistry.get(kz);
+    if (rec && tbThreadState.kz === kz && tbThreadState.bar === rec.bar &&
+        tbThreadState.title === rec.title) return;
+    if (rec) {
+      tbThreadState.bar = rec.bar;
+      tbThreadState.title = rec.title;
+      const bd = tbBarData[rec.bar];
+      tbThreadState.floors = bd && rec.title === bd.threadTitle ? bd.floors : null;
+    } else { // 未知 kz：通用帖子模板（默认样本），不报错
+      tbThreadState.bar = '赵敏';
+      tbThreadState.title = '【画眉香榭】【调查】我们的心底最害怕什么？';
+      tbThreadState.floors = null;
+    }
+    tbThreadState.kz = kz;
+    if (!tbThreadExtras.has(kz)) tbThreadExtras.set(kz, []);
+    tbThreadState.extra = tbThreadExtras.get(kz);
+    tbThreadState.page = 1;
+  }
+  function tbOpenThread(bar, title) {
+    const kz = tbRegisterThread(bar, title);
+    tbApplyThread(kz);
+    return kz;
+  }
+  // 预注册已知吧的全部标题：手输复制来的 kz 冷启动也能进对应帖，
+  // 且注册顺序固定，kz 分配每次一致。
+  (function tbPreregister() {
+    const bars = new Set(['日剧', '动漫', '赵敏', ...tiebaBars,
+      '恐怖片', '叫他第一名', '血色星期一', '决定不哭的日子',
+      '云吞面', '水野太太', '池内豆腐店',
+      ...(tbBarData['动漫']?.friends || [])]);
+    for (const [, bar] of tiebaFocus) bars.add(bar);
+    for (const [bar] of tiebaWatch) bars.add(bar);
+    for (const row of tiebaDir09) for (const cell of row) if (cell) {
+      bars.add(cell[0]); for (const sub of cell[1]) bars.add(sub);
+    }
+    for (const bar of bars) {
+      const bd = tbBarData[bar] || {};
+      const rows = bd.rows || tbBarRows.map(r => bar === '日剧' ? r
+        : [r[0], r[1], r[2].replace(/日剧吧/g, bar + '吧').replace(/日剧/g, bar), r[3], r[4], r[5]]);
+      for (const r of rows) tbRegisterThread(bar, r[2]);
+    }
+    for (const th of tiebaThreads) tbRegisterThread(th.bar, th.title);
+    tbRegisterThread(tbThreadState.bar, tbThreadState.title);
+    tbBarExtras.set(tiebaBarName || '日剧', tbBarState.extra);
+    tbThreadExtras.set(tbThreadState.kz, tbThreadState.extra);
+  })();
+  XP.tiebaDecodeKw = tbDecodeKw;
+  XP.tiebaBarUrl = tbBarUrl;
+  XP.tiebaThreadUrl = tbThreadUrl;
+  XP.tiebaSetBar = name => {
+    tiebaBarName = String(name || '').replace(/吧$/, '') || '日剧';
+    if (!tbBarExtras.has(tiebaBarName)) tbBarExtras.set(tiebaBarName, []);
+    tbBarState.extra = tbBarExtras.get(tiebaBarName);
+  };
+  XP.tiebaSetThread = kz => { tbApplyThread(kz); return tbKzRegistry.has(String(kz)); };
   add({
     id: 'tieba-search', title: '贴吧搜索_百度贴吧', url: 'tieba.baidu.com/search',
-    titleFor: () => `${tbSearchState.bar}吧吧内搜索_百度贴吧`,
+    titleFor: entry => `${(entry && entry.bar) || tbSearchState.bar}吧吧内搜索_百度贴吧`,
+    snapshot: () => ({...tbSearchState}),
+    restore: entry => { if (entry && entry.q !== undefined) Object.assign(tbSearchState, entry); },
     keywords: '贴吧 吧内搜索 贴子搜索', description: '百度贴吧吧内搜索结果。',
     handle: tiebaHandle,
     render: () => tiebaSearchRender()
   });
   add({
-    id: 'tieba', title: '日剧吧_百度贴吧', url: 'tieba.baidu.com',
-    titleFor: () => `${tiebaBarName || '日剧'}吧_百度贴吧`,
+    id: 'tieba', title: '百度贴吧――全球最大中文社区', url: 'tieba.baidu.com',
     keywords: '贴吧 tieba 百度贴吧 吧',
-    description: '百度贴吧日剧吧吧内帖子列表，2010年2月18日版式复刻。',
+    description: '百度贴吧，2009年版首页，贴吧聚焦与贴吧目录。',
     handle: tiebaHandle,
-    render: () => tiebaBarRender()
+    render: () => tiebaHomeRender()
   });
   add({
     id: 'tieba-bar', title: '日剧吧_百度贴吧', url: 'tieba.baidu.com/bar',
-    titleFor: () => `${tiebaBarName || '日剧'}吧_百度贴吧`,
+    urlFor: entry => tbBarUrl((entry && entry.bar) || tiebaBarName || '日剧'),
+    titleFor: entry => `${(entry && entry.bar) || tiebaBarName || '日剧'}吧_百度贴吧`,
+    snapshot: () => ({bar: tiebaBarName || '日剧'}),
+    restore: entry => { if (entry && entry.bar) XP.tiebaSetBar(entry.bar); },
     keywords: '贴吧 吧 帖子列表', description: '贴吧吧内帖子列表，2009年存档样本。',
     handle: tiebaHandle,
     render: () => tiebaBarRender()
@@ -655,7 +881,14 @@
   add({
     id: 'tieba-thread', title: '百度_赵敏吧_【画眉香榭】【调查】我们的心底最害怕什么？',
     url: 'tieba.baidu.com/thread',
-    titleFor: () => `百度_${tbThreadState.bar}吧_${tbThreadState.title}`,
+    urlFor: entry => tbThreadUrl((entry && entry.kz) || tbThreadState.kz),
+    titleFor: entry => {
+      const rec = entry && entry.kz && tbKzRegistry.get(String(entry.kz));
+      return rec ? `百度_${rec.bar}吧_${rec.title}`
+        : `百度_${tbThreadState.bar}吧_${tbThreadState.title}`;
+    },
+    snapshot: () => ({kz: tbThreadState.kz}),
+    restore: entry => { if (entry && entry.kz) tbApplyThread(entry.kz); },
     keywords: '贴吧 贴子 楼层 赵敏吧',
     description: '百度贴吧赵敏吧帖子页，2009年4月27日存档版式复刻。',
     handle: tiebaHandle,

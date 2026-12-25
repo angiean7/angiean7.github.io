@@ -364,7 +364,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
  assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=25/);
+ assert.match(html,/js\/internet\.js\?v=28/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -700,7 +700,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=25/); assert.match(html,/js\/web-qzone\.js\?v=3/);
+ assert.match(html,/js\/internet\.js\?v=28/); assert.match(html,/js\/web-qzone\.js\?v=3/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);
