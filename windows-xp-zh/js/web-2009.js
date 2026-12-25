@@ -1059,4 +1059,671 @@
       foot: 'About NetEase | 公司简介 | 联系方式 | 招聘信息 | 客户服务 | 隐私政策 | 广告服务 | 网站地图<br>©1997-2009 网易公司（本地演示页）'
     })
   });
+
+  /* ---------------- 2ちゃんねろ首页（2009版式，商标已改） ---------------- */
+  const cha2L = label => `<button type="button" class="lnk">${esc(label)}</button>`;
+  const cha2Nav = labels => labels.map(cha2L).join('<span class="cha2-sep">|</span>');
+  add({
+    id: 'cha2-home', title: '2ちゃんねろ掲示板へようこそ', url: 'www.2cha.net',
+    keywords: '2cha 掲示板', description: '2ちゃんねろ2009年首页。',
+    handle(event) { if (event.type === 'submit') event.preventDefault(); },
+    render: () => `<div class="w09 cha2">
+      <header class="cha2-head">
+        <img class="cha2-logo" src="assets/2cha-local/logo-nero.png?v=4" alt="2ちゃんねろ">
+        <nav class="cha2-toplinks"><button type="button" class="lnk" data-url="menu.2cha.net/bbsmenu.html">掲示板</button><span class="cha2-sep">|</span>${cha2Nav(['imode', '携帯orz', 'ビューアp2'])}</nav>
+        <form class="cha2-search">
+          <input type="text" name="q" autocomplete="off" aria-label="検索">
+          <select name="mode" aria-label="検索対象"><option>スレッドタイトル</option><option>本文</option><option>板名</option></select>
+          <button type="submit" class="cha2-search-btn" aria-label="検索"><img src="assets/2cha-local/search-btn.png" alt="検索"></button>
+          <img class="cha2-searchbadge" src="assets/2cha-local/search-badge.png" alt="powered by nero">
+          <div class="cha2-search-sub">本文検索や検索設定は${cha2L('ログイン')}»${cha2L('詳細')}</div>
+        </form>
+      </header>
+      <nav class="cha2-right">${cha2Nav(['ニュース', 'ヘッドライン', 'テレビ欄', '過去ログ倉庫'])}</nav>
+      <img class="cha2-main" src="assets/2cha-local/top-main-nero.png?v=4" alt="2ちゃんねろ掲示板へ">
+      <p class="cha2-under">${cha2L('懐かしの2ちゃんねろTシャツ再販売')}<br>${cha2L('コピペ推奨『コピペねろ』')}</p>
+      <footer class="cha2-foot">
+        <nav class="cha2-footlinks">${cha2Nav(['使い方＆注意', '削除ガイドライン', '拡張版メニュー', '管理人日記', '広告のご案内'])}</nav>
+        <hr>
+        <nav class="cha2-credit">扉絵： ${cha2L('青花瓷器')}<span class="cha2-sep">|</span>${cha2L('ゲームコミュ「ねろゲ」')}<span class="cha2-sep">|</span>${cha2L('ねろ通信')}</nav>
+        <img class="cha2-banner cha2-banner1" src="assets/2cha-local/banner-1.jpg?v=3" alt="広告">
+        <img class="cha2-banner" src="assets/2cha-local/banner-2.jpg?v=3" alt="広告">
+        <p class="cha2-statement">2ちゃんねろのご利用は利用者各位のご判断にお任せしています<span class="cha2-sep">|</span>${cha2L('2chaのデータ利用について')}</p>
+      </footer>
+    </div>`
+  });
+  /* ---------------- 揭示板（bbsmenu+iyan 版式，商标已改） ---------------- */
+  const cha2bMenu = () => {
+    const d = XP.cha2BoardMenu || {pre: [], cats: []};
+    const link = label => label === '人生相談'
+      ? `<button type="button" class="cha2b-mlink" data-url="gimpo.2cha.net/jinsei">${esc(label)}</button>`
+      : `<button type="button" class="cha2b-mlink">${esc(label)}</button>`;
+    return `<img class="cha2b-menuad" src="assets/2cha-board-orig/menu-ad.gif" width="75" height="75" alt="">
+      <form class="cha2b-menusearch"><input type="text" name="q" autocomplete="off" aria-label="検索"><button type="submit">検索</button></form>
+      ${d.pre.map((l, i) => i === 0
+        ? `<button type="button" class="cha2b-mlink" data-url="www.2cha.net">${esc(l)}</button>`
+        : link(l)).join('')}
+      ${d.cats.map(([cat, links]) => `<div class="cha2b-cat">${esc(cat)}</div>${links.map(link).join('')}`).join('')}
+      <div class="cha2b-updated">${esc(d.updated || '')}</div>
+      <img class="cha2b-menucounter" src="assets/2cha-board-orig/menu-counter.gif" width="88" height="31" alt="">`;
+  };
+  const cha2bAd = (src, alt, w) => `<img class="cha2b-ad" src="assets/2cha-board-orig/${src}" width="${w || 468}" height="60" alt="${esc(alt)}">`;
+  const cha2bSb = () => `<div class="cha2b-sb" aria-hidden="true"><button type="button" class="cha2b-sb-btn cha2b-sb-up" tabindex="-1"></button><div class="cha2b-sb-track"><div class="cha2b-sb-thumb"></div></div><button type="button" class="cha2b-sb-btn cha2b-sb-down" tabindex="-1"></button></div>`;
+  /* 常显像素滚动条：滑块按可视/内容比，拖拽/点轨道翻页/箭头步进/滚轮触摸跟随，两栏独立 */
+  const cha2bInitSb = pane => {
+    pane.dataset.sbInit = '1';
+    const sc = pane.querySelector('.cha2b-scroll'), sb = pane.querySelector('.cha2b-sb');
+    const track = sb.querySelector('.cha2b-sb-track'), thumb = sb.querySelector('.cha2b-sb-thumb');
+    const metrics = () => {
+      const trackH = track.clientHeight;
+      const thumbH = Math.max(16, Math.min(trackH, Math.round(trackH * sc.clientHeight / Math.max(1, sc.scrollHeight))));
+      return {trackH, thumbH, maxTop: Math.max(0, trackH - thumbH), maxScroll: Math.max(0, sc.scrollHeight - sc.clientHeight)};
+    };
+    const update = () => {
+      const m = metrics();
+      sb.style.display = m.maxScroll > 0 ? '' : 'none';
+      thumb.style.height = m.thumbH + 'px';
+      thumb.style.top = (m.maxScroll ? m.maxTop * sc.scrollTop / m.maxScroll : 0) + 'px';
+    };
+    sc.addEventListener('scroll', update, {passive: true});
+    if (window.ResizeObserver) new ResizeObserver(update).observe(sc);
+    [0, 300, 1000].forEach(t => setTimeout(update, t));
+    const scale = () => { const r = track.getBoundingClientRect(); return track.clientHeight ? r.height / track.clientHeight : 1; };
+    thumb.addEventListener('pointerdown', e => {
+      e.preventDefault(); thumb.setPointerCapture(e.pointerId);
+      const y0 = e.clientY, s0 = sc.scrollTop, m = metrics(), k = scale();
+      const move = ev => { if (m.maxTop) sc.scrollTop = s0 + (ev.clientY - y0) / k / m.maxTop * m.maxScroll; };
+      const up = () => { thumb.removeEventListener('pointermove', move); thumb.removeEventListener('pointerup', up); thumb.removeEventListener('pointercancel', up); };
+      thumb.addEventListener('pointermove', move);
+      thumb.addEventListener('pointerup', up);
+      thumb.addEventListener('pointercancel', up);
+    });
+    track.addEventListener('pointerdown', e => {
+      if (e.target === thumb) return;
+      e.preventDefault();
+      const r = thumb.getBoundingClientRect();
+      sc.scrollTop += (e.clientY < r.top ? -1 : 1) * sc.clientHeight * 0.9;
+    });
+    sb.querySelectorAll('.cha2b-sb-btn').forEach(btn => {
+      const dir = btn.classList.contains('cha2b-sb-up') ? -1 : 1;
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const step = () => { sc.scrollTop += dir * 54; };
+        step();
+        const delay = setTimeout(() => { btn._sbRepeat = setInterval(step, 60); }, 350);
+        const stop = () => { clearTimeout(delay); clearInterval(btn._sbRepeat); };
+        btn.addEventListener('pointerup', stop, {once: true});
+        btn.addEventListener('pointerleave', stop, {once: true});
+        btn.addEventListener('pointercancel', stop, {once: true});
+      });
+    });
+    update();
+  };
+  new MutationObserver(() => document.querySelectorAll('.cha2b-pane:not([data-sb-init])').forEach(cha2bInitSb))
+    .observe(document.body, {childList: true, subtree: true});
+  add({
+    id: 'cha2-board', title: 'BBS MENU for 2cha', url: 'menu.2cha.net/bbsmenu.html',
+    keywords: '掲示板 bbsmenu 板一覧', description: '2ちゃんねろ掲示板メニュー。',
+    handle(event) { if (event.type === 'submit') event.preventDefault(); },
+    render: () => `<div class="w09 cha2b">
+      <div class="cha2b-pane cha2b-pane-menu"><aside class="cha2b-menu cha2b-scroll">${cha2bMenu()}</aside>${cha2bSb()}</div>
+      <div class="cha2b-pane cha2b-pane-main"><main class="cha2b-main cha2b-scroll">
+        <div class="cha2b-head">
+          <form class="cha2b-search">
+            <strong class="cha2b-station">2ちゃんねろ</strong>
+            <input type="text" name="q" autocomplete="off" aria-label="検索">
+            <select name="mode" aria-label="検索対象"><option>本文</option><option selected>スレタイ</option><option>投稿者</option></select>
+            <button type="submit" class="cha2b-submit">　検索　</button>
+            <button type="button" class="cha2b-hlink cha2b-setting">検索設定</button>
+          </form>
+          <div class="cha2b-login">本文検索や検索設定をするには<button type="button" class="cha2b-hlink">ログイン</button>が必要です</div>
+          <nav class="cha2b-topnav"><button type="button" class="cha2b-hlink" data-url="www.2cha.net">TOP</button> − <button type="button" class="cha2b-hlink">GUIDE</button> − <button type="button" class="cha2b-hlink">FAQ</button></nav>
+        </div>
+        <div class="cha2b-desc">「ハッキング」から「今晩のおかず」までを手広くカバーする巨大掲示板群<br>
+          『2ちゃんねろ』へようこそ！<br>
+          『2ちゃんねろ』って何？という方は<button type="button" class="cha2b-hlink">インフォメーション</button>をご覧ください。</div>
+        <div class="cha2b-pr">[PR]</div>
+        ${cha2bAd('banner-midori.gif', 'カード現金化 みどりカード')}
+        ${cha2bAd('banner-flash.jpg', '', 460)}
+        ${cha2bAd('banner-yaesu.gif', 'ヤエスチケット')}
+        ${cha2bAd('banner-isupport.gif', '信頼と実績の i-サポート')}
+        <div class="cha2b-ad cha2b-broken" role="img" aria-label=""><svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" fill="#fff" stroke="#9aa0a6"/><circle cx="6.5" cy="6.5" r="1.8" fill="#f9ab78"/><path d="M2 17 L8 10 L12 14 L15 11 L18 17 Z" fill="#8ab4f8"/><path d="M3 3 L17 17" stroke="#d93025" stroke-width="1.4"/></svg></div>
+        ${cha2bAd('banner-buy.gif', '')}
+        ${cha2bAd('banner-credit.gif', '')}
+        <img class="cha2b-counter" src="assets/2cha-board-orig/counter.gif" width="88" height="31" alt="ちゃっかりカウンター">
+      </main>${cha2bSb()}</div>
+    </div>`
+  });
+  /* ---------------- 人生相談板（版式复刻，商标已改2ちゃんねろ） ---------------- */
+  const cha2sMenu = () => {
+    const d = XP.cha2BoardMenu || {pre: [], cats: []};
+    const link = label => label === '人生相談'
+      ? `<button type="button" class="cha2b-mlink" data-url="gimpo.2cha.net/jinsei">${esc(label)}</button>`
+      : `<button type="button" class="cha2b-mlink">${esc(label)}</button>`;
+    return `<img class="cha2b-menuad" src="assets/2cha-soudan-orig/7575.gif" width="75" height="75" alt="">
+      <form class="cha2s-menuform"><input type="text" name="SEARCHWORD" size="10" autocomplete="off" aria-label="検索">
+      <button type="submit" class="cha2s-menubtn">ウェブ検索</button>
+      <button type="submit" class="cha2s-menubtn">2cha 検索</button></form>
+      <button type="button" class="cha2b-mlink cha2s-word">今日のワード</button>
+      ${d.pre.map(l => `<button type="button" class="cha2b-mlink"${l.includes('入り口') ? ' data-url="www.2cha.net"' : ''}>${esc(l)}</button>`).join('')}
+      ${d.cats.map(([cat, links]) => `<div class="cha2b-cat">${esc(cat)}</div>${links.map(link).join('')}`).join('')}
+      <div class="cha2b-updated">更新日08/12/18</div>
+      <img class="cha2b-menucounter" src="assets/2cha-board-orig/menu-counter.gif" width="88" height="31" alt="">`;
+  };
+  const cha2sLS = 'xp-cha2s-v1';
+  const cha2sModes = {};
+  const cha2sLoad = () => { try { const s = JSON.parse(localStorage.getItem(cha2sLS) || '{}');
+    return {name: s.name || '', mail: s.mail || '', replies: s.replies || {},
+      threads: Array.isArray(s.threads) ? s.threads : [], opened: Array.isArray(s.opened) ? s.opened : []};
+  } catch (e) { return {name: '', mail: '', replies: {}, threads: [], opened: []}; } };
+  const cha2sSave = s => { try { localStorage.setItem(cha2sLS, JSON.stringify(s)); } catch (e) {} };
+  const cha2sData = () => XP.cha2Soudan || {list: [], previews: []};
+  /* 缺楼确定性生成：种子=スレkey+楼号，同楼每次一致；内容虚构，学原版口吻不抄原句 */
+  const cha2sHash = str => { let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0; };
+  const cha2sRng = seed => { let a = seed >>> 0;
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+  const cha2sPools = {
+    support: ['一人で抱え込まないで、誰かに話してみてほしい',
+      '辛い時は休むのも大事だよ、無理はしないで',
+      '専門家や相談窓口に頼るのは恥ずかしいことじゃない',
+      'まずは信頼できる人に今の状態を伝えてみて',
+      '極端な行動の前に、警察や医療機関に相談してほしい',
+      '気持ちが落ち着くまで、大きな決断は先延ばしでいいと思う',
+      'ここで吐き出すだけでも少し楽になるなら、どんどん書いて',
+      '周りに味方がいないと感じる時ほど、公的な窓口が頼りになる',
+      '睡眠と食事だけでも整えると、少し見え方が変わることがある',
+      'あなたのせいだけじゃないと思う、環境の問題も大きい'],
+    family: ['家族のことって、近い分だけ余計にしんどいよね',
+      '親と距離を置くのも一つの手だと思う、物理的に離れるだけで違う',
+      '同居してると小さな摩擦が積み重なるんだよね…',
+      '家族会議みたいに一度きちんと話す場を作れないかな',
+      '期待に応えようとしすぎると自分が潰れるよ',
+      '兄弟と比べてしまう気持ちは分かるけど、人生は別々だし',
+      '実家を出る計画を少しずつ立てるだけでも気が楽になるかも',
+      '親の言動を全部真に受けなくていいと思う',
+      '介護や家事の負担が偏ってるなら、外部のサービスも検討して',
+      '家族だからって何でも許されるわけじゃない'],
+    work: ['職場の人間関係って仕事そのものより消耗するよね',
+      '上司に相談して駄目なら、更に上の窓口もあるはず',
+      '転職を考えるのは逃げじゃないと思う、環境を変えるのも戦略',
+      '残業続きだと判断力も落ちるし、まず休んでほしい',
+      '給料と労力が見合ってないと感じるなら市場価値を確認してみて',
+      '同僚と比べすぎるとキリがないよ、ペースは人それぞれ',
+      '資格の勉強を始めたら少し自信が戻ってきた経験がある',
+      '辞める前に有給を全部使うくらいの気持ちでいいと思う',
+      'バイトでも正社員でも、合わない場所は合わない',
+      '仕事の悩みは記録を残しておくと後で役立つ'],
+    school: ['学校が辛いなら、保健室や相談室を逃げ場にしていいんだよ',
+      '受験のプレッシャーは周りが思うより重いよね',
+      '留年や浪人は人生の終わりじゃない、一年は長いようで短い',
+      'いじめは受けてる側が悪いわけじゃない、先生や親に伝えて',
+      '友達作りに焦らなくても、趣味の場で自然に増えることもある',
+      '勉強法を変えるだけで伸びる科目もあるから試してみて',
+      '進路は一度決めたら変えられないものじゃないよ',
+      '部活やサークルが合わないなら辞める選択肢もある',
+      '先生と合わない時は他の先生に相談するのも手',
+      '学校以外の居場所があるとだいぶ楽になる'],
+    love: ['相手の気持ちを考えすぎて疲れてしまうこと、あるよね',
+      '連絡の頻度で愛情を測るとしんどくなる一方だと思う',
+      '別れ際は綺麗にいかなくても、時間が解決してくれる部分は大きい',
+      '自分を大事にできない関係は長続きしない気がする',
+      '告白の返事を待つ時間って本当に長く感じる',
+      '結婚は勢いも大事だけど生活の相性はもっと大事',
+      '相手を変えようとするより自分の距離感を調整する方が早い',
+      '片思いが辛い時は趣味に没頭する期間を作るといいかも',
+      '浮気の疑いがあるなら証拠より自分の気持ちを優先して',
+      '恋愛だけが人生じゃない、と言われても渦中では響かないよね'],
+    money: ['お金の不安って夜に考えると余計に大きく感じる',
+      '借金は一人で抱えず、法テラスや専門家に相談するのが早い',
+      'パチンコやギャンブルは勝ち分より負けの記録を付けると現実が見える',
+      '家計簿を付けるだけでも無駄遣いの傾向が分かるよ',
+      '給料日前のピンチは誰にでもある、計画的に乗り切ろう',
+      'ローンの返済計画は金融機関に相談すれば見直せる場合もある',
+      '貯金は少額でも自動で積み立てる仕組みにすると続く',
+      'お金を貸す時は返ってこない前提で、が鉄則だと思う',
+      '副業より先に固定費の見直しが効くことが多い',
+      '金銭感覚の合わない相手との生活は想像以上に擦れる'],
+    health: ['体調が悪いと気分も引っ張られるよね、まず受診を',
+      '睡眠が崩れると全部悪循環になるから、そこから整えてみて',
+      'メンタル系は薬が合う合わないがあるから主治医と相談を続けて',
+      '検査で異常なしでも辛さは本物だと思う',
+      '運動は散歩程度でも気分転換になることがある',
+      '病院を変えるのは悪いことじゃない、セカンドオピニオンもあり',
+      '症状をメモしておくと診察で伝えやすいよ',
+      '無理して出勤するより休む方が回復は早い場合が多い',
+      '食事と日光は地味だけど効く、と経験者は語る',
+      '完治を目指すより付き合い方を覚える方が楽なこともある'],
+    human: ['人間関係の悩みって結局ここに集まるよね',
+      '相手に期待しすぎないのが一番の自衛だと思う',
+      '断る勇気を持つとだいぶ楽になるよ、最初は勇気が要るけど',
+      '陰口を言う人はどこにでもいる、真に受けなくていい',
+      '距離を置くのは冷たいことじゃない、自分のためだよ',
+      '相談できる相手が一人いるだけで全然違う',
+      '自分の意見を言えないまま溜め込むと爆発するから小出しに',
+      '合わない人とは最低限の付き合いで十分だと思う',
+      '謝るべき時は謝る、それで関係が壊れるならそこまでだよ',
+      '他人の評価で自分の価値を決めなくていい'],
+    generic: ['分かる、その気持ちはよく分かる',
+      '似たような経験があるから他人事に思えない',
+      'まずは状況を整理してみると糸口が見えるかも',
+      '焦らなくていいと思う、時間が必要なこともある',
+      '小さな一歩からで十分だよ',
+      'ここに書けただけでも前進だと思う',
+      '周りの意見も聞きつつ、最後は自分の納得感を大事に',
+      'うまくいかない時期って誰にでもあるよね…',
+      '記録を付けておくと後で振り返れるよ',
+      '応援してる、また経過を聞かせてほしい','自分を責めすぎないで、環境のせいもあるよ','今日を乗り切れたらそれで十分だと思う','話せる相手が見つかるまでここで吐き出して','回復には波があるから、悪い日があっても後退じゃない','食事と睡眠が取れてるかだけでも確認してみて','専門家の予約が先でも、待つ間の支えはここにもある']
+  };
+  cha2sPools.support.push('生きてるだけで十分頑張ってると思う','相談先が分からなければ、まず身近な窓口に電話してみて','気持ちを言葉にすると少し整理できることがある','今日は無理せず、温かいものでも飲んで休んで','助けを求めるのは弱さじゃないよ','あなたの話を聞きたい人は必ずいるはず');
+  cha2sPools.family.push('親の期待と自分の希望は分けて考えていい','帰省の頻度を減らすだけでも心が軽くなる','家族の愚痴を外で言える相手がいると救われる','同居のルールを紙に書いて決めると揉めにくい','子供の頃の記憶が今も引っかかること、あるよね','冠婚葬祭の付き合いも無理のない範囲でいい');
+  cha2sPools.work.push('面接で落ちても人格否定じゃないからね','昼休みに外の空気を吸うだけでもリセットになる','残業代が出ないなら記録と相談窓口を','同僚の噂話に巻き込まれない距離感が大事','スキルを一つ磨くと選択肢が増える','辞めたい気持ちが続くなら理由を書き出してみて');
+  cha2sPools.school.push('朝起きられない日があっても自分を責めすぎないで','成績は一時期のもので、人格とは関係ない','進学先は偏差値より通いやすさも大事だよ','先生に言えないことは相談員に話す手もある','友達の輪に入れない時期は誰にでもある','卒業したら環境がガラッと変わるから今が全てじゃない');
+  cha2sPools.love.push('相手の返信速度に一喜一憂しすぎないで','価値観の違いは早めに分かった方が傷が浅い','元恋人のSNSを見ない期間を作ると回復が早い','好かれようと無理した自分は長く続かない','結婚相手は生活のパートナーとして見ると冷静になれる','片思いの期間も自分の時間は大事にして');
+  cha2sPools.money.push('リボ払いだけは避けた方がいいと経験者は語る','固定費の見直しは一度やるとずっと効く','お金の貸し借りで友情が壊れる話は本当に多い','貯金ゼロからでも月千円で習慣が変わる','欲しい物は一晩置いてから判断すると失敗が減る','収入より支出の把握が先だと思う');
+  cha2sPools.health.push('検査結果を待つ間が一番不安だよね','薬の副作用が辛いなら我慢せず主治医へ','体調日記を付けると波のパターンが見えてくる','休職は逃げじゃなく治療の一部だよ','周りに理解されにくい症状ほど記録が味方になる','回復は直線じゃない、波があって当たり前');
+  cha2sPools.human.push('苦手な人とは挨拶だけの関係で十分','相談相手に依存しすぎないバランスも大事','自分の機嫌は自分で取る、が理想だけど難しいよね','悪口の輪に入らないと決めるだけで楽になる','謝罪と説明は分けて考えると伝わりやすい','去る人は追わない、が結局一番楽だと思う');
+  cha2sPools.generic.push('経過報告ありがとう、気になってた','似た境遇の人がいて少し安心した','その選択、悪くないと思うよ','まずは一週間様子見でもいいんじゃないかな','書き出すと頭の中が整理されるよね','無理のない範囲で進めていこう');
+  const cha2sTheme = title => {
+    if (/自殺|死に|殺|レイプ|復讐|暴力|いじめ|ストーカー|虐待/.test(title)) return 'support';
+    if (/父|母|親|兄|姉|弟|妹|家族|嫁|夫|子供|子ども|実家|介護/.test(title)) return 'family';
+    if (/仕事|会社|職|バイト|上司|就職|無職|転職|働/.test(title)) return 'work';
+    if (/学校|高校|大学|受験|留年|浪人|勉強|進路|部活/.test(title)) return 'school';
+    if (/恋|彼女|彼氏|結婚|浮気|失恋|告白|愛/.test(title)) return 'love';
+    if (/金|借金|パチンコ|ローン|給料|貯金|貧乏|収入/.test(title)) return 'money';
+    if (/病|鬱|メンタル|体|健康|病院|薬|眠|癌|アレルギー|ハゲ/.test(title)) return 'health';
+    if (/友|人間関係|陰口|孤独|寂し|相談|悩/.test(title)) return 'human';
+    return 'generic';
+  };
+  const cha2sGenPost = (t, num) => {
+    const rng = cha2sRng(cha2sHash(t.key + ':' + num));
+    const pool = cha2sPools[cha2sTheme(t.title)];
+    const generic = cha2sPools.generic;
+    const nLines = rng() < 0.35 ? 1 : rng() < 0.55 ? 2 : rng() < 0.7 ? 3 : 4;
+    const lines = [], used = new Set();
+    for (let i = 0; i < nLines; i++) {
+      const src = (i > 0 && rng() < 0.3) ? generic : pool;
+      let idx = Math.floor(rng() * src.length), guard = 0;
+      while (used.has(src[idx]) && guard++ < 8) idx = Math.floor(rng() * src.length);
+      used.add(src[idx]);
+      let line = src[idx];
+      const vr = rng();
+      if (vr < 0.18) line = ['正直、', 'なんか、', '結局、', '個人的には、'][Math.floor(rng() * 4)] + line;
+      else if (vr < 0.3 && !/[。…]$/.test(line)) line += ['と思う', '気がする', 'ね', 'よ'][Math.floor(rng() * 4)];
+      lines.push(' ' + line);
+    }
+    if (num > 2 && rng() < 0.12) {
+      const target = 1 + Math.floor(rng() * (num - 1));
+      lines[0] = ' >>' + target + ' ' + lines[0].trim();
+    }
+    if (rng() < 0.12) lines[lines.length - 1] += rng() < 0.5 ? ' w' : ' orz';
+    const frac = t.count > 1 ? (num - 1) / (t.count - 1) : 0;
+    const ms = t.startMs + (t.endMs - t.startMs) * frac + (rng() - 0.5) * 3600000;
+    const dt = new Date(Math.min(Math.max(ms, t.startMs), t.endMs));
+    const pad = n => String(n).padStart(2, '0');
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let id = ''; for (let i = 0; i < 9; i++) id += chars[Math.floor(rng() * chars.length)];
+    const date = `${dt.getFullYear()}/${pad(dt.getMonth() + 1)}/${pad(dt.getDate())}(${'日月火水木金土'[dt.getDay()]}) ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())} ID:${id}`;
+    return {num, name: rng() < 0.9 ? 'マジレスさん' : '名無しさん', sage: rng() < 0.6, date, lines};
+  };
+  const cha2sParseDate = str => {
+    const m = /(\d{4})\/(\d{2})\/(\d{2})\([^)]*\) (\d{2}):(\d{2}):(\d{2})/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : null;
+  };
+  const cha2sThreadObj = (key, st) => {
+    const d = cha2sData();
+    const ut = st.threads.find(t => t.key === key);
+    if (ut) {
+      const stored = {}; ut.posts.forEach(p => { stored[p.num] = p; });
+      return {key, title: ut.title, count: ut.posts.length, stored, isUser: true,
+        startMs: cha2sParseDate(ut.posts[0] && ut.posts[0].date) || Date.now(), endMs: Date.now()};
+    }
+    const li = d.list.find(t => t.key === key);
+    if (!li) return null;
+    const pv = d.previews[li.n - 1];
+    const base = (pv && d.list[pv.idx - 1] && d.list[pv.idx - 1].key === key) ? pv.posts : [];
+    const reps = st.replies[key] || [];
+    const stored = {};
+    [...base, ...reps].forEach(p => { stored[p.num] = p; });
+    const keyMs = /^\d+$/.test(key) ? +key * 1000 : null;
+    const firstMs = base.length ? cha2sParseDate(base[0].date) : null;
+    const lastMs = base.length ? cha2sParseDate(base[base.length - 1].date) : null;
+    const startMs = firstMs || keyMs || new Date(2008, 0, 1).getTime();
+    let endMs = lastMs || new Date(2009, 0, 19).getTime();
+    if (endMs <= startMs) endMs = startMs + 86400000;
+    return {key, title: li.title, count: li.count + reps.length, stored, startMs, endMs};
+  };
+  const cha2sPostFor = (t, num) => t.stored[num] ||
+    (num >= 1 && num <= 1000 && num <= t.count ? cha2sGenPost(t, num) : null);
+  const cha2sListOrder = st => [...st.threads.map(t => t.key), ...cha2sData().list.map(t => t.key)];
+  const cha2sDisplayIdx = (key, st) => cha2sListOrder(st).indexOf(key) + 1;
+  const cha2sFilter = (t, mode) => {
+    let nums = [];
+    if (mode === 'all') {
+      for (let n = 1; n <= Math.min(t.count, 1000); n++) nums.push(n);
+      Object.keys(t.stored).forEach(n => { if (+n > 1000) nums.push(+n); });
+    } else if (mode === 'l50' || mode === 'top') {
+      const lim = mode === 'l50' ? 50 : 10;
+      nums = [1];
+      for (let n = Math.max(2, t.count - lim + 1); n <= t.count; n++) nums.push(n);
+      nums = [...new Set(nums)].filter(n => n <= t.count);
+    } else {
+      const m = /^r(\d+)-(\d+)$/.exec(mode || '');
+      if (m) for (let n = +m[1]; n <= Math.min(+m[2], t.count); n++) nums.push(n);
+      else nums = [1];
+    }
+    return nums.map(n => cha2sPostFor(t, n)).filter(Boolean);
+  };
+  const cha2sBody = (lines, key) => lines.map(ln => esc(ln)
+    .replace(/\u0001([^\u0002]*)\u0002/g, '<button type="button" class="cha2s-blink">$1</button>')
+    .replace(/&gt;&gt;(\d+)/g, `<button type="button" class="cha2s-blink" data-anchor="$1" data-key="${key}">&gt;&gt;$1</button>`)).join('<br>');
+  const cha2sPost = (p, key) => `<dt data-num="${p.num}"><button type="button" class="cha2s-num" data-res="${p.num}" data-key="${key}" title="&gt;&gt;${p.num}を書き込む">${p.num}</button> 名前：${p.sage
+      ? `<button type="button" class="cha2s-sage"><b>${esc(p.name)}</b></button> ：`
+      : `<font color="forestgreen"><b>${esc(p.name)}</b></font> `}${esc(p.date)}${p.own
+      ? ` <button type="button" class="cha2s-blink cha2s-editlink" data-edit="${p.num}" data-key="${key}">編集</button>` : ''}</dt>
+    <dd data-num-dd="${p.num}">${cha2sBody(p.lines, key)}<br><br></dd>`;
+  const cha2sRangeLinks = t => { let s = '';
+    for (let a = 101; a <= t.count; a += 100)
+      s += ` <button type="button" class="cha2s-blink" data-mode="r${a}-${a + 99}" data-key="${t.key}">${a}-${a + 99}</button>`;
+    return s; };
+  const cha2sThreadHTML = (t, idx, prevKey, nextKey, st) => {
+    const shown = cha2sFilter(t, cha2sModes[t.key] || 'top');
+    return `<section class="cha2s-box cha2s-thread" id="cha2s-anchor-${t.key}" data-key="${t.key}"><div class="cha2s-boxin">
+    <div class="cha2s-tnav"><button type="button" class="cha2s-jump" data-jump="menu">■</button><button type="button" class="cha2s-jump cha2s-prev" data-jumpkey="${prevKey || t.key}">▲</button><button type="button" class="cha2s-jump cha2s-next" data-jumpkey="${nextKey || t.key}">▼</button></div>
+    <b><span class="cha2s-idxcount">【${idx}:${t.count}】</span><span class="cha2s-ttitle">${esc(t.title)}</span></b>
+    <div class="cha2s-be"><button type="button" class="cha2s-blink">nero</button>チェック<input type="button" value="2BP" style="border-color:aliceblue;background-color:aliceblue;color:teal;border-style:inset;font-weight:bold"><input type="button" value="BRZ" style="border-color:chocolate;background-color:chocolate"><input type="button" value="PLT" style="border-color:darkslateblue;background-color:darkslateblue;color:khaki"><input type="button" value="DIA" style="border-color:brown;background-color:brown;color:khaki"><input type="button" value="S★" style="border-color:gold;background-color:gold;color:red"></div>
+    <dl class="cha2s-dl">${shown.length ? shown.map(p => cha2sPost(p, t.key)).join('')
+      : '<dd class="cha2s-nores">この範囲のレスはありません<br><br></dd>'}
+    <dd><form class="cha2s-write" data-thread="${t.key}"><input type="submit" value="書き込む" name="submit"> 名前：<input type="text" name="FROM" size="19" value="${esc(st.name)}"> E-mail：<input type="text" name="mail" size="19" value="${esc(st.mail)}">
+    <ul><textarea rows="5" cols="64" wrap="OFF" name="MESSAGE"></textarea><br>
+    <b><button type="button" class="cha2s-blink" data-mode="all" data-key="${t.key}">全部読む</button> <button type="button" class="cha2s-blink" data-mode="l50" data-key="${t.key}">最新50</button> <button type="button" class="cha2s-blink" data-mode="r1-100" data-key="${t.key}">1-100</button>${cha2sRangeLinks(t)} <button type="button" class="cha2s-blink" data-jump="menu">板のトップ</button> <button type="button" class="cha2s-blink" data-reload="${t.key}">リロード</button></b></ul></form></dd></dl>
+    </div></section>`;
+  };
+  const cha2sListHTML = st => cha2sListOrder(st).slice(0, 200).map((key, i) => {
+    const t = cha2sThreadObj(key, st);
+    return `<button type="button" class="cha2s-blink" data-soudan-open="${key}">${i + 1}:</button> <button type="button" class="cha2s-blink" data-soudan-open="${key}">${esc(t.title)} (${t.count})</button>`;
+  }).join('　');
+  const cha2sPreviewKeys = st => {
+    const d = cha2sData();
+    const keys = [...st.threads.map(t => t.key),
+      ...d.previews.map(pv => d.list[pv.idx - 1] && d.list[pv.idx - 1].key).filter(Boolean)];
+    for (const k of st.opened) if (!keys.includes(k) && cha2sThreadObj(k, st)) keys.push(k);
+    return keys;
+  };
+  const cha2sScrollEl = (root, el, pad) => { const main = root.querySelector('.cha2s-main');
+    if (main && el) main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top - (pad || 0); };
+  const cha2sFixNav = root => { const secs = [...root.querySelectorAll('.cha2s-thread')];
+    secs.forEach((sec, i) => { const n = secs.length;
+      const pv = sec.querySelector('.cha2s-prev'), nx = sec.querySelector('.cha2s-next');
+      if (pv) pv.dataset.jumpkey = secs[(i - 1 + n) % n].dataset.key;
+      if (nx) nx.dataset.jumpkey = secs[(i + 1) % n].dataset.key; }); };
+  const cha2sRefresh = (root, key, opts) => {
+    const st = cha2sLoad(), t = cha2sThreadObj(key, st);
+    const sec = root.querySelector(`.cha2s-thread[data-key="${key}"]`);
+    if (!t || !sec) return null;
+    const draft = (sec.querySelector('.cha2s-write textarea') || {}).value || '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = cha2sThreadHTML(t, cha2sDisplayIdx(key, st), key, key, st);
+    const neu = tmp.firstElementChild;
+    sec.replaceWith(neu);
+    if (draft) neu.querySelector('.cha2s-write textarea').value = draft;
+    cha2sFixNav(root);
+    if (opts && opts.title) cha2sScrollEl(root, neu, 0);
+    return neu;
+  };
+  const cha2sRenumber = root => { const st = cha2sLoad();
+    root.querySelectorAll('.cha2s-thread').forEach(sec => {
+      const t = cha2sThreadObj(sec.dataset.key, st), el = sec.querySelector('.cha2s-idxcount');
+      if (t && el) el.textContent = `【${cha2sDisplayIdx(t.key, st)}:${t.count}】`; });
+    const lf = root.querySelector('.cha2s-listitems');
+    if (lf) lf.innerHTML = cha2sListHTML(st); };
+  const cha2sHighlight = (root, key, num) => {
+    const sec = root.querySelector(`.cha2s-thread[data-key="${key}"]`);
+    const dt = sec && sec.querySelector(`dt[data-num="${num}"]`);
+    if (!dt) return false;
+    cha2sScrollEl(root, dt, 8);
+    dt.classList.add('cha2s-hl');
+    if (dt.nextElementSibling) dt.nextElementSibling.classList.add('cha2s-hl');
+    setTimeout(() => { dt.classList.remove('cha2s-hl');
+      if (dt.nextElementSibling) dt.nextElementSibling.classList.remove('cha2s-hl'); }, 1600);
+    return true;
+  };
+  const cha2sStamp = () => { const now = new Date(), pad = n => String(n).padStart(2, '0');
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    let id = ''; for (let i = 0; i < 9; i++) id += chars[Math.floor(Math.random() * chars.length)];
+    return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}(${'日月火水木金土'[now.getDay()]}) ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ID:${id}`; };
+  const cha2sOwnPost = (st, key, num) => {
+    const ut = st.threads.find(t => t.key === key);
+    const arr = ut ? ut.posts : (st.replies[key] || []);
+    return arr.find(p => p.num === num && p.own) || null;
+  };
+  const cha2sNewBtnHTML = '<form class="cha2s-newform"><br><input type="submit" value="新規スレッド作成画面へ" name="submit"></form>';
+  add({
+    id: 'cha2-soudan', title: '人生相談＠2ちゃんねろ掲示板', url: 'gimpo.2cha.net/jinsei',
+    keywords: '人生相談 jinsei 掲示板', description: '人生相談板（2ちゃんねろ）。',
+    handle(event) {
+      const root = event.target.closest && event.target.closest('.cha2s');
+      if (!root) return;
+      if (event.type === 'change') {
+        const inp = event.target;
+        if ((inp.name === 'FROM' || inp.name === 'mail') &&
+            inp.closest('.cha2s-write, .cha2s-newform2')) {
+          const st = cha2sLoad();
+          st.name = inp.closest('form').FROM.value;
+          st.mail = inp.closest('form').mail.value;
+          cha2sSave(st);
+          root.querySelectorAll('.cha2s-write, .cha2s-newform2').forEach(f => {
+            if (f.FROM) f.FROM.value = st.name;
+            if (f.mail) f.mail.value = st.mail;
+          });
+        }
+        return;
+      }
+      if (event.type === 'click') {
+        const b = event.target.closest('button');
+        if (!b) return;
+        const d = b.dataset;
+        if (d.jump === 'menu') {
+          cha2sScrollEl(root, root.querySelector('#cha2s-anchor-menu'), 0);
+        } else if (d.jumpkey) {
+          cha2sScrollEl(root, root.querySelector(`.cha2s-thread[data-key="${d.jumpkey}"]`), 0);
+        } else if (d.soudanOpen) {
+          const key = d.soudanOpen;
+          let sec = root.querySelector(`.cha2s-thread[data-key="${key}"]`);
+          if (!sec) {
+            const st = cha2sLoad(), t = cha2sThreadObj(key, st);
+            if (!t) return;
+            if (!st.opened.includes(key)) { st.opened.push(key); cha2sSave(st); }
+            const center = root.querySelector('.cha2s-newcenter');
+            center.insertAdjacentHTML('beforebegin',
+              cha2sThreadHTML(t, cha2sDisplayIdx(key, st), key, key, st) + '<br>');
+            cha2sFixNav(root);
+            sec = root.querySelector(`.cha2s-thread[data-key="${key}"]`);
+          }
+          cha2sScrollEl(root, sec, 0);
+        } else if (d.mode) {
+          cha2sModes[d.key] = d.mode;
+          cha2sRefresh(root, d.key, {title: true});
+        } else if (d.reload) {
+          cha2sModes[d.reload] = 'top';
+          cha2sRefresh(root, d.reload, {title: true});
+        } else if (d.anchor) {
+          const num = +d.anchor;
+          if (!cha2sHighlight(root, d.key, num)) {
+            const a = Math.floor((num - 1) / 100) * 100 + 1;
+            cha2sModes[d.key] = `r${a}-${a + 99}`;
+            cha2sRefresh(root, d.key);
+            cha2sHighlight(root, d.key, num);
+          }
+        } else if (d.res) {
+          const sec = root.querySelector(`.cha2s-thread[data-key="${d.key}"]`);
+          const ta = sec && sec.querySelector('.cha2s-write textarea');
+          if (ta) {
+            ta.value += (ta.value && !ta.value.endsWith('\n') ? '\n' : '') + '>>' + d.res + '\n';
+            ta.focus();
+          }
+        } else if (d.edit) {
+          const key = d.key, num = +d.edit, st = cha2sLoad();
+          const post = cha2sOwnPost(st, key, num);
+          const sec = root.querySelector(`.cha2s-thread[data-key="${key}"]`);
+          const dd = sec && sec.querySelector(`dd[data-num-dd="${num}"]`);
+          if (!post || !dd || sec.querySelector('.cha2s-editform')) return;
+          const wrap = document.createElement('div');
+          wrap.innerHTML = `<dd><form class="cha2s-editform" data-thread="${key}" data-num="${num}">名前：<input type="text" name="FROM" size="19" value="${esc(post.name)}"><br><textarea rows="5" cols="64" wrap="OFF" name="MESSAGE">${esc(post.lines.join('\n'))}</textarea><br><input type="submit" value="保存"> <button type="button" class="cha2s-cancel" data-editcancel="1">キャンセル</button></form><br></dd>`;
+          dd.after(wrap.firstElementChild);
+          sec.querySelector('.cha2s-editform textarea').focus();
+        } else if (d.editcancel) {
+          const dd = b.closest('dd');
+          if (dd) dd.remove();
+        } else if (d.newcancel) {
+          const form = b.closest('.cha2s-newform2');
+          if (form) form.outerHTML = cha2sNewBtnHTML;
+        }
+        return;
+      }
+      if (event.type === 'submit') {
+        event.preventDefault();
+        const f = event.target;
+        if (f.classList.contains('cha2s-newform')) {
+          const st = cha2sLoad();
+          f.outerHTML = `<form class="cha2s-newform2">タイトル：<input type="text" name="subject" size="40"><br>名前：<input type="text" name="FROM" size="19" value="${esc(st.name)}"> E-mail：<input type="text" name="mail" size="19" value="${esc(st.mail)}"><br><textarea rows="5" cols="64" wrap="OFF" name="MESSAGE"></textarea><br><input type="submit" value="書き込む"> <button type="button" class="cha2s-cancel" data-newcancel="1">キャンセル</button></form>`;
+          root.querySelector('.cha2s-newform2 input[name=subject]').focus();
+          return;
+        }
+        if (f.classList.contains('cha2s-newform2')) {
+          const title = (f.subject.value || '').trim();
+          const msg = (f.MESSAGE.value || '').trim();
+          if (!title || !msg) return;
+          const st = cha2sLoad();
+          st.name = f.FROM.value; st.mail = f.mail.value;
+          const key = 'u' + Date.now().toString(36);
+          st.threads.unshift({key, title, posts: [{num: 1,
+            name: (f.FROM.value || '').trim() || 'マジレスさん',
+            sage: /sage/i.test(f.mail.value || ''), date: cha2sStamp(),
+            lines: msg.split('\n'), own: true}]});
+          cha2sSave(st);
+          const t = cha2sThreadObj(key, st);
+          const first = root.querySelector('.cha2s-thread');
+          const html = cha2sThreadHTML(t, 1, key, key, st) + '<br>';
+          if (first) first.insertAdjacentHTML('beforebegin', html);
+          else root.querySelector('.cha2s-newcenter').insertAdjacentHTML('beforebegin', html);
+          f.outerHTML = cha2sNewBtnHTML;
+          cha2sFixNav(root);
+          cha2sRenumber(root);
+          root.querySelectorAll('.cha2s-write').forEach(x => {
+            if (x.FROM) x.FROM.value = st.name;
+            if (x.mail) x.mail.value = st.mail;
+          });
+          cha2sScrollEl(root, root.querySelector(`.cha2s-thread[data-key="${key}"]`), 0);
+          return;
+        }
+        if (f.classList.contains('cha2s-editform')) {
+          const key = f.dataset.thread, num = +f.dataset.num;
+          const msg = (f.MESSAGE.value || '').trim();
+          if (!msg) return;
+          const st = cha2sLoad(), post = cha2sOwnPost(st, key, num);
+          if (!post) return;
+          post.name = (f.FROM.value || '').trim() || 'マジレスさん';
+          post.lines = msg.split('\n');
+          cha2sSave(st);
+          cha2sRefresh(root, key);
+          cha2sHighlight(root, key, num);
+          return;
+        }
+        if (!f.classList.contains('cha2s-write')) return;
+        const msg = (f.MESSAGE.value || '').trim();
+        if (!msg) return;
+        const key = f.dataset.thread, st = cha2sLoad(), t = cha2sThreadObj(key, st);
+        if (!t) return;
+        st.name = f.FROM.value; st.mail = f.mail.value;
+        const num = t.count + 1;
+        const post = {num, name: (f.FROM.value || '').trim() || 'マジレスさん',
+          sage: /sage/i.test(f.mail.value || ''), date: cha2sStamp(),
+          lines: msg.split('\n'), own: true};
+        const ut = st.threads.find(x => x.key === key);
+        if (ut) ut.posts.push(post);
+        else (st.replies[key] = st.replies[key] || []).push(post);
+        cha2sSave(st);
+        if (/^r\d/.test(cha2sModes[key] || '')) cha2sModes[key] = 'top';
+        cha2sRefresh(root, key);
+        cha2sRenumber(root);
+        root.querySelectorAll('.cha2s-write, .cha2s-newform2').forEach(x => {
+          if (x.FROM) x.FROM.value = st.name;
+          if (x.mail) x.mail.value = st.mail;
+        });
+        const ta = root.querySelector(`.cha2s-thread[data-key="${key}"] .cha2s-write textarea`);
+        if (ta) ta.value = '';
+        cha2sHighlight(root, key, num);
+      }
+    },
+    render: () => {
+      const st = cha2sLoad();
+      const pkeys = cha2sPreviewKeys(st);
+      return `<div class="w09 cha2b cha2s">
+      <div class="cha2b-pane cha2s-pane-menu"><aside class="cha2b-menu cha2s-menu cha2b-scroll">${cha2sMenu()}</aside>${cha2bSb()}</div>
+      <div class="cha2b-pane cha2b-pane-main"><main class="cha2s-main cha2b-scroll">
+        <div class="cha2s-topbar"><span>&nbsp;&nbsp;2ちゃんねろ&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;<button type="button" class="cha2s-blink cha2s-small" data-url="menu.2cha.net/bbsmenu.html">掲示板一覧</button></span>
+        <span>|&nbsp;&nbsp;<button type="button" class="cha2s-blink">ニュース速報＠2ちゃんねろ掲示板</button>&nbsp;</span></div>
+        <div class="cha2s-banner"><img src="assets/2cha-local/jinsei-banner.png" width="400" height="86" alt="人生相談板"></div>
+        <section class="cha2s-box"><div class="cha2s-boxin">
+          <div class="cha2s-rulehead"><font size="+1"><b>人生相談＠2ちゃんねろ掲示板</b></font>
+          <span class="cha2s-mode"><button type="button" class="cha2s-readcgi">read.nero.cgi モード切替</button>&nbsp; <button type="button" class="cha2s-jump" data-jump="menu">■</button><button type="button" class="cha2s-jump" data-jumpkey="${pkeys[0] || 'menu'}">▼</button></span></div>
+          <center class="cha2s-small"><button type="button" class="cha2s-blink">ほのぼのニュース</button><br>いぢめる？</center>
+          <br><br><br><b>人生相談板＠2ちゃんねろ掲示板　ローカルルール</b><br><br>
+          <ul class="cha2s-rules">◆利用者のみなさんへ<br><br>
+          人生相談板では　相談すること、それに答えること　このやりとりが大事です。<br>
+          独り言や自説の主張・雑談・馴れ合いなどは禁止です。各々の専門板へ。<br><br>
+          ●相談者の方へ<br>
+          ・短期の質問・相談ではむやみにスレッドを立てず既存のスレを活用しましょう。<br>
+          ・長期が見込まれる場合はタイトルとテンプレで相談趣旨の明確なスレッドを立てましょう。<br>
+          ・類似内容の相談がないかまず検索、スレッドの重複・マルチポストは禁止されています。<br><br>
+          ●回答者の方へ<br>
+          ・相談・回答の趣旨から逸れたスレッドを立てることは認められていません。<br>
+          ・スレッドは公共物です、閉鎖的使用にならぬよう常に心掛けましょう。<br><br>
+          ●コテハンスレッドについて<br>
+          ・コテハンスレッドは原則禁止です、認められているのは相談・回答を目的とするもののみです。<br>
+          ・相談者・回答者ともにタイトルに固定ハンドルは入れられません。<br>
+          ・テンプレ内に使用できるのは相談者本人の固定ハンドルのみです。<br>
+          ・事前に本人承諾のないスレ立ては禁止です。<br><br>
+          ■2ちゃんねろガイド、削除ガイドラインをよく読んでください。<br>
+          ■その他、板利用についての質問は自治スレまで。</ul>
+          <br>
+          <center><b><button type="button" class="cha2s-blink">書き込む前に読んでね</button> ｜ <button type="button" class="cha2s-blink">2ちゃんねろガイド</button> | <button type="button" class="cha2s-blink">チャット</button> | <button type="button" class="cha2s-blink">ＦＡＱ</button></b></center>
+        </div></section>
+        <section class="cha2s-box cha2s-listlink"><div class="cha2s-boxin"><center><font size="2"><button type="button" class="cha2s-blink" data-url="menu.2cha.net/bbsmenu.html">■<b>掲示板一覧</b>■</button></font></center></div></section><br>
+        <section class="cha2s-box"><div class="cha2s-boxin">
+          <img src="assets/2cha-soudan-orig/46860.gif" width="468" height="60" alt="">
+          <div class="cha2s-iframead" aria-hidden="true"></div>
+        </div></section>
+        <section class="cha2s-box"><div class="cha2s-boxin">
+          <img src="assets/2cha-soudan-orig/ad-banner.gif" width="468" height="60" alt=""><br><br>
+          <img src="assets/2cha-soudan-orig/asks468.gif" width="468" height="60" alt="フィルター"><br><br>
+          <div class="cha2s-adout"><b><button type="button" class="cha2s-blink">広告出稿のお問い合わせ</button></b></div>
+        </div></section>
+        <section class="cha2s-box" id="cha2s-anchor-menu"><div class="cha2s-boxin cha2s-list"><font size="2" class="cha2s-listitems">${cha2sListHTML(st)}</font>
+          <div class="cha2s-listall"><font size="2"><button type="button" class="cha2s-blink"><b>スレッド一覧はこちら</b></button></font></div>
+        </div></section>
+        <center><form class="cha2s-noticeform"><div class="cha2s-notice">
+          <div class="cha2s-noticebody"><button type="button" class="cha2s-noticelink"><font size="2"><br><br>【大切なお知らせ】<br>2ちゃんねろのサーバーを1/4に減らします。</font></button></div>
+          <div class="cha2s-noticefoot"><button type="button" class="cha2s-blink cha2s-tiny">レンタルサーバー nero-server.example</button></div>
+          <div class="cha2s-redbar"><span><input type="text" size="20" name="kenken" value=""> <input type="submit" value="超スレタイ検索">
+          <button type="button" class="cha2s-redlink">速報ヘッドライン</button> | <button type="button" class="cha2s-redlink">勢いTOP10</button> | <button type="button" class="cha2s-redlink">うさみみ</button> | <button type="button" class="cha2s-redlink">ろばみみ</button> | <button type="button" class="cha2s-redlink">ねこみみ</button></span>
+          <span class="cha2s-powered">powered by <button type="button" class="cha2s-redlink">ねろかんこ</button></span></div>
+        </div></form></center>
+        <p><br></p>
+        ${pkeys.map((key, i) => cha2sThreadHTML(cha2sThreadObj(key, st), cha2sDisplayIdx(key, st), pkeys[(i - 1 + pkeys.length) % pkeys.length], pkeys[(i + 1) % pkeys.length], st) + '<br>').join('')}
+        <center class="cha2s-newcenter"><section class="cha2s-box cha2s-newthread"><div class="cha2s-boxin">
+          <form class="cha2s-newform"><br><input type="submit" value="新規スレッド作成画面へ" name="submit"></form>
+        </div></section><br><br>
+        <img src="assets/2cha-soudan-orig/counter-jinsei.gif" width="88" height="31" alt=""><br>
+        <b>どのような形の削除依頼であれ公開させていただきます</b><br></center><br>
+        <div class="cha2s-foot"><button type="button" class="cha2s-blink" data-url="www.2cha.net">2ちゃんねろ</button> BBS.NERO - 2009/01/12 (NeroCGI) +<button type="button" class="cha2s-blink">NEROQ</button> +ByeNero=ON +NBM +Nero54/54M +Namba24=20<br> ページのおしまいだよ。。と</div>
+      </main>${cha2bSb()}</div>
+    </div>`;
+    }
+  });
 })();

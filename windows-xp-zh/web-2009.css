@@ -466,3 +466,139 @@
   border-radius:0;box-shadow:none;padding:3px 14px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}
 .tbth-publish:hover,.tbth-publish:active{background:transparent;border-color:#000}
 .tbth-foot{background:#f0f0f0;text-align:center;line-height:22px;margin-top:16px;color:#333;font-size:12px}
+
+/* 2ちゃんねろ首页：坐标按2009参考图逻辑尺寸量测 */
+.w09.cha2{padding:0;background:#fff;color:#000;letter-spacing:-2.7px;font:16px/1.25 "MS PGothic","ＭＳ Ｐゴシック","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.cha2 button.lnk{color:#0066cc;text-decoration:none;font:inherit}
+.cha2 button.lnk:hover{text-decoration:underline;color:#0066cc}
+.cha2-sep{color:#333;margin:0 4px}
+.cha2-head{position:relative;height:52px;border-bottom:1px solid #cccccc}
+.cha2-logo{position:absolute;left:2px;top:7px;width:151px;height:40px;object-fit:contain;object-position:left center}
+.cha2-toplinks{position:absolute;left:165px;top:15px;white-space:nowrap}
+.cha2-search{position:absolute;left:437px;top:13px;display:flex;align-items:flex-start;gap:3px;margin:0}
+.cha2-search input[type=text]{width:145px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;letter-spacing:0;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
+.cha2-search select{width:105px;height:22px;border:1px solid #7f7f7f;letter-spacing:0;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
+.cha2-search-btn{background:none;border:0;padding:2px 0 0;cursor:pointer}
+.cha2-search-btn img{display:block;width:60px;height:18px}
+.cha2-searchbadge{width:88px;height:31px;margin-top:-1px}
+.cha2-search-sub{position:absolute;left:80px;top:26px;white-space:nowrap;font-size:13px;letter-spacing:-0.5px}
+.cha2-right{text-align:right;padding:7px 29px 0;white-space:nowrap}
+.cha2-main{display:block;width:500px;height:400px;margin:11px auto 0}
+.cha2-under{text-align:center;margin:32px 0 0;line-height:20px}
+.cha2-foot{margin-top:90px}
+.cha2-footlinks{text-align:center;line-height:20px;white-space:nowrap}
+.cha2-foot hr{border:0;border-top:1px solid #cccccc;margin:4px 0 6px}
+.cha2-credit{text-align:center;line-height:20px;white-space:nowrap}
+.cha2-banner{display:block;width:468px;height:60px;margin:26px auto 0}
+.cha2-banner1{margin-top:40px}
+.cha2-statement{letter-spacing:-1.6px;text-align:center;margin:78px 0 0;padding-bottom:55px;white-space:nowrap}
+
+/* 揭示板原版复刻（bbsmenu 左菜单 + iyan 右主区，本地未改商标） */
+.w09.cha2b{display:flex;height:100%;padding:0;background:#fff;color:#333;font:13px/19px "MS PGothic","ＭＳ Ｐゴシック","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;letter-spacing:0}
+.cha2b-pane{position:relative;height:100%;min-width:0}
+.cha2b-pane-menu{flex:0 0 172px;width:172px}
+.cha2b-pane-main{flex:1}
+.cha2b-menu{height:100%;overflow-y:auto;overflow-x:hidden;padding:2px 0 8px;color:#cc3300;font-size:15px;line-height:18px}
+.cha2b-menuad{display:block;width:75px;height:75px}
+.cha2b-menusearch{display:flex;gap:3px;margin:3px 0 11px}
+.cha2b-menusearch input{width:104px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
+.cha2b-menusearch button{color:#000;height:22px;padding:1px 4px;font:13px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer}
+.cha2b-mlink{display:block;background:none;border:0;padding:0;margin:0;color:#0000ff;text-decoration:underline;font:inherit;line-height:18px;cursor:pointer;text-align:left;white-space:nowrap}
+.cha2b-cat{font-weight:700;color:#cc3300;margin-top:18px;line-height:18px}
+.cha2b-updated{color:#cc3300;margin-top:19px}
+.cha2b-menucounter{display:block;margin-top:2px}
+.cha2b-main{height:100%;overflow-y:auto;overflow-x:hidden;padding-bottom:20px;text-align:center}
+.cha2b-head{position:relative;width:640px;height:80px;margin:0 auto;background:#eee;text-align:left}
+.cha2b-search{display:flex;align-items:flex-start;gap:5px;padding:6px 5px 0;margin:0}
+.cha2b-station{flex:0 0 94px;padding:5px 0 0 5px;font-size:14px;color:#333;white-space:nowrap}
+.cha2b-search input{width:194px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
+.cha2b-search select{width:78px;height:22px;border:1px solid #7f7f7f;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
+.cha2b-submit{height:22px;padding:1px 6px;font:12px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer;white-space:nowrap}
+.cha2b-hlink{background:none;border:0;padding:0;color:#3333cc;text-decoration:underline;font:inherit;cursor:pointer}
+.cha2b-hlink:hover{color:#ff0033}
+.cha2b-setting{flex:0 0 38px;text-align:left;line-height:19px}
+.cha2b-login{margin:12px 0 0 104px;white-space:nowrap}
+.cha2b-topnav{position:absolute;right:5px;top:6px;width:112px;text-align:right;line-height:19px}
+.cha2b-desc{width:640px;margin:0 auto;padding:26px 0 24px;border-bottom:1px solid #ccccff;text-align:center}
+.cha2b-pr{margin-top:22px;font-size:10px;line-height:14px;color:#333}
+.cha2b-ad{display:block;margin:2px auto}
+.cha2b-broken{width:468px;height:60px;border:1px solid #999;background:#fff;text-align:left;box-sizing:border-box;padding:6px}
+.cha2b-counter{display:block;margin:6px auto 0}
+/* 古早细像素滚动条：常显 overlay 贴栏右缘，不占布局（原生 overlay 条在 iOS/无头环境不常显） */
+.cha2b-scroll{scrollbar-width:none}
+.cha2b-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.cha2b-sb{position:absolute;top:0;right:0;bottom:0;width:12px;z-index:6;display:flex;flex-direction:column;background:#e8e8e8;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated}
+.cha2b-sb-track{position:relative;flex:1;background-color:#fff;background-image:conic-gradient(#d4d0c8 25%,#fff 0 50%,#d4d0c8 0 75%,#fff 0);background-size:4px 4px}
+.cha2b-sb-thumb{position:absolute;left:0;right:0;top:0;height:16px;background:#d4d0c8;border:1px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;cursor:default}
+.cha2b-sb-thumb:active{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080}
+.cha2b-sb-btn{position:relative;flex:0 0 12px;width:12px;height:12px;padding:0;background:#d4d0c8;border:1px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;cursor:default}
+.cha2b-sb-btn::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:4px;margin:-2px 0 0 -3.5px;background:#000}
+.cha2b-sb-up::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.cha2b-sb-down::before{clip-path:polygon(0 0,100% 0,50% 100%)}
+.cha2b-sb-btn:active{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080}
+.cha2b-sb-btn:active::before{margin:-1px 0 0 -2.5px}
+
+/* 人生相談板原版复刻（砖墙底 ba.gif + 浅绿 #CCFFCC 框，本地未改商标） */
+.w09.cha2s{font-size:16px;line-height:1.45;color:#000}
+.cha2s-pane-menu{flex:0 0 115px;width:115px}
+.cha2s-menu{font-size:13px;line-height:18px;padding:4px 0 8px}
+.cha2s-menu .cha2b-mlink{font-size:13px;line-height:18px;white-space:normal;text-align:left}
+.cha2s-menu .cha2b-cat{font-size:13px;line-height:18px;margin-top:18px}
+.cha2s-menuform{margin:0 0 10px}
+.cha2s-menuform input{display:block;width:88px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box}
+.cha2s-menubtn{display:block;width:65px;margin-top:2px;padding:1px 0;font:13px/17px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer;color:#000}
+.cha2s-word{font-size:10.5px;margin-bottom:10px}
+.cha2s-main{height:100%;overflow-y:auto;overflow-x:hidden;background:url("assets/2cha-soudan-orig/ba.gif");padding:0 12px 16px 0;box-sizing:border-box}
+.cha2s-topbar{display:flex;justify-content:space-between;align-items:center;background:#fff;height:20px;font-size:13px;white-space:nowrap}
+.cha2s-blink{background:none;border:0;padding:0;color:#0000ff;text-decoration:underline;font:inherit;cursor:pointer}
+.cha2s-blink:hover{color:#ff0000}
+.cha2s-small{font-size:13px}
+.cha2s-tiny{font-size:10px}
+.cha2s-banner{text-align:center;line-height:0}
+.cha2s-banner img{width:400px;height:86px}
+.cha2s-box{width:95%;margin:0 auto;background:#ccffcc;border:1px solid #555;padding:7px;box-sizing:border-box}
+.cha2s-boxin{border:1px solid #555;padding:3px}
+.cha2s-rulehead{display:flex;justify-content:space-between;align-items:flex-start}
+.cha2s-rulehead font{font-size:18px}
+.cha2s-mode{white-space:nowrap}
+.cha2s-readcgi{background:dimgray;border:1px outset dimgray;color:palegreen;text-decoration:none;font:16px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;cursor:pointer;padding:0 2px}
+.cha2s-jump{background:none;border:0;padding:0;color:#0000ff;text-decoration:underline;font:inherit;cursor:pointer}
+.cha2s-rules{margin:0;padding-left:40px;line-height:23px}
+.cha2s-listlink{margin-top:0}
+.cha2s-iframead{width:460px;height:45px;margin-left:auto}
+.cha2s-adout{text-align:right;font-size:12px}
+.cha2s-list{font-size:13px;line-height:19px}
+.cha2s-listall{text-align:right}
+.cha2s-noticeform{margin:14px 0 0}
+.cha2s-notice{width:95%;margin:0 auto;background:#fff;border:1px solid #000;box-sizing:border-box;text-align:left}
+.cha2s-noticebody{height:135px;text-align:center}
+.cha2s-noticelink{background:none;border:0;padding:0;color:#0000ff;text-decoration:underline;font:13px/19px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;cursor:pointer}
+.cha2s-noticefoot{height:15px;text-align:right}
+.cha2s-redbar{display:flex;justify-content:space-between;align-items:center;background:#c00000;color:#fff;font-size:13px;padding:2px 4px;white-space:nowrap}
+.cha2s-redbar input[type=text]{width:170px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box;vertical-align:middle}
+.cha2s-redbar input[type=submit]{height:22px;font:13px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer;vertical-align:middle}
+.cha2s-redlink{background:none;border:0;padding:0;color:#fff;text-decoration:underline;font-weight:700;font-size:13px;cursor:pointer}
+.cha2s-thread{background:#efefef}
+.cha2s-tnav{text-align:right;line-height:19px}
+.cha2s-ttitle{font-size:24px;color:#ff0000}
+.cha2s-be{text-align:right;margin:0}
+.cha2s-be input{font:13px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;cursor:pointer;padding:1px 6px}
+.cha2s-dl{margin:0}
+.cha2s-dl dt{line-height:23px}
+.cha2s-dl dd{margin:0 0 0 40px;line-height:23px}
+.cha2s-sage{background:none;border:0;padding:0;color:#0000ff;text-decoration:underline;font:inherit;cursor:pointer}
+.cha2s-write input[type=text]{width:150px;height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box;vertical-align:middle}
+.cha2s-write input[type=submit],.cha2s-newform input[type=submit]{height:22px;font:13px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer;vertical-align:middle}
+.cha2s-write ul{margin:2px 0 0;padding-left:40px}
+.cha2s-write textarea{width:520px;height:92px;border:1px solid #7f7f7f;padding:2px 3px;font:14px/19px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box;resize:none}
+.cha2s-newthread{text-align:left}
+.cha2s-foot{font-size:16px;line-height:23px}
+.cha2s-num{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.cha2s-num:hover{color:#0000ff;text-decoration:underline}
+.cha2s-editlink{font-size:13px}
+.cha2s-nores{font-size:13px}
+.cha2s-hl{background:#ffff99}
+.cha2s-editform input[type=text],.cha2s-newform2 input[type=text]{height:22px;border:1px solid #7f7f7f;padding:1px 3px;font:14px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box;vertical-align:middle}
+.cha2s-editform textarea,.cha2s-newform2 textarea{width:520px;height:92px;border:1px solid #7f7f7f;padding:2px 3px;font:14px/19px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;box-sizing:border-box;resize:none}
+.cha2s-editform input[type=submit],.cha2s-newform2 input[type=submit],.cha2s-cancel{height:22px;font:13px "MS PGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f0f0f0;border:1px solid #7f7f7f;cursor:pointer;vertical-align:middle;color:#000}
+.cha2s-newform2{line-height:26px;padding:4px 0 6px 40px;text-align:left}

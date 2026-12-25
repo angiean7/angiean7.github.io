@@ -19,7 +19,7 @@ const pages=[
 // 地址显示统一 http:// 前缀：剥掉已有 http(s)://（含重复）再加，about: 原样。
 const displayUrl=u=>{const v=String(u||'').trim();return !v||/^about:/i.test(v)?v:'http://'+v.replace(/^(?:https?:\/\/)+/i,'');};
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sina.com.cn','www.163.com','qzone.qq.com','mail.qq.com'];
+const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sina.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei'];
 const visiblePages=()=>XP.zhEdition?pages:pages.filter(p=>!p.raw); // 2009中文站/QQ空间/QQ邮箱只在中文系统
 const ORIGINAL_FAVORITE_TITLES={'google.hu':()=>t("text_google"),'hu.wikipedia.org':()=>t("text_wikipedia"),'about:offline':()=>t("text_web_directory"),'www.microsoft.com/windowsxp':()=>t("text_windows_xp")};
 const favKey=f=>String(f.url).toLowerCase().replace(/^https?:\/\//,'');
@@ -49,6 +49,16 @@ if(XP.zhEdition&&!state.favoritesSeededMail){
   if(!state.favorites.some(f=>f.url==='mail.qq.com'))
     state.favorites.push({title:'QQ邮箱',url:'mail.qq.com'});
   state.favoritesSeededMail=true;persist();
+}
+// 2ちゃんねろ三页收藏种子：首页/揭示板/人生相談，只加一次，删了不会回来。
+if(XP.zhEdition&&!state.favoritesSeeded2cha){
+  const seed=[['2ちゃんねろ首页','www.2cha.net'],
+    ['2ちゃんねろ揭示板','menu.2cha.net/bbsmenu.html'],
+    ['人生相談＠2ちゃんねろ','gimpo.2cha.net/jinsei']];
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  for(const [title,url] of seed)
+    if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
+  state.favoritesSeeded2cha=true;persist();
 }
 register('ie',(initial)=>{
 const w=createWindow({title:t("text_google_microsoft_internet_explorer"),icon:'ie',app:'ie',width:920,height:Math.min(660,XP.logicalHeight()-130)});
@@ -136,7 +146,7 @@ if(action==='back-menu')showHistMenu('back',b);
 if(action==='forward-menu')showHistMenu('forward',b);};
 function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
 function commit(page){if(pos>=0)XP.sound('navigation-start');const snapPage=page.kind==='page'?visiblePages().find(p=>p.id===page.id):null;if(snapPage?.snapshot)Object.assign(page,snapPage.snapshot());current=page;history=history.slice(0,pos+1);history.push(page);pos++;render();state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();}
-function navigate(raw){const value=String(raw||'').trim();if(!value)return;const clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
+function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
 if(tbm&&XP.zhEdition&&XP.tiebaDecodeKw){const rest=(tbm[1]||'').replace(/#.*$/,'');
 const qm=rest.match(/^(?:f|bar|thread)?\?(.*)$/i);
 if(qm){const params={};for(const pair of qm[1].split('&')){const eq=pair.indexOf('=');if(eq>0)params[pair.slice(0,eq).toLowerCase()]=pair.slice(eq+1);}
