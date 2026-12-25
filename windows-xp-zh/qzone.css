@@ -61,3 +61,6 @@
   border-top:1px dashed var(--qz-tabborder)}
 .qz-pager .lnk.on{font-weight:bold;color:#f60;text-decoration:none}
 .qz-pager .lnk:disabled{color:#bbb;cursor:default;text-decoration:none}
+.qz-nick.vip{color:#e60012}
+.qz-friend-show{text-align:center}
+.qz-friend-show img{height:180px;image-rendering:pixelated}

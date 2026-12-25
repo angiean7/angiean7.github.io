@@ -1,10 +1,10 @@
 /* QQ2009 主面板（v9 样式收窄 236×600：原 295 减五分之一）：QQ 青蓝皮肤标题玻璃字、黑字名字签名、
    绿圆对勾、太阳 47、侧栏浅选中阴影、标签栏平滑版、红圈切图。
    主面板自带标题栏，隐藏外层 XP 标题栏与蓝边框，面板像素不走样。 */
-/* 点阵黑体只留联系人和分组（老大定版）：Fusion Pixel 12px 比例简体子集
-   （OFL-1.1，见 assets/fonts/fusion-pixel-README-来源.md），仅好友昵称/签名、
-   分组名/计数/改名框用；本人名签/搜索/菜单/登录/聊天全原黑体。缺字回退系统黑体。 */
-@font-face{font-family:'Fusion Pixel 12px';src:url('assets/fonts/fusion-pixel-12px-zh-hans-subset.woff2') format('woff2');
+/* 点阵黑体：Fusion Pixel 12px 比例简体子集（OFL-1.1，见 assets/fonts/fusion-pixel-README-来源.md），
+   好友昵称/签名、分组名/计数/改名框、资料卡全部文字用；本人名签/搜索/菜单/登录/聊天全原黑体。
+   子集已扩至资料卡全部卡面用字；∮⊙伱原字体无此字形，回退系统黑体不乱码。 */
+@font-face{font-family:'Fusion Pixel 12px';src:url('assets/fonts/fusion-pixel-12px-zh-hans-subset.woff2?v=2') format('woff2');
   font-weight:400;font-style:normal;font-display:swap}
 .window.q0-main-window{border:0;border-radius:6px 6px 3px 3px;background:transparent;
   box-shadow:1px 3px 8px rgba(0,40,80,.45);min-width:236px;min-height:600px}
@@ -178,12 +178,13 @@
 /* 分组折叠时组内有未读：分组标题闪烁提示，展开后停闪改头像跳 */
 @keyframes q0m-group-flash{0%,100%{background:#fdfefe}50%{background:#ffe9a8}}
 .q0m-group.q0m-flash{animation:q0m-group-flash .6s ease-in-out infinite}
-/* 离开好友：头像保持彩色，右下角小黄时钟图标（11px圆形黄底+指针，
-   盖头像右下边框角，z-index压过发丝边框伪元素）；来消息未读时与
-   头像同速斜跳（独立关键帧：时钟无 translateY(-50%) 基线） */
-.q0m-away-clock{position:absolute;left:31.5px;top:50%;margin-top:6px;width:11px;height:11px;
+/* 离开好友：头像保持彩色，右下角白底深蓝线时钟徽标（12.5px白底圆+深蓝细线
+   圆边，一针朝上12点一针朝右3点，照老大手画图；徽标往右下贴头像框右下角
+   （右/下各内收0.5px，仍不超出24px头像），像素画细线crispEdges，
+   z-index压过发丝边框伪元素）；来消息未读时与头像同速斜跳（独立关键帧） */
+.q0m-away-clock{position:absolute;left:24px;top:14px;margin-top:0;width:12.5px;height:12.5px;
   z-index:2;pointer-events:none;line-height:0;
-  filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 1px rgba(120,80,0,.35))}
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 1px rgba(27,58,143,.35))}
 .q0m-away-clock svg{display:block}
 @keyframes q0m-away-bounce{
   0%,100%{transform:translate(0,0)}
@@ -205,3 +206,102 @@
 #task-buttons .task-button.task-alert{animation:none;
   background:linear-gradient(#fde9bd 0%,#f9d488 35%,#f7c873 62%,#f0a83e 100%);
   border-color:#dfa34a;border-bottom-color:#c98a2e;color:#4a2c00}
+
+/* 好友资料卡（照参考图）：直角四角（外框/QQ秀框/标签/底排按钮/提示窗全border-radius:0）、
+   纯淡蓝底（无云雾纹理）、细边框阴影保留，卡内全部点阵黑体。
+   内部版式476×320字号24/20等，JS整体scale(.5)显示238×160（横轴收约15%、
+   高度不变，点阵字落12/10px）；悬停头像满1秒弹出、紧贴头像一侧间隙6px */
+.q0p-card{position:absolute;z-index:999;width:476px;height:320px;overflow:hidden;
+  transform-origin:top left;border:1px solid #8fb8d4;border-radius:0;
+  box-shadow:2px 4px 14px rgba(0,40,80,.45),inset 0 0 0 1px rgba(255,255,255,.7);
+  font-family:'Fusion Pixel 12px',"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:#1a2a38;background:linear-gradient(180deg,#eef7fd,#d9eefb)}
+.q0p-card b,.q0p-card button{font-weight:400}
+.q0p-card[hidden]{display:none}
+.q0p-card *{margin:0;padding:0;box-sizing:border-box}
+.q0p-main{display:flex;gap:20px;padding:12px 12px 0;height:282px}
+.q0p-left{flex:none;width:128px;margin-top:12px} /* 左栏QQ秀+城市整体下移内部12px(半卡6px)，右栏不动 */
+/* QQ秀保持原比例140×226完整显示不裁切：框128×207（半卡64×103.5）上下收一点，
+   contain等比填满框、头脚两侧全在；框随左栏下移、比昵称上边低内部12px */
+.q0p-show{position:relative;width:128px;height:207px;border:1px solid #7d99ad;border-radius:0;background:#fdfefe;
+  box-shadow:0 1px 4px rgba(0,60,110,.25)}
+.q0p-show img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;image-rendering:pixelated}
+.q0p-city{display:flex;align-items:center;justify-content:center;gap:5px;height:42px;
+  font-size:18px;color:#1c3a5e;white-space:nowrap}
+.q0p-wx{width:26px;height:26px;object-fit:contain}
+.q0p-right{flex:1;min-width:0}
+.q0p-nick{font-size:21px;line-height:30px;color:#14222e;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.q0p-nick .q0p-mark{font-size:16px;margin-left:8px}
+.q0p-nick .q0p-mark.off{color:#8a97a3}
+.q0p-nick .q0p-mark.away{color:#d98a06}
+.q0p-sig{display:flex;align-items:center;gap:6px;height:30px;font-size:20px;color:#24333f}
+.q0p-sig span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0p-sig-ico{flex:none;width:21px;height:23px;object-fit:contain}
+.q0p-level{display:flex;align-items:center;gap:7px;height:36px}
+.q0p-vip-penguin{width:27px;height:32px;object-fit:contain}
+.q0p-vip-text{height:24px;width:auto;display:block}
+.q0p-vip-clip{display:block;overflow:hidden;width:38px}
+.q0p-vip-clip .q0p-vip-text{height:24px;width:auto;max-width:none}
+.q0p-vip-num{font-size:24px;margin-left:-5px;color:#f5a400;
+  text-shadow:0 1px 0 rgba(150,90,0,.55),0 0 2px rgba(255,220,120,.8)}
+.q0p-up{width:19px;height:27px;object-fit:contain}
+.q0p-ico{width:31px;height:31px;object-fit:contain}
+.q0p-days{display:flex;align-items:center;gap:8px;height:36px;font-size:20px;color:#14222e}
+.q0p-days b{margin-right:16px}
+.q0p-clock{width:25px;height:24px;object-fit:contain}
+.q0p-accel{color:#d97c06;font-size:18px;margin-left:-10px}
+.q0p-tabs{display:flex;gap:18px;align-items:flex-end;height:40px;
+  border-bottom:1px solid rgba(120,170,205,.35)}
+/* QQ空间/拍拍购物隐形按钮：无底框边框融入淡蓝底只留点阵字，悬停才微微显淡蓝底 */
+.q0p-tab{border:0;background:transparent;box-shadow:none;cursor:pointer;font:inherit;font-size:22px;
+  color:#14222e;padding:3px 8px 4px;border-radius:0}
+.q0p-tab.sel{background:transparent;box-shadow:none}
+.q0p-tab:hover{background:rgba(160,205,240,.35)}
+.q0p-shuo{display:flex;align-items:center;gap:8px;height:36px;font-size:20px;color:#24333f}
+.q0p-shuo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q0p-star{flex:none;width:25px;height:29px;object-fit:contain}
+.q0p-log{display:flex;justify-content:space-between;gap:12px;height:50px;font-size:18px;color:#33454f}
+.q0p-log-title{flex:1;min-width:0;line-height:23px;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.q0p-log-meta{flex:none;text-align:right;line-height:23px;color:#5a6d7a}
+.q0p-bottom{position:absolute;left:0;bottom:0;width:476px;height:38px;display:flex;
+  align-items:center;justify-content:flex-start;gap:0;padding:0 5px;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(170,210,240,.28));
+  border-top:1px solid rgba(143,184,212,.6)}
+.q0p-biz{flex:0 0 38px;width:38px;height:38px;padding:0;border:1px solid transparent;border-radius:0;
+  background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.q0p-biz:hover{border-color:#b9e6fa;background:rgba(216,242,253,.45)}
+.q0p-biz img{height:25px;width:auto;max-width:34px;object-fit:contain;display:block;pointer-events:none}
+.q0p-biz[data-name="更多业务"] img{height:15px}
+/* 资料卡暂不支持小提示（QQ青蓝风，同聊天窗提示窗风格） */
+.q0p-pop{position:absolute;z-index:1000;left:50%;top:42%;transform:translate(-50%,-50%);
+  width:300px;border:1px solid #5aa8d8;border-radius:0;overflow:hidden;
+  box-shadow:2px 4px 14px rgba(0,40,80,.45);
+  font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.q0p-pop[hidden]{display:none}
+.q0p-pop-title{height:30px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 6px 0 12px;color:#fff;font-size:13px;font-weight:700;text-shadow:0 1px 2px rgba(0,60,110,.6);
+  background:linear-gradient(180deg,#95edfe,#32c6f5 45%,#0daeee 80%,#069ae7)}
+.q0p-pop-close{width:28px;height:20px;padding:0;border:1px solid rgba(255,255,255,.65);
+  border-radius:0;cursor:pointer;color:#fff;font-size:14px;line-height:1;
+  background:linear-gradient(180deg,#f2a08a,#e85a3c 55%,#d63c1e)}
+.q0p-pop-body{padding:20px 18px 14px;background:#fdfefe;font-size:14px;line-height:1.55;color:#12222e}
+.q0p-pop-foot{display:flex;justify-content:center;padding:4px 0 16px;background:#fdfefe}
+.q0p-pop-ok{min-width:92px;height:28px;padding:0 18px;cursor:pointer;font:inherit;font-size:13px;
+  color:#0a3a5e;border:1px solid #7cc4ea;border-radius:0;
+  background:linear-gradient(180deg,#ffffff,#d8f2fd 55%,#b9e6fa);
+  box-shadow:inset 0 1px 0 #fff,0 1px 3px rgba(0,90,160,.25)}
+.q0p-pop-ok:hover{background:linear-gradient(180deg,#fff,#e6f6fe 55%,#c9ecfc)}
+
+/* QQ会员：昵称红色#e60012（主面板/资料卡/聊天窗顶部），签名深灰不变；
+   离线会员暗红灰不与普通离线灰混；选中淡黄行上红名仍清晰 */
+.q0m-row .q0m-n.vip{color:#e60012}
+.q0m-row.off .q0m-n.vip{color:#a85a5a}
+.q0m-row img.q0m-vip-badge{position:static;flex:none;width:14px;height:16px;
+  object-fit:contain;transform:none;filter:none;margin-left:-3px}
+.q0m-row.q0m-unread img.q0m-vip-badge{animation:none}
+.q0p-nick.vip .q0p-nick-name{color:#e60012}
+.q0p-nick.vip.off .q0p-nick-name{color:#a85a5a}
+.q0p-ico-star{width:24px;height:28px}
+

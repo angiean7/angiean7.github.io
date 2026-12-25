@@ -6,35 +6,19 @@
   const NAV = ['nav_penguin_avatar.png', 'nav_icon_02_globe_folder.svg', 'nav_icon_03_pai.svg',
     'nav_icon_04_chong_coin.svg', 'nav_icon_05_qzone_star.svg', 'nav_icon_06_gu.svg',
     'nav_icon_07_heart_brick.svg', 'nav_icon_08_plus.svg'];
-  const CONTACTS = [
-    ['淡莣、', '♪ 听着歌，假装不难过', 1],
-    ['★彡夜未央彡★', '哥抽的不是烟，是寂寞', 1],
-    ['Miss丶小样°', '〃莪吥媞伱想象中那样的女孩', 0],
-    ['无心╰☆╮', '嗯哼…作业写完了吗', 'away'],
-    ['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃', 'away'],
-    ['Ever丶seen', '在线隐身中，勿扰', 0],
-    ['.小情绪°', '。感冒了，谁借我抄作业', 1],
-    ['@心碎★神话&', '爱过，痛过，才懂', 0],
-    ['『烟圈缭绕』', '【迈克尔·杰克逊】永远的King of Pop', 1],
-    ['∮bear…', '树欲静而风不止，子欲养而亲不待', 1],
-    ['⊙◎:⊙◎', '带她去看雪……', 0],
-    ['-恋☆梦-', '当你受到困扰或遇到困难时，第一个想到谁', 1],
-    // 测试组4人（第四项 pattern，回复逻辑在 q0-chat.js）：延时/慢回/连发/离开
-    ['秒回小雪', '测试：1秒延时回复', 1, 'fast'],
-    ['慢回阿夜', '测试：5秒慢回复', 1, 'slow'],
-    ['话痨小猪', '测试：连发三条', 1, 'pig'],
-    ['离开测试员', '测试：离开自动回复', 'away', 'away-test'],
-  ];
-  // 好友分组（照参考图）：登录后默认全展开，点标题收起/再展开；会话内手动状态有效，重新登录再全展开。
-  // members 为 CONTACTS 下标，'star' 为星标行；计数按在线标记实算。
-  const GROUPS = [
-    {id: 'g1', name: '挥霍，青春。', members: [0, 1, 2, 3]},
-    {id: 'g2', name: 'の━━━＞', members: [4, 5, 6]},
-    {id: 'g3', name: '我们，无奈。', members: [7, 8, 9]},
-    {id: 'g4', name: '珍惜，那情。', members: [10, 11, 'star']},
-    {id: 'gtest', name: '测试', members: [12, 13, 14, 15]},
-    {id: 'g5', name: '陌生人', members: []},
-  ];
+  // 联系人数据表：data/contacts.csv 为唯一数据源，tools/gen-contacts.mjs
+  // 生成 js/contacts-data.js（window.Q0_CONTACTS，index.html 在本文件前加载）。
+  // 主面板行/资料卡/聊天窗/导演台名单全由表生成；改表后重跑生成脚本。
+  // 分组按表内 group_id 首次出现顺序，空分组「陌生人」表里无行、末尾补。
+  const CONTACT_DATA = Array.isArray(window.Q0_CONTACTS) ? window.Q0_CONTACTS : [];
+  const GROUPS = [];
+  for (const row of CONTACT_DATA) {
+    let g = GROUPS.find(x => x.id === row.group_id);
+    if (!g) { g = {id: row.group_id, name: row.group, members: []}; GROUPS.push(g); }
+    g.members.push(row.id);
+  }
+  if (!GROUPS.some(g => g.id === 'g5')) GROUPS.push({id: 'g5', name: '陌生人', members: []});
+  const DATA_BY_ID = new Map(CONTACT_DATA.map((row, i) => [row.id, {...row, _order: i}]));
   const GROUP_KEY = 'q0-main-groups';
   const savedNames = (() => {
     try { return JSON.parse(localStorage.getItem(GROUP_KEY) || '{}') || {}; }
@@ -47,8 +31,8 @@
     '隐身': {label: '[隐身]', stops: ['#f2f2f2', '#c9c9c9', '#9a9a9a'], ring: '#8a8a8a', glyph: ''},
     '忙碌': {label: '[忙碌]', stops: ['#ffc9b8', '#f2795c', '#d63c1e'], ring: '#b02e14',
       glyph: '<path d="M2.8 5.5 H8.2" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>'},
-    '离开': {label: '[离开]', stops: ['#fff3b0', '#ffd94a', '#e8a812'], ring: '#c78d0a',
-      glyph: '<path d="M5.5 2.8 V5.5 L7.4 6.8" fill="none" stroke="#7a5500" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'},
+    '离开': {label: '[离开]', stops: ['#ffffff', '#ffffff', '#ffffff'], ring: '#5f708c', ringWidth: '1',
+      glyph: '<path d="M5.5 2.4 V5.5 H8.6" fill="none" stroke="#5f708c" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" shape-rendering="crispEdges"/>'},
   };
   let seq = 0;
 
@@ -103,7 +87,7 @@
           <radialGradient id="${gid}" cx=".38" cy=".3" r=".85">
             <stop offset="0" stop-color="${st.stops[0]}"/><stop offset=".55" stop-color="${st.stops[1]}"/>
             <stop offset="1" stop-color="${st.stops[2]}"/></radialGradient></defs>
-          <circle cx="5.5" cy="5.5" r="5" fill="url(#${gid})" stroke="${st.ring}" stroke-width=".6"/>${st.glyph}</svg>
+          <circle cx="5.5" cy="5.5" r="5" fill="url(#${gid})" stroke="${st.ring}" stroke-width="${st.ringWidth || '.6'}"/>${st.glyph}</svg>
         <svg class="q0m-caret" width="7" height="4" viewBox="0 0 7 4"><polygon points="0,0 7,0 3.5,4" fill="#2a6a97"/></svg>
         <div class="q0m-nick">雪美<span>${st.label}</span></div>
         <div class="q0m-sig">🐹 今天也要可爱一点，对呀</div>
@@ -305,19 +289,13 @@
     const saveNames = () => {
       try { localStorage.setItem(GROUP_KEY, JSON.stringify(savedNames)); } catch { /* 忽略 */ }
     };
-    const ACCOUNTS = ['385741845', '276419308', '512884730', '64920715', '308815462',
-      '471926583', '205739184', '593820417', '764105928', '318496205', '827364190', '459281736',
-      '100000001', '100000002', '100000003', '100000004'];
-    // 13位好友经典头像（老大选定的96张包里按昵称气质挑，见
-    // assets/q02008/avatars-classic/README-来源.md）：主面板行与聊天窗顶部共用，
-    // 在线彩色、离线灰度在 q0-main.css / q0-chat.css 里按 online 切。
+    // 头像在 assets/q02008/avatars-classic/（表 avatar 列），主面板行与
+    // 聊天窗顶部共用，在线彩色、离线灰度按 online 切。
     const AVATAR_BASE = 'assets/q02008/avatars-classic/';
-    // 好友状态三档：online 在线 / away 离开 / offline 离线。CONTACTS 第三项
-    // 1=在线、0=离线、'away'=离开（样例：无心╰☆╮、乖乖猪╭⌒☆，可换人）。
-    // 离开算在线计数（online=true，头像彩色），排序在线>离开>离线；
-    // 给离开好友发消息聊天窗自动回复（q0-chat.js）。status 随 member 传聊天窗。
-    // 导演台切状态持久化：localStorage q0-friend-status 存覆盖值，刷新保留；
-    // 没覆盖的用 CONTACTS 默认。未登录时变更进队列，登录后应用+新上线敲门。
+    // 好友状态三档 online/away/offline，默认取表 status 列；离开算在线
+    // 计数（头像彩色），排序在线>离开>离线。导演台切状态持久化
+    // localStorage q0-friend-status 覆盖表 status，刷新保留；未登录排队，
+    // 登录后应用+新上线敲门。
     const STATUS_KEY = 'q0-friend-status';
     const statusOverrides = (() => {
       try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}') || {}; }
@@ -325,34 +303,203 @@
     })();
     const statusOf = (id, def) =>
       ['online', 'away', 'offline'].includes(statusOverrides[id]) ? statusOverrides[id] : def;
-    const memberOf = m => {
-      if (m === 'star') {
-        const status = statusOf('star', 'online');
-        return {id: 'star', account: '88886666', nick: '88886666',
-          sig: '充Q币、买QQ秀，找我准没错', avatar: `${AVATAR_BASE}avatar-13.jpg`,
-          online: status !== 'offline', status, pattern: null};
-      }
-      const status = statusOf('c' + m,
-        CONTACTS[m][2] === 'away' ? 'away' : CONTACTS[m][2] ? 'online' : 'offline');
-      return {id: 'c' + m, account: ACCOUNTS[m], nick: CONTACTS[m][0], sig: CONTACTS[m][1],
-        avatar: `${AVATAR_BASE}avatar-${String(m >= 12 ? m + 2 : m + 1).padStart(2, '0')}.jpg`, // 13号留给88886666，测试人14-17
-        status, online: status !== 'offline', pattern: CONTACTS[m][3] || null};
+    // 按 CSV 行生成 member：红企鹅是会员标志（member=1），会员昵称红色
+    // #e60012（主面板/资料卡/聊天窗顶部）+昵称后小红企鹅；非会员黑/灰。
+    const memberOf = id => {
+      const row = DATA_BY_ID.get(id);
+      const status = statusOf(id, row.status);
+      return {id, account: row.account, nick: row.nickname, sig: row.signature,
+        avatar: AVATAR_BASE + row.avatar, qqshow: row.qqshow,
+        status, online: status !== 'offline',
+        pattern: row.reply_pattern || null,
+        vip: row.member ? row.vip_level : 0,
+        profile: row, order: row._order};
     };
-    // 离开小黄时钟（初始渲染与导演台切离开共用）
+    // 离开白底灰蓝线时钟（线宽1.0）（照老大手画图：白底圆+深蓝细线圆边，一针朝上12点、一针朝右3点；初始渲染与导演台切离开共用）
     const makeAwayClock = () => {
       const clock = document.createElement('span');
       clock.className = 'q0m-away-clock';
       clock.title = '离开';
       clock.setAttribute('aria-label', '离开');
-      clock.innerHTML = '<svg width="11" height="11" viewBox="0 0 11 11"><defs>' +
-        '<radialGradient id="q0m-away-g" cx=".38" cy=".3" r=".85">' +
-        '<stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd94a"/>' +
-        '<stop offset="1" stop-color="#e8a812"/></radialGradient></defs>' +
-        '<circle cx="5.5" cy="5.5" r="5" fill="url(#q0m-away-g)" stroke="#c78d0a" stroke-width=".7"/>' +
-        '<path d="M5.5 2.8 V5.5 L7.4 6.8" fill="none" stroke="#7a5500" stroke-width="1.5" ' +
-        'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      clock.innerHTML = '<svg width="12.5" height="12.5" viewBox="0 0 12.5 12.5" shape-rendering="crispEdges">' +
+        '<circle cx="6.25" cy="6.25" r="5.35" fill="#ffffff" stroke="#5f708c" stroke-width="1"/>' +
+        '<path d="M6.25 2.7 V6.25 H9.8" fill="none" stroke="#5f708c" stroke-width="1" ' +
+        'stroke-linecap="square" stroke-linejoin="miter"/></svg>';
       return clock;
     };
+
+    // 好友资料卡（照老大参考图，图标全抠图见 assets/q02008/profile/）：
+    // 悬停好友头像满1秒弹出（不足1秒移开不出卡，行其他处不弹），贴主面板
+    // 侧边、不超屏自动翻边；头像→卡有约300ms桥接宽限不闪断，移到卡上
+    // 保持任意久，移开头像（未进卡）或移开卡约300ms消失；滚动列表/折叠分组/搜索/双击
+    // 开聊天/主面板最小化关闭时消失。全部字段读 CSV 行（member.profile）：
+    // 左QQ秀动图（表 qqshow 列，与聊天窗共用，无LV角标老大定去掉）
+    // +城市天气；右昵称(QQ号)/签名/VIP红企鹅/太阳月亮星等级/天数/空间·拍拍
+    // 标签/说说/最新日志；底部业务图标逐个抠图，只排该好友有的、左对齐挨着排，无等级角标。
+    // 无相册行（老大定先不做）。内部版式560×320，整体等比缩一半
+    // 显示280×160（QQ秀/文字/图标/底部热区同比，不裁不重排）。只中文系统。
+    const qqshowFor = m => 'assets/q02008/qqshow/' + m.qqshow;
+    const esc = s => String(s).replace(/[&<>"']/g,
+      c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const PROFILE_BASE = 'assets/q02008/profile/';
+    // 底部业务图标逐个抠图拼装（非整条死图）：只显示该好友有的图标，
+    // 从左到右挨着排、缺的不占位；统一显示高30（箭头18）、同基线居中。
+    // 第一个红企鹅是会员标志，只会员好友卡有。无数字等级角标。
+    const BIZ = [
+      // [抠图文件, 名称, 有无列（null=恒显）]
+      ['biz-vip-penguin', 'QQ会员', 'member'],
+      ['biz-qzone-star', 'QQ空间', 'qzone'],
+      ['biz-pai-orange', '拍拍', 'paipai'], ['biz-pai-blue', '拍拍购物', 'paipai'],
+      ['biz-red-diamond2', '红钻', 'red_diamond'],
+      ['biz-yellow-diamond2', '黄钻', 'yellow_diamond'],
+      ['biz-blue-diamond', '蓝钻', 'blue_diamond'],
+      ['biz-pink-diamond', '粉钻', 'pink_diamond'],
+      ['biz-green-diamond', '绿钻', 'green_diamond'],
+      ['biz-horn', 'QQ喇叭', 'horn'], ['biz-phone', '手机QQ', 'phone'],
+      ['biz-penguin-card', 'QQ名片', 'penguin_card'],
+      ['biz-globe', 'QQ地球', 'globe'], ['biz-arrow', '更多业务', null],
+    ];
+    const card = document.createElement('div');
+    card.className = 'q0p-card';
+    card.hidden = true;
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', '好友资料卡');
+    desktop.appendChild(card);
+    const pop = document.createElement('div');
+    pop.className = 'q0p-pop';
+    pop.hidden = true;
+    pop.innerHTML = '<div class="q0p-pop-title"><span>提示</span>' +
+      '<button type="button" class="q0p-pop-close" aria-label="关闭">×</button></div>' +
+      '<div class="q0p-pop-body"></div>' +
+      '<div class="q0p-pop-foot"><button type="button" class="q0p-pop-ok">确定</button></div>';
+    desktop.appendChild(pop);
+    const showProfilePop = text => {
+      pop.querySelector('.q0p-pop-body').textContent = text;
+      pop.hidden = false;
+    };
+    pop.querySelector('.q0p-pop-ok').onclick = () => { pop.hidden = true; };
+    pop.querySelector('.q0p-pop-close').onclick = () => { pop.hidden = true; };
+    let cardTimer = null, cardHideTimer = null, cardMember = null, cardAvatarEl = null, cardPoll = null;
+    function hideProfileCard() {
+      clearTimeout(cardTimer); clearTimeout(cardHideTimer);
+      cardTimer = cardHideTimer = null;
+      card.hidden = true;
+      cardMember = null; cardAvatarEl = null;
+      if (cardPoll) { clearInterval(cardPoll); cardPoll = null; }
+    }
+    const scheduleHideCard = () => {
+      clearTimeout(cardHideTimer);
+      cardHideTimer = setTimeout(hideProfileCard, 300);
+    };
+    function showProfileCard(m, avatarEl) {
+      if (!XP.zhEdition || w.minimized) return;
+      const p = m.profile;
+      if (!p) return;
+      cardMember = m; cardAvatarEl = avatarEl;
+      const mark = m.status === 'offline' ? '<span class="q0p-mark off">[离线]</span>'
+        : m.status === 'away' ? '<span class="q0p-mark away">[离开]</span>' : '';
+      const vipHtml = m.vip ? `<img class="q0p-vip-penguin" src="${PROFILE_BASE}vip-penguin.png" alt="QQ会员" draggable="false">` +
+        (m.vip === 1
+          ? `<img class="q0p-vip-text" src="${PROFILE_BASE}vip-text.png" alt="VIP1" draggable="false">`
+          : `<span class="q0p-vip-clip"><img class="q0p-vip-text" src="${PROFILE_BASE}vip-text.png" alt="VIP" draggable="false"></span><b class="q0p-vip-num">${m.vip}</b>`) +
+        `<img class="q0p-up" src="${PROFILE_BASE}up-arrow.png" alt="" draggable="false">` : '';
+      card.innerHTML = `<div class="q0p-main">
+        <div class="q0p-left">
+          <div class="q0p-show"><img src="${qqshowFor(m)}" alt="QQ秀" draggable="false"></div>
+          <div class="q0p-city">${esc(p.location)}<img class="q0p-wx" src="${PROFILE_BASE}weather-sun.png" alt="${p.weather === 'cloud' ? '多云' : '晴'}" draggable="false"></div>
+        </div>
+        <div class="q0p-right">
+          <div class="q0p-nick${m.vip ? ' vip' : ''}${m.status === 'offline' ? ' off' : ''}"><span class="q0p-nick-name">${esc(m.nick)}</span> <span>(${esc(m.account)})</span>${mark}</div>
+          <div class="q0p-sig"><img class="q0p-sig-ico" src="${PROFILE_BASE}sig-icon.png" alt="" draggable="false"><span title="${esc(m.sig)}">${esc(m.sig)}</span></div>
+          <div class="q0p-level">${vipHtml}${`<img class="q0p-ico" src="${PROFILE_BASE}level-sun.png" alt="太阳等级" draggable="false">`.repeat(p.level_sun)}${`<img class="q0p-ico" src="${PROFILE_BASE}level-moon.png" alt="月亮等级" draggable="false">`.repeat(p.level_moon)}${`<img class="q0p-ico q0p-ico-star" src="${PROFILE_BASE}shuo-star.png" alt="星星等级" draggable="false">`.repeat(p.level_star)}</div>
+          <div class="q0p-days"><img class="q0p-clock" src="${PROFILE_BASE}green-clock.png" alt="" draggable="false"><b>${p.online_days}天</b>${m.vip ? `<img class="q0p-clock" src="${PROFILE_BASE}green-clock.png" alt="" draggable="false"><b>${p.upgrade_days}天</b><span class="q0p-accel">(会员加速中)</span>` : ''}</div>
+          <div class="q0p-tabs"><button type="button" class="q0p-tab sel" data-act="qzone">QQ空间</button><button type="button" class="q0p-tab" data-act="paipai">拍拍购物</button></div>
+          <div class="q0p-shuo"><img class="q0p-star" src="${PROFILE_BASE}shuo-star.png" alt="" draggable="false"><span title="${esc(p.space_mood)}">${esc(p.space_mood)}</span></div>
+          <div class="q0p-log"><span class="q0p-log-title" title="${esc(p.space_log_title)}">${esc(p.space_log_title)}</span><span class="q0p-log-meta">(最新...<br>${esc(p.space_log_time)}</span></div>
+        </div>
+      </div>
+      <div class="q0p-bottom">${BIZ
+        .filter(([, , key]) => !key || p[key])
+        .map(([file, name, key]) => `<button type="button" class="q0p-biz" data-name="${name}" data-key="${key || ''}" title="${name}" aria-label="${name}"><img src="${PROFILE_BASE}${file}.png" alt="${name}" draggable="false"></button>`).join('')}</div>`;
+      // 点QQ空间标签或底排空间星：打开这个人的空间首页（CSV qzone_url 列，
+      // user.qzone.qq.com/他的QQ号，号固定唯一）。
+      const openFriendQzone = () => {
+        const url = p.qzone_url || ('user.qzone.qq.com/' + m.account);
+        hideProfileCard();
+        if (XP.openIE) XP.openIE(url);
+        else XP.open('ie', url);
+      };
+      card.querySelector('[data-act="qzone"]').onclick = openFriendQzone;
+      card.querySelector('[data-act="paipai"]').onclick = () =>
+        showProfilePop('拍拍购物暂不支持这个功能。');
+      card.querySelectorAll('.q0p-biz').forEach(btn => {
+        btn.onclick = btn.dataset.key === 'qzone' ? openFriendQzone
+          : () => showProfilePop(`${btn.dataset.name}暂不支持这个功能。`);
+      });
+      // 定位：紧贴被悬停头像一侧出现（间隙6px，鼠标平滑移进卡不闪断），
+      // 优先空间够的一边（左够放左、否则右），两边都不够选空间大的一边
+      // 并钳制不超桌面边缘；纵向与头像中心对齐、上下钳制。不同好友行
+      // 卡跟随该行头像位置。内部476×320缩一半显示238×160（横轴收约15%），小桌面再等比缩小；
+      // transform缩放使底部图标热区随卡同比。
+      const scale = XP.uiScale || 1;
+      const dr = desktop.getBoundingClientRect();
+      const dw = dr.width / scale, dh = dr.height / scale;
+      const fit = Math.min(0.5, (dw - 8) / 476, (dh - 8) / 320);
+      const cw = 476 * fit, ch = 320 * fit;
+      const ar = avatarEl.getBoundingClientRect();
+      const aLeft = (ar.left - dr.left) / scale;
+      const aRight = (ar.right - dr.left) / scale;
+      const aCenterY = (ar.top + ar.height / 2 - dr.top) / scale;
+      const gap = 6;
+      let left;
+      if (aLeft - gap - cw >= 4) left = aLeft - gap - cw;       // 左侧够：贴头像左边
+      else if (aRight + gap + cw <= dw - 4) left = aRight + gap; // 右侧够：贴头像右边
+      else left = aLeft >= dw - aRight ? aLeft - gap - cw : aRight + gap; // 都不够选宽边
+      left = Math.max(4, Math.min(dw - cw - 4, left));
+      let top = aCenterY - ch / 2;
+      top = Math.max(4, Math.min(dh - ch - 4, top));
+      card.style.left = left + 'px';
+      card.style.top = top + 'px';
+      card.style.transform = `scale(${fit})`;
+      card.hidden = false;
+      // 主面板最小化/关闭（任务栏/托盘路径）时卡消失
+      if (cardPoll) clearInterval(cardPoll);
+      cardPoll = setInterval(() => { if (w.minimized || !w.el.isConnected) hideProfileCard(); }, 250);
+    }
+    card.addEventListener('mouseenter', () => clearTimeout(cardHideTimer));
+    // 桥接宽限：鼠标在头像与卡的并集走廊内移动时顺延消失计时，
+    // 平滑移进卡不闪断；停在走廊或移出走廊约300ms后消失。
+    const cardBridgeMove = e => {
+      if (card.hidden || !cardAvatarEl || !cardHideTimer) return;
+      if (card.contains(e.target) || e.target === cardAvatarEl) return;
+      const cr = card.getBoundingClientRect(), ar = cardAvatarEl.getBoundingClientRect();
+      const x1 = Math.min(cr.left, ar.left) - 12, x2 = Math.max(cr.right, ar.right) + 12;
+      const y1 = Math.min(cr.top, ar.top) - 12, y2 = Math.max(cr.bottom, ar.bottom) + 12;
+      if (e.clientX >= x1 && e.clientX <= x2 && e.clientY >= y1 && e.clientY <= y2)
+        scheduleHideCard();
+    };
+    document.addEventListener('mousemove', cardBridgeMove);
+    w.cleanup.push(() => document.removeEventListener('mousemove', cardBridgeMove));
+    card.addEventListener('mouseleave', e => {
+      if (cardAvatarEl && e.relatedTarget === cardAvatarEl) return;
+      scheduleHideCard();
+    });
+    const bindProfileHover = (img, m) => {
+      img.addEventListener('mouseenter', () => {
+        clearTimeout(cardHideTimer);
+        clearTimeout(cardTimer);
+        if (!card.hidden && cardMember === m) return;
+        cardTimer = setTimeout(() => showProfileCard(m, img), 1000); // 悬停满1秒才出卡
+      });
+      img.addEventListener('mouseleave', e => {
+        clearTimeout(cardTimer);
+        if (card.contains(e.relatedTarget)) return;
+        if (!card.hidden) scheduleHideCard();
+      });
+    };
+    list.addEventListener('scroll', () => { if (!card.hidden || cardTimer) hideProfileCard(); },
+      {passive: true});
+    w.cleanup.push(() => { hideProfileCard(); card.remove(); pop.remove(); });
 
     // 右键菜单：只「重命名分组」一项。
     const menu = document.createElement('div');
@@ -398,6 +545,7 @@
     menuItem.onclick = () => { const g = menuGroup; hideMenu(); if (g) startRename(g); };
 
     const applyList = () => {
+      hideProfileCard(); // 折叠分组/搜索/状态重排时资料卡消失
       const q = search.value.trim().toLowerCase();
       groupEls.forEach(g => {
         let anyMatch = false;
@@ -469,10 +617,11 @@
         r.dataset.nick = m.nick;
         r.dataset.online = m.online ? '1' : '0';
         r.dataset.status = m.status;
-        r.dataset.order = def.members.findIndex(x => (x === 'star' ? 'star' : 'c' + x) === m.id);
+        r.dataset.order = m.order;
         if (m.avatar) {
           const im = document.createElement('img');
           im.src = m.avatar; im.alt = ''; im.draggable = false;
+          bindProfileHover(im, m); // 悬停头像满1秒出资料卡（悬停行其他处不弹）
           r.appendChild(im);
         } else {
           const star = document.createElement('span');
@@ -481,10 +630,19 @@
         }
         if (m.status === 'away') r.appendChild(makeAwayClock());
         const n = document.createElement('span');
-        n.className = 'q0m-n'; n.textContent = m.nick; n.title = m.nick;
+        n.className = 'q0m-n' + (m.vip ? ' vip' : '');
+        n.textContent = m.nick; n.title = m.nick + (m.vip ? `（QQ会员VIP${m.vip}）` : '');
         const sg = document.createElement('span');
         sg.className = 'q0m-s'; sg.textContent = m.sig; sg.title = m.sig;
-        r.append(n, sg);
+        r.append(n);
+        if (m.vip) { // 会员标志小红企鹅（抠图约14px），签名 flex 让位不溢出
+          const badge = document.createElement('img');
+          badge.className = 'q0m-vip-badge';
+          badge.src = 'assets/q02008/profile/vip-penguin.png';
+          badge.alt = 'QQ会员'; badge.title = `QQ会员VIP${m.vip}`; badge.draggable = false;
+          r.appendChild(badge);
+        }
+        r.appendChild(sg);
         r.setAttribute('aria-selected', 'false');
         r.onclick = () => {
           clearListSelection();
@@ -495,6 +653,7 @@
         // 打开即已读：头像停跳，折叠组标题闪烁随之重算。
         r.ondblclick = e => {
           e.preventDefault();
+          hideProfileCard(); // 双击开聊天时资料卡消失
           clearListSelection();
           r.classList.add('sel');
           r.setAttribute('aria-selected', 'true');
@@ -633,7 +792,7 @@
     };
     // 导演台好友状态：control.html 写 xp-q0-status-queue，本页收取应用。
     // 由离线/离开→在线播敲门声 q0-online-knock.wav（无上线弹窗，老大定版
-    // 不要）；切离线头像灰沉底、切离开黄时钟，都不响声。头像灰彩/时钟/
+    // 不要）；切离线头像灰沉底、切离开白底深蓝线时钟，都不响声。头像灰彩/时钟/
     // 组内重排（在线>离开>离线）/分组计数/聊天窗状态标记同步；状态覆盖
     // 持久化 q0-friend-status 刷新保留。未登录排队，登录后应用并对新
     // 上线者敲门；英文版主面板不打开不触发，队列保留切回中文再应用。

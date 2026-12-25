@@ -13,6 +13,7 @@
     ...Array.from({length: 10}, (_, i) => `female-${String(i + 1).padStart(2, '0')}.gif`),
   ];
   const qqshowFor = friend => {
+    if (friend.qqshow) return QQSHOW_BASE + friend.qqshow; // CSV qqshow 列
     let h = 5381;
     for (const ch of `${friend.account}:${friend.nick}`) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0;
     return QQSHOW_BASE + QQSHOWS[h % QQSHOWS.length];
@@ -311,7 +312,12 @@
 
     const $ = s => w.body.querySelector(s);
     const panel = $('.q0c'), stage = $('.q0c-stage');
-    $('.q0c-nick').textContent = `${friend.nick}(${friend.account})`;
+    // QQ会员昵称红色#e60012（帐号保持黑），离线会员暗红灰；friend.vip 由主面板传入
+    const nickName = document.createElement('span');
+    nickName.className = 'q0c-nick-name' + (friend.vip ? ' vip' : '') +
+      (friend.vip && friend.status === 'offline' ? ' off' : '');
+    nickName.textContent = friend.nick;
+    $('.q0c-nick').append(nickName, document.createTextNode(`(${friend.account})`));
     if (friend.status === 'away') {
       const tag = document.createElement('span');
       tag.className = 'q0c-away-tag'; tag.textContent = '[离开]';
@@ -333,6 +339,7 @@
       friend.status = e.detail.status;
       friend.online = e.detail.status !== 'offline';
       $('.q0c-avatar')?.classList.toggle('off', !friend.online);
+      nickName.classList.toggle('off', !!friend.vip && friend.status === 'offline');
       $('.q0c-nick .q0c-away-tag')?.remove();
       if (friend.status === 'away') {
         const tag = document.createElement('span');

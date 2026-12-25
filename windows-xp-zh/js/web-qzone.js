@@ -339,7 +339,73 @@
       </div></div>`;
   }
 
-  function handle(event, api) {
+
+  // 好友个人空间首页：user.qzone.qq.com/<QQ号>，数据读 CSV 生成的
+  // window.Q0_CONTACTS（昵称/签名/头像/QQ秀/所在地/说说/最新日志），
+  // 版式复用主人空间素材；未知号码显示空间不存在。只读，不动主人空间状态。
+  const friendOf = account => (window.Q0_CONTACTS || [])
+    .find(c => String(c.account) === String(account));
+  function friendHTML(account) {
+    const c = friendOf(account);
+    const scheme = SCHEMES[0];
+    const wrap = inner => `<div class="w09 qz" style="--qz-nav:${scheme[1]};--qz-tabbg:${scheme[2]};
+        --qz-tabborder:${scheme[3]};--qz-nick:${scheme[4]};
+        background-image:url('${A}skin/35351_bg.jpg')">
+      <div class="qz-wrap">
+        <div class="qz-topbar">
+          <span><b>QQ空间</b>　${[['www.hao123.com', 'hao123'], ['www.baidu.com', '百度'],
+            ['tieba.baidu.com', '贴吧'], ['qzone.qq.com', '我的空间']].map(([u, n]) =>
+            `<button type="button" class="lnk" data-url="${u}">${n}</button>`).join(' | ')}</span>
+          <span>〆雪美ゞ　退出</span>
+        </div>
+        ${inner}
+        <div class="foot">QQ空间 · 本地演示页（装扮素材来自 qzone2000 备份，版权归腾讯）</div>
+      </div></div>`;
+    if (!c) return wrap(`<div class="qz-cols"><div class="qz-main">
+      <div class="qz-box"><h3>空间不存在</h3>
+      <p>您访问的QQ空间（${esc(account)}）不存在或已关闭，请核对QQ号码后重试。</p>
+      <p><button type="button" class="lnk" data-url="qzone.qq.com">去我的QQ空间&gt;&gt;</button></p>
+      </div></div></div>`);
+    const seed = String(c.account).split('').reduce((a, d) => a + Number(d), 0);
+    const skin = SKINS[seed % SKINS.length][0];
+    const nav = ['主页', '日志', '相册', '说说', '留言板', '音乐盒']
+      .map((n, i) => `<button type="button" class="${i === 0 ? 'on' : ''}">${n}</button>`).join('');
+    return wrap(`
+        <div class="qz-banner" style="background-image:url('${A}skin/${skin}_top.jpg')">
+          <div class="qz-title">${esc(c.nickname)}的空间</div>
+          <div class="qz-sign">${esc(c.signature)}</div>
+        </div>
+        <div class="qz-nav">${nav}<span class="qz-nav-r">${c.member ? '黄钻贵族 · ' : ''}空间人气 ${1000 + seed * 37}</span></div>
+        <div class="qz-cols">
+          <div class="qz-side">
+            <div class="qz-card">
+              <div class="qz-avatar"><img src="assets/q02008/avatars-classic/${esc(c.avatar)}" alt="头像"></div>
+              <div class="qz-nick${c.member ? ' vip' : ''}">${esc(c.nickname)}${c.member ? ' <span class="qz-huangzuan">会员VIP' + c.vip_level + '</span>' : ''}</div>
+              <div class="qz-meta">QQ号码：${esc(c.account)}<br>所在地：${esc(c.location)}<br>QQ等级：${'☀'.repeat(c.level_sun)}${'🌙'.repeat(c.level_moon)}${'⭐'.repeat(c.level_star)}<br>在线天数：${c.online_days}天</div>
+              <div class="qz-latest">“${esc(c.space_mood)}”</div>
+            </div>
+            <div class="qz-card"><h3>QQ秀</h3>
+              <div class="qz-friend-show"><img src="assets/q02008/qqshow/${esc(c.qqshow)}" alt="QQ秀"></div>
+            </div>
+            <div class="qz-card"><h3>个人档</h3>
+              <div class="qz-meta">昵称：${esc(c.nickname)}<br>所在地：${esc(c.location)}<br>个性签名：${esc(c.signature)}</div>
+            </div>
+          </div>
+          <div class="qz-main">
+            <div class="qz-box"><h3>最新日志</h3>
+              <ul class="qz-list"><li>${esc(c.space_log_title)}
+                <span class="meta">(${esc(c.space_log_time)}</span></li></ul></div>
+            <div class="qz-box"><h3>最新说说</h3>
+              <ul class="qz-list"><li><b>${esc(c.nickname)}</b>：${esc(c.space_mood)}</li></ul></div>
+            <div class="qz-box"><h3>留言板</h3>
+              <ul class="qz-list"><li><b>〆雪美ゞ</b>：踩踩~~空间装扮得真好看！
+                <span class="meta">2009-12-24 20:14</span></li></ul></div>
+          </div>
+        </div>`);
+  }
+
+  function handle(event, api, current) {
+    if (current && current.id === 'qzone-friend') return; // 好友空间只读，不动主人状态
     const s = qz();
     if (event.type === 'submit') {
       const form = event.target;
@@ -413,5 +479,18 @@
     keywords: 'QQ空间 qzone 空间 日志 说说 装扮 黄钻',
     description: 'QQ空间，2009年版，可以换装扮、写日志、发说说。',
     render, handle
+  });
+  // 好友空间动态页：IE 路由 user.qzone.qq.com/<QQ号> 进这里（中文版限定，
+  // raw 页英文版被 visiblePages 过滤）；地址栏显示完整个人链接，标题含昵称。
+  pages.push({
+    raw: true, hidden: true, id: 'qzone-friend', title: 'QQ空间',
+    url: 'user.qzone.qq.com', keywords: '', description: '',
+    titleFor: entry => {
+      const c = friendOf(entry && entry.account);
+      return c ? `${c.nickname}的空间 - QQ空间` : 'QQ空间';
+    },
+    urlFor: entry => `http://user.qzone.qq.com/${entry && entry.account ? entry.account : ''}`,
+    render: entry => friendHTML(entry && entry.account),
+    handle
   });
 })();

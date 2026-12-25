@@ -198,3 +198,7 @@
 .q0c-input{overflow-y:auto;word-break:break-word;white-space:pre-wrap}
 .q0c-emo{width:24px;height:24px;vertical-align:-6px;margin:0 1px}
 .q0c-msg-text .q0c-emo{vertical-align:-6px}
+
+/* QQ会员聊天窗顶部昵称红色（帐号黑），离线会员暗红灰 */
+.q0c-nick .q0c-nick-name.vip{color:#e60012}
+.q0c-nick .q0c-nick-name.vip.off{color:#a85a5a}
