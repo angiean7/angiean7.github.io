@@ -23,6 +23,10 @@
 .q0c-nick{position:absolute;left:60px;top:4px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:16px;line-height:21px;font-weight:700;color:#06121c}
 .q0c-nick span{font-weight:700}
+/* 离开好友昵称旁 [离开] 标记：小一号深黄褐，与16px昵称拉开 */
+.q0c-nick .q0c-away-tag{font-size:12px;font-weight:400;color:#8a6200;margin-left:6px}
+/* 测试人延时回复「对方正在输入…」：昵称旁小一号灰字，回复到齐隐藏 */
+.q0c-nick .q0c-typing{font-size:12px;font-weight:400;color:#3d5a6e;margin-left:8px}
 .q0c-sig{position:absolute;left:60px;top:32px;max-width:390px;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:13px;line-height:18px;color:#0a2436}
 .q0c-sig img{width:16px;height:15px;vertical-align:-2px;margin-right:5px}
@@ -70,6 +74,8 @@
 .q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:12px;line-height:16px}
 .q0c-msg.own .q0c-msg-head{color:#0a7a42}
 .q0c-msg-text{padding-left:22px;color:#111;white-space:pre-wrap;word-break:break-word}
+/* 离开自动回复整条深灰（昵称/时间/正文 #555），点阵宋体消息字体不变 */
+.q0c-msg.auto .q0c-msg-head,.q0c-msg.auto .q0c-msg-text{color:#555}
 .q0c-format{flex:none;height:37px;display:flex;align-items:center;gap:5px;padding:0 5px;
   background:linear-gradient(180deg,#f4fbfe 0,#d9f1fd 48%,#b9e4f9 100%);
   border:1px solid #9fd3ef;border-top:0;box-shadow:inset 0 1px 0 #fff}

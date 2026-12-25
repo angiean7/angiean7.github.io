@@ -10,8 +10,8 @@
     ['淡莣、', '♪ 听着歌，假装不难过', 1],
     ['★彡夜未央彡★', '哥抽的不是烟，是寂寞', 1],
     ['Miss丶小样°', '〃莪吥媞伱想象中那样的女孩', 0],
-    ['无心╰☆╮', '嗯哼…作业写完了吗', 1],
-    ['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃', 1],
+    ['无心╰☆╮', '嗯哼…作业写完了吗', 'away'],
+    ['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃', 'away'],
     ['Ever丶seen', '在线隐身中，勿扰', 0],
     ['.小情绪°', '。感冒了，谁借我抄作业', 1],
     ['@心碎★神话&', '爱过，痛过，才懂', 0],
@@ -19,6 +19,11 @@
     ['∮bear…', '树欲静而风不止，子欲养而亲不待', 1],
     ['⊙◎:⊙◎', '带她去看雪……', 0],
     ['-恋☆梦-', '当你受到困扰或遇到困难时，第一个想到谁', 1],
+    // 测试组4人（第四项 pattern，回复逻辑在 q0-chat.js）：延时/慢回/连发/离开
+    ['秒回小雪', '测试：1秒延时回复', 1, 'fast'],
+    ['慢回阿夜', '测试：5秒慢回复', 1, 'slow'],
+    ['话痨小猪', '测试：连发三条', 1, 'pig'],
+    ['离开测试员', '测试：离开自动回复', 'away', 'away-test'],
   ];
   // 好友分组（照参考图）：登录后默认全展开，点标题收起/再展开；会话内手动状态有效，重新登录再全展开。
   // members 为 CONTACTS 下标，'star' 为星标行；计数按在线标记实算。
@@ -27,6 +32,7 @@
     {id: 'g2', name: 'の━━━＞', members: [4, 5, 6]},
     {id: 'g3', name: '我们，无奈。', members: [7, 8, 9]},
     {id: 'g4', name: '珍惜，那情。', members: [10, 11, 'star']},
+    {id: 'gtest', name: '测试', members: [12, 13, 14, 15]},
     {id: 'g5', name: '陌生人', members: []},
   ];
   const GROUP_KEY = 'q0-main-groups';
@@ -141,10 +147,11 @@
     }
     fit();
 
-    // 标题三按钮热区真功能；关闭 = 退出 QQ（托盘企鹅一并消失）。
+    // 标题三按钮热区真功能；关闭照 QQ2009 默认最小化到托盘（不退出，
+    // 托盘企鹅/来消息头像闪烁都在，单击托盘恢复；真正退出走托盘右键「退出QQ」）。
     $('.q0m-cap-min').onclick = () => XP.minimize(w);
     $('.q0m-cap-max').onclick = () => XP.maximize(w);
-    $('.q0m-cap-close').onclick = () => w.close();
+    $('.q0m-cap-close').onclick = () => XP.minimize(w);
 
     // 快捷条第一个黄色星星Z = QQ空间：点击弹出IE打开号主人空间页，
     // 已有IE则聚焦复用/新标签（XP.openIE），其他快捷图标不动。只中文系统（主面板本就限定）。
@@ -299,16 +306,53 @@
       try { localStorage.setItem(GROUP_KEY, JSON.stringify(savedNames)); } catch { /* 忽略 */ }
     };
     const ACCOUNTS = ['385741845', '276419308', '512884730', '64920715', '308815462',
-      '471926583', '205739184', '593820417', '764105928', '318496205', '827364190', '459281736'];
+      '471926583', '205739184', '593820417', '764105928', '318496205', '827364190', '459281736',
+      '100000001', '100000002', '100000003', '100000004'];
     // 13位好友经典头像（老大选定的96张包里按昵称气质挑，见
     // assets/q02008/avatars-classic/README-来源.md）：主面板行与聊天窗顶部共用，
     // 在线彩色、离线灰度在 q0-main.css / q0-chat.css 里按 online 切。
     const AVATAR_BASE = 'assets/q02008/avatars-classic/';
-    const memberOf = m => m === 'star'
-      ? {id: 'star', account: '88886666', nick: '88886666', sig: '充Q币、买QQ秀，找我准没错',
-         avatar: `${AVATAR_BASE}avatar-13.jpg`, online: true}
-      : {id: 'c' + m, account: ACCOUNTS[m], nick: CONTACTS[m][0], sig: CONTACTS[m][1],
-         avatar: `${AVATAR_BASE}avatar-${String(m + 1).padStart(2, '0')}.jpg`, online: !!CONTACTS[m][2]};
+    // 好友状态三档：online 在线 / away 离开 / offline 离线。CONTACTS 第三项
+    // 1=在线、0=离线、'away'=离开（样例：无心╰☆╮、乖乖猪╭⌒☆，可换人）。
+    // 离开算在线计数（online=true，头像彩色），排序在线>离开>离线；
+    // 给离开好友发消息聊天窗自动回复（q0-chat.js）。status 随 member 传聊天窗。
+    // 导演台切状态持久化：localStorage q0-friend-status 存覆盖值，刷新保留；
+    // 没覆盖的用 CONTACTS 默认。未登录时变更进队列，登录后应用+新上线敲门。
+    const STATUS_KEY = 'q0-friend-status';
+    const statusOverrides = (() => {
+      try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}') || {}; }
+      catch { return {}; }
+    })();
+    const statusOf = (id, def) =>
+      ['online', 'away', 'offline'].includes(statusOverrides[id]) ? statusOverrides[id] : def;
+    const memberOf = m => {
+      if (m === 'star') {
+        const status = statusOf('star', 'online');
+        return {id: 'star', account: '88886666', nick: '88886666',
+          sig: '充Q币、买QQ秀，找我准没错', avatar: `${AVATAR_BASE}avatar-13.jpg`,
+          online: status !== 'offline', status, pattern: null};
+      }
+      const status = statusOf('c' + m,
+        CONTACTS[m][2] === 'away' ? 'away' : CONTACTS[m][2] ? 'online' : 'offline');
+      return {id: 'c' + m, account: ACCOUNTS[m], nick: CONTACTS[m][0], sig: CONTACTS[m][1],
+        avatar: `${AVATAR_BASE}avatar-${String(m >= 12 ? m + 2 : m + 1).padStart(2, '0')}.jpg`, // 13号留给88886666，测试人14-17
+        status, online: status !== 'offline', pattern: CONTACTS[m][3] || null};
+    };
+    // 离开小黄时钟（初始渲染与导演台切离开共用）
+    const makeAwayClock = () => {
+      const clock = document.createElement('span');
+      clock.className = 'q0m-away-clock';
+      clock.title = '离开';
+      clock.setAttribute('aria-label', '离开');
+      clock.innerHTML = '<svg width="11" height="11" viewBox="0 0 11 11"><defs>' +
+        '<radialGradient id="q0m-away-g" cx=".38" cy=".3" r=".85">' +
+        '<stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffd94a"/>' +
+        '<stop offset="1" stop-color="#e8a812"/></radialGradient></defs>' +
+        '<circle cx="5.5" cy="5.5" r="5" fill="url(#q0m-away-g)" stroke="#c78d0a" stroke-width=".7"/>' +
+        '<path d="M5.5 2.8 V5.5 L7.4 6.8" fill="none" stroke="#7a5500" stroke-width="1.5" ' +
+        'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      return clock;
+    };
 
     // 右键菜单：只「重命名分组」一项。
     const menu = document.createElement('div');
@@ -366,16 +410,20 @@
         g.head.style.display = (!q || anyMatch) ? '' : 'none';
         if (g.head.style.display === 'none') g.head.classList.remove('sel');
         g.head.classList.toggle('open', q ? anyMatch : g.expanded);
+        // 折叠组内有未读来消息：标题闪烁；展开（或搜索展开）后停闪、头像跳
+        g.head.classList.toggle('q0m-flash',
+          !q && !g.expanded && g.rows.some(r => r.classList.contains('q0m-unread')));
       });
       queueScrollbar();
     };
 
     GROUPS.forEach(def => {
-      // 分组内在线排上、离线排下：稳定排序，在线/离线组内各保持原相对顺序；
-      // 头像/昵称/签名/帐号在 member 对象上跟人走，计数与搜索序随之不变/同序。
-      const members = def.members.map(memberOf)
-        .sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
-      const g = {id: def.id, expanded: true, editing: false, rows: [],
+      // 分组内在线排上、离开居中、离线排下：稳定排序，各状态组内保持原
+      // 相对顺序；头像/昵称/签名/帐号在 member 对象上跟人走，计数（离开
+      // 算在线）与搜索序随之不变/同序。
+      const rank = m => m.status === 'online' ? 0 : m.status === 'away' ? 1 : 2;
+      const members = def.members.map(memberOf).sort((a, b) => rank(a) - rank(b));
+      const g = {id: def.id, expanded: true, editing: false, rows: [], members,
         name: typeof savedNames[def.id] === 'string' && savedNames[def.id].trim()
           ? savedNames[def.id] : def.name};
       const head = document.createElement('div');
@@ -388,7 +436,7 @@
       count.className = 'q0m-group-count';
       count.textContent = `[${members.filter(m => m.online).length}/${members.length}]`;
       head.append(tri, nameEl, count);
-      g.head = head; g.nameEl = nameEl;
+      g.head = head; g.nameEl = nameEl; g.countEl = count;
       let clickTimer = null;
       head.addEventListener('click', () => {
         if (g.editing) return;
@@ -417,8 +465,11 @@
         const r = document.createElement('div');
         r.className = 'q0m-row' + (m.online ? '' : ' off');
         r.dataset.search = (m.nick + ' ' + m.sig).toLowerCase();
+        r.dataset.id = m.id;
         r.dataset.nick = m.nick;
         r.dataset.online = m.online ? '1' : '0';
+        r.dataset.status = m.status;
+        r.dataset.order = def.members.findIndex(x => (x === 'star' ? 'star' : 'c' + x) === m.id);
         if (m.avatar) {
           const im = document.createElement('img');
           im.src = m.avatar; im.alt = ''; im.draggable = false;
@@ -428,6 +479,7 @@
           star.className = 'q0m-star'; star.textContent = '★';
           r.appendChild(star);
         }
+        if (m.status === 'away') r.appendChild(makeAwayClock());
         const n = document.createElement('span');
         n.className = 'q0m-n'; n.textContent = m.nick; n.title = m.nick;
         const sg = document.createElement('span');
@@ -439,13 +491,17 @@
           r.classList.add('sel');
           r.setAttribute('aria-selected', 'true');
         };
-        // 双击好友打开聊天窗（单击仍只选中；同一好友单窗聚焦在 q0-chat 里管）。
+        // 双击好友打开聊天窗（单击仍只选中、不停跳；同一好友单窗聚焦在 q0-chat 里管）。
+        // 打开即已读：头像停跳，折叠组标题闪烁随之重算。
         r.ondblclick = e => {
           e.preventDefault();
           clearListSelection();
           r.classList.add('sel');
           r.setAttribute('aria-selected', 'true');
+          r.classList.remove('q0m-unread');
+          applyList();
           window.Q0Chat?.open(m);
+          updateTrayBlink(); // 该好友已读：托盘停闪他的头像（还有别人未读则换下一位继续闪）
         };
         list.appendChild(r);
         rows.push(r); g.rows.push(r);
@@ -459,6 +515,194 @@
     search.addEventListener('input', applyList);
     applyList();
 
+    // 导演控制台 QQ 来消息：control.html 把 {friendId,text} 写进同源
+    // localStorage 队列，本页 storage 事件即时收取（另加1秒轮询兜底同窗注入）。
+    // 收到播 msg.mp3；聊天窗开着直接进窗口不跳，没开/最小化则该好友头像
+    // 斜跳（.q0m-unread），折叠组标题闪（applyList 里算），双击打开停跳。
+    // 只中文系统：主面板本就中文限定，英文不打开也就不会触发。
+    const MSG_QUEUE_KEY = 'xp-q0-msg-queue';
+    const memberById = new Map();
+    groupEls.forEach(g => g.members.forEach(m => memberById.set(m.id, m)));
+
+    // 托盘来消息闪烁（经典QQ式）：有未读时右下角托盘图标换成发送者
+    // 头像本身闪烁显隐（.q0m-tray-blink，1s一周期：亮0.5s→消失空白
+    // 0.5s→亮，灭相位托盘格空白、不切换成企鹅）；多个好友未读时每
+    // 1s闪烁周期后轮换到下一位发送者继续闪。头像方形16×16满格彩色
+    // 原图，离线好友也不灰、醒目。单击托盘亮/灭相位都可点（按钮格
+    // 子点击区保留），打开对应聊天窗即停闪该人，全部已读恢复企鹅
+    // 静止。任务栏 QQ2009 按钮图标不动，只托盘。只中文系统（主面板
+    // 本就中文限定）。trayBtn 在下方托盘创建处赋值，登录前排队的
+    // 未读在托盘出现时由 updateTrayBlink 接上闪烁。
+    const PENGUIN_SRC = 'assets/q02008/main/nav_penguin_avatar.png';
+    const defaultTrayTitle = account ? `QQ2009 ${account}（${status}）` : 'QQ2009';
+    let trayBtn = null, trayRotateTimer = null, trayShownId = null;
+    const unreadMembers = () => rows
+      .filter(r => r.classList.contains('q0m-unread'))
+      .map(r => memberById.get(r.dataset.id)).filter(Boolean);
+    const showTrayAvatar = m => {
+      const img = trayBtn?.querySelector('img');
+      if (!img || !m) return;
+      img.src = m.avatar; trayShownId = m.id;
+      // 重启动画：每位发送者都从亮相位开始闪（亮0.5s→灭空白0.5s），
+      // 轮换与闪烁周期对齐，不会换人正好落在灭相位。
+      img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+    };
+    // 多人未读轮换：每个1s闪烁周期后切到下一位发送者继续闪
+    // （单人则同头像重启动画，节奏不变）。
+    const trayRotate = () => {
+      const unread = unreadMembers();
+      if (!unread.length) { updateTrayBlink(); return; }
+      const i = unread.findIndex(m => m.id === trayShownId);
+      showTrayAvatar(unread[(i + 1) % unread.length]);
+    };
+    const updateTrayBlink = () => {
+      if (!trayBtn) return;
+      const unread = unreadMembers();
+      const img = trayBtn.querySelector('img');
+      if (!unread.length) {
+        if (trayRotateTimer) { clearInterval(trayRotateTimer); trayRotateTimer = null; }
+        trayShownId = null;
+        trayBtn.classList.remove('q0m-tray-blink');
+        if (img) img.src = PENGUIN_SRC;
+        trayBtn.title = defaultTrayTitle;
+        return;
+      }
+      trayBtn.classList.add('q0m-tray-blink');
+      trayBtn.title = `${unread.map(m => m.nick).join('、')} 发来新消息，点击查看`;
+      // 当前显示者仍未读就保持他的头像继续闪（新消息进来不打断）；
+      // 显示者已读/还没显示则立即换到第一位未读。
+      if (!unread.some(m => m.id === trayShownId)) showTrayAvatar(unread[0]);
+      if (!trayRotateTimer) trayRotateTimer = setInterval(trayRotate, 1000);
+    };
+    // 单击托盘：直接打开托盘当前轮换到的那位好友聊天，停闪（亮/灭
+    // 相位都可点；还有别人未读则托盘换下一位继续闪）；没未读时照旧
+    // 回到主面板。
+    const onTrayClick = () => {
+      const unread = unreadMembers();
+      if (!unread.length) { XP.focus(w); return; }
+      const m = unread.find(x => x.id === trayShownId) || unread[0];
+      rows.find(r => r.dataset.id === m.id)?.classList.remove('q0m-unread');
+      applyList();
+      XP.focus(w); // 主面板最小化/关到托盘时先恢复，再打开聊天（聊天在最前）
+      window.Q0Chat?.open(m);
+      updateTrayBlink();
+    };
+    // 聊天窗从任务栏还原/聚焦补看未读时（q0-chat 发事件）同步停闪，
+    // 不只双击好友行/单击托盘两条路。
+    const onChatRead = e => {
+      const row = rows.find(r => r.dataset.id === e.detail?.friendId);
+      if (!row || !row.classList.contains('q0m-unread')) return;
+      row.classList.remove('q0m-unread');
+      applyList();
+      updateTrayBlink();
+    };
+    window.addEventListener('q0-chat-read', onChatRead);
+    w.cleanup.push(() => window.removeEventListener('q0-chat-read', onChatRead));
+    // 测试人延时回复在聊天窗关闭/最小化期间到达（q0-chat 发事件，消息已存
+    // pending）：与导演台来消息同待遇——播 msg.mp3、头像跳、托盘头像闪。
+    const onChatIncoming = e => {
+      const row = rows.find(r => r.dataset.id === e.detail?.friendId);
+      if (!row) return;
+      row.classList.add('q0m-unread'); // msg.mp3 已在 receive 里播过
+      applyList();
+      updateTrayBlink();
+    };
+    window.addEventListener('q0-incoming', onChatIncoming);
+    w.cleanup.push(() => window.removeEventListener('q0-incoming', onChatIncoming));
+    w.cleanup.push(() => {
+      if (trayRotateTimer) { clearInterval(trayRotateTimer); trayRotateTimer = null; }
+    });
+    const consumeMsgQueue = () => {
+      if (!XP.zhEdition) return;
+      let queue;
+      try { queue = JSON.parse(localStorage.getItem(MSG_QUEUE_KEY) || '[]'); }
+      catch { queue = []; }
+      if (!Array.isArray(queue) || !queue.length) return;
+      try { localStorage.setItem(MSG_QUEUE_KEY, '[]'); } catch { /* 忽略 */ }
+      queue.forEach(item => {
+        const m = item && memberById.get(item.friendId);
+        const text = item && typeof item.text === 'string' ? item.text.trim() : '';
+        if (!m || !text) return;
+        const result = window.Q0Chat?.receive(m, text); // msg.mp3 在 receive 里统一播
+        const row = rows.find(r => r.dataset.id === m.id);
+        if (row && result !== 'open') row.classList.add('q0m-unread');
+        if (row && result === 'open') row.classList.remove('q0m-unread');
+      });
+      applyList();
+      updateTrayBlink(); // 未读则托盘换发送者头像闪；聊天开着直达则不闪
+    };
+    // 导演台好友状态：control.html 写 xp-q0-status-queue，本页收取应用。
+    // 由离线/离开→在线播敲门声 q0-online-knock.wav（无上线弹窗，老大定版
+    // 不要）；切离线头像灰沉底、切离开黄时钟，都不响声。头像灰彩/时钟/
+    // 组内重排（在线>离开>离线）/分组计数/聊天窗状态标记同步；状态覆盖
+    // 持久化 q0-friend-status 刷新保留。未登录排队，登录后应用并对新
+    // 上线者敲门；英文版主面板不打开不触发，队列保留切回中文再应用。
+    const STATUS_QUEUE_KEY = 'xp-q0-status-queue';
+    const rankOf = st => st === 'online' ? 0 : st === 'away' ? 1 : 2;
+    const applyStatus = (m, next) => {
+      if (!m || !['online', 'away', 'offline'].includes(next) || m.status === next) return;
+      const old = m.status;
+      m.status = next;
+      m.online = next !== 'offline';
+      statusOverrides[m.id] = next;
+      try { localStorage.setItem(STATUS_KEY, JSON.stringify(statusOverrides)); } catch { /* 忽略 */ }
+      const row = rows.find(r => r.dataset.id === m.id);
+      if (row) {
+        row.classList.toggle('off', !m.online);
+        row.dataset.status = next;
+        row.dataset.online = m.online ? '1' : '0';
+        row.querySelector('.q0m-away-clock')?.remove();
+        if (next === 'away') {
+          const img = row.querySelector('img');
+          if (img) img.after(makeAwayClock()); else row.prepend(makeAwayClock());
+        }
+      }
+      const g = groupEls.find(x => x.members.includes(m));
+      if (g) {
+        g.rows.sort((a, b) => rankOf(a.dataset.status) - rankOf(b.dataset.status) ||
+          Number(a.dataset.order) - Number(b.dataset.order));
+        g.head.after(...g.rows);
+        g.countEl.textContent =
+          `[${g.members.filter(x => x.online).length}/${g.members.length}]`;
+      }
+      applyList();
+      window.dispatchEvent(new CustomEvent('q0-friend-status',
+        {detail: {friendId: m.id, status: next}}));
+      if (next === 'online' && old !== 'online') {
+        try { new Audio('assets/q02008/q0-online-knock.wav').play().catch(() => {}); }
+        catch { /* 无音频忽略 */ }
+      }
+    };
+    const consumeStatusQueue = () => {
+      if (!XP.zhEdition) return;
+      let queue;
+      try { queue = JSON.parse(localStorage.getItem(STATUS_QUEUE_KEY) || '[]'); }
+      catch { queue = []; }
+      if (!Array.isArray(queue) || !queue.length) return;
+      try { localStorage.setItem(STATUS_QUEUE_KEY, '[]'); } catch { /* 忽略 */ }
+      queue.forEach(item => {
+        const m = item && memberById.get(item.friendId);
+        if (m) applyStatus(m, item.status);
+      });
+    };
+    const onMsgStorage = e => {
+      if (e.key === MSG_QUEUE_KEY) consumeMsgQueue();
+      if (e.key === STATUS_QUEUE_KEY) consumeStatusQueue();
+    };
+    window.addEventListener('storage', onMsgStorage);
+    const msgPoll = setInterval(() => { consumeMsgQueue(); consumeStatusQueue(); }, 1000);
+    w.cleanup.push(() => {
+      window.removeEventListener('storage', onMsgStorage);
+      clearInterval(msgPoll);
+    });
+    // 刷新/退出前没看的未读（q0-chat 持久化 pending）：登录后恢复头像跳
+    // +托盘头像闪，不重播 msg.mp3；打开对应聊天补消息后清零不复闪。
+    (window.Q0Chat?.pendingIds?.() || []).forEach(id =>
+      rows.find(r => r.dataset.id === id)?.classList.add('q0m-unread'));
+    applyList();
+    consumeMsgQueue(); // 登录前控制台已排队的消息，登录后立即跳（播声）
+    consumeStatusQueue(); // 登录前排队的状态变更，登录后应用+新上线敲门
+
     // 3 标签点击切换选中白标签，列表内容保持联系人列表。
     const selbg = $('.q0m-selbg');
     const tabBox = [[0, 68], [68, 70], [138, 68]];
@@ -470,21 +714,35 @@
       };
     });
 
-    // 托盘企鹅：登录后出现，点它回到主面板；关闭主面板消失。
+    // 托盘企鹅：登录后出现，没未读时点它回到主面板，未读头像闪烁中
+    // 点它打开对应好友聊天（onTrayClick）；关闭主面板消失并停闪。
     const tray = document.querySelector('.tray');
-    let trayBtn = null;
     if (tray) {
       trayBtn = document.createElement('button');
       trayBtn.type = 'button';
       trayBtn.className = 'tray-q0';
-      trayBtn.title = account ? `QQ2009 ${account}（${status}）` : 'QQ2009';
+      trayBtn.title = defaultTrayTitle;
       trayBtn.setAttribute('aria-label', 'QQ2009');
-      trayBtn.innerHTML = '<img src="assets/q02008/main/nav_penguin_avatar.png" alt="QQ2009">';
-      trayBtn.onclick = () => XP.focus(w);
+      trayBtn.innerHTML = `<img src="${PENGUIN_SRC}" alt="QQ2009">`;
+      trayBtn.onclick = onTrayClick;
+      // 托盘右键：打开主面板 / 退出QQ（主面板X只是最小化到托盘，
+      // 真退出走这里：关全部聊天窗+主面板，托盘消失；未读持久化留待下次登录）。
+      trayBtn.oncontextmenu = e => {
+        e.preventDefault(); e.stopPropagation();
+        XP.menu([
+          {label: '打开主面板', action: () => XP.focus(w)},
+          null,
+          {label: '退出QQ', action: () => { window.Q0Chat?.closeAll?.(); w.close(); }},
+        ], e.clientX, e.clientY);
+      };
       const clock = tray.querySelector('#clock');
       if (clock) tray.insertBefore(trayBtn, clock); else tray.appendChild(trayBtn);
+      updateTrayBlink(); // 登录前控制台排队的未读，托盘一出现就头像闪
     }
-    w.onClose = () => { trayBtn?.remove(); };
+    w.onClose = () => {
+      if (trayRotateTimer) { clearInterval(trayRotateTimer); trayRotateTimer = null; }
+      trayBtn?.remove();
+    };
     return w;
   }
 

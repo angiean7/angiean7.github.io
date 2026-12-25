@@ -260,15 +260,15 @@ test('TTPlayer double-click plays, online fallback uses original filenames',()=>
 
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=12/);
+ assert.match(html,/js\/q0-main\.js\?v=20/);
  assert.match(main,/avatars-classic\//);
- assert.match(main,/avatar-\$\{String\(m \+ 1\)\.padStart\(2, '0'\)\}\.jpg/);
+ assert.match(main,/avatar-\$\{String\(m >= 12 \? m \+ 2 : m \+ 1\)\.padStart\(2, '0'\)\}\.jpg/);
  assert.match(main,/avatar-13\.jpg/);
  assert.doesNotMatch(main,/avatar_\$\{String/);
  // 在线头像彩色微提饱和、离线全灰（主面板）
  assert.match(css,/\.q0m-row img\{[^}]*filter:saturate\(1\.15\)/);
  assert.match(css,/\.q0m-row\.off img\{filter:grayscale\(1\);opacity:\.72\}/);
- assert.match(html,/q0-main\.css\?v=20/);
+ assert.match(html,/q0-main\.css\?v=28/);
  // 联系人昵称黑色、个性签名深灰区别开；离线昵称#777签名再浅一档#ababab
  assert.match(css,/\.q0m-row \.q0m-n\{[^}]*color:#000\}/);
  assert.match(css,/\.q0m-row \.q0m-s\{[^}]*color:#6e6e6e\}/);
@@ -287,7 +287,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-search input\{[^}]*font-size:13px;letter-spacing:\.5px/);
  assert.equal((css.match(/font-family:'Fusion Pixel 12px'/g)||[]).length,6); // @font-face定义1+昵称/签名/组名/计数/改名框5处
  // 分组内在线排上离线排下稳定排序，头像昵称签名跟人走，计数不变
- assert.match(main,/\.sort\(\(a, b\) => \(b\.online \? 1 : 0\) - \(a\.online \? 1 : 0\)\)/);
+ assert.match(main,/\.sort\(\(a, b\) => rank\(a\) - rank\(b\)\)/);
  assert.match(main,/r\.dataset\.online = m\.online \? '1' : '0'/);
  assert.match(main,/r\.dataset\.nick = m\.nick/);
  // 分组三角5×7（原7×10缩小约三分之一），展开旋转90度
@@ -354,8 +354,8 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
- assert.match(html,/js\/q0-chat\.js\?v=10/);
- assert.match(html,/q0-chat\.css\?v=14/);
+ assert.match(html,/js\/q0-chat\.js\?v=15/);
+ assert.match(html,/q0-chat\.css\?v=16/);
  // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
  assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
  assert.match(css,/\.q0c-head \.q0c-avatar\{[^}]*filter:saturate\(1\.15\)/);
@@ -467,4 +467,147 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(chat,/q0c-cap-min/); assert.match(chat,/XP\.minimize\(w\)/);
  assert.match(chat,/q0c-cap-max/); assert.match(chat,/XP\.maximize\(w\)/);
  assert.match(chat,/q0c-close-btn/);
+});
+
+test('QQ incoming message: control queue, avatar diagonal bounce, group flash',()=>{
+ const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
+   css=read('q0-main.css'),control=read('control.html');
+ assert.match(html,/q0-main\.css\?v=28/); assert.match(html,/js\/q0-main\.js\?v=20/);
+ // 控制台 QQ 来消息+好友状态两区各17人下拉（13好友+4测试人）+文字+发送，写同源队列，像素宋体现状
+ assert.match(control,/QQ 来消息/);
+ assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
+ assert.match(control,/xp-q0-msg-queue/);
+ assert.match(control,/WinXP SimSun Pixel/);
+ // 主面板收取：播 msg.mp3、未读加类、storage+轮询、中文限定
+ assert.match(main,/MSG_QUEUE_KEY = 'xp-q0-msg-queue'/);
+ assert.match(chat,/assets\/q02008\/sounds-qq2006\/msg\.mp3/); // 收消息统一播
+ assert.match(main,/addEventListener\('storage', onMsgStorage\)/);
+ assert.match(main,/if \(!XP\.zhEdition\) return;/);
+ assert.match(main,/row\.classList\.add\('q0m-unread'\)/);
+ // 单击不停跳、双击打开停跳
+ assert.match(main,/r\.classList\.remove\('q0m-unread'\);\s*\n\s*applyList\(\);\s*\n\s*window\.Q0Chat\?\.open\(m\)/);
+ // 聊天窗开着直达不跳、没开存 pending 打开补上
+ assert.match(chat,/receive: receiveMsg/);
+ assert.match(chat,/existing && !existing\.minimized/);
+ assert.match(chat,/pendingMsgs\.set\(friend\.id, list\)/);
+ assert.match(chat,/drainPending\(friend\)/);
+ // 斜跳动画：老大调慢调小，0.9s循环、斜向位移2-3px，发丝边框伪元素同跳；折叠组标题闪
+ assert.match(css,/@keyframes q0m-avatar-bounce/);
+ assert.match(css,/25%\{transform:translate\(2px,calc\(-50% - 2px\)\)\}/);
+ assert.match(css,/50%\{transform:translate\(0,calc\(-50% - 3px\)\)\}/);
+ assert.match(css,/75%\{transform:translate\(-2px,calc\(-50% - 2px\)\)\}/);
+ assert.match(css,/\.q0m-row\.q0m-unread img,\.q0m-row\.q0m-unread::before\{animation:q0m-avatar-bounce \.9s ease-in-out infinite\}/);
+ // 托盘头像闪烁显隐（经典QQ式）：未读时托盘恒为发送者头像src，
+ // 1s周期亮0.5s→消失空白0.5s（灭相位不切换企鹅）、多人每周期轮换、
+ // 单击托盘（亮/灭都可点）开当前轮换者停闪、全部已读恢复企鹅静止
+ assert.match(main,/PENGUIN_SRC = 'assets\/q02008\/main\/nav_penguin_avatar\.png'/);
+ assert.match(main,/trayRotateTimer = setInterval\(trayRotate, 1000\)/);
+ assert.match(main,/showTrayAvatar\(unread\[\(i \+ 1\) % unread\.length\]\)/);
+ assert.match(main,/img\.src = m\.avatar; trayShownId = m\.id;/);
+ assert.match(main,/img\.style\.animation = 'none'; void img\.offsetWidth; img\.style\.animation = '';/);
+ assert.doesNotMatch(main,/trayBounce|q0m-tray-bounce|q0m-tray-flash/);
+ assert.doesNotMatch(css,/q0m-tray-bounce/);
+ assert.match(main,/trayBtn\.onclick = onTrayClick/);
+ assert.match(main,/const onTrayClick = \(\) => \{[\s\S]*?window\.Q0Chat\?\.open\(m\);[\s\S]*?updateTrayBlink\(\);/);
+ assert.match(main,/if \(!unread\.length\) \{ XP\.focus\(w\); return; \}/);
+ assert.match(css,/@keyframes q0m-tray-blink\{\s*0%,49\.9%\{opacity:1;visibility:visible\}\s*50%,100%\{opacity:0;visibility:hidden\}\}/);
+ assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
+ assert.match(html,/q0-main\.css\?v=28/);
+ assert.match(html,/js\/q0-main\.js\?v=20/);
+ assert.match(html,/js\/q0-chat\.js\?v=15/);
+ // 全状态：主面板X最小化到托盘不退出、托盘右键退出QQ、单击托盘先恢复主面板再开聊天
+ assert.match(main,/\$\('\.q0m-cap-close'\)\.onclick = \(\) => XP\.minimize\(w\);/);
+ assert.match(main,/trayBtn\.oncontextmenu/);
+ assert.match(main,/\{label: '退出QQ', action: \(\) => \{ window\.Q0Chat\?\.closeAll\?\.\(\); w\.close\(\); \}\}/);
+ assert.match(main,/XP\.focus\(w\); \/\/ 主面板最小化\/关到托盘时先恢复/);
+ // 聊天窗最小化后任务栏还原聚焦补消息并通知主面板已读；未读持久化刷新恢复
+ assert.match(chat,/w\.onFocus = \(\) => drainPending\(friend\);/);
+ assert.match(chat,/new CustomEvent\('q0-chat-read'/);
+ assert.match(main,/addEventListener\('q0-chat-read', onChatRead\)/);
+ assert.match(chat,/PENDING_KEY = 'xp-q0-unread'/);
+ assert.match(chat,/pendingIds:/);
+ assert.match(main,/window\.Q0Chat\?\.pendingIds\?\.\(\)/);
+ assert.match(css,/@keyframes q0m-group-flash/);
+ assert.match(css,/\.q0m-group\.q0m-flash\{animation:q0m-group-flash \.6s ease-in-out infinite\}/);
+ assert.match(main,/classList\.toggle\('q0m-flash'/);
+});
+
+
+test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per window',()=>{
+ const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
+   css=read('q0-main.css'),chatCss=read('q0-chat.css');
+ assert.match(html,/q0-main\.css\?v=28/); assert.match(html,/js\/q0-main\.js\?v=20/);
+ assert.match(html,/q0-chat\.css\?v=16/); assert.match(html,/js\/q0-chat\.js\?v=15/);
+ // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CONTACTS 第三项 'away'）
+ assert.match(main,/\['无心╰☆╮', '嗯哼…作业写完了吗', 'away'\]/);
+ assert.match(main,/\['乖乖猪╭⌒☆', '早起的鸟儿有虫吃，早起的虫儿被鸟吃', 'away'\]/);
+ // 离开算在线计数、头像彩色（online=true 且不加 off 类）；排序在线>离开>离线
+ assert.match(main,/const status = statusOf\('c' \+ m,/);
+ assert.match(main,/status, online: status !== 'offline'/);
+ assert.match(main,/const rank = m => m\.status === 'online' \? 0 : m\.status === 'away' \? 1 : 2;/);
+ assert.match(main,/\.sort\(\(a, b\) => rank\(a\) - rank\(b\)\)/);
+ // 头像右下角小黄时钟11px盖边框角，未读同速斜跳
+ assert.match(main,/clock\.className = 'q0m-away-clock'/);
+ assert.match(css,/\.q0m-away-clock\{position:absolute;left:31\.5px;top:50%;margin-top:6px;width:11px;height:11px;/);
+ assert.match(css,/@keyframes q0m-away-bounce/);
+ assert.match(css,/\.q0m-row\.q0m-unread \.q0m-away-clock\{animation:q0m-away-bounce \.9s ease-in-out infinite\}/);
+ // 聊天窗昵称旁[离开]；发消息约1秒深灰自动回复原文，同窗只回一次
+ assert.match(chat,/tag\.className = 'q0c-away-tag'; tag\.textContent = '\[离开\]'/);
+ assert.match(chat,/friend\.status === 'away' && !autoReplied/);
+ assert.match(chat,/queueReply\(friend, \{delay: 1000, gap: 0, typing: false, kind: 'auto',\s*texts: \['\[自动回复\]您好，我现在有事不在，一会再和您联系。'\]\}\)/);
+ assert.match(chatCss,/\.q0c-msg\.auto \.q0c-msg-head,\.q0c-msg\.auto \.q0c-msg-text\{color:#555\}/);
+ // 托盘闪烁头像放大一档18x18对比版（16版已认可，节奏/灭相位空白不变）
+ assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
+});
+
+test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replies',()=>{
+ const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
+   chatCss=read('q0-chat.css'),control=read('control.html');
+ assert.match(html,/js\/q0-main\.js\?v=20/); assert.match(html,/js\/q0-chat\.js\?v=15/);
+ assert.match(html,/q0-chat\.css\?v=16/);
+ // 测试组在陌生人前，4人昵称签名写清pattern，离开测试员 away
+ assert.match(main,/\['秒回小雪', '测试：1秒延时回复', 1, 'fast'\]/);
+ assert.match(main,/\['慢回阿夜', '测试：5秒慢回复', 1, 'slow'\]/);
+ assert.match(main,/\['话痨小猪', '测试：连发三条', 1, 'pig'\]/);
+ assert.match(main,/\['离开测试员', '测试：离开自动回复', 'away', 'away-test'\]/);
+ assert.match(main,/\{id: 'gtest', name: '测试', members: \[12, 13, 14, 15\]\},\s*\{id: 'g5', name: '陌生人'/);
+ assert.match(main,/pattern: CONTACTS\[m\]\[3\] \|\| null/);
+ // 头像 avatar-14..17 由下标公式生成（m+1），文件存在性在headless验
+ assert.match(main,/avatar-\$\{String\(m >= 12 \? m \+ 2 : m \+ 1\)\.padStart\(2, '0'\)\}\.jpg/);
+ // 三种延时pattern参数与关键词
+ assert.match(chat,/case 'fast':\s*return \{delay: 1000/);
+ assert.match(chat,/case 'slow':\s*return \{delay: 5000/);
+ assert.match(chat,/return \{delay: 1500, gap: 1000, typing: true, texts: \[opener, \.\.\.pair\]\}/);
+ for(const s of ['在的在的','你好呀','哈哈哈哈','拜拜~','嗯嗯，然后呢？','刚看到'])
+   assert.ok(chat.includes(s),s);
+ // 队列排队不重叠、正在输入显隐、关窗/最小化回复变未读事件
+ assert.match(chat,/const tail = \(replyQueues\.get\(friend\.id\) \|\| Promise\.resolve\(\)\)\.then\(run, run\)/);
+ assert.match(chat,/typingEl\.textContent = '对方正在输入…'/);
+ assert.match(chatCss,/\.q0c-nick \.q0c-typing\{font-size:12px/);
+ assert.match(chat,/new CustomEvent\('q0-incoming', \{detail: \{friendId: friend\.id\}\}\)/);
+ assert.match(main,/addEventListener\('q0-incoming', onChatIncoming\)/);
+ assert.match(chat,/sounds-qq2006\/msg\.mp3/); // 收到消息统一在receive播msg音
+ // 普通好友无pattern不自动回复：触发条件只认 pattern 或 away
+ assert.match(chat,/if \(friend\.pattern && friend\.pattern !== 'away-test'\)/);
+ // 窗口状态规则：可见且聚焦直达，失焦/最小化任务栏静态淡橙黄，点开聚焦恢复蓝色
+ const core=read('js/core.js'),mainCss=read('q0-main.css');
+ assert.match(chat,/existing && !existing\.minimized && XP\.active === existing\.id/);
+ assert.match(chat,/if \(existing\) XP\.setTaskAlert\?\.\(existing, true\)/);
+ assert.match(core,/function setTaskAlert\(win,on\)\{if\(!win\)return;win\.taskAlert=!!on;renderTasks\(\);\}/);
+ assert.match(core,/win\.taskAlert=false;active=win\.id/);
+ assert.match(core,/\$\{win\.taskAlert\?'task-alert':''\}/);
+ assert.doesNotMatch(mainCss,/@keyframes q0-task-alert/);
+ assert.match(mainCss,/#task-buttons \.task-button\.task-alert\{animation:none;\s*background:linear-gradient\(#fde9bd 0%,#f9d488 35%,#f7c873 62%,#f0a83e 100%\);/);
+ // 导演台切状态：队列+持久化+变在线敲门（无上线弹窗）、离线离开不响、聊天同步
+ assert.match(control,/id="statusFriend"/);
+ assert.match(control,/class="status-btn" data-status="online"/);
+ assert.match(control,/xp-q0-status-queue/);
+ assert.match(main,/const STATUS_QUEUE_KEY = 'xp-q0-status-queue'/);
+ assert.match(main,/localStorage\.setItem\(STATUS_KEY, JSON\.stringify\(statusOverrides\)\)/);
+ assert.match(main,/if \(next === 'online' && old !== 'online'\) \{\s*try \{ new Audio\('assets\/q02008\/q0-online-knock\.wav'\)/);
+ assert.doesNotMatch(main,/上线了|online-pop|q0-online-popup/);
+ assert.match(chat,/addEventListener\('q0-friend-status', onFriendStatus\)/);
+ // 导演台来消息名单含测试人
+ for(const id of ['c12','c13','c14','c15'])
+   assert.ok(control.includes(`value="${id}"`),id);
 });

@@ -127,8 +127,21 @@
 .q0m-scrollbar.disabled .q0m-scroll-btn{cursor:default;opacity:.55}
 .q0m-scrollbar.disabled .q0m-scroll-track{cursor:default}
 .q0m-bottom{position:absolute;left:0;top:545px;width:236px;height:55px;object-fit:cover;object-position:left top}
-/* 托盘企鹅：登录后出现，关闭主面板消失 */
+/* 托盘企鹅：登录后出现，关闭主面板消失。
+   来新消息未读时托盘图标换成发送者头像本身闪烁显隐（经典QQ式：
+   1s一周期，亮0.5s→消失空白0.5s→亮，灭相位托盘格空白、不显示
+   企鹅）；多人未读 js 每1s周期轮换下一位发送者。头像方形18×18
+   （16再放大一档对比版，托盘格22×26内居中不裁；16版老大已认可），
+   离线好友也用彩色原图不灰（醒目），filter 明确 none 防
+   继承灰度。灭相位只隐 img（opacity/visibility），按钮格子尺寸
+   与点击区保留，亮/灭都能单击打开聊天。 */
+.tray .tray-q0{display:flex;align-items:center;justify-content:center;overflow:visible}
 .tray .tray-q0 img{width:16px;height:16px;display:block;object-fit:contain}
+@keyframes q0m-tray-blink{
+  0%,49.9%{opacity:1;visibility:visible}
+  50%,100%{opacity:0;visibility:hidden}}
+.tray .tray-q0.q0m-tray-blink img{width:18px;height:18px;object-fit:cover;filter:none;
+  animation:q0m-tray-blink 1s linear infinite}
 
 /* 好友分组（照参考图）：白底、左小蓝灰三角、黑分组名、[在线/总数] */
 .q0m-group{position:relative;height:30px;display:flex;align-items:center;gap:10px;
@@ -152,6 +165,32 @@
   color:#0a0a0a;background:#fff;border:1px solid #7cc9f2;outline:none;
   box-shadow:inset 0 1px 2px rgba(124,201,242,.35)}
 /* 离线好友头像全灰（在线彩色微提饱和，见 .q0m-row img），昵称灰字、签名再浅一档灰保持层次 */
+/* 来消息未读：头像经典QQ式斜上斜下弹跳（老大调慢调小：0.9s一圈、
+   斜向位移2-3px），行高/昵称/签名不动，发丝边框伪元素同动画跟头像
+   一起跳；双击打开聊天窗后主面板移除 .q0m-unread 停跳。
+   头像基准 transform 是 translateY(-50%) 居中，关键帧须带上 -50% 基线。 */
+@keyframes q0m-avatar-bounce{
+  0%,100%{transform:translate(0,-50%)}
+  25%{transform:translate(2px,calc(-50% - 2px))}
+  50%{transform:translate(0,calc(-50% - 3px))}
+  75%{transform:translate(-2px,calc(-50% - 2px))}}
+.q0m-row.q0m-unread img,.q0m-row.q0m-unread::before{animation:q0m-avatar-bounce .9s ease-in-out infinite}
+/* 分组折叠时组内有未读：分组标题闪烁提示，展开后停闪改头像跳 */
+@keyframes q0m-group-flash{0%,100%{background:#fdfefe}50%{background:#ffe9a8}}
+.q0m-group.q0m-flash{animation:q0m-group-flash .6s ease-in-out infinite}
+/* 离开好友：头像保持彩色，右下角小黄时钟图标（11px圆形黄底+指针，
+   盖头像右下边框角，z-index压过发丝边框伪元素）；来消息未读时与
+   头像同速斜跳（独立关键帧：时钟无 translateY(-50%) 基线） */
+.q0m-away-clock{position:absolute;left:31.5px;top:50%;margin-top:6px;width:11px;height:11px;
+  z-index:2;pointer-events:none;line-height:0;
+  filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 1px 1px rgba(120,80,0,.35))}
+.q0m-away-clock svg{display:block}
+@keyframes q0m-away-bounce{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(2px,-2px)}
+  50%{transform:translate(0,-3px)}
+  75%{transform:translate(-2px,-2px)}}
+.q0m-row.q0m-unread .q0m-away-clock{animation:q0m-away-bounce .9s ease-in-out infinite}
 .q0m-row.off img{filter:grayscale(1);opacity:.72}
 .q0m-row.off .q0m-n{color:#777}
 .q0m-row.off .q0m-s{color:#ababab}
@@ -160,3 +199,9 @@
 .q0m-menu button{display:block;width:100%;height:24px;padding:0 10px;text-align:left;
   font:inherit;font-size:12px;color:#0a0a0a;background:transparent;border:0;cursor:pointer}
 .q0m-menu button:hover{background:#316ac5;color:#fff}
+
+/* 聊天窗最小化/失焦来消息：任务栏按钮静态淡橙黄色（不闪烁动画，
+   比原橙黄明显调淡），点开还原/聚焦后 core focus() 清 taskAlert 恢复蓝色 */
+#task-buttons .task-button.task-alert{animation:none;
+  background:linear-gradient(#fde9bd 0%,#f9d488 35%,#f7c873 62%,#f0a83e 100%);
+  border-color:#dfa34a;border-bottom-color:#c98a2e;color:#4a2c00}

@@ -56,6 +56,33 @@
     90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
   ];
   const openChats = new Map();
+  // 导演控制台来消息：聊天窗开着（未最小化）直接进窗口；没开/最小化先存
+  // pending，双击打开（或还原聚焦）时在种子消息后依次补上。主面板据
+  // receive 返回值决定头像跳不跳（'open'=不跳，'pending'=跳）。
+  // 未读 pending 持久化到 localStorage：刷新页面/退出QQ后重新登录，
+  // 主面板据 pendingIds 恢复头像跳+托盘闪，打开聊天补消息后清掉；
+  // 已读聊天记录本身不持久化（与现状一致，刷新回种子消息）。
+  const PENDING_KEY = 'xp-q0-unread';
+  const pendingMsgs = new Map();   // friendId -> [{text, time}]
+  try {
+    const saved = JSON.parse(localStorage.getItem(PENDING_KEY) || '{}');
+    if (saved && typeof saved === 'object') {
+      for (const [id, list] of Object.entries(saved)) {
+        if (!Array.isArray(list)) continue;
+        const clean = list.filter(m => m && typeof m.text === 'string' && m.text)
+          .map(m => ({text: m.text, time: m.time || '', kind: m.kind || undefined}));
+        if (clean.length) pendingMsgs.set(id, clean);
+      }
+    }
+  } catch { /* 存档损坏忽略 */ }
+  const savePending = () => {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(Object.fromEntries(pendingMsgs))); }
+    catch { /* 忽略 */ }
+  };
+  // 聊天窗真正看到未读（打开/任务栏还原聚焦补消息）时通知主面板停跳停闪。
+  const notifyRead = id =>
+    window.dispatchEvent(new CustomEvent('q0-chat-read', {detail: {friendId: id}}));
+  const msgHandlers = new Map();   // friendId -> (text, time) => appendMsg
   let cascade = 0;
 
   const timeNow = () => {
@@ -64,10 +91,143 @@
     return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   };
 
+  function drainPending(friend) {
+    const list = pendingMsgs.get(friend.id);
+    const handler = msgHandlers.get(friend.id);
+    if (!list || !list.length || !handler) return;
+    pendingMsgs.delete(friend.id);
+    savePending();
+    // 显示时间用打开时刻，免得未读消息时间早于种子问候倒挂
+    list.forEach(m => handler(m.text, undefined, m.kind));
+    notifyRead(friend.id);
+  }
+
+  function receiveMsg(friend, text, kind) {
+    if (!XP.zhEdition || !friend || !text) return null;
+    // 无论什么状态收到消息都响 msg.mp3：聚焦直达/最小化/未聚焦/关闭、
+    // 测试人延时回复每条（话痨连发三条响三次）、离开自动回复、导演台
+    // 来消息都在这里统一播一次；自己发出的不走这里不响；未读 pending
+    // 打开补看不重播（drainPending 不经 receiveMsg）。
+    try { new Audio('assets/q02008/sounds-qq2006/msg.mp3').play().catch(() => {}); }
+    catch { /* 无音频忽略 */ }
+    const existing = openChats.get(friend.id);
+    // 窗口状态规则：可见且聚焦直达（不跳不闪、任务栏不变色）；最小化或
+    // 可见未聚焦存 pending，该窗任务栏按钮静态淡橙黄（主面板头像跳+托盘闪
+    // 由调用方按 'pending' 处理），点任务栏/点窗口聚焦时补消息并清橙黄；
+    // 窗口关闭无任务栏按钮，只托盘闪+头像跳。主面板最小化不影响判定
+    // （只看聊天窗自己的聚焦态 XP.active）。
+    if (existing && !existing.minimized && XP.active === existing.id) {
+      msgHandlers.get(friend.id)?.(text, undefined, kind);
+      return 'open';
+    }
+    if (existing) XP.setTaskAlert?.(existing, true);
+    const list = pendingMsgs.get(friend.id) || [];
+    list.push({text, time: timeNow(), kind});
+    pendingMsgs.set(friend.id, list);
+    savePending();
+    return 'pending';
+  }
+
+  // ---- 测试人延时回复 pattern（老大要的在线聊天测试人，普通好友不触发）----
+  // 秒回小雪 fast：约1s，关键词应答+日常句轮换；慢回阿夜 slow：约5s高冷短句
+  // 轮换；话痨小猪 pig：约1.5s后连发3条间隔约1s；离开测试员 away-test 与
+  // 离开样例同走深灰自动回复。每位好友一条回复队列：连发多条逐轮排队执行
+  // 不重叠刷屏；延时中昵称旁显示「对方正在输入…」，回复到齐消失；聊天窗
+  // 开着直达不跳不闪，延时中关窗/最小化则回复存 pending 并发 q0-incoming
+  // 事件让主面板头像跳+托盘闪+msg.mp3（与导演台来消息同待遇）。
+  const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+  const replyQueues = new Map();   // friendId -> Promise 链尾
+  const typingCount = new Map();   // friendId -> 正在延时/连发的轮数
+  const typingEls = new Map();     // friendId -> 当前聊天窗的「正在输入」元素
+  const rotateIdx = new Map();     // pattern -> 上次轮换下标（不连发同一句）
+  const refreshTyping = id => {
+    const el = typingEls.get(id);
+    if (el) el.hidden = !(typingCount.get(id) > 0);
+  };
+  const setTyping = (id, delta) => {
+    typingCount.set(id, Math.max(0, (typingCount.get(id) || 0) + delta));
+    refreshTyping(id);
+  };
+  const rotate = (key, lines) => {
+    let i = ((rotateIdx.get(key) ?? -1) + 1) % lines.length;
+    rotateIdx.set(key, i);
+    return lines[i];
+  };
+  const KEYWORD_REPLIES = [
+    [/在吗|在么|在不在/, '在的在的'],
+    [/你好|hi|hello/i, '你好呀'],
+    [/哈哈|呵呵|笑死/, '哈哈哈哈'],
+    [/再见|拜拜|晚安/, '拜拜~'],
+  ];
+  const keywordReply = text => {
+    for (const [re, reply] of KEYWORD_REPLIES) if (re.test(text)) return reply;
+    return null;
+  };
+  const FAST_DAILY = ['嗯嗯，然后呢？', '真的假的？', '我刚在看空间呢，你踩我空间没',
+    '今天作业好多啊…', '你空间背景音乐换的啥？', '等下我去偷个菜先', '你头像新换的？好看'];
+  const SLOW_LINES = ['嗯。', '刚看到', '…', '说吧', '哦', '知道了'];
+  const PIG_OPENERS = [
+    [/在吗|在么|在不在/, '在在在！我刚上线'],
+    [/你好|hi|hello/i, '你好你好！'],
+    [/哈哈|呵呵|笑死/, '哈哈哈哈笑死我了'],
+    [/再见|拜拜|晚安/, '别走啊再聊会儿'],
+  ];
+  const PIG_FOLLOWUPS = [
+    ['我刚吃完饭，撑死了', '你吃饭了没啊？'],
+    ['我空间踩踩回踩哦', '记得给我留言，嘿嘿'],
+    ['今天开心农场被偷菜了，气死', '等我半夜去偷回来！'],
+    ['你说我换个QQ秀好看不', '我攒Q币攒好久了'],
+  ];
+  // 一轮回复计划：{delay 首条延时, gap 条间隔, texts[], kind}
+  function planReply(friend, userText) {
+    switch (friend.pattern) {
+      case 'fast':
+        return {delay: 1000, gap: 0, typing: true,
+          texts: [keywordReply(userText) || rotate('fast', FAST_DAILY)]};
+      case 'slow':
+        return {delay: 5000, gap: 0, typing: true,
+          texts: [rotate('slow', SLOW_LINES)]};
+      case 'pig': {
+        let opener = '哎哎哎我跟你说';
+        for (const [re, reply] of PIG_OPENERS) if (re.test(userText)) { opener = reply; break; }
+        const pair = PIG_FOLLOWUPS[((rotateIdx.get('pig') ?? -1) + 1) % PIG_FOLLOWUPS.length];
+        rotateIdx.set('pig', PIG_FOLLOWUPS.indexOf(pair));
+        return {delay: 1500, gap: 1000, typing: true, texts: [opener, ...pair]};
+      }
+      default:
+        return null;
+    }
+  }
+  const deliverReply = (friend, text, kind) => {
+    const result = receiveMsg(friend, text, kind);
+    if (result === 'pending') {
+      window.dispatchEvent(new CustomEvent('q0-incoming', {detail: {friendId: friend.id}}));
+    }
+  };
+  // 排队执行一轮：正在输入从排队起显示（连发多条时持续），全部发完消失。
+  function queueReply(friend, plan) {
+    if (!plan) return;
+    if (plan.typing) setTyping(friend.id, 1);
+    const run = async () => {
+      try {
+        await sleepMs(plan.delay);
+        for (let i = 0; i < plan.texts.length; i++) {
+          if (i > 0) await sleepMs(plan.gap);
+          deliverReply(friend, plan.texts[i], plan.kind);
+        }
+      } finally {
+        if (plan.typing) setTyping(friend.id, -1);
+        plan.onDone?.();
+      }
+    };
+    const tail = (replyQueues.get(friend.id) || Promise.resolve()).then(run, run);
+    replyQueues.set(friend.id, tail);
+  }
+
   function openChat(friend) {
     if (!XP.zhEdition || !friend) return null;
     const existing = openChats.get(friend.id);
-    if (existing) { XP.focus(existing); return existing; }
+    if (existing) { XP.focus(existing); drainPending(friend); return existing; }
 
     const desktop = document.querySelector('#desktop');
     const dw = desktop ? desktop.clientWidth : 1024;
@@ -152,7 +312,40 @@
     const $ = s => w.body.querySelector(s);
     const panel = $('.q0c'), stage = $('.q0c-stage');
     $('.q0c-nick').textContent = `${friend.nick}(${friend.account})`;
-    $('.q0c-nick').title = `${friend.nick}(${friend.account})${friend.online ? '' : ' - 离线'}`;
+    if (friend.status === 'away') {
+      const tag = document.createElement('span');
+      tag.className = 'q0c-away-tag'; tag.textContent = '[离开]';
+      $('.q0c-nick').appendChild(tag);
+    }
+    // 测试人延时回复期间昵称旁「对方正在输入…」小字（队列状态驱动，
+    // 延时中关窗重开也恢复显示，回复到齐消失）。
+    const typingEl = document.createElement('span');
+    typingEl.className = 'q0c-typing';
+    typingEl.textContent = '对方正在输入…';
+    typingEl.hidden = true;
+    $('.q0c-nick').appendChild(typingEl);
+    typingEls.set(friend.id, typingEl);
+    refreshTyping(friend.id);
+    // 导演台切状态同步聊天窗顶部：头像灰彩、[离开]标记、标题状态；
+    // friend 对象与主面板共用同一引用，自动回复判定随新状态走。
+    const onFriendStatus = e => {
+      if (e.detail?.friendId !== friend.id) return;
+      friend.status = e.detail.status;
+      friend.online = e.detail.status !== 'offline';
+      $('.q0c-avatar')?.classList.toggle('off', !friend.online);
+      $('.q0c-nick .q0c-away-tag')?.remove();
+      if (friend.status === 'away') {
+        const tag = document.createElement('span');
+        tag.className = 'q0c-away-tag'; tag.textContent = '[离开]';
+        typingEl.before(tag);
+      }
+      $('.q0c-nick').title = `${friend.nick}(${friend.account})` +
+        (friend.status === 'away' ? ' - 离开' : friend.online ? '' : ' - 离线');
+    };
+    window.addEventListener('q0-friend-status', onFriendStatus);
+    w.cleanup.push(() => window.removeEventListener('q0-friend-status', onFriendStatus));
+    $('.q0c-nick').title = `${friend.nick}(${friend.account})` +
+      (friend.status === 'away' ? ' - 离开' : friend.online ? '' : ' - 离线');
     $('.q0c-sig span').textContent = friend.sig;
     $('.q0c-sig').title = friend.sig;
 
@@ -196,16 +389,16 @@
 
     // 消息区：种子好友一句，发送以「雪美 时间」追加并滚到底。
     const msgs = $('.q0c-msgs');
-    const appendMsg = (who, text, own) => {
+    const appendMsg = (who, text, own, atTime, kind) => {
       const box = document.createElement('div');
-      box.className = 'q0c-msg' + (own ? ' own' : '');
+      box.className = 'q0c-msg' + (own ? ' own' : '') + (kind === 'auto' ? ' auto' : '');
       const hd = document.createElement('div');
       hd.className = 'q0c-msg-head';
       const name = document.createElement('span');
       name.textContent = who;
       hd.appendChild(name);
       const time = document.createElement('span');
-      time.textContent = timeNow();
+      time.textContent = atTime || timeNow();
       hd.appendChild(time);
       const body = document.createElement('div');
       body.className = 'q0c-msg-text';
@@ -216,18 +409,35 @@
       msgs.scrollTop = msgs.scrollHeight;
     };
     appendMsg(friend.nick, '很高兴和你做朋友', false);
+    // 导演来消息入口：开着直达，未读 pending 打开时补上（见 receiveMsg）。
+    msgHandlers.set(friend.id, (text, atTime, kind) => appendMsg(friend.nick, text, false, atTime, kind));
+    drainPending(friend);
 
     const input = $('.q0c-input');
     // 输入区 contenteditable：文字与表情 GIF 行内混排，搜狗 IME 直接上屏。
     // 发送时把子节点（文字/换行/表情 img）整体搬进消息区，GIF 继续原生循环播放。
     const inputEmpty = () =>
       !input.querySelector('img') && !input.textContent.trim();
+    // 离开状态自动回复：给离开好友发消息后约1秒，对方回一条深灰自动回复
+    // （昵称/时间/正文整条 #555，q0-chat.css .q0c-msg.auto）；同一聊天窗
+    // 只回一次防刷屏，关窗重开（新闭包）再发会再回；在线/离线不触发。
+    // 与测试人延时回复共用队列：延时中关窗/最小化，回复到达存 pending
+    // 并触发头像跳+托盘闪（msg音收到必响，不再清定时器丢回复）。
+    let autoReplied = false;
     const send = () => {
       if (inputEmpty()) { input.focus(); return; }
+      const plain = input.textContent.trim();
       const frag = document.createDocumentFragment();
       while (input.firstChild) frag.appendChild(input.firstChild);
       appendMsg('雪美', frag, true);
       input.focus();
+      if (friend.pattern && friend.pattern !== 'away-test') {
+        queueReply(friend, planReply(friend, plain));
+      } else if (friend.status === 'away' && !autoReplied) {
+        autoReplied = true;
+        queueReply(friend, {delay: 1000, gap: 0, typing: false, kind: 'auto',
+          texts: ['[自动回复]您好，我现在有事不在，一会再和您联系。']});
+      }
     };
     $('.q0c-send-btn').onclick = send;
     input.addEventListener('keydown', e => {
@@ -378,10 +588,18 @@
       w.cleanup.push(() => { clearInterval(adInterval); clearTimeout(adTimer); });
     }
 
-    w.onClose = () => { openChats.delete(friend.id); };
+    w.onClose = () => {
+      openChats.delete(friend.id); msgHandlers.delete(friend.id);
+      if (typingEls.get(friend.id) === typingEl) typingEls.delete(friend.id);
+    };
+    // 聊天窗最小化期间来的消息，从任务栏还原/点窗聚焦时补进窗口并通知
+    // 主面板已读停跳停闪（不只双击好友行这一条路）。
+    w.onFocus = () => drainPending(friend);
     setTimeout(() => input.focus(), 60);
     return w;
   }
 
-  window.Q0Chat = {open: openChat};
+  window.Q0Chat = {open: openChat, receive: receiveMsg,
+    pendingIds: () => [...pendingMsgs.keys()].filter(id => pendingMsgs.get(id)?.length),
+    closeAll: () => [...openChats.values()].forEach(win => win.close())};
 })();

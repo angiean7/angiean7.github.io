@@ -77,6 +77,67 @@
   </div>
 
   <section class="log inbox">
+    <h2>💬 QQ 来消息</h2>
+    <div class="empty">选一位好友、填消息发送：XP 里登录着 QQ 的话会响消息声、该好友头像在主面板跳动，双击打开聊天窗就能看到；聊天窗正开着则直接进窗口。同样需要同一浏览器同一站点。</div>
+    <label for="qqFriend">好友</label>
+    <select id="qqFriend">
+      <option value="c0">淡莣、</option>
+      <option value="c1">★彡夜未央彡★</option>
+      <option value="c2">Miss丶小样°</option>
+      <option value="c3">无心╰☆╮</option>
+      <option value="c4">乖乖猪╭⌒☆</option>
+      <option value="c5">Ever丶seen</option>
+      <option value="c6">.小情绪°</option>
+      <option value="c7">@心碎★神话&amp;</option>
+      <option value="c8">『烟圈缭绕』</option>
+      <option value="c9">∮bear…</option>
+      <option value="c10">⊙◎:⊙◎</option>
+      <option value="c11">-恋☆梦-</option>
+      <option value="star">88886666</option>
+      <option value="c12">秒回小雪（测试）</option>
+      <option value="c13">慢回阿夜（测试）</option>
+      <option value="c14">话痨小猪（测试）</option>
+      <option value="c15">离开测试员（测试）</option>
+    </select>
+    <label for="qqText">消息</label>
+    <input id="qqText" placeholder="例如：在吗？作业借我抄一下" autocomplete="off">
+    <button class="send" type="button" id="qqSend">发送 QQ 消息</button>
+    <div id="qqMsg"></div>
+  </section>
+
+
+  <section class="log inbox">
+    <h2>🟢 QQ 好友状态</h2>
+    <div class="empty">选一位好友切在线/离开/离线：由离线或离开变在线时 XP 里响敲门声、头像变彩色上移；切离线头像变灰沉底不响声，切离开挂黄时钟不响敲门声。没登录 QQ 时排队，登录后应用并对新上线者敲门。状态会保存，刷新保留。</div>
+    <label for="statusFriend">好友</label>
+    <select id="statusFriend">
+      <option value="c0">淡莣、</option>
+      <option value="c1">★彡夜未央彡★</option>
+      <option value="c2">Miss丶小样°</option>
+      <option value="c3">无心╰☆╮</option>
+      <option value="c4">乖乖猪╭⌒☆</option>
+      <option value="c5">Ever丶seen</option>
+      <option value="c6">.小情绪°</option>
+      <option value="c7">@心碎★神话&amp;</option>
+      <option value="c8">『烟圈缭绕』</option>
+      <option value="c9">∮bear…</option>
+      <option value="c10">⊙◎:⊙◎</option>
+      <option value="c11">-恋☆梦-</option>
+      <option value="star">88886666</option>
+      <option value="c12">秒回小雪（测试）</option>
+      <option value="c13">慢回阿夜（测试）</option>
+      <option value="c14">话痨小猪（测试）</option>
+      <option value="c15">离开测试员（测试）</option>
+    </select>
+    <div class="tools">
+      <button type="button" class="status-btn" data-status="online">切在线</button>
+      <button type="button" class="status-btn" data-status="away">切离开</button>
+      <button type="button" class="status-btn" data-status="offline">切离线</button>
+    </div>
+    <div id="statusMsg"></div>
+  </section>
+
+  <section class="log inbox">
     <h2>收件箱 <span id="unreadNum" class="unread-num"></span></h2>
     <div id="inboxList"></div>
   </section>
@@ -404,6 +465,41 @@ function syncDest() {
   $('sendBtn').textContent = dest === 'outlook' ? '发送到 Outlook' : '发送到 QQ邮箱';
 }
 $('dest').addEventListener('change', syncDest);
+
+// QQ 来消息：写进同源队列，XP 主面板 js/q0-main.js 收取（头像跳+msg.mp3）
+const QQ_QUEUE_KEY = 'xp-q0-msg-queue';
+function sendQqMsg() {
+  const text = $('qqText').value.trim();
+  if (!text) { $('qqMsg').textContent = '先填消息文字。'; $('qqText').focus(); return; }
+  const queue = load(QQ_QUEUE_KEY, []);
+  queue.push({
+    id: 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    friendId: $('qqFriend').value, text, time: Date.now(),
+  });
+  save(QQ_QUEUE_KEY, queue);
+  $('qqText').value = '';
+  $('qqMsg').textContent = '已发送！XP 里登录着 QQ 就会响声跳头像（没登录的话登录后跳）。';
+}
+$('qqSend').addEventListener('click', sendQqMsg);
+$('qqText').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendQqMsg(); }
+});
+
+// QQ 好友状态：写进同源队列，XP 主面板 js/q0-main.js 收取（上线敲门声+重排计数）
+const QQ_STATUS_QUEUE_KEY = 'xp-q0-status-queue';
+const STATUS_LABEL = {online: '在线', away: '离开', offline: '离线'};
+document.querySelectorAll('.status-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const queue = load(QQ_STATUS_QUEUE_KEY, []);
+    queue.push({
+      id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      friendId: $('statusFriend').value, status: btn.dataset.status, time: Date.now(),
+    });
+    save(QQ_STATUS_QUEUE_KEY, queue);
+    const name = $('statusFriend').selectedOptions[0]?.textContent || '';
+    $('statusMsg').textContent = `已切「${name}」为${STATUS_LABEL[btn.dataset.status]}！XP 里登录着 QQ 立即生效（变在线响敲门声），没登录的话登录后应用。`;
+  });
+});
 importReplies();
 renderInbox();
 renderLog();

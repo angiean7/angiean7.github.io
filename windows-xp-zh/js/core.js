@@ -300,7 +300,12 @@ window.XP = (() => {
     if(!win || (modalDepth&&!win.modal))return;
     const waking=win.minimized&&!win.parked;
     if(waking){sound('restore');const from=taskRect(win);win.el.hidden=false;flyWindow(win,from,true);}
-    active=win.id;mru=[win.id,...mru.filter(id=>id!==win.id)];win.el.hidden=false;win.minimized=false;win.el.style.zIndex=++z;for(const w of windows.values())w.el.classList.toggle('inactive',w.id!==active);renderTasks();win.onFocus?.();}
+    win.taskAlert=false;active=win.id;mru=[win.id,...mru.filter(id=>id!==win.id)];win.el.hidden=false;win.minimized=false;win.el.style.zIndex=++z;for(const w of windows.values())w.el.classList.toggle('inactive',w.id!==active);renderTasks();win.onFocus?.();}
+  // Taskbar attention flash (XP orange): a background window with new
+  // activity (QQ chat message while minimized/unfocused) flashes orange
+  // until focused; focus() above clears it. State lives on the window
+  // object so renderTasks() recreating buttons keeps the flash.
+  function setTaskAlert(win,on){if(!win)return;win.taskAlert=!!on;renderTasks();}
   function frontmost(){const next=[...windows.values()].filter(w=>!w.minimized).sort((a,b)=>Number(b.el.style.zIndex)-Number(a.el.style.zIndex))[0];active=null;if(next)focus(next);else renderTasks();}
   // The name of the program behind a window, for the grouped taskbar buttons.
   const PROGRAMS={notepad:'Jegyzettömb',paint:'Paint',calculator:'Számológép',cmd:'Parancssor',ie:'Internet Explorer',
@@ -410,7 +415,7 @@ window.XP = (() => {
   function taskButton(win){
     const b=document.createElement('button');
     b.dataset.win=win.id;
-    b.className=`task-button ${win.id===active&&!win.minimized?'active':''}`;
+    b.className=`task-button ${win.id===active&&!win.minimized?'active':''} ${win.taskAlert?'task-alert':''}`;
     b.title=win.title;b.setAttribute('aria-label',win.title);
     b.innerHTML=`${icon(win.icon)}<span>${esc(win.title)}</span>`;
     b.onclick=()=>{if(modalDepth)return;if(win.id===active&&!win.minimized)minimize(win);else focus(win);};
@@ -420,7 +425,7 @@ window.XP = (() => {
   function groupButton(app,family){
     const b=document.createElement('button');
     const label=`${family.length} ${programName(family[0])}`;
-    b.className=`task-button group ${family.some(win=>win.id===active&&!win.minimized)?'active':''}`;
+    b.className=`task-button group ${family.some(win=>win.id===active&&!win.minimized)?'active':''} ${family.some(win=>win.taskAlert)?'task-alert':''}`;
     b.title=label;b.setAttribute('aria-label',label);
     b.innerHTML=`${icon(family[0].icon)}<span>${esc(label)}</span><b class="group-arrow">▲</b>`;
     b.onclick=event=>{
@@ -754,5 +759,5 @@ window.XP = (() => {
   window.addEventListener('resize',applySettings);
   document.addEventListener('xp-language-changed',()=>{applySettings();const b=$('#balloon');if(b)b.hidden=true;});
   return {$,$$,esc,icon,t,
-    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
+    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,setTaskAlert,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
 })();
