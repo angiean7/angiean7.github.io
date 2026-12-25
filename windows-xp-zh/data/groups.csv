@@ -1,0 +1,5 @@
+id,name,number,avatar,members,announcement,owner_id,type
+grp-anime,动漫交流群,87654321,avatar-02.jpg,c0;c1;c6;c11;c8;c9;c3;c2,新番讨论勿剧透，周五晚一起补番,c0,group
+grp-class,老同学群,65432198,avatar-05.jpg,c4;c5;c7;c10;c3;c6,老同学常联系，寒假聚会提前报名,c6,group
+grp-game,游戏开黑群,99887766,avatar-14.jpg,c12;c14;c13;c15;star,开黑语音集合，偷菜的自觉交保护费,star,group
+disc-anime,周末补番讨论组,70000001,avatar-02.jpg,c1;c6;c8;c3;c2;c5;c10,周六下午一起补番，带好零食,c1,discussion

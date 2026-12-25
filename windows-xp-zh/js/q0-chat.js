@@ -61,8 +61,9 @@
   // pending，双击打开（或还原聚焦）时在种子消息后依次补上。主面板据
   // receive 返回值决定头像跳不跳（'open'=不跳，'pending'=跳）。
   // 未读 pending 持久化到 localStorage：刷新页面/退出QQ后重新登录，
-  // 主面板据 pendingIds 恢复头像跳+托盘闪，打开聊天补消息后清掉；
-  // 已读聊天记录本身不持久化（与现状一致，刷新回种子消息）。
+  // 主面板据 pendingIds 恢复头像跳+托盘闪，打开聊天补消息后清掉。
+  // 聊天记录另行持久化（见下方 history store）：关窗/刷新/退出重登录
+  // 都还在，种子消息只在该会话第一次且无记录时出现一次。
   const PENDING_KEY = 'xp-q0-unread';
   const pendingMsgs = new Map();   // friendId -> [{text, time}]
   try {
@@ -71,7 +72,9 @@
       for (const [id, list] of Object.entries(saved)) {
         if (!Array.isArray(list)) continue;
         const clean = list.filter(m => m && typeof m.text === 'string' && m.text)
-          .map(m => ({text: m.text, time: m.time || '', kind: m.kind || undefined}));
+          .map(m => ({text: m.text, time: m.time || '', kind: m.kind || undefined,
+            memberId: m.memberId || undefined,
+            saved: m.saved || undefined})); // 群未读带成员id；saved=已入聊天记录
         if (clean.length) pendingMsgs.set(id, clean);
       }
     }
@@ -92,14 +95,87 @@
     return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   };
 
-  function drainPending(friend) {
+  // ---- 聊天记录持久化：每会话一份 localStorage
+  // key xp-q0-history-v1:<好友id> / xp-q0-history-v1:group:<群id>，
+  // 值结构化数组（不存任意HTML防XSS）：[{from:'me'|'peer', senderId?,
+  // parts:[{t:'text',v}|{t:'emo',id}], time, kind?}]，表情恢复为本地
+  // GIF（id校验0-104）。每会话只留最近500条。清除浏览器数据才没。
+  const HISTORY_PREFIX = 'xp-q0-history-v1:';
+  const HISTORY_MAX = 500;
+  const cleanParts = parts => (Array.isArray(parts) ? parts : [])
+    .filter(x => x && ((x.t === 'text' && typeof x.v === 'string') ||
+      (x.t === 'emo' && Number.isInteger(x.id) && x.id >= 0 && x.id <= 104)))
+    .map(x => x.t === 'text' ? {t: 'text', v: x.v} : {t: 'emo', id: x.id});
+  const loadHistory = conv => {
+    try {
+      const list = JSON.parse(localStorage.getItem(HISTORY_PREFIX + conv) || '[]');
+      if (!Array.isArray(list)) return [];
+      return list.filter(r => r && (r.from === 'me' || r.from === 'peer'))
+        .map(r => ({from: r.from,
+          senderId: typeof r.senderId === 'string' ? r.senderId : undefined,
+          parts: cleanParts(r.parts),
+          time: typeof r.time === 'string' ? r.time : '',
+          kind: r.kind === 'auto' ? 'auto' : undefined}))
+        .filter(r => r.parts.length);
+    } catch { return []; }
+  };
+  const saveHistory = (conv, rec) => {
+    try {
+      const list = loadHistory(conv);
+      list.push({...rec, parts: cleanParts(rec.parts)});
+      localStorage.setItem(HISTORY_PREFIX + conv,
+        JSON.stringify(list.slice(-HISTORY_MAX)));
+    } catch { /* 存储满/禁用忽略，不挡聊天 */ }
+  };
+  // 内容归一化为 parts：字符串/输入区fragment（文字+换行+表情img）/parts数组
+  const toParts = content => {
+    if (typeof content === 'string') return [{t: 'text', v: content}];
+    if (Array.isArray(content)) return cleanParts(content);
+    const parts = [];
+    const walk = node => {
+      node.childNodes.forEach(n => {
+        if (n.nodeType === 3) parts.push({t: 'text', v: n.textContent});
+        else if (n.nodeName === 'BR') parts.push({t: 'text', v: '\n'});
+        else if (n.nodeName === 'IMG') {
+          const m = /(\d+)\.gif/.exec(n.getAttribute('src') || '');
+          if (m) parts.push({t: 'emo', id: Number(m[1])});
+        } else if (n.childNodes) walk(n);
+      });
+    };
+    if (content) walk(content);
+    return cleanParts(parts);
+  };
+  // parts 渲染进消息体：文字走 textContent，表情只拼本地GIF路径（无HTML注入）
+  const renderParts = (body, parts) => {
+    parts.forEach(x => {
+      if (x.t === 'text') body.appendChild(document.createTextNode(x.v));
+      else {
+        const im = document.createElement('img');
+        im.className = 'q0c-emo';
+        im.src = `assets/q0-emoticons/old/${x.id}.gif`;
+        im.alt = `[表情${x.id}]`; im.draggable = false;
+        body.appendChild(im);
+      }
+    });
+  };
+  // 滚动规则（QQ式简单版）：打开/自己发送必滚到底；收到时若已在底部
+  // 附近（80px内）跟到底，正上翻看旧记录不强拽
+  const nearBottom = msgs =>
+    msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+  const scrollBottom = msgs => { msgs.scrollTop = msgs.scrollHeight; };
+
+  // skipSaved：新开窗已从聊天记录恢复（含关窗时入记录的未读），
+  // drain 只清pending不重复渲染；已开窗聚焦补消息则正常渲染
+  function drainPending(friend, skipSaved) {
     const list = pendingMsgs.get(friend.id);
     const handler = msgHandlers.get(friend.id);
     if (!list || !list.length || !handler) return;
     pendingMsgs.delete(friend.id);
     savePending();
-    // 显示时间用打开时刻，免得未读消息时间早于种子问候倒挂
-    list.forEach(m => handler(m.text, undefined, m.kind));
+    // 未读补进窗口：时间用收到时刻（与聊天记录一致），saved 的已入
+    // 记录、恢复渲染不重复存
+    list.forEach(m => { if (!(skipSaved && m.saved))
+      handler(m.text, m.time || undefined, m.kind, {restore: !!m.saved}); });
     notifyRead(friend.id);
   }
 
@@ -122,8 +198,12 @@
       return 'open';
     }
     if (existing) XP.setTaskAlert?.(existing, true);
+    const at = timeNow();
+    // 关窗/最小化/失焦收到也立刻入聊天记录，打开时只恢复渲染不重复存
+    saveHistory(friend.id, {from: 'peer', senderId: friend.id,
+      parts: toParts(text), time: at, kind});
     const list = pendingMsgs.get(friend.id) || [];
-    list.push({text, time: timeNow(), kind});
+    list.push({text, time: at, kind, saved: true});
     pendingMsgs.set(friend.id, list);
     savePending();
     return 'pending';
@@ -234,11 +314,12 @@
     const dw = desktop ? desktop.clientWidth : 1024;
     const dh = desktop ? desktop.clientHeight : 768;
     const off = (cascade++ % 5) * 26;
-    const left = Math.max(4, Math.min(dw - 624, 64 + off));
-    const top = Math.max(4, Math.min(dh - 544, 30 + off));
+    const left = Math.max(4, Math.min(dw - 562, 64 + off));
+    const top = Math.max(4, Math.min(dh - 490, 30 + off));
     const w = XP.createWindow({
       title: `${friend.nick} - QQ2009`, icon: 'q0', app: 'q0-chat-' + friend.id,
-      className: 'q0-chat-window', width: 620, height: 540,
+      // 显示558×486（设计面620×540等比缩0.9，1024×768基准）
+      className: 'q0-chat-window', width: 558, height: 486,
       minWidth: 460, minHeight: 420, left, top,
     });
     openChats.set(friend.id, w);
@@ -394,9 +475,12 @@
       if (!e.target.closest('button')) XP.maximize(w);
     });
 
-    // 消息区：种子好友一句，发送以「雪美 时间」追加并滚到底。
+    // 消息区：有聊天记录先按时间旧上新下恢复并滚到底看最新；无记录
+    // 第一次才塞种子一句（种子也入记录，之后不重复）。发送/收到追加
+    // 底部并入记录（restore 的只渲染不重复存）。
     const msgs = $('.q0c-msgs');
-    const appendMsg = (who, text, own, atTime, kind) => {
+    const appendMsg = (who, text, own, atTime, kind, opts = {}) => {
+      const wasNear = nearBottom(msgs);
       const box = document.createElement('div');
       box.className = 'q0c-msg' + (own ? ' own' : '') + (kind === 'auto' ? ' auto' : '');
       const hd = document.createElement('div');
@@ -409,16 +493,31 @@
       hd.appendChild(time);
       const body = document.createElement('div');
       body.className = 'q0c-msg-text';
-      if (typeof text === 'string') body.textContent = text;
-      else body.appendChild(text);
+      const parts = toParts(text);
+      renderParts(body, parts);
       box.append(hd, body);
       msgs.appendChild(box);
-      msgs.scrollTop = msgs.scrollHeight;
+      if (!opts.restore)
+        saveHistory(friend.id, {from: own ? 'me' : 'peer',
+          senderId: own ? undefined : friend.id, parts,
+          time: time.textContent, kind});
+      if (!opts.deferScroll && (own || opts.forceScroll || wasNear))
+        scrollBottom(msgs);
     };
-    appendMsg(friend.nick, '很高兴和你做朋友', false);
+    const history = loadHistory(friend.id);
+    if (history.length) {
+      history.forEach(r => appendMsg(r.from === 'me' ? '雪美' : friend.nick,
+        r.parts, r.from === 'me', r.time || undefined, r.kind,
+        {restore: true, deferScroll: true}));
+      scrollBottom(msgs); // 打开滚到底看最新，往上滚看旧记录
+    } else {
+      appendMsg(friend.nick, '很高兴和你做朋友', false);
+    }
     // 导演来消息入口：开着直达，未读 pending 打开时补上（见 receiveMsg）。
-    msgHandlers.set(friend.id, (text, atTime, kind) => appendMsg(friend.nick, text, false, atTime, kind));
-    drainPending(friend);
+    msgHandlers.set(friend.id, (text, atTime, kind, opts) =>
+      appendMsg(friend.nick, text, false, atTime, kind, opts));
+    drainPending(friend, true);
+    scrollBottom(msgs);
 
     const input = $('.q0c-input');
     // 输入区 contenteditable：文字与表情 GIF 行内混排，搜狗 IME 直接上屏。
@@ -606,7 +705,511 @@
     return w;
   }
 
+  // ---- QQ群聊（680×540 青色皮肤同私聊）：群数据 data/groups.csv 表驱动，
+  // 主面板组装 group{members:[好友对象共享引用],bindHover,onPrivate} 传入。
+  // 未读 pending 键 group:<群id>（带 memberId），与好友未读同一持久化；
+  // 窗开聚焦直达、最小化/失焦任务栏静态淡橙+pending、关闭只 pending，
+  // 主面板据返回值/事件做群头像跳+托盘群头像闪。收到必响 msg.mp3。----
+  const openGroupChats = new Map();
+  const groupMsgHandlers = new Map(); // groupId -> (member, text) => append
+  const groupReplyQueues = new Map(); // groupId -> Promise 链尾（排队不刷屏）
+  const GROUP_DAILY = ['哈哈哈笑死', '顶一个！', '我刚上线，聊啥呢', '沙发！',
+    '顶楼上', '这个我知道，我空间转了', '晚上一起偷菜啊', '潜水党冒个泡',
+    '作业写完了吗你们', '群主发个公告呗'];
+  const groupKey = group => 'group:' + group.id;
+  const playMsgSound = () => {
+    try { new Audio('assets/q02008/sounds-qq2006/msg.mp3').play().catch(() => {}); }
+    catch { /* 无音频忽略 */ }
+  };
+  function drainGroupPending(group, skipSaved) {
+    const key = groupKey(group);
+    const list = pendingMsgs.get(key);
+    const handler = groupMsgHandlers.get(group.id);
+    if (!list || !list.length || !handler) return;
+    pendingMsgs.delete(key);
+    savePending();
+    list.forEach(m => {
+      if (skipSaved && m.saved) return; // 已随群记录恢复，不重复渲染
+      const member = group.members.find(x => x.id === m.memberId) || group.members[0];
+      if (member) handler(member, m.text,
+        {atTime: m.time || undefined, restore: !!m.saved});
+    });
+    notifyRead(key);
+  }
+  function receiveGroup(group, member, text) {
+    if (!XP.zhEdition || !group || !member || !text) return null;
+    playMsgSound(); // 无论什么状态收到群消息都响
+    const existing = openGroupChats.get(group.id);
+    if (existing && !existing.minimized && XP.active === existing.id) {
+      groupMsgHandlers.get(group.id)?.(member, text);
+      return 'open';
+    }
+    if (existing) XP.setTaskAlert?.(existing, true);
+    const key = groupKey(group);
+    const at = timeNow();
+    saveHistory(key, {from: 'peer', senderId: member.id,
+      parts: toParts(text), time: at}); // 关窗收到也入群聊天记录
+    const list = pendingMsgs.get(key) || [];
+    list.push({text, time: at, memberId: member.id, saved: true});
+    pendingMsgs.set(key, list);
+    savePending();
+    return 'pending';
+  }
+  // 自己发群消息后的成员延时回复：群里有测试 pattern 成员（秒回/话痨/慢回，
+  // 在线）按各自 pattern 逐个排队回复；没有则随机一位在线普通成员延时
+  // 日常回复一句。正在输入提示显示回复者昵称；回复到达窗关/最小化存
+  // pending 并发 q0-incoming（friendId=group:<id>）让主面板群头像跳+托盘闪。
+  function queueGroupReplies(group, userText, typingEl) {
+    const testers = group.members.filter(m =>
+      ['fast', 'pig', 'slow'].includes(m.pattern) && m.status === 'online');
+    let plans;
+    if (testers.length) {
+      plans = testers.map(m => ({member: m, plan: planReply(m, userText)}))
+        .filter(x => x.plan);
+    } else {
+      const pool = group.members.filter(m => m.status === 'online' && !m.pattern);
+      if (!pool.length) return;
+      const member = pool[Math.floor(Math.random() * pool.length)];
+      plans = [{member, plan: {delay: 1800 + Math.floor(Math.random() * 1500), gap: 0,
+        typing: true, texts: [keywordReply(userText) || rotate('group', GROUP_DAILY)]}}];
+    }
+    const run = async () => {
+      for (const {member, plan} of plans) {
+        if (typingEl) {
+          typingEl.textContent = `${member.nick} 正在输入…`;
+          typingEl.hidden = false;
+        }
+        try {
+          await sleepMs(plan.delay);
+          for (let i = 0; i < plan.texts.length; i++) {
+            if (i > 0) await sleepMs(plan.gap);
+            const result = receiveGroup(group, member, plan.texts[i]);
+            if (result === 'pending')
+              window.dispatchEvent(new CustomEvent('q0-incoming',
+                {detail: {friendId: groupKey(group)}}));
+          }
+        } finally {
+          if (typingEl) typingEl.hidden = true;
+        }
+      }
+    };
+    const tail = (groupReplyQueues.get(group.id) || Promise.resolve()).then(run, run);
+    groupReplyQueues.set(group.id, tail);
+  }
+
+  function openGroup(group) {
+    if (!XP.zhEdition || !group) return null;
+    const existing = openGroupChats.get(group.id);
+    if (existing) { XP.focus(existing); drainGroupPending(group); return existing; }
+    const desktop = document.querySelector('#desktop');
+    const dw = desktop ? desktop.clientWidth : 1024;
+    const dh = desktop ? desktop.clientHeight : 768;
+    const off = (cascade++ % 5) * 26;
+    const left = Math.max(4, Math.min(dw - 616, 40 + off));
+    const top = Math.max(4, Math.min(dh - 490, 24 + off));
+    const isDisc = group.type === 'discussion';
+    const w = XP.createWindow({
+      title: isDisc ? `讨论组：主题-${group.name} - QQ2009`
+        : `${group.name}(${group.members.length}) - QQ2009`, icon: 'q0-group',
+      app: 'q0-group-' + group.id, className: 'q0-chat-window q0-group-window',
+      width: 612, height: 486, minWidth: 520, minHeight: 420, left, top, // 显示612×486，设计面680×540缩0.9
+    });
+    openGroupChats.set(group.id, w);
+    const toolBtns = TOOLS.map(([img, label, caret]) =>
+      `<button type="button" class="q0c-tool${caret ? ' has-caret' : ''}" data-img="${img}" title="${label}" aria-label="${label}">` +
+      `<img src="${BASE}${img}.png" alt="" draggable="false">${caret ? '<i></i>' : ''}</button>`).join('');
+    // 群窗底部格式行照参考图只留 A/表情/图片 + 消息记录下拉
+    const fmtBtns = FORMATS.filter(([img]) =>
+      ['fmt-font', 'fmt-face', 'fmt-image'].includes(img)).map(([img, label, caret]) =>
+      `<button type="button" class="q0c-fmt${caret ? ' wide' : ''}${img === 'fmt-font' ? ' fmt-font-btn' : ''}" data-img="${img}" title="${label}" aria-label="${label}">` +
+      `<img src="${BASE}${img}.png" alt="" draggable="false">${caret ? '<i></i>' : ''}</button>`).join('');
+    w.body.innerHTML = `<div class="q0c-stage"><div class="q0c q0c-group">
+      <div class="q0c-head">
+        <img class="q0c-avatar q0g-avatar" src="assets/q02008/group/group-avatar.png" alt="" draggable="false">
+        <div class="q0c-nick"><span class="q0g-title"></span><span class="q0c-typing q0g-typing" hidden></span></div>
+        <div class="q0c-sig"><span class="q0g-sub"></span></div>
+        <img class="q0c-capimg" src="${MAIN_BASE}cap_buttons.png" alt="" draggable="false">
+        <button type="button" class="q0c-cap q0c-cap-min" aria-label="最小化" title="最小化"></button>
+        <button type="button" class="q0c-cap q0c-cap-max" aria-label="最大化" title="最大化"></button>
+        <button type="button" class="q0c-cap q0c-cap-close" aria-label="关闭" title="关闭"></button>
+      </div>
+      <div class="q0c-body">
+        <div class="q0c-main">
+          <div class="q0c-tools q0g-tools">${toolBtns}<button type="button" class="q0c-more" title="更多" aria-label="更多">&gt;&gt;</button></div>
+          <div class="q0c-msgs" aria-live="polite"></div>
+          <div class="q0c-format">${fmtBtns}
+            <button type="button" class="q0c-history" title="消息记录"><img src="${BASE}fmt-history.png" alt="" draggable="false">消息记录<i></i></button>
+          </div>
+          <div class="q0c-input" contenteditable="true" role="textbox" aria-label="输入群消息" spellcheck="false"></div>
+          <div class="q0c-foot">
+            <div class="q0c-ad"><div class="q0c-ad-track"><span></span></div></div>
+            <button type="button" class="q0c-btn q0c-close-btn">关闭(C)</button>
+            <div class="q0c-send">
+              <button type="button" class="q0c-btn q0c-send-btn">发送(S)</button>
+              <button type="button" class="q0c-btn q0c-send-arrow" title="发送选项" aria-label="发送选项"><i></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="q0c-emo-panel" role="dialog" aria-label="选择表情" hidden>
+          <div class="q0c-emo-grid">${EMO_ORDER.map(i =>
+            `<button type="button" class="q0c-emo-cell" data-emo="${i}" title="表情${i}" aria-label="表情${i}"><img src="assets/q0-emoticons/old/${i}.gif" alt="" draggable="false"></button>`).join('')}</div>
+          <div class="q0c-emo-foot">
+            <span class="q0c-emo-tab sel">默认</span><span class="q0c-emo-sep">|</span>
+            <button type="button" class="q0c-emo-tab q0c-emo-custom">自定义表情</button>
+            <span class="q0c-emo-spacer"></span>
+            <button type="button" class="q0c-emo-add"><i>+</i>添加表情</button>
+          </div>
+        </div>
+        <div class="q0g-side${isDisc ? ' discussion' : '' }">
+          ${isDisc ? '' : `<div class="q0g-dynamic"><div class="q0g-dynamic-head">群动态</div>
+            <div class="q0g-dynamic-body"></div></div>`}
+          <div class="q0g-side-head"></div>
+          ${isDisc ? '' : '<input type="text" class="q0g-member-search" placeholder="搜索群成员" aria-label="搜索群成员" spellcheck="false">'}
+          <div class="q0g-members"></div>
+        </div>
+      </div>
+      <div class="q0c-pop" role="alertdialog" aria-label="提示" hidden>
+        <div class="q0c-pop-title"><span>提示</span>
+          <button type="button" class="q0c-pop-close" aria-label="关闭" title="关闭">×</button></div>
+        <div class="q0c-pop-body">
+          <img src="${BASE}info.png" alt="" draggable="false">
+          <p class="q0c-pop-text"></p>
+        </div>
+        <div class="q0c-pop-foot"><button type="button" class="q0c-btn q0c-pop-ok">确定</button></div>
+      </div>
+    </div></div>`;
+    const $ = s => w.body.querySelector(s);
+    const panel = $('.q0c'), stage = $('.q0c-stage');
+    // 标题头两行照参考图：普通群 群名+（普通群）小字；讨论组
+    // 「讨论组：」/「主题-××讨论组」。公告进右栏群动态白框。
+    $('.q0g-title').textContent = isDisc ? '讨论组：' : group.name;
+    $('.q0c-nick').title = isDisc ? `讨论组：主题-${group.name}`
+      : `${group.name} 群号${group.number}`;
+    $('.q0g-sub').textContent = isDisc ? `主题-${group.name}` : '（普通群）';
+    $('.q0c-sig').title = group.announcement;
+    const dynBody = $('.q0g-dynamic-body');
+    if (dynBody) dynBody.textContent = `群公告：${group.announcement}`;
+    const typingEl = $('.q0g-typing');
+    const fit = () => {
+      const s = Math.min(stage.clientWidth / 680, stage.clientHeight / 540);
+      panel.style.transform = s && Math.abs(s - 1) > 0.001 ? `scale(${s})` : '';
+    };
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(fit);
+      ro.observe(stage);
+      w.cleanup.push(() => ro.disconnect());
+    }
+    fit();
+    $('.q0c-cap-min').onclick = () => XP.minimize(w);
+    $('.q0c-cap-max').onclick = () => XP.maximize(w);
+    $('.q0c-cap-close').onclick = () => w.close();
+    $('.q0c-close-btn').onclick = () => w.close();
+    const head = $('.q0c-head');
+    head.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || e.target.closest('button') || w.maximized) return;
+      XP.focus(w);
+      e.preventDefault();
+      const el = w.el, area = document.querySelector('#desktop');
+      const sx = e.clientX, sy = e.clientY, sl = el.offsetLeft, stop = el.offsetTop;
+      head.setPointerCapture(e.pointerId);
+      head.onpointermove = ev => {
+        const scale = XP.uiScale || 1;
+        el.style.left = `${Math.max(-el.offsetWidth + 120, Math.min(area.clientWidth - 90, sl + (ev.clientX - sx) / scale))}px`;
+        el.style.top = `${Math.max(0, Math.min(area.clientHeight - 29, stop + (ev.clientY - sy) / scale))}px`;
+      };
+      head.onpointerup = () => { head.onpointermove = null; };
+      head.onlostpointercapture = () => { head.onpointermove = null; };
+    });
+    head.addEventListener('dblclick', e => {
+      if (!e.target.closest('button')) XP.maximize(w);
+    });
+
+    // 多人消息：不带头像，「昵称(QQ号) 时间」一行（昵称不分会员
+    // 统一普通成员色、QQ号与时间灰字），下一行消息体点阵宋体同私聊；自己无固定
+    // QQ号，只写「雪美 时间」。表情 GIF 行内混排原生循环。
+    const msgs = $('.q0c-msgs');
+    const appendGroupMsg = (member, text, own, opts = {}) => {
+      const wasNear = nearBottom(msgs);
+      const box = document.createElement('div');
+      box.className = 'q0c-msg q0g-msg' + (own ? ' own' : '');
+      const hd = document.createElement('div');
+      hd.className = 'q0c-msg-head';
+      const name = document.createElement('span');
+      name.textContent = own ? '雪美' : member.nick;
+      hd.appendChild(name);
+      if (!own && member) {
+        const account = document.createElement('span');
+        account.className = 'q0g-msg-account';
+        account.textContent = `(${member.account})`;
+        hd.appendChild(account);
+      }
+      const time = document.createElement('span');
+      time.className = 'q0g-msg-time';
+      time.textContent = opts.atTime || timeNow();
+      hd.appendChild(time);
+      const body = document.createElement('div');
+      body.className = 'q0c-msg-text q0g-msg-text';
+      const parts = toParts(text);
+      renderParts(body, parts);
+      box.append(hd, body);
+      msgs.appendChild(box);
+      if (!opts.restore)
+        saveHistory(groupKey(group), {from: own ? 'me' : 'peer',
+          senderId: own ? undefined : member?.id, parts,
+          time: time.textContent});
+      if (!opts.deferScroll && (own || opts.forceScroll || wasNear))
+        scrollBottom(msgs);
+    };
+    groupMsgHandlers.set(group.id, (member, text, opts) =>
+      appendGroupMsg(member, text, false, opts));
+    // 有群聊天记录先恢复（发送者/会员红名/时间/表情按记录还原）滚到底；
+    // 无记录第一次才塞种子几条2009味（种子入记录，之后不重复），
+    // 未读 pending 随后补上
+    const groupHistory = loadHistory(groupKey(group));
+    if (groupHistory.length) {
+      groupHistory.forEach(r => {
+        const m = r.from === 'me' ? null
+          : group.members.find(x => x.id === r.senderId) || group.members[0];
+        appendGroupMsg(m, r.parts, r.from === 'me',
+          {atTime: r.time || undefined, restore: true, deferScroll: true});
+      });
+      scrollBottom(msgs);
+    }
+    const owner = group.members.find(m => m.id === group.ownerId) || group.members[0];
+    const talkers = [owner, ...group.members.filter(m =>
+      m !== owner && m.status === 'online')].filter(Boolean);
+    const seedLines = isDisc
+      ? ['周六下午补番说好了啊，谁迟到谁请汽水', '我带薯片，上次那包辣条味的绝了',
+         '先把作业写完，不然我妈不让开电脑', '行，我写完在群里喊一声']
+      : ['有人在吗，刚换了新头像，好看不', '好看是好看，就是我红钻又快到期了，续不续啊',
+         '先别续了，省下钱周末去吃麻辣烫', '哈哈哈行，青春就这么点零花钱，得花在刀刃上'];
+    if (!groupHistory.length) seedLines.forEach((line, i) => {
+      const m = talkers[i % talkers.length];
+      if (!m) return;
+      if (i === 3) { // 末条带个经典表情GIF混排
+        const frag = document.createDocumentFragment();
+        frag.append(document.createTextNode(line + ' '));
+        const im = document.createElement('img');
+        im.className = 'q0c-emo'; im.src = 'assets/q0-emoticons/old/0.gif';
+        im.alt = '[表情0]'; im.draggable = false;
+        frag.appendChild(im);
+        appendGroupMsg(m, frag, false);
+      } else appendGroupMsg(m, line, false);
+    });
+    drainGroupPending(group, true);
+    scrollBottom(msgs); // 打开群窗滚到底看最新
+
+    // 右侧成员列表：群主置顶，其余在线>离开>离线；会员红名+红企鹅、
+    // 离开灰蓝时钟、离线头像灰；点头像悬停1秒资料卡（主面板 bindHover），
+    // 双击成员开私聊。导演台切状态即时重排重数。
+    const membersEl = $('.q0g-members');
+    const awayClockHtml = '<span class="q0g-away-clock" title="离开"><svg width="12.5" height="12.5" viewBox="0 0 12.5 12.5" shape-rendering="crispEdges">' +
+      '<circle cx="6.25" cy="6.25" r="5.35" fill="#ffffff" stroke="#5f708c" stroke-width="1"/>' +
+      '<path d="M6.25 2.7 V6.25 H9.8" fill="none" stroke="#5f708c" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter"/></svg></span>';
+    let memberQuery = '';
+    const renderMembers = () => {
+      const rank = m => m.status === 'online' ? 0 : m.status === 'away' ? 1 : 2;
+      const sorted = [...group.members].sort((a, b) =>
+        (b.id === group.ownerId) - (a.id === group.ownerId) ||
+        rank(a) - rank(b) || (a.order ?? 0) - (b.order ?? 0));
+      const onlineN = group.members.filter(m => m.online).length;
+      $('.q0g-side-head').textContent =
+        `${isDisc ? '讨论成员' : '群成员'}(${onlineN}/${group.members.length})`;
+      membersEl.innerHTML = '';
+      sorted.filter(m => !memberQuery ||
+        m.nick.toLowerCase().includes(memberQuery) ||
+        String(m.account).includes(memberQuery)).forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'q0g-member' + (m.online ? '' : ' off');
+        row.dataset.id = m.id;
+        row.dataset.status = m.status;
+        row.title = `${m.nick}(${m.account})` +
+          (m.id === group.ownerId ? ' 群主' : '') +
+          (m.status === 'away' ? ' - 离开' : m.online ? '' : ' - 离线') + '，双击私聊';
+        const avWrap = document.createElement('span');
+        avWrap.className = 'q0g-member-av';
+        const im = document.createElement('img');
+        im.src = m.avatar; im.alt = ''; im.draggable = false;
+        if (group.bindHover) group.bindHover(im, m); // 悬停成员头像1秒资料卡照常
+        avWrap.appendChild(im);
+        if (m.status === 'away') avWrap.insertAdjacentHTML('beforeend', awayClockHtml);
+        const nick = document.createElement('span');
+        nick.className = 'q0g-member-nick' + (m.vip ? ' vip' : '') +
+          (m.vip && m.status === 'offline' ? ' off' : '');
+        nick.textContent = m.nick;
+        row.append(avWrap, nick);
+        if (m.vip) {
+          const badge = document.createElement('img');
+          badge.className = 'q0g-vip-badge';
+          badge.src = 'assets/q02008/profile/vip-penguin.png';
+          badge.alt = 'QQ会员'; badge.title = `QQ会员VIP${m.vip}`; badge.draggable = false;
+          row.appendChild(badge);
+        }
+        if (m.id === group.ownerId) {
+          const tag = document.createElement('span');
+          tag.className = 'q0g-owner-tag'; tag.textContent = '群主';
+          row.appendChild(tag);
+        }
+        row.onclick = () => {
+          membersEl.querySelectorAll('.q0g-member').forEach(el => el.classList.remove('sel'));
+          row.classList.add('sel');
+        };
+        row.ondblclick = e => {
+          e.preventDefault();
+          group.onPrivate?.(m); // 双击成员开私聊（主面板清未读/停闪）
+        };
+        membersEl.appendChild(row);
+      });
+    };
+    renderMembers();
+    const memberSearch = $('.q0g-member-search');
+    if (memberSearch) memberSearch.addEventListener('input', () => {
+      memberQuery = memberSearch.value.trim().toLowerCase();
+      renderMembers(); // 真过滤成员（昵称/QQ号）
+    });
+    const onGroupStatus = e => {
+      if (group.members.some(m => m.id === e.detail?.friendId)) renderMembers();
+    };
+    window.addEventListener('q0-friend-status', onGroupStatus);
+    w.cleanup.push(() => window.removeEventListener('q0-friend-status', onGroupStatus));
+
+    const input = $('.q0c-input');
+    const inputEmpty = () => !input.querySelector('img') && !input.textContent.trim();
+    const send = () => {
+      if (inputEmpty()) { input.focus(); return; }
+      const plain = input.textContent.trim();
+      const frag = document.createDocumentFragment();
+      while (input.firstChild) frag.appendChild(input.firstChild);
+      appendGroupMsg(null, frag, true);
+      input.focus();
+      queueGroupReplies(group, plain, typingEl);
+    };
+    $('.q0c-send-btn').onclick = send;
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing) return;
+      e.preventDefault();
+      if (e.shiftKey || e.ctrlKey) {
+        document.execCommand('insertLineBreak');
+        return;
+      }
+      send();
+    });
+    input.addEventListener('paste', e => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData)?.getData('text/plain') || '';
+      if (text) document.execCommand('insertText', false, text);
+    });
+
+    // 格式栏/表情面板复用私聊样式与105表情顺序；表情外图标暂不支持弹窗
+    const pop = $('.q0c-pop'), popText = $('.q0c-pop-text');
+    const iconBtns = [...w.body.querySelectorAll('.q0c-tool,.q0c-fmt,.q0c-history')];
+    const faceBtn = $('.q0c-fmt[data-img="fmt-face"]');
+    const emoPanel = $('.q0c-emo-panel');
+    const closePop = () => {
+      pop.hidden = true;
+      iconBtns.forEach(b => b.classList.remove('sel'));
+    };
+    const closeEmo = () => {
+      emoPanel.hidden = true;
+      faceBtn.classList.remove('sel');
+    };
+    const showPop = text => {
+      closeEmo();
+      popText.textContent = text;
+      pop.hidden = false;
+      pop.style.left = ''; pop.style.top = ''; pop.style.transform = '';
+    };
+    iconBtns.forEach(btn => {
+      if (btn === faceBtn) return;
+      btn.addEventListener('click', () => {
+        iconBtns.forEach(b => b.classList.toggle('sel', b === btn));
+        showPop(`${btn.title}暂不支持这个功能。`);
+        btn.classList.add('sel');
+      });
+    });
+    faceBtn.addEventListener('mousedown', e => e.preventDefault());
+    faceBtn.addEventListener('click', () => {
+      if (emoPanel.hidden) {
+        closePop();
+        emoPanel.hidden = false;
+        faceBtn.classList.add('sel');
+      } else closeEmo();
+      input.focus();
+    });
+    emoPanel.addEventListener('mousedown', e => e.preventDefault());
+    emoPanel.querySelectorAll('.q0c-emo-cell').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const img = document.createElement('img');
+        img.className = 'q0c-emo';
+        img.src = `assets/q0-emoticons/old/${cell.dataset.emo}.gif`;
+        img.alt = `[表情${cell.dataset.emo}]`;
+        img.draggable = false;
+        input.focus();
+        const sel = window.getSelection();
+        let range = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
+        if (!range || !input.contains(range.commonAncestorContainer)) {
+          range = document.createRange();
+          range.selectNodeContents(input);
+          range.collapse(false);
+        }
+        range.deleteContents();
+        range.insertNode(img);
+        range.setStartAfter(img);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        closeEmo();
+      });
+    });
+    $('.q0c-emo-custom').addEventListener('click', () => showPop('自定义表情暂不支持这个功能。'));
+    $('.q0c-emo-add').addEventListener('click', () => showPop('添加表情暂不支持这个功能。'));
+    const emoOutside = e => {
+      if (!emoPanel.hidden && !emoPanel.contains(e.target) && !faceBtn.contains(e.target)) closeEmo();
+    };
+    document.addEventListener('pointerdown', emoOutside, true);
+    w.cleanup.push(() => document.removeEventListener('pointerdown', emoOutside, true));
+    $('.q0c-pop-ok').onclick = closePop;
+    $('.q0c-pop-close').onclick = closePop;
+    const popEsc = e => {
+      if (e.key !== 'Escape') return;
+      if (!emoPanel.hidden) closeEmo();
+      else if (!pop.hidden) closePop();
+    };
+    document.addEventListener('keydown', popEsc);
+    w.cleanup.push(() => document.removeEventListener('keydown', popEsc));
+
+    // 底部滚动新闻条保留（同私聊10条3秒滚动）
+    const adTrack = $('.q0c-ad-track');
+    adTrack.firstElementChild.textContent = AD_LINES[0];
+    {
+      let adIdx = 0, adTimer = 0;
+      const rollAd = () => {
+        adIdx = (adIdx + 1) % AD_LINES.length;
+        const next = document.createElement('span');
+        next.textContent = AD_LINES[adIdx];
+        adTrack.appendChild(next);
+        adTrack.classList.add('rolling');
+        adTimer = setTimeout(() => {
+          adTrack.classList.remove('rolling');
+          adTrack.firstElementChild.remove();
+        }, 420);
+      };
+      const adInterval = setInterval(rollAd, 3000);
+      w.cleanup.push(() => { clearInterval(adInterval); clearTimeout(adTimer); });
+    }
+
+    w.onClose = () => {
+      openGroupChats.delete(group.id);
+      groupMsgHandlers.delete(group.id);
+    };
+    w.onFocus = () => drainGroupPending(group);
+    setTimeout(() => input.focus(), 60);
+    return w;
+  }
+
   window.Q0Chat = {open: openChat, receive: receiveMsg,
+    openGroup, receiveGroup,
     pendingIds: () => [...pendingMsgs.keys()].filter(id => pendingMsgs.get(id)?.length),
-    closeAll: () => [...openChats.values()].forEach(win => win.close())};
+    closeAll: () => [...openChats.values(), ...openGroupChats.values()]
+      .forEach(win => win.close())};
 })();

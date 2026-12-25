@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- QQ群默认双人头像（低头短脖+左七右三人字刘海无发缝版）：两头整体下移约16，
+       脖子极短，下巴几乎贴衣领/肩线，头坐肩上。
+       前人（左男生）头正圆直径132×132：圆心(92,90)、半径66，
+       头顶24（约9%）、下巴156（约61%），距肩线164仅8；
+       头发只有贴合圆头上部一层短发盖，刘海保持上移后高度露出额头；
+       左七右三：峰点在头宽约70%处(x≈118)，左侧七分主刘海大片
+       从峰点向左下以向下微凸的平滑弧线弧扫（中段略往下垂），
+       右侧三分小片从峰点向右下平滑垂，
+       两片下缘在峰点相接呈「人」字/倒V形，中间露小块额头三角；
+       不画白色/浅色发缝线或缺口，仅靠刘海下缘人字轮廓分三七，
+       两片完全同色衔接、不留竖向明暗边界；两侧不垂长发，空白脸无五官。
+       后人（右女生）头102×132竖卵圆同步下移，下巴154贴衣领，
+       长发平滑垂到肩、M发际。肩线约164（64%），左金黄大V，右粉红小V。 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef7e2"/>
+      <stop offset=".52" stop-color="#fff7d2"/>
+      <stop offset="1" stop-color="#e8f4e6"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a87349"/>
+      <stop offset="1" stop-color="#744326"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffecd6"/>
+      <stop offset="1" stop-color="#f5cda6"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f58cab"/>
+      <stop offset="1" stop-color="#e6507c"/>
+    </linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8dc62"/>
+      <stop offset="1" stop-color="#e9ae25"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="2" y="2" width="252" height="252" rx="8"/></clipPath>
+    <!-- 前人正圆头裁剪：发盖只在圆内、只占上部 -->
+    <clipPath id="frontHead"><circle cx="92" cy="90" r="66"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+
+    <!-- 右人（后）：粉红上衣、圆润肩线、小V白领 -->
+    <path d="M116 256 C122 208 146 174 184 163 C222 174 245 208 252 256 Z"
+          fill="url(#pink)"/>
+    <rect x="172" y="140" width="24" height="26" rx="8" fill="#f2c69e"/>
+    <!-- 右长发：放大后的圆润轮廓，两侧平滑垂到肩下 -->
+    <path d="M122 194 C114 120 124 46 154 27 C170 17 198 17 214 28
+             C240 47 247 120 241 190 C239 201 230 205 218 204
+             L144 204 C131 204 123 201 122 194 Z" fill="url(#hair)"/>
+    <!-- 右脸：竖卵圆 102×132 下移，头顶22、下巴154贴衣领，空白无五官 -->
+    <ellipse cx="181" cy="88" rx="51" ry="66" fill="url(#skin)"/>
+    <!-- 右发际：一道平滑M弧 -->
+    <path d="M129 104 C127 50 150 21 181 21 C212 21 233 50 233 104
+             C223 80 209 71 197 79 C189 85 173 85 165 79
+             C153 71 140 80 129 104 Z" fill="url(#hair)"/>
+    <path d="M164 158 L184 190 L204 158 L195 151 L184 172 L173 151 Z"
+          fill="#ffffff"/>
+    <path d="M158 166 L184 199 L210 166" fill="none" stroke="#d94f78"
+          stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 左人（前）：金黄上衣、圆润肩线、大V白内搭，肩线约164 -->
+    <path d="M2 256 C8 206 34 173 74 161 L114 161
+             C149 173 173 206 184 256 Z" fill="url(#yellow)"/>
+    <rect x="77" y="142" width="30" height="26" rx="9" fill="#f2c69e"/>
+    <!-- 左脸：正圆直径132×132，圆心(92,90)，头顶24、下巴156贴肩线，空白无五官 -->
+    <circle cx="92" cy="90" r="66" fill="url(#skin)" stroke="rgba(165,112,72,.38)" stroke-width="2"/>
+    <!-- 左发盖+左七右三人字刘海：仅圆头上部一层短发，刘海保持上移后高度；
+         峰点P(118,68)=头宽(x26..158)约70%处，左侧七分主刘海下缘
+         从峰点向左下向下微凸弧扫到(20,98)：中段(x≈65)垂到y≈91，
+         比两端直连线低约8，弧度圆润不直斜；右侧三分小片下缘从峰点
+         向右下平滑垂到(164,94)，两缘在峰点圆润相接呈「人」字/倒V，
+         中间露小块额头三角；两侧不垂长发 -->
+    <g clip-path="url(#frontHead)">
+      <path d="M20 98 C42 97 74 89 103 75 Q114 68 118 68 Q122 68 126 71
+               C138 77 151 85 164 94 L164 18 L20 18 Z"
+            fill="url(#hair)"/>
+      <!-- 左七右三完全同色：不画白色/浅色发缝线、缺口或竖向明暗边界；
+           三七只靠刘海下缘在70%峰点相接的人字轮廓读出 -->
+      <!-- 七分主刘海扫向/高光：随下缘弧度向左下弧扫，不延伸成发缝 -->
+      <path d="M102 66 C80 74 56 84 38 90" fill="none" stroke="#c08d5c"
+            stroke-width="6" stroke-linecap="round" opacity=".38"/>
+    </g>
+    <path d="M63 158 L94 216 L125 158 L111 151 L94 186 L77 151 Z"
+          fill="#fffdf2"/>
+    <path d="M54 166 L94 224 L134 166" fill="none" stroke="#d9a92f"
+          stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="2" y="2" width="252" height="252" rx="8" fill="none"
+        stroke="#bfd9e5" stroke-width="3"/>
+</svg>

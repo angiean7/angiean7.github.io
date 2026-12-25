@@ -42,10 +42,12 @@
     const st = STATUS[status] || STATUS['在线'];
     const desktop = document.querySelector('#desktop');
     const dw = desktop ? desktop.clientWidth : 1024;
-    const left = Math.max(0, dw - 236 - 24);
+    const left = Math.max(0, dw - 212 - 24);
     const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0-main',
-      className: 'q0-main-window', width: 236, height: 600,
-      minWidth: 236, minHeight: 600, left, top: 12});
+      // 显示尺寸212×540（1024×768基准整体缩约10%）：内部设计面236×600
+      // 由 fit() 等比缩放0.898，交互/菜单/资料卡定位按显示rect走
+      className: 'q0-main-window', width: 212, height: 540,
+      minWidth: 212, minHeight: 540, left, top: 12});
     const gid = 'q0m-stg-' + (++seq);
     w.body.innerHTML = `<div class="q0m-stage"><div class="q0m">
       <div class="q0m-title">
@@ -281,10 +283,20 @@
     bindArrow(scrollDownBtn, 1);
     const rows = [];
     const groupEls = [];
-    // 全局单选：分组标题与好友行共用一个选中态，任意时刻最多一行带框。
+    // QQ群列表（群标签页）：data/groups.csv 表驱动，行在好友行之后建好，
+    // listMode 切联系人/群两套列表共用同一滚动区与滚动条。
+    let listMode = 'contacts';
+    let groupSub = 'group'; // 群页子标签：group=QQ群 / discussion=讨论组
+    const groupSectionOpen = {group: true, discussion: true};
+    const groupRows = [];
+    const chatGroups = [];
+    let groupSubBar = null;
+    const groupSectionHeads = {};
+    // 全局单选：分组标题、好友行与群行共用一个选中态，任意时刻最多一行带框。
     const clearListSelection = () => {
       groupEls.forEach(o => o.head.classList.remove('sel'));
       rows.forEach(el => { el.classList.remove('sel'); el.setAttribute('aria-selected', 'false'); });
+      groupRows.forEach(el => { el.classList.remove('sel'); el.setAttribute('aria-selected', 'false'); });
     };
     const saveNames = () => {
       try { localStorage.setItem(GROUP_KEY, JSON.stringify(savedNames)); } catch { /* 忽略 */ }
@@ -547,6 +559,42 @@
     const applyList = () => {
       hideProfileCard(); // 折叠分组/搜索/状态重排时资料卡消失
       const q = search.value.trim().toLowerCase();
+      if (listMode === 'groups') {
+        // 群页（参考图）：顶部 QQ群/讨论组 子标签+右上+，下方
+        // 「我的QQ群 [3]」/「我的讨论组 [1]」三角分组行，群行白底大行距；
+        // 藏联系人分组/好友行，搜索按群名/公告/群号过滤（搜索时无视折叠）
+        groupEls.forEach(g => {
+          g.head.style.display = 'none';
+          g.rows.forEach(r => { r.style.display = 'none'; });
+        });
+        if (groupSubBar) {
+          groupSubBar.style.display = '';
+          groupSubBar.querySelectorAll('.q0m-subtab').forEach(b =>
+            b.classList.toggle('sel', b.dataset.sub === groupSub));
+        }
+        for (const type of ['group', 'discussion']) {
+          const head = groupSectionHeads[type];
+          if (!head) continue;
+          head.style.display = type === groupSub ? '' : 'none';
+          head.classList.toggle('open', !!q || groupSectionOpen[type]);
+          head.classList.toggle('q0m-flash', type === groupSub && !q &&
+            !groupSectionOpen[type] &&
+            groupRows.some(r => r.dataset.type === type &&
+              r.classList.contains('q0m-unread')));
+        }
+        groupRows.forEach(r => {
+          const hit = r.dataset.type === groupSub &&
+            (!!q || groupSectionOpen[groupSub]) &&
+            (!q || r.dataset.search.includes(q));
+          r.style.display = hit ? '' : 'none';
+          if (!hit) { r.classList.remove('sel'); r.setAttribute('aria-selected', 'false'); }
+        });
+        queueScrollbar();
+        return;
+      }
+      if (groupSubBar) groupSubBar.style.display = 'none';
+      Object.values(groupSectionHeads).forEach(h => { h.style.display = 'none'; });
+      groupRows.forEach(r => { r.style.display = 'none'; });
       groupEls.forEach(g => {
         let anyMatch = false;
         g.rows.forEach(r => {
@@ -683,6 +731,260 @@
     const memberById = new Map();
     groupEls.forEach(g => g.members.forEach(m => memberById.set(m.id, m)));
 
+    // QQ群/讨论组（data/groups.csv type 列 -> window.Q0_GROUPS）：成员引用
+    // 与好友行同一 member 对象（状态/红名/pattern 共享，导演台切状态群
+    // 计数与成员表同步）。群行照参考图：默认双人头像+皇冠+群名点阵+
+    // [在线/总数]小灰字（离开算在线）；单击选中淡黄、双击打开群聊；
+    // 群未读群头像斜跳（同好友规则）。
+    const GROUP_DATA = Array.isArray(window.Q0_GROUPS) ? window.Q0_GROUPS : [];
+    // 群备注名（右键「修改备注名称」行内改名）：localStorage 持久化，
+    // 显示名覆盖 CSV 群名（群行/群窗标题/任务栏都走 group.name）
+    const REMARK_KEY = 'q0-group-remark';
+    const groupRemarks = (() => {
+      try { return JSON.parse(localStorage.getItem(REMARK_KEY) || '{}') || {}; }
+      catch { return {}; }
+    })();
+    const saveRemarks = () => {
+      try { localStorage.setItem(REMARK_KEY, JSON.stringify(groupRemarks)); }
+      catch { /* 忽略 */ }
+    };
+    const openGroupRow = group => {
+      hideProfileCard();
+      clearListSelection();
+      group.row.classList.add('sel');
+      group.row.setAttribute('aria-selected', 'true');
+      group.row.classList.remove('q0m-unread');
+      applyList();
+      window.Q0Chat?.openGroup?.(group);
+      updateTrayBlink();
+    };
+    // 群资料小窗（右键「查看群组资料」）：群头像/群名/群号/成员数/公告
+    const infoWin = document.createElement('div');
+    infoWin.className = 'q0g-info'; infoWin.hidden = true;
+    infoWin.innerHTML = '<div class="q0g-info-title"><span>群组资料</span>' +
+      '<button type="button" class="q0g-info-close" aria-label="关闭">×</button></div>' +
+      '<div class="q0g-info-body"><img class="q0g-info-avatar" ' +
+      'src="assets/q02008/group/group-avatar.png" alt="" draggable="false">' +
+      '<div class="q0g-info-fields"></div></div>' +
+      '<div class="q0g-info-foot"><button type="button" class="q0g-info-ok">确定</button></div>';
+    desktop.appendChild(infoWin);
+    infoWin.querySelector('.q0g-info-close').onclick = () => { infoWin.hidden = true; };
+    infoWin.querySelector('.q0g-info-ok').onclick = () => { infoWin.hidden = true; };
+    w.cleanup.push(() => infoWin.remove());
+    const showGroupInfo = group => {
+      const online = group.members.filter(m => m.online).length;
+      const owner = group.members.find(m => m.id === group.ownerId);
+      const fields = infoWin.querySelector('.q0g-info-fields');
+      fields.innerHTML = '';
+      const add = (k, v) => {
+        const row = document.createElement('div');
+        const ks = document.createElement('span'); ks.textContent = k;
+        const vs = document.createElement('b'); vs.textContent = v;
+        row.append(ks, vs); fields.appendChild(row);
+      };
+      add(group.type === 'discussion' ? '讨论组：' : '群名称：', group.name);
+      add('群号码：', group.number);
+      add('群成员：', `${group.members.length}人（在线${online}人）`);
+      if (owner) add(group.type === 'discussion' ? '创建者：' : '群主：', owner.nick);
+      add(group.type === 'discussion' ? '主题说明：' : '群公告：', group.announcement);
+      const pr = panel.getBoundingClientRect();
+      infoWin.style.left = Math.max(8, pr.left - 292) + 'px';
+      infoWin.style.top = Math.max(8, pr.top + 150) + 'px';
+      infoWin.hidden = false;
+    };
+    // 修改备注名称：行内输入框替换群名，Enter/失焦保存持久化，Esc取消，
+    // 空名不保存（恢复原名）；搜索串/行title同步新名
+    const startGroupRemark = group => {
+      if (group.renaming) return;
+      group.renaming = true;
+      const input = document.createElement('input');
+      input.type = 'text'; input.className = 'q0m-group-edit q0m-remark-edit';
+      input.value = group.name; input.maxLength = 30;
+      input.setAttribute('aria-label', '群备注名称');
+      group.nameEl.replaceWith(input);
+      input.focus(); input.select();
+      let done = false;
+      const finish = save => {
+        if (done) return; done = true; group.renaming = false;
+        const v = input.value.trim();
+        if (save && v) {
+          group.name = v;
+          groupRemarks[group.id] = v; saveRemarks();
+          group.row.dataset.search =
+            (group.name + ' ' + group.announcement + ' ' + group.number).toLowerCase();
+          group.row.title = `${group.name}(${group.number})`;
+        }
+        group.nameEl.textContent = group.name;
+        input.replaceWith(group.nameEl);
+        queueScrollbar();
+      };
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); finish(true); }
+        else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+        e.stopPropagation();
+      });
+      input.addEventListener('blur', () => finish(true));
+      input.addEventListener('click', e => e.stopPropagation());
+      input.addEventListener('dblclick', e => e.stopPropagation());
+      input.addEventListener('contextmenu', e => e.stopPropagation());
+    };
+    // 群行右键菜单（照参考图7项，hover蓝选中同好友分组菜单）：
+    // 发送群组消息=打开群窗、查看群组资料=资料小窗、修改备注名称=
+    // 行内改名持久化；访问群空间/成员管理/群消息设置/查看消息记录
+    // 统一暂不支持弹窗
+    const groupMenu = document.createElement('div');
+    groupMenu.className = 'q0m-menu q0m-group-menu'; groupMenu.hidden = true;
+    panel.appendChild(groupMenu);
+    let menuChatGroup = null;
+    const hideGroupMenu = () => { groupMenu.hidden = true; menuChatGroup = null; };
+    const GROUP_MENU_ITEMS = [
+      ['发送群组消息', g => openGroupRow(g)],
+      ['访问群空间', null],
+      ['查看群组资料', g => showGroupInfo(g)],
+      ['成员管理', null],
+      ['群消息设置', null],
+      ['查看消息记录', null],
+      ['修改备注名称', g => startGroupRemark(g)],
+    ];
+    GROUP_MENU_ITEMS.forEach(([label, action]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.textContent = label; btn.dataset.label = label;
+      btn.onclick = () => {
+        const g = menuChatGroup; hideGroupMenu();
+        if (!g) return;
+        if (action) action(g);
+        else showProfilePop(`${label}暂不支持这个功能。`);
+      };
+      groupMenu.appendChild(btn);
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!groupMenu.hidden && !groupMenu.contains(e.target)) hideGroupMenu();
+    });
+    const showGroupMenu = (group, clientX, clientY) => {
+      menuChatGroup = group;
+      const pr = panel.getBoundingClientRect();
+      const scale = pr.width / 236 || 1;
+      groupMenu.hidden = false;
+      const mw = 128, mh = GROUP_MENU_ITEMS.length * 24 + 4;
+      groupMenu.style.left =
+        Math.max(2, Math.min(236 - mw - 2, (clientX - pr.left) / scale)) + 'px';
+      groupMenu.style.top =
+        Math.max(2, Math.min(600 - mh - 2, (clientY - pr.top) / scale)) + 'px';
+    };
+    // 群页顶部子标签（参考图）：「QQ群」蓝底白字选中无小尖、文字上下居中、「讨论组」
+    // 黑字，右上 + 号点开暂不支持弹窗。栏建在群行之前，联系人模式藏。
+    groupSubBar = document.createElement('div');
+    groupSubBar.className = 'q0m-subtabs';
+    groupSubBar.innerHTML =
+      '<button type="button" class="q0m-subtab sel" data-sub="group">QQ群</button>' +
+      '<button type="button" class="q0m-subtab" data-sub="discussion">讨论组</button>' +
+      '<button type="button" class="q0m-sub-add" title="创建群" aria-label="创建群">+</button>';
+    groupSubBar.style.display = 'none';
+    list.appendChild(groupSubBar);
+    groupSubBar.querySelectorAll('.q0m-subtab').forEach(btn => {
+      btn.onclick = () => {
+        if (groupSub === btn.dataset.sub) return;
+        groupSub = btn.dataset.sub;
+        search.placeholder = groupSub === 'discussion' ? '搜索讨论组' : '搜索群';
+        list.scrollTop = 0;
+        applyList();
+      };
+    });
+    groupSubBar.querySelector('.q0m-sub-add').onclick = () =>
+      showProfilePop('创建群暂不支持这个功能。');
+    // 「我的QQ群 [3]」/「我的讨论组 [1]」三角分组行：点整行展开折叠，
+    // 折叠时组内群未读标题闪（同好友分组规则）
+    for (const [type, label] of [['group', '我的QQ群'], ['discussion', '我的讨论组']]) {
+      const head = document.createElement('div');
+      head.className = 'q0m-group q0m-group-section open';
+      head.dataset.section = type;
+      head.style.display = 'none';
+      const tri = document.createElement('span'); tri.className = 'q0m-tri';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'q0m-group-name'; nameEl.textContent = label;
+      const count = document.createElement('span');
+      count.className = 'q0m-group-count';
+      count.textContent = `[${GROUP_DATA.filter(d => (d.type || 'group') === type).length}]`;
+      head.append(tri, nameEl, count);
+      head.onclick = () => {
+        clearListSelection();
+        head.classList.add('sel');
+        groupSectionOpen[type] = !groupSectionOpen[type];
+        applyList();
+      };
+      groupSectionHeads[type] = head;
+      list.appendChild(head);
+    }
+    const updateGroupCounts = () => chatGroups.forEach(group => {
+      if (group.countEl) group.countEl.textContent =
+        `[${group.members.filter(m => m.online).length}/${group.members.length}]`;
+    });
+    GROUP_DATA.forEach(def => {
+      const members = (def.members || []).map(id => memberById.get(id)).filter(Boolean);
+      if (!members.length) return;
+      const group = {id: def.id,
+        name: typeof groupRemarks[def.id] === 'string' && groupRemarks[def.id].trim()
+          ? groupRemarks[def.id] : def.name,
+        origName: def.name, number: def.number,
+        type: def.type || 'group',
+        announcement: def.announcement || '', ownerId: def.owner_id,
+        avatar: AVATAR_BASE + def.avatar, members,
+        bindHover: bindProfileHover, // 群成员点头像悬停1秒资料卡照常
+        onPrivate: m => { // 群成员双击开私聊：清该好友未读停跳停闪
+          hideProfileCard();
+          rows.find(r => r.dataset.id === m.id)?.classList.remove('q0m-unread');
+          applyList();
+          window.Q0Chat?.open(m);
+          updateTrayBlink();
+        }};
+      const r = document.createElement('div');
+      r.className = 'q0m-group-row';
+      r.dataset.gid = group.id;
+      r.dataset.type = group.type;
+      r.dataset.search = (group.name + ' ' + group.announcement + ' ' + group.number).toLowerCase();
+      r.setAttribute('aria-selected', 'false');
+      r.title = `${group.name}(${group.number})`;
+      // 群行照参考图：默认双人群头像（高清重绘）+灰皇冠图标+群名点阵，
+      // 在线数群名后小灰字不破坏长相；公告进群窗群动态，行内不显
+      const avatar = document.createElement('img');
+      avatar.className = 'q0m-group-avatar';
+      avatar.src = 'assets/q02008/group/group-avatar.png';
+      avatar.alt = ''; avatar.draggable = false;
+      const crown = document.createElement('img');
+      crown.className = 'q0m-group-crown';
+      crown.src = 'assets/q02008/group/group-crown.png';
+      crown.alt = ''; crown.draggable = false;
+      const nameEl = document.createElement('span');
+      nameEl.className = 'q0m-group-title'; nameEl.textContent = group.name;
+      const countEl = document.createElement('span');
+      countEl.className = 'q0m-group-online';
+      r.append(avatar, crown, nameEl, countEl);
+      r.onclick = () => {
+        clearListSelection();
+        r.classList.add('sel');
+        r.setAttribute('aria-selected', 'true');
+      };
+      r.ondblclick = e => { e.preventDefault(); openGroupRow(group); };
+      r.oncontextmenu = e => {
+        e.preventDefault(); e.stopPropagation();
+        clearListSelection();
+        r.classList.add('sel');
+        r.setAttribute('aria-selected', 'true');
+        showGroupMenu(group, e.clientX, e.clientY);
+      };
+      group.row = r; group.countEl = countEl; group.nameEl = nameEl;
+      chatGroups.push(group);
+      groupRows.push(r);
+      list.appendChild(r);
+    });
+    updateGroupCounts();
+    applyList(); // 群行初始藏在联系人模式下
+    const chatGroupById = new Map(chatGroups.map(g => [g.id, g]));
+    // 未读键 -> 行：好友 id 或 group:<群id>
+    const rowForKey = key => key && key.startsWith('group:')
+      ? groupRows.find(r => r.dataset.gid === key.slice(6))
+      : rows.find(r => r.dataset.id === key);
+
     // 托盘来消息闪烁（经典QQ式）：有未读时右下角托盘图标换成发送者
     // 头像本身闪烁显隐（.q0m-tray-blink，1s一周期：亮0.5s→消失空白
     // 0.5s→亮，灭相位托盘格空白、不切换成企鹅）；多个好友未读时每
@@ -695,13 +997,22 @@
     const PENGUIN_SRC = 'assets/q02008/main/nav_penguin_avatar.png';
     const defaultTrayTitle = account ? `QQ2009 ${account}（${status}）` : 'QQ2009';
     let trayBtn = null, trayRotateTimer = null, trayShownId = null;
-    const unreadMembers = () => rows
-      .filter(r => r.classList.contains('q0m-unread'))
-      .map(r => memberById.get(r.dataset.id)).filter(Boolean);
-    const showTrayAvatar = m => {
+    // 未读项统一：好友 {key:id} 与群 {key:group:<id>}，托盘轮换闪发送者/
+    // 群头像，单击打开对应私聊/群聊。
+    const unreadItems = () => [
+      ...rows.filter(r => r.classList.contains('q0m-unread'))
+        .map(r => memberById.get(r.dataset.id)).filter(Boolean)
+        .map(m => ({key: m.id, avatar: m.avatar, label: m.nick,
+          open: () => window.Q0Chat?.open(m)})),
+      ...groupRows.filter(r => r.classList.contains('q0m-unread'))
+        .map(r => chatGroupById.get(r.dataset.gid)).filter(Boolean)
+        .map(g => ({key: 'group:' + g.id, avatar: 'assets/q02008/group/group-avatar.png', label: g.name,
+          open: () => window.Q0Chat?.openGroup?.(g)})),
+    ];
+    const showTrayAvatar = item => {
       const img = trayBtn?.querySelector('img');
-      if (!img || !m) return;
-      img.src = m.avatar; trayShownId = m.id;
+      if (!img || !item) return;
+      img.src = item.avatar; trayShownId = item.key;
       // 重启动画：每位发送者都从亮相位开始闪（亮0.5s→灭空白0.5s），
       // 轮换与闪烁周期对齐，不会换人正好落在灭相位。
       img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
@@ -709,14 +1020,14 @@
     // 多人未读轮换：每个1s闪烁周期后切到下一位发送者继续闪
     // （单人则同头像重启动画，节奏不变）。
     const trayRotate = () => {
-      const unread = unreadMembers();
+      const unread = unreadItems();
       if (!unread.length) { updateTrayBlink(); return; }
-      const i = unread.findIndex(m => m.id === trayShownId);
+      const i = unread.findIndex(m => m.key === trayShownId);
       showTrayAvatar(unread[(i + 1) % unread.length]);
     };
     const updateTrayBlink = () => {
       if (!trayBtn) return;
-      const unread = unreadMembers();
+      const unread = unreadItems();
       const img = trayBtn.querySelector('img');
       if (!unread.length) {
         if (trayRotateTimer) { clearInterval(trayRotateTimer); trayRotateTimer = null; }
@@ -727,29 +1038,29 @@
         return;
       }
       trayBtn.classList.add('q0m-tray-blink');
-      trayBtn.title = `${unread.map(m => m.nick).join('、')} 发来新消息，点击查看`;
+      trayBtn.title = `${unread.map(m => m.label).join('、')} 发来新消息，点击查看`;
       // 当前显示者仍未读就保持他的头像继续闪（新消息进来不打断）；
       // 显示者已读/还没显示则立即换到第一位未读。
-      if (!unread.some(m => m.id === trayShownId)) showTrayAvatar(unread[0]);
+      if (!unread.some(m => m.key === trayShownId)) showTrayAvatar(unread[0]);
       if (!trayRotateTimer) trayRotateTimer = setInterval(trayRotate, 1000);
     };
     // 单击托盘：直接打开托盘当前轮换到的那位好友聊天，停闪（亮/灭
     // 相位都可点；还有别人未读则托盘换下一位继续闪）；没未读时照旧
     // 回到主面板。
     const onTrayClick = () => {
-      const unread = unreadMembers();
+      const unread = unreadItems();
       if (!unread.length) { XP.focus(w); return; }
-      const m = unread.find(x => x.id === trayShownId) || unread[0];
-      rows.find(r => r.dataset.id === m.id)?.classList.remove('q0m-unread');
+      const item = unread.find(x => x.key === trayShownId) || unread[0];
+      rowForKey(item.key)?.classList.remove('q0m-unread');
       applyList();
       XP.focus(w); // 主面板最小化/关到托盘时先恢复，再打开聊天（聊天在最前）
-      window.Q0Chat?.open(m);
+      item.open();
       updateTrayBlink();
     };
     // 聊天窗从任务栏还原/聚焦补看未读时（q0-chat 发事件）同步停闪，
     // 不只双击好友行/单击托盘两条路。
     const onChatRead = e => {
-      const row = rows.find(r => r.dataset.id === e.detail?.friendId);
+      const row = rowForKey(e.detail?.friendId);
       if (!row || !row.classList.contains('q0m-unread')) return;
       row.classList.remove('q0m-unread');
       applyList();
@@ -760,7 +1071,7 @@
     // 测试人延时回复在聊天窗关闭/最小化期间到达（q0-chat 发事件，消息已存
     // pending）：与导演台来消息同待遇——播 msg.mp3、头像跳、托盘头像闪。
     const onChatIncoming = e => {
-      const row = rows.find(r => r.dataset.id === e.detail?.friendId);
+      const row = rowForKey(e.detail?.friendId);
       if (!row) return;
       row.classList.add('q0m-unread'); // msg.mp3 已在 receive 里播过
       applyList();
@@ -789,6 +1100,29 @@
       });
       applyList();
       updateTrayBlink(); // 未读则托盘换发送者头像闪；聊天开着直达则不闪
+    };
+    // 导演台群消息：control.html 选群+选成员身份写 xp-q0-group-queue，
+    // 群窗开聚焦直达、最小化/失焦/关闭群行头像跳+托盘群头像闪（任务栏
+    // 淡橙在 q0-chat receiveGroup 里置），任何状态 msg.mp3 在 receiveGroup 播。
+    const GROUP_QUEUE_KEY = 'xp-q0-group-queue';
+    const consumeGroupQueue = () => {
+      if (!XP.zhEdition) return;
+      let queue;
+      try { queue = JSON.parse(localStorage.getItem(GROUP_QUEUE_KEY) || '[]'); }
+      catch { queue = []; }
+      if (!Array.isArray(queue) || !queue.length) return;
+      try { localStorage.setItem(GROUP_QUEUE_KEY, '[]'); } catch { /* 忽略 */ }
+      queue.forEach(item => {
+        const group = item && chatGroupById.get(item.groupId);
+        const member = group && group.members.find(m => m.id === item.memberId);
+        const text = item && typeof item.text === 'string' ? item.text.trim() : '';
+        if (!group || !member || !text) return;
+        const result = window.Q0Chat?.receiveGroup?.(group, member, text);
+        if (result !== 'open') group.row.classList.add('q0m-unread');
+        else group.row.classList.remove('q0m-unread');
+      });
+      applyList();
+      updateTrayBlink();
     };
     // 导演台好友状态：control.html 写 xp-q0-status-queue，本页收取应用。
     // 由离线/离开→在线播敲门声 q0-online-knock.wav（无上线弹窗，老大定版
@@ -824,6 +1158,7 @@
         g.countEl.textContent =
           `[${g.members.filter(x => x.online).length}/${g.members.length}]`;
       }
+      updateGroupCounts(); // 群行[在线/总数]随成员状态同步（群窗成员表听事件重排）
       applyList();
       window.dispatchEvent(new CustomEvent('q0-friend-status',
         {detail: {friendId: m.id, status: next}}));
@@ -846,10 +1181,13 @@
     };
     const onMsgStorage = e => {
       if (e.key === MSG_QUEUE_KEY) consumeMsgQueue();
+      if (e.key === GROUP_QUEUE_KEY) consumeGroupQueue();
       if (e.key === STATUS_QUEUE_KEY) consumeStatusQueue();
     };
     window.addEventListener('storage', onMsgStorage);
-    const msgPoll = setInterval(() => { consumeMsgQueue(); consumeStatusQueue(); }, 1000);
+    const msgPoll = setInterval(() => {
+      consumeMsgQueue(); consumeGroupQueue(); consumeStatusQueue();
+    }, 1000);
     w.cleanup.push(() => {
       window.removeEventListener('storage', onMsgStorage);
       clearInterval(msgPoll);
@@ -857,19 +1195,31 @@
     // 刷新/退出前没看的未读（q0-chat 持久化 pending）：登录后恢复头像跳
     // +托盘头像闪，不重播 msg.mp3；打开对应聊天补消息后清零不复闪。
     (window.Q0Chat?.pendingIds?.() || []).forEach(id =>
-      rows.find(r => r.dataset.id === id)?.classList.add('q0m-unread'));
+      rowForKey(id)?.classList.add('q0m-unread')); // 好友与群未读都恢复跳+闪
     applyList();
     consumeMsgQueue(); // 登录前控制台已排队的消息，登录后立即跳（播声）
+    consumeGroupQueue(); // 登录前排队的群消息同理
     consumeStatusQueue(); // 登录前排队的状态变更，登录后应用+新上线敲门
 
-    // 3 标签点击切换选中白标签，列表内容保持联系人列表。
+    // 3 标签：联系人标签切好友分组列表、群标签切群列表，第三标签保持
+    // 原样（只移选中白标签，不做最近联系人功能，列表内容不变）。
     const selbg = $('.q0m-selbg');
     const tabBox = [[0, 68], [68, 70], [138, 68]];
     w.body.querySelectorAll('.q0m-tab').forEach(btn => {
       btn.onclick = () => {
-        const [l, wd] = tabBox[Number(btn.dataset.tab)];
+        const tab = Number(btn.dataset.tab);
+        const [l, wd] = tabBox[tab];
         selbg.style.left = l + 'px';
         selbg.style.width = wd + 'px';
+        if (tab === 0 || tab === 1) {
+          const next = tab === 1 ? 'groups' : 'contacts';
+          if (next !== listMode) {
+            listMode = next;
+            search.placeholder = next === 'groups' ? '搜索群' : '搜索好友及关联信息';
+            list.scrollTop = 0;
+            applyList();
+          }
+        }
       };
     });
 

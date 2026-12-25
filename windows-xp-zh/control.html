@@ -138,6 +138,24 @@
   </section>
 
   <section class="log inbox">
+    <h2>👥 QQ 群消息</h2>
+    <div class="empty">选一个群、选一位群成员的身份发消息：XP 里登录着 QQ 的话会响消息声，群聊窗开着直接进群、没开或最小化则主面板群头像跳动+托盘群头像闪，点托盘打开群聊。群与成员名单来自 data/groups.csv + contacts.csv，改表重跑生成脚本同步。</div>
+    <label for="groupId">群</label>
+    <select id="groupId">
+      <option value="grp-anime">动漫交流群（87654321）</option>
+      <option value="grp-class">老同学群（65432198）</option>
+      <option value="grp-game">游戏开黑群（99887766）</option>
+      <option value="disc-anime">周末补番讨论组（70000001）</option>
+    </select>
+    <label for="groupMember">成员身份</label>
+    <select id="groupMember"></select>
+    <label for="groupText">消息</label>
+    <input id="groupText" placeholder="例如：今晚补番的举手！" autocomplete="off">
+    <button class="send" type="button" id="groupSend">发送群消息</button>
+    <div id="groupMsg"></div>
+  </section>
+
+  <section class="log inbox">
     <h2>收件箱 <span id="unreadNum" class="unread-num"></span></h2>
     <div id="inboxList"></div>
   </section>
@@ -499,6 +517,37 @@ document.querySelectorAll('.status-btn').forEach(btn => {
     const name = $('statusFriend').selectedOptions[0]?.textContent || '';
     $('statusMsg').textContent = `已切「${name}」为${STATUS_LABEL[btn.dataset.status]}！XP 里登录着 QQ 立即生效（变在线响敲门声），没登录的话登录后应用。`;
   });
+});
+// QQ 群消息：写进同源队列，XP 主面板 js/q0-main.js 收取
+//（群窗开着直达；没开/最小化群头像跳+托盘群头像闪+任务栏淡橙，msg.mp3 必响）。
+// 群/成员名单由 tools/gen-contacts.mjs 从 data/groups.csv + contacts.csv 同步。
+/*GROUP_DATA_START*/const GROUP_MEMBERS = {"grp-anime":[{"id":"c0","nick":"淡莣、"},{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c11","nick":"-恋☆梦-"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c9","nick":"∮bear…"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"}],"grp-class":[{"id":"c4","nick":"乖乖猪╭⌒☆"},{"id":"c5","nick":"Ever丶seen"},{"id":"c7","nick":"@心碎★神话&"},{"id":"c10","nick":"⊙◎:⊙◎"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c6","nick":".小情绪°"}],"grp-game":[{"id":"c12","nick":"秒回小雪"},{"id":"c14","nick":"话痨小猪"},{"id":"c13","nick":"慢回阿夜"},{"id":"c15","nick":"离开测试员"},{"id":"star","nick":"88886666"}],"disc-anime":[{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"},{"id":"c5","nick":"Ever丶seen"},{"id":"c10","nick":"⊙◎:⊙◎"}]};/*GROUP_DATA_END*/
+const QQ_GROUP_QUEUE_KEY = 'xp-q0-group-queue';
+function syncGroupMembers() {
+  const members = GROUP_MEMBERS[$('groupId').value] || [];
+  $('groupMember').innerHTML = members.map(m =>
+    `<option value="${m.id}">${esc(m.nick)}</option>`).join('');
+}
+$('groupId').addEventListener('change', syncGroupMembers);
+syncGroupMembers();
+function sendGroupMsg() {
+  const text = $('groupText').value.trim();
+  if (!text) { $('groupMsg').textContent = '先填消息文字。'; $('groupText').focus(); return; }
+  if (!$('groupMember').value) { $('groupMsg').textContent = '这个群没有成员可选。'; return; }
+  const queue = load(QQ_GROUP_QUEUE_KEY, []);
+  queue.push({
+    id: 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    groupId: $('groupId').value, memberId: $('groupMember').value, text, time: Date.now(),
+  });
+  save(QQ_GROUP_QUEUE_KEY, queue);
+  $('groupText').value = '';
+  const gname = $('groupId').selectedOptions[0]?.textContent || '';
+  const mname = $('groupMember').selectedOptions[0]?.textContent || '';
+  $('groupMsg').textContent = `已以「${mname}」身份发到${gname}！XP 里登录着 QQ 就会响声（群窗没开则群头像跳+托盘闪）。`;
+}
+$('groupSend').addEventListener('click', sendGroupMsg);
+$('groupText').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendGroupMsg(); }
 });
 importReplies();
 renderInbox();

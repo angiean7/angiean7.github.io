@@ -1,6 +1,6 @@
 'use strict';
-// 本文件由 tools/gen-contacts.mjs 从 data/contacts.csv 生成，勿手改。
-// 改联系人数据请改 CSV 后重跑：node tools/gen-contacts.mjs
+// 本文件由 tools/gen-contacts.mjs 从 data/contacts.csv + data/groups.csv 生成，勿手改。
+// 改联系人/群数据请改 CSV 后重跑：node tools/gen-contacts.mjs
 window.Q0_CONTACTS = [
  {
   "id": "c0",
@@ -715,5 +715,77 @@ window.Q0_CONTACTS = [
   "space_log_time": "3天前...",
   "qzone_url": "http://user.qzone.qq.com/100000004",
   "reply_pattern": "away-test"
+ }
+];
+window.Q0_GROUPS = [
+ {
+  "id": "grp-anime",
+  "name": "动漫交流群",
+  "number": "87654321",
+  "avatar": "avatar-02.jpg",
+  "members": [
+   "c0",
+   "c1",
+   "c6",
+   "c11",
+   "c8",
+   "c9",
+   "c3",
+   "c2"
+  ],
+  "announcement": "新番讨论勿剧透，周五晚一起补番",
+  "owner_id": "c0",
+  "type": "group"
+ },
+ {
+  "id": "grp-class",
+  "name": "老同学群",
+  "number": "65432198",
+  "avatar": "avatar-05.jpg",
+  "members": [
+   "c4",
+   "c5",
+   "c7",
+   "c10",
+   "c3",
+   "c6"
+  ],
+  "announcement": "老同学常联系，寒假聚会提前报名",
+  "owner_id": "c6",
+  "type": "group"
+ },
+ {
+  "id": "grp-game",
+  "name": "游戏开黑群",
+  "number": "99887766",
+  "avatar": "avatar-14.jpg",
+  "members": [
+   "c12",
+   "c14",
+   "c13",
+   "c15",
+   "star"
+  ],
+  "announcement": "开黑语音集合，偷菜的自觉交保护费",
+  "owner_id": "star",
+  "type": "group"
+ },
+ {
+  "id": "disc-anime",
+  "name": "周末补番讨论组",
+  "number": "70000001",
+  "avatar": "avatar-02.jpg",
+  "members": [
+   "c1",
+   "c6",
+   "c8",
+   "c3",
+   "c2",
+   "c5",
+   "c10"
+  ],
+  "announcement": "周六下午一起补番，带好零食",
+  "owner_id": "c1",
+  "type": "discussion"
  }
 ];

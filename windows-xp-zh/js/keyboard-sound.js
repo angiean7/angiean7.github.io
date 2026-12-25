@@ -22,31 +22,92 @@
   const RELEASE_VOLUME = 0.8;
   const BACKSPACE_PRESS_VOLUME = 0.65; // 退格单独调小（老大觉得退格声有点大）
   const BACKSPACE_RELEASE_VOLUME = 0.5;
+  // HTMLAudio volume 已顶格1.0，老大要明显放大：Web Audio 总增益+45%，
+  // 等效按下1.45/松开1.16/退格按下0.9425/退格松开0.725，键别比例不变。
+  const MASTER_GAIN = 1.45;
+  const LIMITER = {knee: 0.7, ceiling: 0.98}; // WaveShaper软限幅：0.7以下线性直通，以上渐近0.98
   const REPEAT_MIN_MS = 50; // 长按 repeat 节流，防爆音
 
   const zhEdition = () => (window.XP ? XP.zhEdition : window.XP_I18N?.isChinese);
 
-  // 预加载 12 个音效，首击不延迟；播放时 cloneNode 叠音，快速连打不互相截断。
-  const cache = new Map();
+  // 预加载并解码 12 个音效，首击不延迟；每次新建 BufferSource 叠音，
+  // 快速连打不互相截断。链路：source -> GainNode(键别音量×1.45)
+  // -> WaveShaper 软限幅 -> destination，单键线性放大1.45倍、叠音峰值不削波。
+  // （试过DynamicsCompressor，其makeup增益会把低电平键盘样本反而压小，弃用。）
+  const buffers = new Map();
+  const fallbackCache = new Map();
   let preloaded = false;
+  let audioCtx = null;
+  let limiter = null;
+  function ensureAudio() {
+    if (audioCtx) return audioCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+    limiter = audioCtx.createWaveShaper();
+    const curve = new Float32Array(2048);
+    for (let i = 0; i < curve.length; i++) {
+      const x = i / (curve.length - 1) * 2 - 1;
+      const a = Math.abs(x);
+      curve[i] = a <= LIMITER.knee ? x
+        : Math.sign(x) * (LIMITER.knee + (LIMITER.ceiling - LIMITER.knee) *
+          Math.tanh((a - LIMITER.knee) / (LIMITER.ceiling - LIMITER.knee)));
+    }
+    limiter.curve = curve;
+    limiter.oversample = '4x';
+    limiter.connect(audioCtx.destination);
+    // 供验证读取增益/限幅参数，不参与播放逻辑
+    window.__q0KeyboardAudio = {
+      masterGain: MASTER_GAIN,
+      effective: {
+        press: PRESS_VOLUME * MASTER_GAIN,
+        release: RELEASE_VOLUME * MASTER_GAIN,
+        backspacePress: BACKSPACE_PRESS_VOLUME * MASTER_GAIN,
+        backspaceRelease: BACKSPACE_RELEASE_VOLUME * MASTER_GAIN
+      },
+      limiter: {...LIMITER},
+      contextState: () => audioCtx.state
+    };
+    return audioCtx;
+  }
   function preload() {
     if (preloaded) return;
     preloaded = true;
     const files = [...PRESS.generic, PRESS.space, PRESS.enter, PRESS.backspace,
       RELEASE.generic, RELEASE.space, RELEASE.enter, RELEASE.backspace];
+    const ctx = ensureAudio();
     for (const src of files) {
       const a = new Audio(src);
       a.preload = 'auto';
       a.load();
-      cache.set(src, a);
+      fallbackCache.set(src, a);
+      if (ctx) {
+        fetch(src).then(r => r.arrayBuffer())
+          .then(data => ctx.decodeAudioData(data))
+          .then(buffer => buffers.set(src, buffer))
+          .catch(() => {}); // 解码失败走 HTMLAudio 兜底
+      }
     }
   }
 
   function play(src, volume) {
-    const base = cache.get(src);
+    const ctx = ensureAudio();
+    const buffer = buffers.get(src);
+    if (ctx && buffer && limiter) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const gain = ctx.createGain();
+      gain.gain.value = volume * MASTER_GAIN;
+      source.connect(gain);
+      gain.connect(limiter);
+      source.start();
+      return;
+    }
+    // Web Audio 不可用/尚未解码完：HTMLAudio 兜底，音量封顶1.0不报错
+    const base = fallbackCache.get(src);
     const a = base ? base.cloneNode() : new Audio(src);
-    a.volume = volume;
-    // keydown 本身是用户手势，浏览器允许出声；被策略拒绝时静默忽略。
+    a.volume = Math.min(1, volume * MASTER_GAIN);
     a.play()?.catch(() => {});
   }
 
