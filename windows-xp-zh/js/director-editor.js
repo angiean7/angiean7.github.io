@@ -480,15 +480,27 @@
     setMsg('新分段建好了，改个名字，再点左边大按钮加动作。');
   });
 
+  // 新加的带坐标动作默认继承上一个动作的坐标，保持连贯（移到哪就在哪点）
+  const inheritCoord = (action, seg, at) => {
+    if (!('x' in action && 'y' in action)) return action;
+    for (let i = Math.min(at, seg.actions.length) - 1; i >= 0; i--) {
+      const prev = seg.actions[i];
+      if (Number.isFinite(prev.x) && Number.isFinite(prev.y)) {
+        action.x = prev.x; action.y = prev.y; break;
+      }
+    }
+    return action;
+  };
   // ---- 动作列事件 ----
   $('deAddGrid').addEventListener('click', e => {
     if (rec) return;
     const btn = e.target.closest('[data-add-type]');
     if (!btn || !TYPES[btn.dataset.addType]) return;
-    const action = newAction(btn.dataset.addType);
     const seg = selSeg();
     const at = seg.actions.findIndex(a => a.id === selActionId);
-    seg.actions.splice(at >= 0 ? at + 1 : seg.actions.length, 0, action);
+    const insertAt = at >= 0 ? at + 1 : seg.actions.length;
+    const action = inheritCoord(newAction(btn.dataset.addType), seg, insertAt);
+    seg.actions.splice(insertAt, 0, action);
     selActionId = action.id;
     saveScript(); renderAll();
     setMsg(`已把「${TYPES[action.type].label}」插到第 ${seg.actions.indexOf(action) + 1} 条，` +
@@ -642,7 +654,7 @@
     const i = seg.actions.findIndex(a => a.id === sel.dataset.typeChange);
     if (i < 0 || !TYPES[sel.value] || seg.actions[i].type === sel.value) return;
     const old = seg.actions[i];
-    seg.actions[i] = {...newAction(sel.value), id: old.id, delay: old.delay || 0};
+    seg.actions[i] = inheritCoord({...newAction(sel.value), id: old.id, delay: old.delay || 0}, seg, i + 1);
     saveScript(); renderAll();
     setMsg(`已换成「${TYPES[sel.value].label}」，延迟保留，内容按新动作填。`);
   });
