@@ -90,7 +90,7 @@ let history=[],pos=-1,current={kind:'home'},favoriteOpen=false;
 // 标签页：每标签独立 history/pos/current，切换时存取。
 let tabs=[{history,pos,current,title:'',address:''}],activeTab=0;
 function saveTab(){const tb=tabs[activeTab];tb.history=history;tb.pos=pos;tb.current=current;tb.address=address.value;}
-function loadTab(i){activeTab=i;const tb=tabs[i];history=tb.history;pos=tb.pos;current=tb.current;render();}
+function loadTab(i){activeTab=i;const tb=tabs[i];history=tb.history;pos=tb.pos;current=tb.current;flashRender();}
 function titleFor(entry){
   if(!entry)return '新标签页';
   if(entry.kind==='home')return 'Google';
@@ -140,6 +140,19 @@ tabbar.onclick=e=>{
 const layout=document.createElement('div');layout.className='ie-layout';layout.innerHTML='<aside class="favorites-pane" hidden></aside><div class="internet-view"></div>';w.body.append(layout);
 const view=$('.internet-view',layout),favorites=$('.favorites-pane',layout),address=$('input',addr);
 const status=document.createElement('footer');status.className='status-bar';status.innerHTML=`${icon('ie')}<span>${esc(t("text_done"))}</span><span class="status-part">${icon('network')} ${esc(t("text_local_web"))}</span>`;w.body.append(status);
+// 跳转白闪：每次导航先让内容区一瞬间变白，短暂停顿后再显示新页，
+// 模仿老 IE 刷新/跳转。所有页面切换统一走 flashRender；连续快速导航
+// 时后一次取消前一次的待显示，只渲染最后一次的目标页。
+let navTimer=null,navSeq=0;
+function flashRender(after){
+ const seq=++navSeq;
+ if(navTimer)clearTimeout(navTimer);
+ if(refreshTimer){clearTimeout(refreshTimer);refreshTimer=null;const rb=$('[data-nav=refresh]',toolbar);if(rb)rb.disabled=false;}
+ view.classList.add('ie-refreshing');view.setAttribute('aria-busy','true');
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ navTimer=setTimeout(()=>{if(seq!==navSeq)return;navTimer=null;render();view.classList.remove('ie-refreshing');view.removeAttribute('aria-busy');if(after)after();},reduced?30:150);
+}
+function cancelFlash(){navSeq++;if(navTimer){clearTimeout(navTimer);navTimer=null;}}
 addr.onsubmit=e=>{e.preventDefault();navigate(address.value);};
 let histMenu=null;
 function closeHistMenu(){if(histMenu){histMenu.remove();histMenu=null;}}
@@ -159,17 +172,17 @@ function showHistMenu(dir,anchor){
   histMenu.onclick=e=>{
     const b=e.target.closest('[data-hist]');if(!b)return;
     pos=Number(b.dataset.hist);current=history[pos];
-    XP.sound('navigation-start');closeHistMenu();render();
+    XP.sound('navigation-start');closeHistMenu();flashRender();
   };
 }
 document.addEventListener('mousedown',e=>{
   if(histMenu&&!histMenu.contains(e.target)&&!e.target.closest('[data-nav="back-menu"],[data-nav="forward-menu"]'))closeHistMenu();
 });
-toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];render();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];render();}if(action==='home')navigate(state.browserHome||defaultHome);if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');
+toolbar.onclick=e=>{const b=e.target.closest('[data-nav]');if(!b)return;const action=b.dataset.nav;if(action==='back'&&pos>0){XP.sound('navigation-start');current=history[--pos];flashRender();}if(action==='forward'&&pos<history.length-1){XP.sound('navigation-start');current=history[++pos];flashRender();}if(action==='home')navigate(state.browserHome||defaultHome);if(action==='search')navigate('google.hu');if(action==='refresh')refreshPage();if(action==='stop')stopRefresh();if(action==='favorites'){favoriteOpen=!favoriteOpen;renderFavorites();}if(action==='media')XP.open('player');
 if(action==='back-menu')showHistMenu('back',b);
 if(action==='forward-menu')showHistMenu('forward',b);};
 function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
-function commit(page){if(pos>=0)XP.sound('navigation-start');const snapPage=page.kind==='page'?visiblePages().find(p=>p.id===page.id):null;if(snapPage?.snapshot)Object.assign(page,snapPage.snapshot());current=page;history=history.slice(0,pos+1);history.push(page);pos++;render();state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();}
+function commit(page){if(pos>=0)XP.sound('navigation-start');const snapPage=page.kind==='page'?visiblePages().find(p=>p.id===page.id):null;if(snapPage?.snapshot)Object.assign(page,snapPage.snapshot());current=page;history=history.slice(0,pos+1);history.push(page);pos++;flashRender(()=>{state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();});}
 function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei','sima.com.cn':'www.sima.com.cn','news.sima.com.cn/h/2009-09-18/183118680393':'news.sima.com.cn/h/2009-09-18/183118680393.shtml'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
 if(tbm&&XP.zhEdition&&XP.tiebaDecodeKw){const rest=(tbm[1]||'').replace(/#.*$/,'');
 const qm=rest.match(/^(?:f|bar|thread)?\?(.*)$/i);
@@ -203,13 +216,14 @@ function render(){updateNavigation();view.scrollTop=0;const page=visiblePages().
  renderTabs();}
 let refreshTimer=null;
 function refreshPage(){
- if(refreshTimer)return;if(!XP.zhEdition){render();return;}XP.sound('start');
+ if(refreshTimer)return;cancelFlash();if(!XP.zhEdition){render();view.classList.remove('ie-refreshing');view.removeAttribute('aria-busy');return;}XP.sound('start');
  const top=view.scrollTop,btn=$('[data-nav=refresh]',toolbar),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  view.classList.add('ie-refreshing');view.setAttribute('aria-busy','true');
  $('span',status).textContent=t("text_refreshing_page");if(btn)btn.disabled=true;
  refreshTimer=setTimeout(()=>{refreshTimer=null;render();view.scrollTop=top;view.classList.remove('ie-refreshing');view.removeAttribute('aria-busy');if(btn)btn.disabled=false;},reduced?60:260);
 }
 function stopRefresh(){
+ if(navTimer){cancelFlash();render();view.classList.remove('ie-refreshing');view.removeAttribute('aria-busy');$('span',status).textContent=t("text_done");return;}
  if(!refreshTimer){$('span',status).textContent=t("text_done");return;}
  clearTimeout(refreshTimer);refreshTimer=null;view.classList.remove('ie-refreshing');view.removeAttribute('aria-busy');
  const btn=$('[data-nav=refresh]',toolbar);if(btn)btn.disabled=false;$('span',status).textContent=t("text_done");
@@ -222,7 +236,7 @@ w.el.addEventListener('keydown',e=>{if(e.altKey&&e.key==='ArrowLeft'){e.preventD
 if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();newTab();}
 if(XP.zhEdition&&e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();closeTab(activeTab);}
 if(e.key==='Escape')closeHistMenu();});
-const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{closeHistMenu();document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);});
+const clearHistory=()=>{history=[current];pos=0;updateNavigation();};document.addEventListener('xp-browser-history-cleared',clearHistory);w.cleanup.push(()=>{closeHistMenu();document.removeEventListener('xp-browser-history-cleared',clearHistory);if(refreshTimer)clearTimeout(refreshTimer);cancelFlash();});
 navigate(initial||state.browserHome||defaultHome);
 // 外部入口（如QQ主面板星星）打开网页：已有IE聚焦并复用已开的同页标签，
 // 没有同页才新开标签，不重复开IE窗口。
@@ -232,7 +246,7 @@ w.openWebTab=url=>{
   const page=visiblePages().find(p=>p.url.toLowerCase()===clean);
   const idx=tabs.findIndex(tb=>(page&&tb.current?.kind==='page'&&tb.current.id===page.id)
     ||String(tb.address||'').toLowerCase().includes(clean));
-  if(idx>=0){if(idx!==activeTab)loadTab(idx);else render();}
+  if(idx>=0){if(idx!==activeTab)loadTab(idx);else flashRender();}
   else newTab(url);
   return w;
 };

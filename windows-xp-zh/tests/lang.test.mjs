@@ -364,7 +364,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
  assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=33/);
+ assert.match(html,/js\/internet\.js\?v=34/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -373,6 +373,13 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(internet,/\['新浪首页','www\.sima\.com\.cn'\]/);
  assert.match(internet,/\['全国3名患者注射多多药业双黄连后死亡','news\.sima\.com\.cn\/h\/2009-09-18\/183118680393\.shtml'\]/);
  assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'news\.sima\.com\.cn\/h\/2009-09-18\/183118680393\.shtml'\]/);
+ // IE跳转白闪：导航统一走flashRender，内容区先白150ms再显示新页，快速连点取消前一次
+ assert.match(internet,/function flashRender\(after\)/);
+ assert.match(internet,/view\.classList\.add\('ie-refreshing'\)/);
+ assert.match(internet,/reduced\?30:150/);
+ assert.match(internet,/pos\+\+;flashRender\(\(\)=>\{state\.browserCurrent/);
+ assert.match(internet,/current=history\[--pos\];flashRender\(\);/);
+ assert.match(internet,/current=history\[\+\+pos\];flashRender\(\);/);
  // 单条新闻模版：数据与渲染分离，以后新文章只换 SN_NEWS_ARTICLE 式数据
  const web2009=read('js/web-2009.js');
  assert.match(web2009,/单条新闻模版/);
@@ -711,7 +718,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=33/); assert.match(html,/js\/web-qzone\.js\?v=3/);
+ assert.match(html,/js\/internet\.js\?v=34/); assert.match(html,/js\/web-qzone\.js\?v=3/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);
