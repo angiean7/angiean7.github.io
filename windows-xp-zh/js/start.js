@@ -176,8 +176,8 @@ function showVolume(){
  volumeDial.value=state.volume;volumeMute.checked=!state.sounds;
  volumeFlyout.hidden=false;
  const s=XP.uiScale,buttonRect=$('#volume-button').getBoundingClientRect(),barRect=taskbar.getBoundingClientRect(),edge=XP.taskbarMetrics(state.taskbar).edge;
- const button={left:buttonRect.left/s,top:buttonRect.top/s,width:buttonRect.width/s,height:buttonRect.height/s};
- const bar={left:barRect.left/s,top:barRect.top/s,right:barRect.right/s,bottom:barRect.bottom/s};
+ const off=XP.stageOffset(),button={left:(buttonRect.left-off.x)/s,top:(buttonRect.top-off.y)/s,width:buttonRect.width/s,height:buttonRect.height/s};
+ const bar={left:(barRect.left-off.x)/s,top:(barRect.top-off.y)/s,right:(barRect.right-off.x)/s,bottom:(barRect.bottom-off.y)/s};
  const width=volumeFlyout.offsetWidth||74,height=volumeFlyout.offsetHeight||150;
  Object.assign(volumeFlyout.style,{left:'auto',right:'auto',top:'auto',bottom:'auto'});
  if(edge==='bottom'||edge==='top'){
@@ -232,7 +232,7 @@ $('#desktop').oncontextmenu=e=>{if(e.target.closest('.window,.desktop-icon'))ret
   ]},
   {label:t("text_refresh"),action:renderIcons},null,
   {label:t("text_new"),items:[{label:t("text_folder"),icon:'folder',action:()=>newDesktop('folder')},{label:t("text_text_document"),icon:'notepad',action:()=>newDesktop('text')}]},{label:t("text_paste"),shortcut:'Ctrl+V',action:()=>XP.paste('desktop'),disabled:!XP.canPaste()},null,{label:document.fullscreenElement?t("text_exit_full_screen"):t("text_full_screen"),action:()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>notify(t("text_full_screen"),t("text_you_can_also_press_f11_for_full_screen")));}},{label:t("text_properties"),icon:'control',action:()=>XP.open('display')}],e.clientX,e.clientY);};
-$('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),x=e.clientX/XP.uiScale,y=e.clientY/XP.uiScale,original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){const px=ev.clientX/XP.uiScale,py=ev.clientY/XP.uiScale;Object.assign(box.style,{left:Math.min(x,px)+'px',top:Math.min(y,py)+'px',width:Math.abs(x-px)+'px',height:Math.abs(y-py)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
+$('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),{x,y}=XP.stagePoint(e.clientX,e.clientY),original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){const {x:px,y:py}=XP.stagePoint(ev.clientX,ev.clientY);Object.assign(box.style,{left:Math.min(x,px)+'px',top:Math.min(y,py)+'px',width:Math.abs(x-px)+'px',height:Math.abs(y-py)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
 // Cascade and tile, both measured against the desktop the way the taskbar arranged them.
 function arrange(mode){
  const list=[...XP.windows.values()].filter(w=>!w.modal&&!w.fixed);
@@ -253,7 +253,7 @@ function arrange(mode){
  desktopShown=false;hiddenWindows=[];
 }
 const taskbar=$('#taskbar'),taskbarResize=$('#taskbar-resize-grip');
-const taskbarEdgeAt=(x,y)=>[['top',y],['right',innerWidth-x],['bottom',innerHeight-y],['left',x]].sort((a,b)=>a[1]-b[1])[0][0];
+const taskbarEdgeAt=(x,y)=>{const p=XP.stagePoint(x,y);return [['top',p.y],['right',XP.logicalWidth()-p.x],['bottom',XP.logicalHeight()-p.y],['left',p.x]].sort((a,b)=>a[1]-b[1])[0][0];};
 function finishTaskbarChange(){persist();XP.applySettings();renderIcons();document.dispatchEvent(new CustomEvent('xp-settings-changed'));}
 taskbar.onpointerdown=e=>{
  if(e.button!==0||(state.taskbar||{}).locked!==false)return;
@@ -266,7 +266,7 @@ taskbar.onpointerdown=e=>{
   if(!changed&&Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)<4)return;
   changed=true;
   if(resizing){
-   const edge=XP.taskbarMetrics(state.taskbar).edge,raw=(edge==='bottom'?innerHeight-ev.clientY:edge==='top'?ev.clientY:edge==='right'?innerWidth-ev.clientX:ev.clientX)/XP.uiScale;
+   const edge=XP.taskbarMetrics(state.taskbar).edge,pt=XP.stagePoint(ev.clientX,ev.clientY),raw=edge==='bottom'?XP.logicalHeight()-pt.y:edge==='top'?pt.y:edge==='right'?XP.logicalWidth()-pt.x:pt.x;
    if(edge==='top'||edge==='bottom')state.taskbar.horizontalSize=Math.max(30,Math.round(raw/30)*30);
    else state.taskbar.verticalSize=Math.max(106,Math.round(raw));
   }else state.taskbar.edge=taskbarEdgeAt(ev.clientX,ev.clientY);

@@ -13,7 +13,7 @@ test('导演分段编辑器：control 区/工具栏/双列齐全，原功能保�
   for (const id of ['directorEditor', 'deEpisode', 'deSaveState', 'dePlayState',
     'deExport', 'deImportFile', 'dePreview', 'dePlayAll', 'deStop',
     'deSegList', 'deAddSeg', 'deSteps', 'deAddGrid', 'deStickyBar',
-    'deFileMenu', 'deActionList', 'deMsg'])
+    'deFileMenu', 'deActionList', 'deMsg', 'deInspector'])
     assert.ok(control.includes(`id="${id}"`), id);
   assert.ok(control.includes('director-editor.css'));
   assert.ok(control.includes('js/director-editor.js'));
@@ -87,7 +87,7 @@ test('一键录制：按钮/倒计时/结果区齐全，选屏参数与收尾逻
   assert.ok(editor.includes('电脑 Chrome'));
   assert.ok(editor.includes('没分享到标签页音频')); // 无音频提示继续录
   assert.ok(editor.includes('录制中不能切段')); // 防切段误操作
-  assert.ok(css.includes('.de-recording .de-grid')); // 录制中锁编辑区
+  assert.ok(css.includes('.de-recording .de-right')); // 录制中锁编辑区
   assert.ok(css.includes('.de-countdown-num')); // 大字倒计时
 });
 
@@ -107,7 +107,7 @@ test('导演编辑器可爱易用：三步/分组大按钮/人话摘要/延迟�
   assert.ok(editor.includes('发来：') && editor.includes('打字发送'));
   assert.ok(editor.includes('等多久再做'));
   assert.ok(editor.includes('DELAY_CHIPS = [0, 500, 1000, 2000, 5000]'));
-  assert.ok(editor.includes('点右边按钮加第一个动作')); // 空段大提示
+  assert.ok(editor.includes('点左边按钮加第一个动作')); // 空段大提示
   assert.ok(editor.includes('confirm(')); // 删除二次确认
   assert.ok(css.includes('position: sticky')); // 粘性大按钮条
   for (const cat of ['cat-msg', 'cat-window', 'cat-op', 'cat-wait'])
@@ -129,4 +129,89 @@ test('导演打字走真键盘+输入法选词，鼠标弧线人性化', () => {
   assert.ok(editor.includes("speed: 'normal'"));   // 速度预设
   assert.ok(editor.includes('偶尔打错退格重打'));   // 打错选项
   assert.ok(!editor.includes('perChar'));          // 旧固定间隔已退役
+});
+
+test('导演控制台全屏：左固定栏选段/加动作/改参数，右动作时间顺序，现代字体', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const css = read('director-editor.css');
+  assert.ok(control.includes('class="de-left"')); // 左边固定栏
+  assert.ok(control.includes('class="de-right"')); // 右边时间顺序
+  assert.ok(control.includes('当前动作参数')); // 参数编辑在左栏
+  assert.ok(control.includes('增加动作'));
+  assert.ok(css.includes('width: 100%') && css.includes('height: 100dvh')); // 全屏
+  assert.ok(css.includes('grid-template-columns: 372px 1fr')); // 左栏固定宽
+  assert.ok(css.includes('system-ui')); // 现代普通字体，看得清楚
+  assert.ok(editor.includes('renderInspector')); // 选中动作左栏出参数
+  assert.ok(editor.includes('selActionId'));
+  assert.ok(editor.includes('estAction')); // 每条动作时长估计
+});
+
+test('取坐标：mouse_move 动作 + XP 预览点选填回 1024×768 坐标', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const player = read('js/director.js');
+  const css = read('director-editor.css');
+  assert.ok(editor.includes("mouse_move: {label: '鼠标移动'")); // 左栏可加
+  assert.ok(player.includes("case 'mouse_move':")); // 播放端假鼠标曲线移动不点击
+  assert.ok(control.includes('id="deCoordPicker"'));
+  assert.ok(control.includes('id="deCoordFrame"'));
+  assert.ok(control.includes('取坐标'));
+  assert.ok(editor.includes('data-pick-coord')); // 参数区取坐标按钮
+  assert.ok(editor.includes("frame.src = 'index.html'")); // 真 XP 预览
+  assert.ok(editor.includes('coordFromRatio')); // 等比换算回 1024×768
+  assert.ok(editor.includes('rx * 1024') && editor.includes('ry * 768'));
+  assert.ok(css.includes('.de-coord-capture')); // 透明捕获层只取坐标
+  assert.ok(css.includes('aspect-ratio: 1024 / 768'));
+});
+
+test('打字速度整体提速：慢速=原熟练档，逐级加快', () => {
+  const player = read('js/director.js');
+  const editor = read('js/director-editor.js');
+  assert.ok(player.includes('slow:   {key: 72, select: 270, think: 340}'));
+  assert.ok(player.includes('normal: {key: 56, select: 205, think: 260}'));
+  assert.ok(player.includes('fast:   {key: 44, select: 155, think: 200}'));
+  assert.ok(player.includes('panic:  {key: 36, select: 130, think: 160}'));
+  assert.ok(editor.includes('{slow: 300, normal: 225, fast: 175, panic: 135}')); // 估时同步
+});
+
+test('XP 舞台固定 4:3：居中留边、逻辑坐标与窗口比例无关', () => {
+  const core = read('js/core.js');
+  const css = read('styles.css');
+  const player = read('js/director.js');
+  assert.ok(core.includes("stage-43")); // 4:3 舞台类
+  assert.ok(core.includes('iw/width,ih/height')); // 等比 fit 不拉伸
+  assert.ok(core.includes('stagePoint')); // 指针->逻辑坐标换算
+  assert.ok(css.includes('html:has(>body.stage-43){background:#000}')); // 黑边
+  assert.ok(player.includes('document.body.getBoundingClientRect()')); // 假鼠标按舞台矩形映射
+});
+
+test('导演台易用性：插入选中后/拖拽/快捷键/从选中播/警告', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const css = read('director-editor.css');
+  assert.ok(editor.includes('seg.actions.splice(at >= 0 ? at + 1')); // 插入选中后
+  assert.ok(editor.includes("addEventListener('dragstart'")); // 拖拽排序
+  assert.ok(editor.includes('drop-before') && css.includes('.drop-after')); // 插入提示
+  assert.ok(editor.includes("e.key === 'ArrowDown'")); // 快捷键选动作
+  assert.ok(editor.includes("key === 's'") && editor.includes("key === 'd'"));
+  assert.ok(control.includes('id="dePreviewFrom"')); // 从选中播
+  assert.ok(editor.includes('seg.actions.slice(i)'));
+  assert.ok(editor.includes('function actionWarn')); // 参数校验警告
+  assert.ok(editor.includes('desc:')); // 动作类型人话说明
+});
+
+test('自定义动作：录制数据结构、库、JSON 往返与回放组装', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const player = read('js/director.js');
+  assert.ok(control.includes('id="deRecordCustom"'));
+  assert.ok(control.includes('id="deCustomRecorder"'));
+  assert.ok(editor.includes('xp-director-custom-v1')); // 自定义动作库
+  assert.ok(editor.includes('function sanitizeEvents')); // 事件清洗/上限
+  assert.ok(editor.includes("on('mousemove'") && editor.includes("on('keydown'"));
+  assert.ok(editor.includes('data-custom-insert')); // 插入时间顺序
+  assert.ok(player.includes("case 'custom':")); // 播放端回放
+  assert.ok(player.includes('async function playCustom'));
+  assert.ok(player.includes("e.k === 'kd'")); // 按时间轴派发键盘
 });

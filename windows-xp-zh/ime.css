@@ -1,5 +1,5 @@
 /* 搜狗拼音输入法：状态条、候选框、语言栏。皮肤：默认蓝/初音未来/凉宫春日/美少女战士。 */
-#ime-bar{position:fixed;right:10px;bottom:38px;z-index:14000;display:flex;align-items:center;gap:2px;
+#ime-bar{position:absolute;right:10px;bottom:38px;z-index:14000;display:flex;align-items:center;gap:2px;
   padding:3px 10px;border-radius:14px;color:#fff;font-size:12px;user-select:none;cursor:move;
   box-shadow:1px 2px 5px rgba(0,0,0,.35);font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 #ime-bar[hidden]{display:none}
@@ -13,7 +13,7 @@
 #ime-bar[data-skin="haruhi"]{background:linear-gradient(180deg,#ffd94d,#f5a623 55%,#e07b00);border:2px solid #b85c00}
 #ime-bar[data-skin="usagi"]{background:linear-gradient(180deg,#ffb7d1,#ff7fa8 55%,#f2548a);border:2px solid #d13a74}
 
-#ime-cand{position:fixed;width:340px;max-width:calc(100vw - 110px);box-sizing:border-box;z-index:14001;border-radius:12px;padding:6px 14px;line-height:1.8;
+#ime-cand{position:absolute;width:340px;max-width:calc(var(--stage-w,100vw) - 110px);box-sizing:border-box;z-index:14001;border-radius:12px;padding:6px 14px;line-height:1.8;
   box-shadow:2px 3px 8px rgba(0,0,0,.35);font-size:15px;color:#111;
   font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif}
 #ime-cand[hidden]{display:none}

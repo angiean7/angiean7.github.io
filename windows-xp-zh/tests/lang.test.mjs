@@ -180,7 +180,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=110/);
+ assert.match(html,/styles\.css\?v=111/);
  // 记事本正文复古像素字只中文版（英文原Lucida Console），14px/1.5白底黑字关平滑
  assert.match(css,/html\[data-edition="zh"\] \.notepad-text\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1\.5;color:#000;background:#fff;-webkit-font-smoothing:none/);
  assert.match(css,/\.notepad-text\{[^}]*font:14px "Lucida Console",Consolas,monospace/);
@@ -364,7 +364,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
  assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=34/);
+ assert.match(html,/js\/internet\.js\?v=35/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -718,7 +718,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=34/); assert.match(html,/js\/web-qzone\.js\?v=3/);
+ assert.match(html,/js\/internet\.js\?v=35/); assert.match(html,/js\/web-qzone\.js\?v=3/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);

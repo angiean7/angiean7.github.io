@@ -357,7 +357,7 @@ register('explorer',(initial='computer')=>{
         if(Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)<6)return;
         ghost=XP.dragGhost(button);
       }
-      ghost.style.left=`${ev.clientX/XP.uiScale+10}px`;ghost.style.top=`${ev.clientY/XP.uiScale+8}px`;
+      const gp=XP.stagePoint(ev.clientX,ev.clientY);ghost.style.left=`${gp.x+10}px`;ghost.style.top=`${gp.y+8}px`;
       target=XP.dropTarget(ev.clientX,ev.clientY);
       if(target?.type==='folder'&&target.id===storageFolder())target=null;
       XP.highlightDrop(target);

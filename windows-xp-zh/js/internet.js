@@ -167,8 +167,8 @@ function showHistMenu(dir,anchor){
     :`<button disabled><span></span>${dir==='back'?'没有后退历史':'没有前进历史'}</button>`;
   document.body.append(histMenu);
   const r=anchor.getBoundingClientRect();
-  histMenu.style.left=Math.max(2,Math.min(r.left/XP.uiScale,XP.logicalWidth()-histMenu.offsetWidth-2))+'px';
-  histMenu.style.top=(r.bottom/XP.uiScale+1)+'px';
+  histMenu.style.left=Math.max(2,Math.min((r.left-XP.stageOffset().x)/XP.uiScale,XP.logicalWidth()-histMenu.offsetWidth-2))+'px';
+  histMenu.style.top=((r.bottom-XP.stageOffset().y)/XP.uiScale+1)+'px';
   histMenu.onclick=e=>{
     const b=e.target.closest('[data-hist]');if(!b)return;
     pos=Number(b.dataset.hist);current=history[pos];

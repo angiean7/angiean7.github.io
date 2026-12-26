@@ -218,33 +218,56 @@ window.XP = (() => {
   const wallpaperCss=(name,fit)=>name==='none'?'background:#3a6ea5':(zhEdition()&&WALLPAPER_GRADIENTS[name])
     ?`background:${WALLPAPER_GRADIENTS[name]} center/cover no-repeat`
     :`background:#3a6ea5 url('${wallpaperPath(name)}') ${fit==='tile'?'left top/auto repeat':fit==='center'?'center/auto no-repeat':'center/100% 100% no-repeat'}`;
-  // Low-DPI old-monitor mode: the desktop is laid out at the chosen logical
-  // width (640/800/1024/1280) and magnified with CSS zoom to fill the screen, so
-  // text and icons come out chunky like an old CRT/LCD at that resolution.
-  // Layout code keeps working in logical pixels (offset*/client* are logical
-  // under zoom); only pointer clientX/Y and getBoundingClientRect are visual
-  // pixels and must be divided by uiScale before touching style positions.
-  // Zoom never drops below 1: a phone is already narrower than 800px, and
-  // shrinking the desktop to fit 640 logical pixels would be unreadable.
+  // Low-DPI old-monitor mode: the desktop is a fixed 4:3 stage laid out at the
+  // chosen logical resolution (640x480/800x600/1024x768/1280x960) and scaled
+  // with CSS zoom to fit the window, centred with black letterbox bars, so
+  // the aspect never follows the window and logical coordinates (director
+  // actions, coordinate picking) are window-independent. Text and icons come
+  // out chunky like an old CRT/LCD at that resolution. Layout code keeps
+  // working in logical pixels (offset*/client* are logical under zoom); only
+  // pointer clientX/Y and getBoundingClientRect are visual pixels: subtract
+  // stageOffset (visual px) then divide by uiScale to get stage coordinates.
+  // On a portrait phone the stage shrinks below 1 so the full 4:3 fits width.
   const RESOLUTION_WIDTHS={'640x480':640,'800x600':800,'1024x768':1024,'1280x960':1280};
   const resolutions=['640x480','800x600','1024x768','1280x960','native'];
-  let uiScale=1;
+  let uiScale=1,stageW=0,stageH=0,stageX=0,stageY=0;
   const screenResolution=()=>resolutions.includes(state.screenResolution)?state.screenResolution:'1024x768';
   function applyResolution(){
     const width=zhEdition()?RESOLUTION_WIDTHS[screenResolution()]:undefined; // 非中文原生DPI
-    uiScale=width?Math.min(2.5,Math.max(1,(globalThis.innerWidth||width)/width)):1;
     const body=document.body;
-    if(body){
-      body.style.zoom=uiScale===1?'':String(uiScale);
-      body.style.width=uiScale===1?'':`${Math.ceil(globalThis.innerWidth/uiScale)}px`;
-      body.style.height=uiScale===1?'':`${Math.ceil(globalThis.innerHeight/uiScale)}px`;
-      body.classList.toggle('low-dpi',zhEdition()&&screenResolution()!=='native');
+    if(width){
+      const height=width*3/4,iw=globalThis.innerWidth||width,ih=globalThis.innerHeight||height;
+      uiScale=Math.min(2.5,iw/width,ih/height);
+      stageW=width;stageH=height;
+      stageX=Math.max(0,(iw-width*uiScale)/2);stageY=Math.max(0,(ih-height*uiScale)/2);
+      if(body){
+        body.style.zoom=String(uiScale);
+        body.style.width=`${width}px`;
+        body.style.height=`${height}px`;
+        // body's own left/top are zoomed too, so divide the visual offset.
+        body.style.left=`${stageX/uiScale}px`;
+        body.style.top=`${stageY/uiScale}px`;
+        body.classList.toggle('low-dpi',true);body.classList.toggle('stage-43',true);
+      }
+    }else{
+      uiScale=1;stageW=0;stageH=0;stageX=0;stageY=0;
+      if(body){
+        body.style.zoom='';body.style.width='';body.style.height='';
+        body.style.left='';body.style.top='';
+        body.classList.toggle('low-dpi',false);body.classList.toggle('stage-43',false);
+      }
     }
     document.documentElement.style?.setProperty?.('--ui-scale',uiScale);
+    document.documentElement.style?.setProperty?.('--stage-w',stageW?stageW+'px':'100vw');
+    document.documentElement.style?.setProperty?.('--stage-h',stageH?stageH+'px':'100vh');
     return uiScale;
   }
-  const logicalWidth=()=>Math.round((globalThis.innerWidth||0)/uiScale);
-  const logicalHeight=()=>Math.round((globalThis.innerHeight||0)/uiScale);
+  const logicalWidth=()=>stageW||Math.round((globalThis.innerWidth||0)/uiScale);
+  const logicalHeight=()=>stageH||Math.round((globalThis.innerHeight||0)/uiScale);
+  // Visual-px offset of the stage's top-left corner inside the viewport.
+  const stageOffset=()=>({x:stageX,y:stageY});
+  // Pointer client coords -> stage logical coords.
+  const stagePoint=(clientX,clientY)=>({x:(clientX-stageX)/uiScale,y:(clientY-stageY)/uiScale});
   function taskbarMetrics(settings={},width=globalThis.innerWidth||1280,height=globalThis.innerHeight||720){
     const edge=['top','right','bottom','left'].includes(settings.edge)?settings.edge:'bottom',horizontal=edge==='top'||edge==='bottom';
     const minimum=horizontal?30:106,available=horizontal?height:width,maximum=Math.max(minimum,Math.floor(available/2));
@@ -590,7 +613,7 @@ window.XP = (() => {
     const el=document.createElement('div');el.className='popup-menu submenu';el.setAttribute('role','menu');
     document.body.append(el);submenus.push({owner:button,el,depth});
     paintMenu(el,typeof items==='function'?items():items);
-    const anchor=button.getBoundingClientRect(),anchorLeft=anchor.left/uiScale,anchorRight=anchor.right/uiScale,anchorTop=anchor.top/uiScale;
+    const anchor=button.getBoundingClientRect(),anchorLeft=(anchor.left-stageX)/uiScale,anchorRight=(anchor.right-stageX)/uiScale,anchorTop=(anchor.top-stageY)/uiScale;
     const left=anchorRight+el.offsetWidth+2>logicalWidth()?anchorLeft-el.offsetWidth+2:anchorRight-2;
     el.style.left=Math.max(0,left)+'px';
     el.style.top=Math.max(0,Math.min(anchorTop-3,logicalHeight()-el.offsetHeight-32))+'px';
@@ -601,7 +624,7 @@ window.XP = (() => {
     closeFrom(0);
     paintMenu(el,items);
     el.hidden=false;
-    el.style.left=Math.min(x/uiScale,logicalWidth()-el.offsetWidth-3)+'px';el.style.top=Math.min(y/uiScale,logicalHeight()-el.offsetHeight-32)+'px';
+    el.style.left=Math.min((x-stageX)/uiScale,logicalWidth()-el.offsetWidth-3)+'px';el.style.top=Math.min((y-stageY)/uiScale,logicalHeight()-el.offsetHeight-32)+'px';
     el.style.left=Math.max(0,parseInt(el.style.left))+'px';el.style.top=Math.max(0,parseInt(el.style.top))+'px';
     $('button:not(:disabled)',el)?.focus();
   }
@@ -759,5 +782,5 @@ window.XP = (() => {
   window.addEventListener('resize',applySettings);
   document.addEventListener('xp-language-changed',()=>{applySettings();const b=$('#balloon');if(b)b.hidden=true;});
   return {$,$$,esc,icon,t,
-    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,setTaskAlert,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
+    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,setTaskAlert,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,stageOffset,stagePoint,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
 })();

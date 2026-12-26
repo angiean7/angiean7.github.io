@@ -34,11 +34,22 @@
   const writeState = (status, extra = {}) =>
     save(STATE_KEY, {status, at: Date.now(), ...extra});
 
-  // 逻辑坐标 -> 视口坐标（1024×768 基准等比映射，越界钳制）
-  const toView = (x, y) => ({
-    x: clamp(x, 0, 1024) / 1024 * window.innerWidth,
-    y: clamp(y, 0, 768) / 768 * window.innerHeight,
-  });
+  // 逻辑坐标 -> 视口坐标：XP 舞台固定 4:3 居中留边，按舞台实际矩形映射
+  // （1024×768 基准等比，越界钳制），与窗口比例无关。
+  const toView = (x, y) => {
+    const r = document.body.getBoundingClientRect();
+    return {
+      x: r.left + clamp(x, 0, 1024) / 1024 * r.width,
+      y: r.top + clamp(y, 0, 768) / 768 * r.height,
+    };
+  };
+
+  // 逻辑坐标 -> 舞台內定位坐标（光标/涟漪是 body 內 absolute，随 zoom 缩放）
+  const toStage = (x, y) => {
+    const w = window.XP?.logicalWidth?.() || 1024;
+    const h = window.XP?.logicalHeight?.() || 768;
+    return {x: clamp(x, 0, 1024) / 1024 * w, y: clamp(y, 0, 768) / 768 * h};
+  };
 
   function showCursor() {
     if (!cursor) {
@@ -50,7 +61,7 @@
         'fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
       document.body.appendChild(cursor);
     }
-    const v = toView(pos.x, pos.y);
+    const v = toStage(pos.x, pos.y);
     cursor.style.transform = `translate(${v.x}px, ${v.y}px)`;
     return cursor;
   }
@@ -103,7 +114,7 @@
   }
 
   function ripple(x, y) {
-    const v = toView(x, y);
+    const v = toStage(x, y);
     const r = document.createElement('div');
     r.className = 'xp-director-ripple';
     r.style.left = v.x + 'px'; r.style.top = v.y + 'px';
@@ -162,11 +173,13 @@
   // 键盘音效监听 window 键盘事件，普通键/空格/回车/退格自动分开响。
   // 合成事件没有浏览器默认上屏，所以输入法没吃掉的键（英文/数字等）
   // 由 pressKey 按 defaultPrevented 判断后手动补上默认动作。
+  // 整体提速（用户 2026-12-26）：慢速=原「快（熟练）」档，正常/快/慌张逐级再快，
+  // 慌张选词停顿仍留 130ms，候选框看得清。
   const SPEED = {
-    slow:   {key: 175, select: 680, think: 780},
-    normal: {key: 108, select: 430, think: 520},
-    fast:   {key: 72,  select: 270, think: 340},
-    panic:  {key: 50,  select: 165, think: 230},
+    slow:   {key: 72, select: 270, think: 340},
+    normal: {key: 56, select: 205, think: 260},
+    fast:   {key: 44, select: 155, think: 200},
+    panic:  {key: 36, select: 130, think: 160},
   };
   let pyMaps = null;
   function buildPyMaps() {
@@ -397,6 +410,70 @@
     return window.__q0Director || null;
   }
 
+  // 自定义动作回放：按记录时间轴移动假鼠标、在记录点派发鼠标/滚轮/键盘事件。
+  // 键盘走真事件（IME/键盘音自然触发），合成事件没默认上屏的由这里补。
+  async function playCustom(action, tk) {
+    const events = (Array.isArray(action.events) ? action.events : [])
+      .slice(0, 8000);
+    if (!events.length) return;
+    showCursor();
+    const start = performance.now();
+    const mouseAt = (e, type, buttons) => {
+      const v = toView(e.x, e.y);
+      const el = document.elementFromPoint(v.x, v.y) || document.body;
+      const opts = {bubbles: true, cancelable: true, view: window,
+        clientX: v.x, clientY: v.y, button: e.b || 0, buttons};
+      if (type === 'pointerdown' || type === 'pointerup')
+        el.dispatchEvent(new PointerEvent(type,
+          {...opts, pointerId: 1, pointerType: 'mouse'}));
+      else if (type === 'wheel')
+        el.dispatchEvent(new WheelEvent('wheel',
+          {...opts, deltaY: e.dy || 0, deltaMode: 0}));
+      else el.dispatchEvent(new MouseEvent(type, opts));
+      return el;
+    };
+    for (const e of events) {
+      if (tk !== token) return;
+      const wait = start + clamp(e.t, 0, 600000) - performance.now();
+      if (wait > 0 && !await sleep(wait, tk)) return;
+      if (e.k === 'm') {
+        pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
+        showCursor();
+      } else if (e.k === 'd') {
+        pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
+        showCursor(); ripple(e.x, e.y);
+        mouseAt(e, 'pointerdown', 1); mouseAt(e, 'mousedown', 1);
+      } else if (e.k === 'u') {
+        mouseAt(e, 'pointerup', 0); mouseAt(e, 'mouseup', 0);
+      } else if (e.k === 'c' || e.k === 'dc') {
+        const el = mouseAt(e, e.k === 'c' ? 'click' : 'dblclick', 0);
+        const input = el.closest?.('input, textarea, [contenteditable="true"]');
+        if (input) input.focus();
+      } else if (e.k === 'w') {
+        mouseAt(e, 'wheel', 0);
+      } else if (e.k === 'kd' || e.k === 'ku') {
+        const target = document.activeElement || document.body;
+        const mod = e.mod || 0;
+        const ev = new KeyboardEvent(e.k === 'kd' ? 'keydown' : 'keyup', {
+          key: e.key, code: e.code || keyCode(e.key), bubbles: true,
+          cancelable: true, shiftKey: !!(mod & 1), ctrlKey: !!(mod & 2),
+          altKey: !!(mod & 4), metaKey: !!(mod & 8)});
+        target.dispatchEvent(ev);
+        if (e.k === 'kd' && !ev.defaultPrevented && !(mod & 14) &&
+            (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' ||
+             target.isContentEditable)) {
+          if (e.key.length === 1) insertDirect(target, e.key);
+          else if (e.key === 'Backspace') deleteDirect(target);
+          else if (e.key === 'Enter' && target.tagName !== 'INPUT')
+            insertDirect(target, '\n');
+        }
+      }
+    }
+    const tail = start + clamp(action.duration ?? events.at(-1)?.t ?? 0,
+      0, 600000) - performance.now();
+    if (tail > 0) await sleep(tail, tk);
+  }
+
   async function runAction(action, tk) {
     const hook = window.__q0Director;
     switch (action.type) {
@@ -465,6 +542,9 @@
         await pressKey(el, key, tk, {code: key, noDefault: true, hold: rand(50, 105)});
         break;
       }
+      case 'custom':
+        await playCustom(action, tk);
+        break;
       case 'popup':
         // 不 await：弹窗留在桌面等手动关，剧本继续走
         try {
@@ -542,6 +622,6 @@
   } else if (pending?.nonce) {
     lastNonce = pending.nonce;
   }
-  window.__xpDirectorPlayer = {play, stop, segmentText,
+  window.__xpDirectorPlayer = {play, stop, segmentText, playCustom,
     get playing() { return playing; }};
 })();

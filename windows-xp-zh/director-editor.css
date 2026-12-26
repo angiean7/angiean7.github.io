@@ -182,12 +182,6 @@ button:focus-visible, summary:focus-visible, .de-file-btn:focus-within {
 }
 .director-editor .de-rec-result a { font-weight: 800; color: #177245; word-break: break-all; }
 
-/* 双列 */
-.director-editor .de-grid {
-  display: grid; grid-template-columns: 252px 1fr; gap: 16px; margin-top: 14px;
-  align-items: start;
-}
-@media (max-width: 760px) { .director-editor .de-grid { grid-template-columns: 1fr; } }
 .director-editor .de-col-title {
   display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
   font-weight: 900; color: #8a4b68; font-size: 16px; margin: 0 0 10px;
@@ -344,7 +338,6 @@ button:focus-visible, summary:focus-visible, .de-file-btn:focus-within {
 .director-editor .de-empty { color: #b18a9a; padding: 10px 0; }
 
 /* 录制中锁编辑区，防切段/改动作误操作（倒计时取消与停止录制在区外可用） */
-.director-editor.de-recording .de-grid,
 .director-editor.de-recording .de-episode { opacity: .55; pointer-events: none; }
 .director-editor .de-countdown {
   position: fixed; inset: 0; z-index: 9999; display: flex;
@@ -362,3 +355,168 @@ button:focus-visible, summary:focus-visible, .de-file-btn:focus-within {
 @media (prefers-reduced-motion: reduce) {
   .director-editor *, button { transition: none !important; animation: none !important; }
 }
+
+/* ---------- 全屏导演控制台：左固定栏 + 右动作时间顺序 ----------
+   现代普通字体、看得清楚为准，不用像素/宋体复古字体。 */
+body { padding: 0; }
+main { max-width: none; margin: 0; }
+.director-editor {
+  display: grid; grid-template-columns: 372px 1fr;
+  width: 100%; height: 100dvh; margin: 0; padding: 0;
+  border: 0; border-radius: 0; box-shadow: none; overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei",
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.55; color: #3d2c35;
+}
+.director-editor button, .director-editor input,
+.director-editor textarea, .director-editor select {
+  font-family: inherit; font-size: 15px;
+}
+.de-left {
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 18px 28px;
+  background: linear-gradient(180deg, #fffdf8, #fff7fa 55%, #f4faff);
+  border-right: 2px solid #f3bfd4;
+}
+.de-right {
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 22px 32px;
+  background: rgba(255, 255, 255, .55);
+}
+.de-below { max-width: 980px; margin: 0 auto; padding: 22px 16px 40px; }
+.director-editor .de-head h2 { font-size: 24px; }
+.director-editor .de-toolbar { margin-top: 12px; }
+.director-editor .de-sticky-bar {
+  position: sticky; top: -18px; z-index: 35; margin: 12px -6px 10px;
+}
+.director-editor .de-main-btn { padding: 11px 15px; font-size: 15px; flex: 1 1 42%; }
+.director-editor .de-main-btn.stop { margin-left: 0; }
+.director-editor .de-left-title { margin-top: 20px; }
+.director-editor .de-add-grid { grid-template-columns: 1fr; }
+.director-editor .de-steps { margin: 0 0 14px; }
+.director-editor .de-action-title { margin-top: 0 !important; font-size: 18px; }
+
+/* 右边时间顺序行：编号 + 摘要 + 类型/时长 + 操作，点选高亮 */
+.director-editor .de-action {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 15px; cursor: pointer;
+}
+.director-editor .de-action:hover { border-color: #f0aec9; }
+.director-editor .de-action.sel {
+  border-color: #ff8fb8;
+  box-shadow: 0 0 0 3px rgba(255, 143, 184, .25), 0 10px 22px rgba(255, 143, 184, .18);
+}
+.director-editor .de-action.sel .de-act-num { background: #ff8fb8; color: #fff; border-color: #ff8fb8; }
+.director-editor .de-act-est { color: #96707f; font-size: 13px; font-weight: 700; }
+.director-editor .de-act-now {
+  padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 900;
+  background: #ffe3ee; color: #b04f7d;
+}
+.director-editor .de-action .de-ops { flex: none; }
+.director-editor .de-action .de-ops button { padding: 6px 12px; font-size: 13px; }
+.director-editor .de-summary { font-size: 16px; }
+
+/* 左栏当前动作参数 */
+.de-inspector {
+  border: 2px solid #f3bfd4; border-radius: 20px; background: #fff;
+  padding: 14px; box-shadow: 0 7px 18px rgba(216, 130, 168, .12);
+}
+.de-inspector-empty { color: #a07b8b; font-weight: 700; }
+.de-inspector-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+.director-editor .de-inspector .de-fields { grid-template-columns: 1fr; }
+.director-editor .de-inspector .de-check { padding-top: 4px; }
+.director-editor .de-inspector .de-delay-custom { margin-left: 0; }
+
+/* 录制中锁编辑区（分段/加动作/参数/右边顺序），全局按钮条保持可用 */
+.director-editor.de-recording #deSegList,
+.director-editor.de-recording .de-add-seg,
+.director-editor.de-recording .de-add-grid,
+.director-editor.de-recording .de-inspector,
+.director-editor.de-recording .de-right { opacity: .55; pointer-events: none; }
+
+@media (max-width: 860px) {
+  .director-editor { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  .de-left, .de-right { overflow: visible; }
+  .de-left { border-right: 0; border-bottom: 2px solid #f3bfd4; }
+}
+
+/* 取坐标弹层：XP 桌面 1024×768 等比预览 + 透明捕获层 */
+.de-pick-coord {
+  width: 100%; padding: 12px; font-size: 15px;
+  background: linear-gradient(135deg, #ffe3ee, #eaf5ff);
+  border-color: #f0aec9; color: #8a4b68;
+}
+.de-coord-picker {
+  position: fixed; inset: 0; z-index: 9998;
+  display: grid; place-items: center; padding: 18px;
+  background: rgba(74, 42, 60, .62);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei",
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-size: 15px; line-height: 1.55; color: #3d2c35;
+}
+.de-coord-picker[hidden] { display: none; }
+.de-coord-box {
+  width: min(1060px, 96vw); max-height: 96dvh; overflow-y: auto;
+  background: #fffdf8; border: 2px solid #f3bfd4; border-radius: 22px;
+  padding: 16px 18px; box-shadow: 0 24px 60px rgba(74, 42, 60, .35);
+}
+.de-coord-head {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.de-coord-head b { font-size: 19px; color: #8a4b68; }
+.de-coord-head span { flex: 1 1 320px; color: #7a5c6a; }
+.de-coord-now {
+  flex: none !important; padding: 6px 16px; border-radius: 999px;
+  background: #ffe3ee; color: #b04f7d !important; font-weight: 900; font-size: 17px;
+}
+.de-coord-head button { font-family: inherit; font-size: 15px; padding: 10px 22px; }
+.de-coord-stage {
+  position: relative; width: 100%; aspect-ratio: 1024 / 768;
+  overflow: hidden; border-radius: 14px; border: 2px solid #d8c3cf;
+  background: #3a6ea5; cursor: crosshair;
+}
+.de-coord-stage iframe {
+  position: absolute; left: 0; top: 0; width: 1024px; height: 768px;
+  border: 0; transform-origin: 0 0; pointer-events: none; background: #fff;
+}
+.de-coord-capture { position: absolute; inset: 0; z-index: 3; }
+.de-coord-line-v, .de-coord-line-h {
+  position: absolute; z-index: 4; pointer-events: none;
+  background: rgba(255, 64, 110, .75);
+}
+.de-coord-line-v { top: 0; bottom: 0; width: 1.5px; }
+.de-coord-line-h { left: 0; right: 0; height: 1.5px; }
+.de-coord-marker {
+  position: absolute; z-index: 5; width: 18px; height: 18px;
+  margin: -9px 0 0 -9px; border-radius: 50%; pointer-events: none;
+  border: 2.5px solid #ff406e; background: rgba(255, 64, 110, .18);
+}
+.de-coord-marker.picked { background: rgba(255, 64, 110, .45); }
+.de-coord-tip {
+  position: absolute; z-index: 6; pointer-events: none;
+  padding: 2px 10px; border-radius: 999px; white-space: nowrap;
+  background: rgba(61, 44, 53, .88); color: #fff; font-weight: 800; font-size: 14px;
+}
+.de-coord-foot { margin-top: 10px; color: #96707f; }
+
+/* 易用性：拖拽排序提示、参数警告、动作类型说明 */
+.director-editor .de-action.dragging { opacity: .45; }
+.director-editor .de-action.drop-before { box-shadow: 0 -4px 0 0 #ff8fb8; }
+.director-editor .de-action.drop-after { box-shadow: 0 4px 0 0 #ff8fb8; }
+.de-drag-handle { flex: none; cursor: grab; color: #c49aac; font-size: 18px; }
+.director-editor .de-action.warn { border-color: #e8b93e; background: linear-gradient(90deg, #fff8e1, #fff 45%); }
+.de-act-warn { padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; background: #fdf0c2; color: #8a6d1a; }
+.de-inspector-warn { margin-bottom: 10px; padding: 8px 12px; border-radius: 12px; background: #fdf0c2; color: #8a6d1a; font-weight: 700; }
+.de-add-btn small { display: block; font-size: 12px; font-weight: 600; opacity: .75; }
+
+/* 自定义动作库 + 录制弹层 */
+.de-record-custom { width: 100%; padding: 12px; font-size: 15px; background: linear-gradient(135deg, #ffe3ee, #fff0f0); border-color: #f0aec9; color: #a3446f; }
+.de-custom-list { margin-top: 10px; display: grid; gap: 8px; }
+.de-custom-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 2px solid #f3dbe6; border-radius: 14px; background: #fff; }
+.de-custom-item .de-custom-main { flex: 1; min-width: 0; }
+.de-custom-item b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.de-custom-item small { color: #96707f; }
+.de-custom-item button { padding: 5px 12px; font-size: 13px; flex: none; }
+.de-custom-empty { color: #a07b8b; font-size: 13px; padding: 4px 2px; }
+#deCustomFrame { pointer-events: auto; }
+.de-rec-live { color: #c62828 !important; background: #ffe3e3 !important; }

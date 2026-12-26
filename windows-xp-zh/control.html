@@ -69,30 +69,19 @@
   .reply-bar button { padding: 2px 10px; font-size: 12px; margin-left: 8px; }
   .unread-num { color: #d33; }
 </style>
-<link rel="stylesheet" href="director-editor.css?v=4">
+<link rel="stylesheet" href="director-editor.css?v=6">
 </head>
 <body>
 <main>
-  <h1>✉️ XP 邮箱控制页</h1>
-  <div class="hint">
-    在这里写信发送，可选寄到 XP 网页的 <b>QQ邮箱</b> 或 <b>Outlook Express</b>，就像真寄到了一样；对方在 XP 里回复，回复会回到下面「收件箱」，点「回复」就能接着上一条继续聊。正文可插入图片，也可添加附件（单个限 2MB，图片会自动压缩）。<br>
-    用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现，本页开着时回复也会即时到。<br>
-    注意：控制页和 XP 页必须在同一域名下（例如都从 angiean7.github.io 打开），换浏览器或换设备收不到。
-  </div>
-
-  <section class="log inbox director-editor" id="directorEditor">
-    <div class="de-head">
-      <div>
-        <h2>导演分段编辑器</h2>
-        <p>像排小剧场一样排一集：选一段、加动作、预览或录下来。</p>
+  <section class="director-editor" id="directorEditor">
+    <aside class="de-left" aria-label="导演控制台左栏">
+      <div class="de-head">
+        <div>
+          <h2>导演控制台</h2>
+          <p>左边选分段、加动作、改参数；右边是动作时间顺序。</p>
+        </div>
+        <span class="de-paws" aria-hidden="true"><span class="de-paw"><i></i><i></i><i></i><i></i><b></b></span><span class="de-paw small"><i></i><i></i><i></i><i></i><b></b></span></span>
       </div>
-      <span class="de-paws" aria-hidden="true"><span class="de-paw"><i></i><i></i><i></i><i></i><b></b></span><span class="de-paw small"><i></i><i></i><i></i><i></i><b></b></span></span>
-    </div>
-    <ol class="de-steps" id="deSteps" aria-label="使用步骤">
-      <li data-step="1"><span>1</span><b>选 / 建分段</b><small>左边挑一段</small></li>
-      <li data-step="2"><span>2</span><b>往段里加动作</b><small>点右边大按钮</small></li>
-      <li data-step="3"><span>3</span><b>预览或一键录制</b><small>让 XP 页演出来</small></li>
-    </ol>
     <div class="de-toolbar">
       <label class="de-episode-wrap">集名
         <input class="de-episode" id="deEpisode" placeholder="例如：第一集" autocomplete="off" aria-label="集名" title="给这一集起个名字，导出和录像文件名会用它">
@@ -109,7 +98,8 @@
       </details>
     </div>
     <div class="de-sticky-bar" id="deStickyBar" aria-label="预览和录制">
-      <button type="button" class="de-main-btn preview" id="dePreview" title="只演当前选中的这一段">▶ 预览本段</button>
+      <button type="button" class="de-main-btn preview" id="dePreview" title="只演当前选中的这一段（Ctrl+Enter）">▶ 预览本段</button>
+      <button type="button" class="de-main-btn preview" id="dePreviewFrom" title="只播右边选中的那条和它后面的，方便调后半段">▶ 从选中播</button>
       <button type="button" class="de-main-btn playall" id="dePlayAll" title="从第一段开始，整集连着演">▶ 播放整集</button>
       <button type="button" class="de-main-btn de-rec-btn" id="deRecSeg" title="选 XP 标签页后，录下当前这一段">● 录制本段</button>
       <button type="button" class="de-main-btn de-rec-btn" id="deRecAll" title="选 XP 标签页后，录下整集">● 录制整集</button>
@@ -120,29 +110,46 @@
     <details class="de-help">
       <summary title="展开看预览和录制的小提示">怎么预览 / 录制？点这里看小提示</summary>
       <p>预览：同一浏览器、同一站点开着 XP 页（中文版），点「预览本段」就会按顺序演。坐标按 1024×768 桌面。</p>
+      <p>快捷键：↑/↓ 切换选中动作、Delete 删除、Ctrl+D 复制、Ctrl+S 保存、Ctrl+Enter 预览本段；右边动作行可拖拽排序。</p>
       <p>一键录制：先在电脑 Chrome 里把 XP 页和本导演台各开一个标签页，点录制后在弹窗里选 <b>XP 桌面那个标签页</b>，并勾选<b>「分享标签页音频」</b>（不勾就没有消息音/键盘音）；3 秒倒计时内切到 XP 标签页，播完多录 1.5 秒自动停并下载 webm。</p>
     </details>
     <div class="de-rec-result" id="deRecResult" hidden></div>
+      <p class="de-col-title"><span>①</span> 分段 <small>点一张卡选它</small></p>
+      <div id="deSegList"></div>
+      <button type="button" class="de-add-seg" id="deAddSeg" title="在最后加一个空分段">＋ 新增分段</button>
+      <p class="de-col-title de-left-title"><span>②</span> 增加动作 <small>点一下插到选中条后面</small></p>
+      <div class="de-add-grid" id="deAddGrid" aria-label="添加动作"></div>
+      <p class="de-col-title de-left-title"><span>✦</span> 自定义动作 <small>自己操作一遍录下来</small></p>
+      <button type="button" class="de-record-custom" id="deRecordCustom"
+        title="打开 XP 预览，你自己用鼠标键盘操作桌面，过程会被录成一条自定义动作">⏺ 录制自定义动作</button>
+      <div id="deCustomList" class="de-custom-list"></div>
+      <p class="de-col-title de-left-title"><span>③</span> 当前动作参数 <small>点右边一条来改</small></p>
+      <div id="deInspector" class="de-inspector"></div>
+      <div class="de-msg" id="deMsg" aria-live="polite"></div>
+    </aside>
+    <div class="de-right" aria-label="动作时间顺序">
+    <ol class="de-steps" id="deSteps" aria-label="使用步骤">
+      <li data-step="1"><span>1</span><b>选 / 建分段</b><small>左栏挑一段</small></li>
+      <li data-step="2"><span>2</span><b>往段里加动作</b><small>左栏点大按钮</small></li>
+      <li data-step="3"><span>3</span><b>预览或一键录制</b><small>右边看顺序</small></li>
+    </ol>
+      <p class="de-col-title de-action-title" id="deActionTitle">动作顺序</p>
+      <div id="deActionList"></div>
+    </div>
     <div class="de-countdown" id="deCountdown" hidden>
       <div class="de-countdown-num" id="deCountdownNum">3</div>
       <div class="de-countdown-tip">快切到 XP 标签页，倒计时结束就开始录制+播放</div>
       <button type="button" id="deCountdownCancel" title="放弃这次录制，不播放">取消录制</button>
     </div>
-    <div class="de-grid">
-      <div class="de-seg-col">
-        <p class="de-col-title"><span>①</span> 分段 <small>点一张卡选它</small></p>
-        <div id="deSegList"></div>
-        <button type="button" class="de-add-seg" id="deAddSeg" title="在最后加一个空分段">＋ 新增分段</button>
-      </div>
-      <div class="de-action-col">
-        <p class="de-col-title"><span>②</span> 给这一段加动作 <small>点一下就加到末尾</small></p>
-        <div class="de-add-grid" id="deAddGrid" aria-label="添加动作"></div>
-        <p class="de-col-title de-action-title" id="deActionTitle">动作</p>
-        <div id="deActionList"></div>
-      </div>
-    </div>
-    <div class="de-msg" id="deMsg" aria-live="polite"></div>
   </section>
+
+  <div class="de-below">
+  <h1>✉️ XP 邮箱控制页</h1>
+  <div class="hint">
+    在这里写信发送，可选寄到 XP 网页的 <b>QQ邮箱</b> 或 <b>Outlook Express</b>，就像真寄到了一样；对方在 XP 里回复，回复会回到下面「收件箱」，点「回复」就能接着上一条继续聊。正文可插入图片，也可添加附件（单个限 2MB，图片会自动压缩）。<br>
+    用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现，本页开着时回复也会即时到。<br>
+    注意：控制页和 XP 页必须在同一域名下（例如都从 angiean7.github.io 打开），换浏览器或换设备收不到。
+  </div>
 
   <section class="log inbox">
     <h2>💬 QQ 来消息</h2>
@@ -270,6 +277,42 @@
     <h2>已发送记录</h2>
     <div id="list"></div>
   </section>
+  </div>
+  <div class="de-coord-picker" id="deCoordPicker" hidden role="dialog" aria-label="取坐标">
+    <div class="de-coord-box">
+      <div class="de-coord-head">
+        <b>取坐标</b>
+        <span>在 XP 桌面预览上移动鼠标看坐标，点一下就填回动作（可连点微调），点「完成」关闭。这里的点击只取坐标，不会真的操作 XP。</span>
+        <span class="de-coord-now" id="deCoordNow">x —，y —</span>
+        <button type="button" id="deCoordDone" title="用当前坐标，关闭取坐标">完成</button>
+      </div>
+      <div class="de-coord-stage" id="deCoordStage">
+        <iframe id="deCoordFrame" title="XP 桌面预览（1024×768）" src="about:blank"></iframe>
+        <div class="de-coord-capture" id="deCoordCapture" title="点这里取坐标"></div>
+        <div class="de-coord-line-v" id="deCoordLineV"></div>
+        <div class="de-coord-line-h" id="deCoordLineH"></div>
+        <div class="de-coord-marker" id="deCoordMarker"></div>
+        <div class="de-coord-tip" id="deCoordTip"></div>
+      </div>
+      <div class="de-coord-foot">坐标系：XP 桌面 1024×768，左上角 (0, 0)，右下角 (1024, 768)。预览是等比缩放的，填回的是换算后的桌面坐标。</div>
+    </div>
+  </div>
+  <div class="de-coord-picker" id="deCustomRecorder" hidden role="dialog" aria-label="录制自定义动作">
+    <div class="de-coord-box">
+      <div class="de-coord-head">
+        <b>⏺ 录制自定义动作</b>
+        <span>在下面 XP 桌面里自己用鼠标键盘操作，移动、点击、滚轮、按键和时间都会被录下来。注意：这是真操作，会真的改变 XP 桌面状态。</span>
+        <span class="de-coord-now" id="deCustomState">未开始</span>
+        <button type="button" id="deCustomStart" title="开始记录鼠标键盘">开始录制</button>
+        <button type="button" id="deCustomStop" hidden title="停止并起名保存到自定义动作库">停止并保存</button>
+        <button type="button" id="deCustomCancel" title="放弃这次录制">取消</button>
+      </div>
+      <div class="de-coord-stage" id="deCustomStage">
+        <iframe id="deCustomFrame" title="XP 桌面预览（1024×768）" src="about:blank"></iframe>
+      </div>
+      <div class="de-coord-foot">坐标按 XP 桌面 1024×768 记录；鼠标移动约 25 次/秒采样。保存后在左栏「自定义动作」里点「插入」就能加进时间顺序。</div>
+    </div>
+  </div>
 </main>
 
 <script>
@@ -621,6 +664,6 @@ importReplies();
 renderInbox();
 renderLog();
 </script>
-<script src="js/director-editor.js?v=4"></script>
+<script src="js/director-editor.js?v=6"></script>
 </body>
 </html>
