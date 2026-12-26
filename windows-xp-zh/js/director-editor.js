@@ -63,9 +63,13 @@
     dblclick: {label: '鼠标双击', cat: 'op', short: '双击', defaults: {x: 512, y: 384},
       fields: [{k: 'x', label: '横坐标 X（0-1024）', kind: 'number', min: 0, max: 1024},
         {k: 'y', label: '纵坐标 Y（0-768）', kind: 'number', min: 0, max: 768}]},
-    type_text: {label: '自动打字', cat: 'op', short: '打字', defaults: {text: '好呀，你发我看看', perChar: 90, send: true},
+    type_text: {label: '自动打字', cat: 'op', short: '打字',
+      defaults: {text: '好呀，你发我看看', speed: 'normal', typo: false, send: true},
       fields: [{k: 'text', label: '打什么字', kind: 'text', wide: true},
-        {k: 'perChar', label: '每个字间隔（毫秒）', kind: 'number', min: 0, max: 2000},
+        {k: 'speed', label: '打字速度（真键盘+输入法选词）', kind: 'select', options: () => [
+          {value: 'slow', label: '慢（犹豫）'}, {value: 'normal', label: '正常'},
+          {value: 'fast', label: '快（熟练）'}, {value: 'panic', label: '慌张'}]},
+        {k: 'typo', label: '偶尔打错退格重打', kind: 'check'},
         {k: 'send', label: '打完就发送', kind: 'check'}]},
     key: {label: '按一下键', cat: 'op', short: '按键', defaults: {key: 'Enter'},
       fields: [{k: 'key', label: '按哪个键', kind: 'select', options: () => [
@@ -95,7 +99,7 @@
       {...newAction('open_qq'), friendId: 'c12', delay: 300},
       {...newAction('qq_in'), friendId: 'c12', text: '在吗？给你看个东西', delay: 800},
       {...newAction('mouse_move'), x: 300, y: 430, duration: 700, delay: 200},
-      {...newAction('type_text'), text: '好呀，你发我看看', perChar: 90, send: true, delay: 300},
+      {...newAction('type_text'), text: '好呀，你发我看看', speed: 'normal', send: true, delay: 300},
       {...newAction('qq_group_in'), groupId: 'grp-anime', memberId: 'c1',
         text: '今晚补番的举手！', delay: 1200},
       {...newAction('wait'), ms: 1500, delay: 0},
@@ -148,8 +152,9 @@
   const estimate = seg => seg.actions.reduce((sum, a) => sum + (a.delay || 0) +
     (a.type === 'wait' ? a.ms || 0 :
      a.type === 'mouse_move' ? a.duration || 0 :
-     a.type === 'type_text' ? String(a.text || '').length * (a.perChar || 0) :
-     a.type === 'click' || a.type === 'dblclick' ? 280 : 0), 0);
+     a.type === 'type_text' ? String(a.text || '').length *
+       ({slow: 680, normal: 450, fast: 300, panic: 200}[a.speed] || 450) :
+     a.type === 'click' || a.type === 'dblclick' ? 700 : 0), 0);
   const fmtEst = ms => ms >= 1000 ? `约${(ms / 1000).toFixed(1)}秒` : `约${ms}毫秒`;
   const fmtSec = ms => {
     const sec = ms / 1000;
@@ -180,7 +185,8 @@
       case 'mouse_move': return `鼠标慢慢移到 (${a.x}, ${a.y})`;
       case 'click': return `在 (${a.x}, ${a.y}) 点一下`;
       case 'dblclick': return `在 (${a.x}, ${a.y}) 双击`;
-      case 'type_text': return `${a.send ? '打字发送' : '打字'}：${trunc(a.text) || '（还没填字）'}`;
+      case 'type_text': return `${a.send ? '打字发送' : '打字'}：${trunc(a.text) || '（还没填字）'}` +
+        `${a.speed && a.speed !== 'normal' ? '（' + optLabel(TYPES.type_text.fields[1].options(), a.speed) + '）' : ''}${a.typo ? '（会打错）' : ''}`;
       case 'key': return a.key === 'Escape' ? '按一下 Esc' : '按一下回车';
       case 'popup': return `弹出提示：${trunc(a.title) || '（无标题）'}`;
       default: return TYPES[a.type]?.label || a.type;

@@ -115,3 +115,18 @@ test('导演编辑器可爱易用：三步/分组大按钮/人话摘要/延迟�
   assert.ok(css.includes('.de-paw')); // 小爪印点缀
   assert.ok(css.includes('border-style: dashed') || css.includes('dashed')); // 新增分段虚线
 });
+
+test('导演打字走真键盘+输入法选词，鼠标弧线人性化', () => {
+  const player = read('js/director.js');
+  const editor = read('js/director-editor.js');
+  assert.ok(player.includes('XP_IME_DICT'));       // 拼音反查词库
+  assert.ok(player.includes("getElementById('ime-cand')")); // 读候选框选词
+  assert.ok(player.includes('segmentText'));       // 按词分段打拼音
+  assert.ok(player.includes("pressKey(target, idx === 0 ? ' '")); // 空格选首选
+  assert.ok(player.includes('多音字主读音'));       // 呀/有不打错拼音
+  assert.ok(player.includes('二次贝塞尔弧线'));     // 鼠标不走死直线
+  assert.ok(player.includes('到目标先悬停一瞬'));   // 点击悬停+按下间隔
+  assert.ok(editor.includes("speed: 'normal'"));   // 速度预设
+  assert.ok(editor.includes('偶尔打错退格重打'));   // 打错选项
+  assert.ok(!editor.includes('perChar'));          // 旧固定间隔已退役
+});

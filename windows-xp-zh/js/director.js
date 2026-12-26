@@ -2,7 +2,8 @@
 /* 导演分段播放器（XP 端）：control.html「分段编辑器」把
    {nonce, episode, actions:[...]} 写进同源 localStorage xp-director-play，
    本页 storage 事件即时收取（另加 500ms 轮询兜底同窗注入），顺序执行：
-   假鼠标平滑移动/点击涟漪+真实派发、自动打字逐字上屏、来消息/群消息/
+   假鼠标弧线移动/点击涟漪+真实派发、自动打字走真键盘事件
+   （拼音字母进搜狗输入法、空格/数字选候选上屏，键盘音效随事件响）、来消息/群消息/
    好友状态复用主面板导演钩子 window.__q0Director（没登录 QQ 时回退原
    导演队列，登录后收取）、来邮件进原邮件注入队列、系统弹窗走 XP.dialog。
    停止：control 写 xp-director-stop，中断后续动作并清光标。
@@ -64,19 +65,36 @@
     tick();
   });
 
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const jitter = base => base * (0.55 + Math.random() * 0.95) *
+    (Math.random() < 0.05 ? 1.8 : 1);
+
   async function moveMouse(x, y, duration, tk) {
     const from = {...pos};
     const to = {x: clamp(x, 0, 1024), y: clamp(y, 0, 768)};
     showCursor();
-    const dur = clamp(duration ?? 600, 0, 10000);
-    if (!dur) { pos = to; showCursor(); return tk === token; }
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    // 没指定时长就按距离算：远的快、近的慢，像真人甩鼠标
+    const dur = duration == null
+      ? clamp((240 + dist * 0.55) * rand(0.85, 1.2), 260, 1150)
+      : clamp(duration, 0, 10000);
+    if (!dur || dist < 1) { pos = to; showCursor(); return tk === token; }
+    // 二次贝塞尔弧线：控制点在中点垂直方向随机偏移，不走死直线
+    const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
+    const off = (Math.random() - 0.5) * 0.22 * dist;
+    const cx = clamp(mx - (to.y - from.y) / dist * off, 0, 1024);
+    const cy = clamp(my + (to.x - from.x) / dist * off, 0, 768);
     const start = performance.now();
     return new Promise(resolve => {
       const frame = now => {
         if (tk !== token) return resolve(false);
         const t = Math.min(1, (now - start) / dur);
-        const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; // easeInOut
-        pos = {x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e};
+        const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const u = 1 - e;
+        pos = {
+          x: u * u * from.x + 2 * u * e * cx + e * e * to.x,
+          y: u * u * from.y + 2 * u * e * cy + e * e * to.y,
+        };
         showCursor();
         if (t < 1) requestAnimationFrame(frame); else resolve(true);
       };
@@ -93,22 +111,33 @@
     setTimeout(() => r.remove(), 500);
   }
 
-  function dispatchClick(x, y, dbl) {
+  async function dispatchClick(x, y, dbl, tk) {
     const v = toView(x, y);
-    ripple(x, y);
     const el = document.elementFromPoint(v.x, v.y);
     if (!el) return;
     const opts = {bubbles: true, cancelable: true, view: window,
       clientX: v.x, clientY: v.y, button: 0, buttons: 1};
-    const once = () => {
+    const down = () => {
+      ripple(x, y);
       el.dispatchEvent(new PointerEvent('pointerdown', {...opts, pointerId: 1, pointerType: 'mouse'}));
       el.dispatchEvent(new MouseEvent('mousedown', opts));
+    };
+    const up = () => {
       el.dispatchEvent(new PointerEvent('pointerup', {...opts, buttons: 0, pointerId: 1, pointerType: 'mouse'}));
       el.dispatchEvent(new MouseEvent('mouseup', {...opts, buttons: 0}));
       el.dispatchEvent(new MouseEvent('click', {...opts, buttons: 0}));
     };
-    once();
-    if (dbl) { once(); el.dispatchEvent(new MouseEvent('dblclick', {...opts, buttons: 0, detail: 2})); }
+    if (!await sleep(rand(90, 230), tk)) return;      // 到目标先悬停一瞬
+    down();
+    if (!await sleep(rand(55, 120), tk)) return;      // 按住再松开
+    up();
+    if (dbl) {
+      if (!await sleep(rand(90, 170), tk)) return;    // 双击间隔
+      down();
+      if (!await sleep(rand(55, 110), tk)) return;
+      up();
+      el.dispatchEvent(new MouseEvent('dblclick', {...opts, buttons: 0, detail: 2}));
+    }
     // 合成事件不会自动聚焦输入框，点到输入区时手动聚焦，方便接自动打字
     const input = el.closest?.('input, textarea, [contenteditable="true"]');
     if (input) input.focus();
@@ -127,34 +156,233 @@
     return inputs[inputs.length - 1] || null;
   }
 
+  // ---------- 真键盘打字 ----------
+  // 不直接塞字：逐键派发 keydown/keyup，拼音字母进搜狗输入法组字，
+  // 候选框出现后读候选 DOM，空格/数字选词上屏，候选框随即消失；
+  // 键盘音效监听 window 键盘事件，普通键/空格/回车/退格自动分开响。
+  // 合成事件没有浏览器默认上屏，所以输入法没吃掉的键（英文/数字等）
+  // 由 pressKey 按 defaultPrevented 判断后手动补上默认动作。
+  const SPEED = {
+    slow:   {key: 175, select: 680, think: 780},
+    normal: {key: 108, select: 430, think: 520},
+    fast:   {key: 72,  select: 270, think: 340},
+    panic:  {key: 50,  select: 165, think: 230},
+  };
+  let pyMaps = null;
+  function buildPyMaps() {
+    if (pyMaps) return pyMaps;
+    const dict = window.XP_IME_DICT || {chars: {}, words: {}};
+    const word = new Map(), chr = new Map();
+    let maxWord = 2;
+    for (const [py, ws] of Object.entries(dict.words || {}))
+      for (const w of ws.split(' '))
+        if (w.length >= 2 && !word.has(w)) {
+          word.set(w, py);
+          if (w.length > maxWord) maxWord = Math.min(6, w.length);
+        }
+    for (const [py, cs] of Object.entries(dict.chars || {}))
+      [...cs].forEach((c, i) => {
+        const old = chr.get(c);
+        if (!old || i < old.rank) chr.set(c, {py, rank: i});
+      });
+    // 多音字主读音：词库按字频排序，呀/有这类字在多个音节都排第一，
+    // 只看排名会选错拼音（组字框里看得见），常用字手工钉主读音。
+    const OVERRIDE = {呀:'ya',有:'you',还:'hai',行:'xing',长:'chang',乐:'le',
+      重:'zhong',没:'mei',和:'he',都:'dou',说:'shuo',觉:'jue',得:'de',地:'di',
+      调:'tiao',传:'chuan',曾:'ceng',差:'cha',参:'can',藏:'cang',朝:'chao',
+      担:'dan',弹:'tan',读:'du',恶:'e',干:'gan',号:'hao',喝:'he',划:'hua',
+      会:'hui',混:'hun',假:'jia',将:'jiang',角:'jiao',解:'jie',劲:'jin',
+      卷:'juan',卡:'ka',累:'lei',露:'lu',落:'luo',埋:'mai',脉:'mai',秘:'mi',
+      模:'mo',宁:'ning',迫:'po',期:'qi',奇:'qi',强:'qiang',切:'qie',圈:'quan',
+      色:'se',折:'zhe',识:'shi',似:'si',熟:'shu',数:'shu',宿:'su',挑:'tiao',
+      尾:'wei',削:'xiao',血:'xue',咽:'yan',钥:'yao',叶:'ye',扎:'zha',占:'zhan',
+      转:'zhuan',甄:'zhen',嬛:'huan',为:'wei',着:'zhe',了:'le',的:'de',
+      过:'guo',看:'kan',好:'hao',场:'chang',空:'kong',间:'jian',结:'jie',
+      载:'zai',处:'chu',创:'chuang',当:'dang',倒:'dao',分:'fen',更:'geng',
+      供:'gong',观:'guan',冠:'guan',汗:'han',应:'ying',与:'yu',脏:'zang',
+      炸:'zha',正:'zheng',只:'zhi',中:'zhong',轴:'zhou',钻:'zuan',作:'zuo',
+      兴:'xing',相:'xiang',鲜:'xian',佣:'yong',遗:'yi',压:'ya',旋:'xuan',
+      同:'tong',吐:'tu',瓦:'wa',扇:'shan',厦:'sha',扫:'sao',丧:'sang',
+      散:'san',曲:'qu',亲:'qin',悄:'qiao',朴:'pu',难:'nan',蒙:'meng',
+      量:'liang',系:'xi',发:'fa',便:'bian'};
+    for (const [c, py] of Object.entries(OVERRIDE))
+      if (c.length === 1 && dict.chars[py]?.includes(c)) chr.set(c, {py, rank: 0});
+    pyMaps = {word, chr, maxWord};
+    return pyMaps;
+  }
+  const PUNCT_KEY = {'，': ',', '。': '.', '？': '?', '！': '!', '：': ':',
+    '；': ';', '、': '\\', '（': '(', '）': ')', '【': '[', '】': ']',
+    '《': '<', '》': '>', '“': '"', '”': '"', '‘': "'", '’': "'",
+    '～': '~', '￥': '$', '·': '@'};
+  function segmentText(text) {
+    const {word, chr, maxWord} = buildPyMaps();
+    const segs = [];
+    let i = 0;
+    while (i < text.length) {
+      const rest = text.slice(i);
+      const ascii = rest.match(/^[A-Za-z0-9]+/);
+      if (ascii) { segs.push({kind: 'ascii', text: ascii[0]}); i += ascii[0].length; continue; }
+      if (rest.startsWith('——')) { segs.push({kind: 'punct', text: '——', key: '_'}); i += 2; continue; }
+      if (rest.startsWith('……')) { segs.push({kind: 'punct', text: '……', key: '^'}); i += 2; continue; }
+      let hit = null;
+      for (let len = Math.min(maxWord, rest.length); len >= 2; len--) {
+        const w = rest.slice(0, len);
+        if (word.has(w)) { hit = {kind: 'zh', text: w, py: word.get(w)}; break; }
+      }
+      if (hit) { segs.push(hit); i += hit.text.length; continue; }
+      const ch = rest[0];
+      if (chr.has(ch)) segs.push({kind: 'zh', text: ch, py: chr.get(ch).py});
+      else if (PUNCT_KEY[ch]) segs.push({kind: 'punct', text: ch, key: PUNCT_KEY[ch]});
+      else segs.push({kind: 'raw', text: ch});
+      i += 1;
+    }
+    return segs;
+  }
+  function keyCode(key) {
+    if (/^[a-zA-Z]$/.test(key)) return 'Key' + key.toUpperCase();
+    if (/^[0-9]$/.test(key)) return 'Digit' + key;
+    return {' ': 'Space', ',': 'Comma', '.': 'Period', '/': 'Slash',
+      ';': 'Semicolon', "'": 'Quote', '[': 'BracketLeft', ']': 'BracketRight',
+      '\\': 'Backslash', '-': 'Minus', '=': 'Equal', '`': 'Backquote',
+      '!': 'Digit1', '@': 'Digit2', '#': 'Digit3', '$': 'Digit4', '%': 'Digit5',
+      '^': 'Digit6', '&': 'Digit7', '*': 'Digit8', '(': 'Digit9', ')': 'Digit0',
+      '_': 'Minus', '+': 'Equal', '{': 'BracketLeft', '}': 'BracketRight',
+      '|': 'Backslash', ':': 'Semicolon', '"': 'Quote', '<': 'Comma',
+      '>': 'Period', '?': 'Slash', '~': 'Backquote'}[key] || key;
+  }
+  function insertDirect(target, text) {
+    if (target.isContentEditable) {
+      if (!document.execCommand('insertText', false, text)) {
+        target.appendChild(document.createTextNode(text));
+        const sel = getSelection(), range = document.createRange();
+        range.selectNodeContents(target); range.collapse(false);
+        sel.removeAllRanges(); sel.addRange(range);
+      }
+    } else {
+      const s = target.selectionStart ?? target.value.length;
+      const e = target.selectionEnd ?? s;
+      target.setRangeText(text, s, e, 'end');
+    }
+    target.dispatchEvent(new InputEvent('input',
+      {bubbles: true, data: text, inputType: 'insertText'}));
+  }
+  function deleteDirect(target) {
+    if (target.isContentEditable) { document.execCommand('delete'); return; }
+    const s = target.selectionStart ?? target.value.length;
+    const e = target.selectionEnd ?? s;
+    if (s === e && s > 0) target.setRangeText('', s - 1, s, 'end');
+    else if (s !== e) target.setRangeText('', s, e, 'end');
+    else return;
+    target.dispatchEvent(new InputEvent('input',
+      {bubbles: true, inputType: 'deleteContentBackward'}));
+  }
+  async function pressKey(target, key, tk, opts = {}) {
+    const code = opts.code || keyCode(key);
+    const down = new KeyboardEvent('keydown',
+      {key, code, bubbles: true, cancelable: true, shiftKey: !!opts.shift});
+    target.dispatchEvent(down);
+    if (!down.defaultPrevented && !opts.noDefault) {
+      if (key.length === 1) insertDirect(target, key);
+      else if (key === 'Backspace') deleteDirect(target);
+      else if (key === 'Enter' && opts.newline) insertDirect(target, '\n');
+    }
+    if (!await sleep(opts.hold ?? rand(35, 85), tk)) return false;
+    target.dispatchEvent(new KeyboardEvent('keyup',
+      {key, code, bubbles: true, cancelable: true, shiftKey: !!opts.shift}));
+    return tk === token;
+  }
+  const candItems = () => {
+    const cand = document.getElementById('ime-cand');
+    if (!cand || cand.hidden) return [];
+    return [...cand.querySelectorAll('.ime-item')]
+      .map(el => el.textContent.replace(/^\d+\./, ''));
+  };
+  const candPageInfo = () => {
+    const el = document.querySelector('#ime-cand .ime-page');
+    const m = el && el.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+    return m ? {page: +m[1], pages: +m[2]} : {page: 1, pages: 1};
+  };
+
   async function typeText(action, tk) {
     const target = typeTarget();
     if (!target) return; // 打字目标不存在：跳过该动作继续播
     target.focus();
     const text = String(action.text || '');
-    const perChar = clamp(action.perChar ?? 90, 0, 2000);
-    for (const ch of text) {
+    const sp = SPEED[action.speed] || SPEED.normal;
+    try { window.XP_IME?.setEnabled(true); } catch {}
+    let imeMode = window.XP_IME?.state?.mode || 'zh';
+    const ensureMode = async want => {
+      if (imeMode === want) return true;
+      // 单按 Shift 切换中/英，和真人一样（状态条会变，带键盘音）
+      if (!await pressKey(target, 'Shift', tk, {code: 'ShiftLeft', noDefault: true}))
+        return false;
+      imeMode = want;
+      return sleep(jitter(sp.key), tk);
+    };
+    if (!await sleep(jitter(sp.think), tk)) return; // 开打前先想一下
+    for (const seg of segmentText(text)) {
       if (tk !== token) return;
-      if (target.isContentEditable) {
-        if (!document.execCommand('insertText', false, ch)) {
-          target.appendChild(document.createTextNode(ch));
-          const sel = getSelection(), range = document.createRange();
-          range.selectNodeContents(target); range.collapse(false);
-          sel.removeAllRanges(); sel.addRange(range);
+      if (seg.kind === 'zh') {
+        if (!await ensureMode('zh')) return;
+        const typoAt = action.typo && seg.py.length >= 3 && Math.random() < 0.22
+          ? 1 + Math.floor(Math.random() * (seg.py.length - 1)) : -1;
+        for (let k = 0; k < seg.py.length; k++) {
+          if (k === typoAt) { // 打错一个字母，停顿后退格重打
+            let wrong;
+            do { wrong = 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]; }
+            while (wrong === seg.py[k]);
+            if (!await pressKey(target, wrong, tk)) return;
+            if (!await sleep(rand(170, 360), tk)) return;
+            if (!await pressKey(target, 'Backspace', tk)) return;
+            if (!await sleep(jitter(sp.key * 1.4), tk)) return;
+          }
+          if (!await pressKey(target, seg.py[k], tk)) return;
+          if (!await sleep(jitter(sp.key * 0.82), tk)) return; // 音节内连打快
         }
-      } else {
-        const s = target.selectionStart ?? target.value.length;
-        const e = target.selectionEnd ?? s;
-        target.setRangeText(ch, s, e, 'end');
+        if (!await sleep(jitter(sp.select), tk)) return; // 看候选、选词
+        let picked = false;
+        for (let pg = 0; pg < 20; pg++) {
+          const idx = candItems().indexOf(seg.text);
+          if (idx >= 0) {
+            if (!await pressKey(target, idx === 0 ? ' ' : String(idx + 1), tk)) return;
+            picked = true;
+            break;
+          }
+          const info = candPageInfo();
+          if (info.page >= info.pages) break;
+          if (!await pressKey(target, '=', tk)) return; // 翻页找词
+          if (!await sleep(jitter(sp.key * 1.7), tk)) return;
+        }
+        if (!picked) { // 词库外生僻字：取消组字直接上屏兜底
+          if (!await pressKey(target, 'Escape', tk, {noDefault: true})) return;
+          insertDirect(target, seg.text);
+        }
+        if (!await sleep(jitter(sp.key * 0.9), tk)) return;
+      } else if (seg.kind === 'ascii') {
+        if (!await ensureMode('en')) return;
+        for (const ch of seg.text) {
+          if (!await pressKey(target, ch, tk, {shift: /[A-Z]/.test(ch)})) return;
+          if (!await sleep(jitter(sp.key * 0.85), tk)) return;
+        }
+      } else if (seg.kind === 'punct') {
+        if (!await ensureMode('zh')) return;
+        const shift = '"<>?|:{}_+~!@#$%^&*()'.includes(seg.key);
+        if (!await pressKey(target, seg.key, tk, {shift})) return;
+        if (!await sleep(jitter(sp.select * 0.75), tk)) return; // 标点后喘口气
+      } else if (seg.text === '\n') {
+        if (!await pressKey(target, 'Enter', tk, {newline: true})) return;
+        if (!await sleep(jitter(sp.select), tk)) return;
+      } else if (seg.text === ' ') {
+        if (!await pressKey(target, ' ', tk)) return;
+        if (!await sleep(jitter(sp.key), tk)) return;
+      } else { // 假名/emoji 等词库外字符：直接上屏
+        insertDirect(target, seg.text);
+        if (!await sleep(jitter(sp.key * 2), tk)) return;
       }
-      target.dispatchEvent(new InputEvent('input', {bubbles: true, data: ch, inputType: 'insertText'}));
-      if (perChar && !await sleep(perChar, tk)) return;
     }
     if (action.send) {
-      target.dispatchEvent(new KeyboardEvent('keydown',
-        {key: 'Enter', code: 'Enter', bubbles: true, cancelable: true}));
-      target.dispatchEvent(new KeyboardEvent('keyup',
-        {key: 'Enter', code: 'Enter', bubbles: true, cancelable: true}));
+      if (!await sleep(jitter(sp.select), tk)) return; // 打完停一下再回车发送
+      await pressKey(target, 'Enter', tk, {noDefault: true, hold: rand(60, 115)});
     }
   }
 
@@ -221,12 +449,12 @@
         await moveMouse(action.x, action.y, action.duration, tk);
         break;
       case 'click':
-        if (await moveMouse(action.x, action.y, 280, tk))
-          dispatchClick(action.x, action.y, false);
+        if (await moveMouse(action.x, action.y, null, tk))
+          await dispatchClick(action.x, action.y, false, tk);
         break;
       case 'dblclick':
-        if (await moveMouse(action.x, action.y, 280, tk))
-          dispatchClick(action.x, action.y, true);
+        if (await moveMouse(action.x, action.y, null, tk))
+          await dispatchClick(action.x, action.y, true, tk);
         break;
       case 'type_text':
         await typeText(action, tk);
@@ -234,10 +462,7 @@
       case 'key': {
         const key = action.key === 'Escape' ? 'Escape' : 'Enter';
         const el = document.activeElement || document.body;
-        el.dispatchEvent(new KeyboardEvent('keydown',
-          {key, code: key, bubbles: true, cancelable: true}));
-        el.dispatchEvent(new KeyboardEvent('keyup',
-          {key, code: key, bubbles: true, cancelable: true}));
+        await pressKey(el, key, tk, {code: key, noDefault: true, hold: rand(50, 105)});
         break;
       }
       case 'popup':
@@ -317,5 +542,6 @@
   } else if (pending?.nonce) {
     lastNonce = pending.nonce;
   }
-  window.__xpDirectorPlayer = {play, stop, get playing() { return playing; }};
+  window.__xpDirectorPlayer = {play, stop, segmentText,
+    get playing() { return playing; }};
 })();
