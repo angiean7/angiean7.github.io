@@ -19,7 +19,7 @@ const pages=[
 // 地址显示统一 http:// 前缀：剥掉已有 http(s)://（含重复）再加，about: 原样。
 const displayUrl=u=>{const v=String(u||'').trim();return !v||/^about:/i.test(v)?v:'http://'+v.replace(/^(?:https?:\/\/)+/i,'');};
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sina.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei'];
+const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml'];
 const visiblePages=()=>XP.zhEdition?pages:pages.filter(p=>!p.raw); // 2009中文站/QQ空间/QQ邮箱只在中文系统
 const ORIGINAL_FAVORITE_TITLES={'google.hu':()=>t("text_google"),'hu.wikipedia.org':()=>t("text_wikipedia"),'about:offline':()=>t("text_web_directory"),'www.microsoft.com/windowsxp':()=>t("text_windows_xp")};
 const favKey=f=>String(f.url).toLowerCase().replace(/^https?:\/\//,'');
@@ -30,7 +30,7 @@ XP.webPages=pages;XP.searchWeb=search;
 if(XP.zhEdition&&!state.favoritesSeeded2009){
   const seed=[['hao123网址之家','www.hao123.com'],['百度','www.baidu.com'],
     ['百度贴吧','tieba.baidu.com'],['天涯社区','www.tianya.cn'],
-    ['新浪网','www.sina.com.cn'],['网易163','www.163.com']];
+    ['新浪首页','www.sima.com.cn'],['网易163','www.163.com']];
   if(!Array.isArray(state.favorites))state.favorites=[];
   for(const [title,url] of seed)
     if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
@@ -59,6 +59,25 @@ if(XP.zhEdition&&!state.favoritesSeeded2cha){
   for(const [title,url] of seed)
     if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
   state.favoritesSeeded2cha=true;persist();
+}
+// 新浪改名 sima：已种子收藏夹里的旧域名一次性迁到新域名。
+if(XP.zhEdition&&!state.favoritesSima){
+  if(Array.isArray(state.favorites))
+    for(const f of state.favorites)
+      if(f.url==='www.sina.com.cn')f.url='www.sima.com.cn';
+  state.favoritesSima=true;persist();
+}
+// sima两页收藏种子：首页/单条新闻，只加一次，删了不会回来；已种子过的用户也能拿到。
+if(XP.zhEdition&&!state.favoritesSeededSima){
+  const seed=[['新浪首页','www.sima.com.cn'],
+    ['全国3名患者注射多多药业双黄连后死亡','news.sima.com.cn/h/2009-09-18/183118680393.shtml']];
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  for(const [title,url] of seed){
+    const exist=state.favorites.find(f=>f.url===url);
+    if(!exist)state.favorites.push({title,url});
+    else if(exist.title==='新浪网')exist.title=title;
+  }
+  state.favoritesSeededSima=true;persist();
 }
 const defaultHome=XP.zhEdition?'www.baidu.com':'google.hu';
 if(XP.zhEdition&&!state.browserHomeBaidu){
@@ -151,7 +170,7 @@ if(action==='back-menu')showHistMenu('back',b);
 if(action==='forward-menu')showHistMenu('forward',b);};
 function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
 function commit(page){if(pos>=0)XP.sound('navigation-start');const snapPage=page.kind==='page'?visiblePages().find(p=>p.id===page.id):null;if(snapPage?.snapshot)Object.assign(page,snapPage.snapshot());current=page;history=history.slice(0,pos+1);history.push(page);pos++;render();state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();}
-function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
+function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei','sima.com.cn':'www.sima.com.cn','news.sima.com.cn/h/2009-09-18/183118680393':'news.sima.com.cn/h/2009-09-18/183118680393.shtml'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
 if(tbm&&XP.zhEdition&&XP.tiebaDecodeKw){const rest=(tbm[1]||'').replace(/#.*$/,'');
 const qm=rest.match(/^(?:f|bar|thread)?\?(.*)$/i);
 if(qm){const params={};for(const pair of qm[1].split('&')){const eq=pair.indexOf('=');if(eq>0)params[pair.slice(0,eq).toLowerCase()]=pair.slice(eq+1);}

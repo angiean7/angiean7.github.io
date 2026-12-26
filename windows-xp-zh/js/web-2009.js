@@ -15,7 +15,7 @@
 
   /* ---------------- hai123 网址导航（2009-09-04 版式复刻，logo 改 hai123） ---------------- */
   const HAI = {"left": [["娱乐休闲", [["音乐", "视频", "游戏", "电影"], ["新闻", "小说", "军事", "图片"], ["动漫", "星座", "体育", "NBA"], ["交友", "明星", "社区", "搞笑"]]], ["生活服务", [["天气", "彩票", "查询", "手机"], ["股票", "基金", "银行", "移动"], ["房产", "菜谱", "汽车", "地图"], ["健康", "两性", "女性", "时尚"], ["儿童", "电视", "旅游", "购物"], ["大学", "招聘", "宠物", "保险"]]], ["地方网站", [["北京", "上海", "广东", "湖北"], ["山东", "广西", "湖南", "四川"], ["江苏", "河南", "河北", "山西"], ["浙江", "辽宁", "安徽", "福建"], ["陕西", "黑龙江", "更多»"]]], ["电脑网络", [["软件", "邮箱", "空间", "杀毒"], ["网游", "硬件", "桌面", "聊天"]]], ["其他", [["摄影", "英语", "考试", "教学"], ["曲艺", "琴棋", "行业", "国外"], ["法律", "政府", "公益"]]]], "famous": [["百　度", "新　浪", "腾　讯", "搜　狐", "网　易", "谷　歌"], ["凤凰网", "央视网", "新华网", "人民网", "中国移动", "中国政府网"], ["校内网", "开心网", "湖南卫视", "汽车之家", "赶集网", "太平洋电脑网"], ["中华英才网", "东方财富", "中彩网", "瑞星杀毒", "智联招聘", "携程旅行网"], ["百度有啊", "百姓网", "360安全卫士", "淘宝网", "51个人空间", "工商银行"], ["永恒之塔", "天龙八部", "中关村在线", "安居客房产网", "太平洋汽车网", "去哪儿网"]], "famousRed": [["京东网上商城", "r"], ["乐淘族鞋城", "r"], ["前程无忧招聘网", "g"], ["卓越网上购物", "g"], ["当当网上购物", "r"], ["世纪佳缘交友", "r"]], "ads": [["去哪儿机票", "b"], ["艺龙旅行网", ""], ["到到旅游网", ""], ["兰蔻商城", ""], ["好乐买鞋城", ""], ["剑仙", "g"], ["No5化妆品", ""], ["E家网商城", ""], ["酷讯飞机票", ""]], "cats": [["小说", ["起点", "小说阅读网", "潇湘书院", ["红袖添香", "r"], "逐浪小说网", "新浪读书", "言情小说吧"]], ["游戏", [["17173", "b"], ["小游戏", "b"], "天龙八部", "7k7k游戏", "魔域", "征途", "问道", "成吉思汗"]], ["新闻", ["新浪新闻", "搜狐新闻", "新华网", "联合早报", ["路透中文网", "g"], "中国网", "腾讯新闻"]], ["军事", ["中华网军事", "新浪军事", "网易军事", "铁血网", "凤凰网军事", "国防部"]], ["音乐", ["QQ163音乐网", "一听音乐", "爱听音乐", "可可西音乐", "百度MP3", "酷我音乐盒"]], ["邮箱", ["163邮箱", "雅虎邮箱", "126邮箱", "新浪邮箱", "QQ邮箱", "Hotmail", "139邮箱"]], ["视频", ["优酷网", "土豆网", "新浪视频", "酷6网", "迅雷看看", "风行影视", "56网"]], ["网游", ["4399游戏", "三国风云", "武侠风云", ["帝国争霸", "r"], "91玩游戏", "摩尔庄园", "265G游戏"]], ["软件", ["天空软件", "华军软件", "非凡软件", "中关村下载", "太平洋下载", "新浪下载"]], ["社区", ["百度贴吧", "天涯社区", "QQ校友", "猫扑大杂烩", "ChinaRen", "开心网"]], ["财经", ["东方财富", "FT中文网", "金融界", "华尔街日报", "新浪财经", "腾讯财经"]], ["交友", ["世纪佳缘", "珍爱婚恋网", "嫁我网", ["360圈交友", "r"], "9158交友", "爱情公寓", "百合网"]], ["硬件", ["太平洋电脑网", "中关村在线", "泡泡网", "IT168网", "电脑之家", "天极网"]], ["空间", ["QQ空间", "网易博客", "新浪博客", ["51博客", "g"], "百度空间", "搜狐博客"]], ["银行", ["工商银行", "招商银行", "农业银行", "建设银行", "中国银行", "交通银行"]], ["体育", ["新浪体育", "搜狐体育", "网易体育", "腾讯体育", "NBA中文网", "鲨威体坛"]], ["购物", ["当当网", ["红孩子商城", "r"], "京东商城", "逛街网", "鲜花礼品网", "卓越网", "百度有啊"]], ["手机", ["新浪手机", "手机世界", "泡泡手机", "ZOL手机", "太平洋手机", "手机之家", "中国移动"]], ["招聘", ["中华英才网", "前程无忧", "智联招聘", "中国人才热线", "上海第一招聘", "528招聘网"]], ["汽车", ["太平洋汽车", "新浪汽车", "汽车之家", ["易车网", "g"], "车168网", "网上车市", "爱卡汽车网"]], ["酷站", ["Qunar机票", ["新浪河南站", "g"], "互动百科", "女人志", "千寻服饰", "爱美网", "壹基金"]], ["生活", ["58同城生活", "我爱打折网", "瑞丽", "搜房网", "百姓网", "安居客", "太平洋亲子网"]]], "tools": [["实用查询", ["快递", "手机号码", "天气预报", "身份证", "航班", "列车时刻", "在线翻译", "万年历", "IP地址", "繁体字", "股票", "基金净值", "公交"]], ["常用软件", ["迅雷", "暴风影音", "QQ", "WinRAR", "360卫士", "搜狗拼音", "千千静听", "大智慧", "飞信", "酷我", "驱动精灵", "PPS", "MSN", "UUSee"]], ["游戏专区", ["魔兽世界", "DNF", "梦幻西游", "奥比岛", "牧场ONWEB", "2144游戏", "商业大亨", "蜀门", "穿越火线", "赛尔号", ["口袋精灵2", "r"], "游戏中国", "5173", "连连看", "qq炫舞", "冒险岛", "跑跑卡丁车", "qq飞车", "诛仙", "开心农场", "彩虹岛", "武林外传", "神鬼传奇", "反恐精英ol", "街头篮球", "丝路英雄", "英雄之城"]]]};
-  const haiUrl = name => ({'百度': 'www.baidu.com', '新浪': 'www.sina.com.cn', '网易': 'www.163.com',
+  const haiUrl = name => ({'百度': 'www.baidu.com', '新浪': 'www.sima.com.cn', '网易': 'www.163.com',
     '百度贴吧': 'tieba.baidu.com', '天涯社区': 'www.tianya.cn', 'QQ空间': 'qzone.qq.com'}[name]
     || `go.hai123.com/${encodeURIComponent(name)}`);
   const haiL = item => {
@@ -967,51 +967,390 @@
       <div class="foot">${cfg.foot}</div>
     </div></div>`;
   }
+  /* ---------------- 新浪首页 + 新闻页（2009-09-18 快照复刻，本地版） ----------------
+     按用户 Wayback 截图描图：950 版心、文字原样、图片切图 assets/sina-local/。
+     首页「全国3名患者…」链到新闻页，其余为死链接。 */
+  const SN_NEWS_URL = 'news.sima.com.cn/h/2009-09-18/183118680393.shtml';
+  const snB = (t, c) => `<button type="button" class="lnk ${c || ''}">${esc(t)}</button>`;
+  const snList = (items, c) => items.map(i =>
+    `<li>${Array.isArray(i)
+      ? `<button type="button" class="lnk ${c || ''}" data-url="${esc(i[1])}">${esc(i[0])}</button>`
+      : snB(i, c)}</li>`).join('');
+  const snNavGroups = [
+    [['新闻', '军事', '社会'], ['财经', '股票', '基金'], ['科技', '手机', '数码']],
+    [['体育', 'NBA', '彩票'], ['娱乐', '明星', '音乐'], ['汽车', '购车', '搜车']],
+    [['博客', '草根', '热文'], ['视频', '播客', '大片'], ['房产', '家居', '健康']],
+    [['读书', '教育', '出国'], ['女性', '星座', '育儿'], ['乐库', '尚品', '宠物']],
+    [['空间', '邮箱', 'UC'], ['论坛', '圈子', '相册'], ['交友', '游戏', 'UT']],
+    [['城市', '广东', '上海'], ['生活', '旅游', '商城'], ['短信', '彩铃', '彩信']],
+    [['高尔夫', '下载', '导航'], ['分类', '天气', '爱问'], ['音悦汇', '公益', '爱答']]
+  ];
+  const snHomeRender = () => `<div class="w09 sn-home"><div class="sn-wrap">
+    <div class="sn-banner"><img src="assets/sina-local/banner60.jpg" alt="新浪网 庆祝新中国成立60周年特别报道"></div>
+    <div class="sn-login">
+      <label>登录名 <input type="text"></label>
+      <label>密码 <input type="password"></label>
+      <select><option>选择去向</option><option>新浪邮箱</option><option>新浪博客</option><option>新浪空间</option></select>
+      <span class="sn-login-links">${['注册通行证', '找回密码', '客服帮助', '企业邮箱'].map(t => snB(t)).join('')}
+      <i>|</i>${['手机新浪网', '设为主页', '新浪导航'].map(t => snB(t)).join('<i>|</i>')}</span>
+    </div>
+    <div class="sn-head">
+      <div class="sn-logo"><img src="assets/sina-local/logo.jpg" alt="sima新浪网 sima.com.cn">
+        <div class="sn-weather">北京 ☀ 晴 -2℃～11℃</div></div>
+      <div class="sn-nav">${snNavGroups.map(g =>
+        `<div class="sn-nav-g">${g.map(row =>
+          `<div>${row.map(t => snB(t, ['视频', '女性', '短信', '彩铃'].includes(t) ? 'sn-red' : '')).join('')}</div>`).join('')}</div>`).join('')}
+      </div>
+    </div>
+    <div class="sn-cols">
+      <div class="sn-rail">
+        <div class="sn-rail-sec"><span class="sn-rail-tag">热<br>销</span><ul>${snList(
+          ['精装庭院别墅92万', '观地产名博论战', '房贷理财全攻略', '买房就上楼盘超市', '低价户型全搜索'])}</ul></div>
+        <div class="sn-rail-sec"><span class="sn-rail-tag">打<br>折</span><ul>${snList(
+          ['俏来体验我的乐园', '情人节一礼定终身！', '测试你的缘分指数', '名牌服饰换季特卖'])}</ul></div>
+        <div class="sn-rail-sec"><span class="sn-rail-tag">旅<br>游</span><ul>${snList(
+          ['寻找到你的左邻右舍', '国庆出游全攻略', '特价机票酒店预订'])}</ul></div>
+        <div class="sn-rail-sec"><span class="sn-rail-tag">新<br>盘</span><ul>${snList(
+          ['城北新盘本周开盘', '地铁沿线楼盘导购', '现房特惠一口价'])}</ul></div>
+        <div class="sn-rail-box"><div class="sn-rail-head">${['教育', '培训', '招生', '出国'].map(t => snB(t)).join('')}</div>
+        <ul class="sn-rail-list">${snList(['2009新浪海外教育嘉年华', '免雅思英国名校“专升硕”',
+          '复旦地产/私募创业板', '09人大商学院在职热招', '外经贸MBA热招', '北大创办私募PE千人所',
+          '人大商学院MBA正在招生', '北京邮电大学EMBA！', '浙大港理大EMBA硕士招生',
+          '北京大学MBA、EDP招生！', '北大传媒学研究生招生', '中考高考高中转北京户口',
+          'LFM百杰评选进行中'])}</ul>
+        <ul class="sn-rail-list sn-rail-gap">${snList(['新浪四川招聘经理', '新浪河南招聘经理',
+          '博客大赛邀您共同成长', '最新考研信息一览'])}</ul></div>
+        <img class="sn-rail-ad" src="assets/sina-local/fund-call.jpg" alt="新浪基金呼叫中心">
+        <div class="sn-rail-box"><div class="sn-rail-head2">创业商机　创业讲堂</div>
+        <ul class="sn-rail-list">${snList(['赚钱火火火 高利润行业', '99个好项目 1000元创业',
+          '3158致富网 千元开小店', '清华少儿教育项目招商', '穷人创业赚 惊人财富',
+          '液体壁纸火 华在家赚钱', '港台明星创业奇遇记', '一个稳稳当当赚钱的事业',
+          '09年开什么店赚钱-赚钱', '只要你肯干月赚50万', '最稳10万！创业项目',
+          '不打工开店 大学生创业', '小本投资项目精选', '加盟连锁品牌大全'])}</ul></div>
+      </div>
+      <div class="sn-main">
+        <div class="sn-adcols">${[
+          ['蓝岸别墅一期收官', 'MOMA新品景观大宅'], ['金融街现房20万', '小户型栋大院人家'],
+          ['0.34纯栋样板', '水岸纯栋现房热销'], ['300万归墅天鹅湖', '新央视旁别墅华宅'],
+          ['恒兴茂业碧海云居', '三环地铁精装公馆']].map(c =>
+          `<div>${c.map(t => snB(t)).join('')}</div>`).join('')}
+          <div class="sn-adright">${snList(['8：55出门上班', '泰禾红御CBD别墅', '东三环超值精装公寓',
+            '泛海国际全球社区', '集体智慧快乐分享', '北京楼盘地图搜索', '蓝筹地产年度评选',
+            '我的乐园我的家', '用日历分享每天快乐'])}</div>
+        </div>
+        <img class="sn-art" src="assets/sina-local/art-sign.jpg" alt="给名字一个机会，还自己一个奇迹！艺术签名">
+        <div class="sn-adcols sn-adcols2">${[
+          ['邻故宫观国礼大宅', '北方南锣宜居海湾'], ['北辰香麓西山叠墅', '西安安缦墅境'],
+          ['宜住：国奥版小户型', '罗马湖畔水岸别墅'], ['北戴河·森林溪谷', 'CBD地铁LOFT下集'],
+          ['中粮·祥云国际性面', '西二环花园阔邸']].map(c =>
+          `<div>${c.map(t => snB(t)).join('')}</div>`).join('')}
+        </div>
+        <div class="sn-searchrow">
+          <div class="sn-aiwen">
+            <div class="sn-aiwen-tabs"><b class="sn-red">爱问搜索</b>${['网页', '新闻', '音乐', '图片',
+              '地图', '知识人', '博客', '资料', '汽车', '楼盘', '铃声', '彩铃'].map((t, i) =>
+              snB(t, i === 0 ? 'sn-tab-on' : '')).join('')}</div>
+            <div class="sn-aiwen-box"><input type="text" value="请输入关键词">
+              <button type="button" class="sn-search-btn">搜索</button>
+              <img class="sn-google-img" src="assets/sina-local/google-logo.jpg" alt="Google谷歌">
+              <span class="sn-aiwen-hot">${snB('首选女航天员')}</span></div>
+          </div>
+          <div class="sn-brand">
+            <div class="sn-brand-head"><b class="sn-red">热门品牌专区</b><span>${snB('优惠活动')}</span></div>
+            <div class="sn-brand-links">${['全盾', 'PPMEET', '震撼得', '馨生'].map(t => snB(t)).join('')}</div>
+            <div class="sn-brand-links">${['京东商城', '淘宝网', '当当网', '卓越网'].map(t => snB(t)).join('')}</div>
+            <div class="sn-brand-search"><input type="text" value="马自达5">
+              <button type="button" class="sn-search-btn">搜索</button></div>
+          </div>
+        </div>
+        <div class="sn-row2">
+          <div class="sn-video">
+            <div class="sn-sec-head"><b>▣ 视频</b><span>${['博客', '播客', '大片', '电视台', '新闻', '实用生活'].map(t => snB(t)).join('')}</span></div>
+            <img class="sn-ruffle" src="assets/sina-local/ruffle.jpg" alt="给名字一个机会，还自己一个奇迹！艺术签名小雪">
+            <div class="sn-video-sub">
+              <figure><img src="assets/sina-local/video-thumb.jpg" alt=""><figcaption>${snB('国庆焰火图案披露')}</figcaption></figure>
+              <div><div class="sn-video-news"><b>新闻</b> ${snB('▣外国导演真实记录抗日战役')}</div>
+              <ul>${snList(['超震电子屏亮相天安门 墨西哥盛大阅兵', '伊朗胜者漂亮射击 印尼悲恐怖头目',
+                '重庆打黑抓两千人 80后夫妻卖女儿嫖妓', '深圳夜捕街舞女 李宇春谈移动改变生活',
+                '赵本山春晚搭档确定 快女签售现场失控 张学友搬运工',
+                '搞笑：美女服务员恶搞男顾客 实拍麻辣老师大秀惹火舞姿',
+                '八卦：十天明星节俭生活 林志玲模特施拉拉客交易曝星途'])}</ul></div>
+            </div>
+            <ul class="sn-video-more">${snList(['▣国庆阅兵装备方阵全记录 天安门广场花坛布置一新',
+              '▣建国60周年晚会精彩回放 群众游行方阵巡礼'])}</ul>
+          </div>
+          <div class="sn-newsbox">
+            <div class="sn-news-head"><b>新闻</b><span>·国家· 庆祝新中国成立60周年</span></div>
+            <ul>${snList([
+              '胡锦涛在十七届四中全会作重要讲话 全会公报',
+              '动态：国庆庆祝大会联合演练落幕 所有演练活动结束',
+              '策划：共和国纪事-2009年抗击非典 60年地标：唐山重生',
+              '影响中国的文字·北岛《回答》 60年变迁 专家博友笔会',
+              '互动：华人签名祝福 我爱天安门 征集：中国一日',
+              '▣热播剧解放 50 49 48 47 46 45 44 观看全剧',
+              '电视剧《解放》全新角度 周恩来扮演者专访',
+              '美俄春在东欧建导弹防御基地 俄新部署导弹计划',
+              '戴秉国与金正日会晤 转交胡锦涛信件',
+              ['全国3名患者注射多多药业双黄连后死亡', SN_NEWS_URL],
+              '央企去年实现利润6961.8亿 美股滚动 环球股指',
+              '乌鲁木齐宣判一起针刺伤害群众案 警方通报详情'])}</ul>
+          </div>
+        </div>
+        <div class="sn-row2">
+          <div class="sn-ent">
+            <div class="sn-sec-head"><b>娱乐</b><span>${snB('娱乐视频')} ${snB('东方卫视万人合唱')} ${snB('深圳广电金钟奖')}</span></div>
+            <div class="sn-ent-top">
+              <figure><img src="assets/sina-local/ent-thumb.jpg" alt=""><figcaption>${snB('酒井发誓不再染毒品')}</figcaption></figure>
+              <ul>${snList(['策划：《建国大业》历史风云 观影调查', '专访“国母”许晴 总局严外籍演员',
+                '《解放》新角度诠释历史 主演刘劲专访', '酒井法子正式获释 流泪发誓不再染毒'])}</ul>
+            </div>
+            <ul>${snList(['实录：谭盾奇想请杰克逊来世博 《红色电波》收视佳',
+              '《毕业我们一起失恋》征主演 韩雪欲参加把舞剧《周璇》',
+              '▣热播剧解放 50 49 48 47 46 45 44 43 观看全剧',
+              '热点：解放 建国大业 走路上学 图兰朵 麦田 红色电波',
+              '▣酒井法子公开道歉数度哽咽 ▣吴建豪拍戏先挨批',
+              '博客 涉毒明星妻学酒井法子 车震女主角：我很委屈',
+              '古天乐：演阴暗角色 莫文蔚：与歌迷合唱很HIGH'])}</ul>
+          </div>
+          <div class="sn-sports">
+            <div class="sn-sec-head"><b>体育</b><span>${snB('NBA')} ${snB('手机看直播')} ${snB('体育视频')} ${snB('09北京国际马拉松')}</span></div>
+            <div class="sn-ent-top">
+              <figure><img src="assets/sina-local/sports-thumb.jpg" alt=""><figcaption>${snB('刘翔伊娃上海亮相')}</figcaption></figure>
+              <ul>${snList(['欧锦赛-加索尔28分西班牙胜法国进四强', '曼联宣布续约朴智星 明22时视频播枪手',
+                '穆罗李之争掩盖的下课原因 考虑去申花', '英德足彩 澳盘 4欧赔 10月足彩赛程'])}</ul>
+            </div>
+            <ul>${snList(['易建联全场选将缺席篮网新赛季开局 尼克斯宣布签约孙悦',
+              '巴萨宣布续约梅西至2016 欧联杯罗马双雄落败 英西不败',
+              '▣刘翔复出赛场都会力应 美网费德勒决赛战德约遭罚点',
+              '亚锦赛-女篮半场风暴胜日本 中羽大赛韩羽险胜晋级4强',
+              '▣新浪中超报道23期 NBA海选美女 因扎吉自评派对作陪',
+              '博客 米卢在中国当教练不易 科比:破解NBA一哥之谜',
+              '▣邹凯:男团决赛我已尽力 桑兰:我家保姆的问题'])}</ul>
+          </div>
+        </div>
+        <div class="sn-row2 sn-forumrow">
+          <div class="sn-forum">
+            <div class="sn-forum-head">论坛 · 新锐社区　新浪吧</div>
+            <ul>${snList(['热点 《建国大业》谁时髦 杨雅晴中国男人喊你回家接吻',
+              '杂谈 武汉高校现骂人神贴 90后美女玩期货2年赚1亿',
+              '情感 晒晒我上百双奢华美鞋 999结婚9.15我们就离了',
+              '八卦 90后校花跳楼如此脆弱 章子怡将被39岁老女人夺夫',
+              '体育 聚焦欧冠：凌晨的激情 国安李章洙上演中国式鸿鸽',
+              '休闲 我心中的百家讲坛袁腾飞 新婚之夜新娘吟诗一首',
+              '乐活 《建国大业》抢楼送票啦 周末欢乐团抢便宜游'])}</ul>
+          </div>
+          <div class="sn-forum">
+            <div class="sn-forum-head">空间</div>
+            <ul>${snList(['再婚之后 你可以接受爱人与前配偶保持一定的关系吗？',
+              '是否会在乎爱人的手机来电 完美的爱情需要多久保质期',
+              '通过什么途径容易结识异性 你们爱情的相知程度有多高',
+              '哪类女人容易给男人戴绿帽 杀数型色男女里的80后美女',
+              '打造激情婚姻的十大杀手锏 喜爱与人纠缠的星座前三名',
+              '心情不好时会选择哪种饮料 喝醉之后希望谁会在你身边',
+              '逗你玩儿 疯狂游戏 好友印象 型色男女 抢车位',
+              '同城交友活动报名中 晒晒我的国庆出游计划',
+              '星座运势每日更新 心理测试测测你的性格'])}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="sn-city"><b>新浪城市站：</b>${['河南', '重庆', '贵州', '杭州', '青岛', '本溪', '绵阳', '海口',
+      '嵊州', '黔州', '通州', '吉林', '太原', '宿迁', '赤峰', '内江', '镇江', '苏州', '昆山花桥', '海门滨海', '无锡',
+      '四川', '上海', '河北', '滨州', '邯郸', '江都', '如东', '泰兴', '靖江', '上虞', '启东', '射阳', '阳澄',
+      '海安', '长兴', '遂宁', '六合', '滁州', '鄂尔多斯', '磐石镇', '哈尔滨'].map(t => snB(t)).join('')}</div>
+    <div class="sn-foot">${['新浪简介', 'About Sima', '广告服务', '联系我们', '诚聘英才', '网站律师',
+      'SIMA English', '会员注册', '产品答疑'].map(t => snB(t)).join('<i>|</i>')}</div>
+  </div></div>`;
   add({
-    id: 'sina', title: '新浪首页', url: 'www.sina.com.cn',
-    keywords: '新浪 sina 新闻 门户',
-    description: '新浪网，2009年门户版式（按2009-11-20快照校准）。',
-    render: () => portal({
-      cls: 'sina', url: 'www.sina.com.cn', logo: '新浪网 SINA', date: '2009年11月20日 星期五',
-      top: ['注册通行证', '找回密码', '客服帮助', '企业邮箱', '手机新浪网', '设为主页', '新浪导航'],
-      mail: ['免费邮箱', 'VIP邮箱', '2008邮箱', '同名邮箱', 'CN邮箱', '空间', '博客', '播客', '相册', '论坛', '贴吧', '会员中心'],
-      navRows: [
-        ['新闻', '军事', '社会', '财经', '股票', '基金', '科技', '手机', '数码', '体育', 'NBA', '彩票', '娱乐', '明星', '音乐'],
-        ['汽车', '购车', '车型', '博客', '草根', '热文', '视频', '播客', '大片', '房产', '地产', '家居', '读书', '教育', '健康'],
-        ['女性', '星座', '育儿', '乐库', '尚品', '宠物', '空间', '邮箱', 'UC', '论坛', '圈子', '相册', '交友', '游戏', '城市'],
-        ['广东', '上海', '生活', '旅游', '商城', '短信', '彩信', '高尔夫', '下载', '导航', '分类', '天气', '爱问', '音悦汇', '公益']
-      ],
-      tabs: ['新闻', '视频', '博客', '播客', '大片', '电视台', '实用生活'],
-      headline: '我国将应联合国请求考虑是否派维和作战部队',
-      subheads: ['内地1905万人接种甲型流感疫苗', '宁夏现1例死亡病例', '上海迎来首场冬雪'],
-      lead: ['首名推荐上北大生自称全面', '上海遭钓鱼车主胜诉', '沪迪士尼地块拆违', '渝雾凇雪凇同现',
-        '奥地利出生大熊猫回国', '美两宇航员太空行走', '警方提示防电话诈骗', '各地暴雪天气 优惠活动'],
-      boxes: [
-        ['新闻|军事|社会', ['外交部：强烈反对日本法院驳回中国劳工索赔的解释', '黑龙江鹤岗新兴煤矿爆炸数十人被困井下',
-          '教育部原发言人:校长推荐上北大将引发更大矛盾', '河南濮阳居民楼爆炸发现5名遇难者',
-          '江苏南京140平方米景观房7天涨价50万元', '兰州路桥费短暂停征后将再征收18年引争议',
-          '热播剧《蜗居》引热议', '在线看争议谍战大片《风声》']],
-        ['财经|股票|基金', ['港股频道 民生H股发行价9.08港元', '美股滚动 环球股指', '高盛就金融危机道歉',
-          '追捧黄金热潮或演变成市场常态', '美联储高层：美国利率或长时间难现调整', '期货基金渐行渐近',
-          '沪指震荡收涨 成交量放大', '人民币汇率保持稳定']],
-        ['体育|NBA|彩票', ['热身-广东悍将绝杀 男篮双加时1分险胜', '邵佳一助攻遭争议抹杀 科特布斯1比2负',
-          '中羽赛林丹陈金进4强 中国包揽女单4强', 'NBA正直播火箭VS老鹰 直播室',
-          '麦蒂摔门与阿帅爆激烈冲突', '国际足联驳回世预赛重赛申请', '双色球3905万投注雷同亿元巨奖', '潘晓婷惊艳一杆同进5球晋级']],
-        ['娱乐|明星|音乐', ['马景涛妻女形似姐妹', '李宇春张靓颖周笔畅尴尬碰面', '舒淇婉拒章子怡片约',
-          '高晓松狂赞曾轶可新专辑', '动力火车回顾出道12年', '贺岁大片扎堆上映', '春晚节目审查进行中', '乐库 新歌 歌手 专辑 MV']],
-        ['科技|手机|数码', ['1500元大屏触屏手机', '带WiFi的行货手机', '11款急速高性能手机',
-          '一周回顾：高端单反疯降', '热门双核独显本', '小尺寸轻薄本荐', '20日硬件报价', '下载 超级兔子']],
-        ['汽车|房产|家居', ['09中国生态旅游年', '自然保护区的别墅', '10月楼市数据揭秘',
-          '中粮 90平 精装三居', '周末看房攻略', '新浪新盘中心', '购车 车型对比', '家居装修案例精选']]
-      ],
-      side: [
-        ['博客|草根|热文', ['新浪草根名博', '让草根推举草根', '揭秘邓小平的三落三起', '叶挺是无可争议的元帅', '阿泰:疯狂生日派对', '科比:费舍尔比鬼片恐怖(视频)']],
-        ['教育|培训|出国', ['2009全国招生考试政策', '雅思托福外教小班保高分', '2010美国留学政策发布', '北大总裁班(在职/脱产)', '在职研究生招生', '环球托福半年班热招中']],
-        ['女性|星座|育儿', ['小女生化妆', '星座 爱熟男星女', '2010择业指南', '测试 你有多嫉妒', '婚嫁 麦当娜酷感婚纱照(图)', '宠物 美食 健康']],
-        ['论坛|圈子|交友', ['妻子刚私奔新欢又背叛', '减肥 李宇春斗艳秀身材', '情感 陈琳同期明星调查', '交友 形色男女创意配对', '美图 范冰冰蛇蝎美人新照', '空间 寂寞吗？给生活来点刺激吧']]
-      ],
-      foot: '新浪简介 | About Sina | 广告服务 | 联系我们 | 招聘信息 | 网站律师 | SINA English | 通行证注册<br>©1996-2009 SINA Corporation（本地演示页）'
-    })
+    id: 'sina', title: '新浪首页', url: 'www.sima.com.cn',
+    keywords: '新浪 sima 新闻 门户',
+    description: '新浪网，2009年9月18日首页复刻。',
+    handle(event) { if (event.type === 'submit') event.preventDefault(); },
+    render: () => snHomeRender()
+  });
+
+  /* 单条新闻模版（以后每篇单条新闻都用这个版式）：
+     snNewsRender(article) 渲染整页，article 数据字段：
+     channel 频道名（面包屑）/ title 标题 / sourceUrl 来源网址 / date 日期时间 /
+     source 来源名 / body 正文段落数组（段内可含 <a> 等行内 HTML）/
+     relatedKeywords 相关新闻关键词 / related 相关新闻 [标题, 时间] 数组。
+     侧栏、广告、图铃/企业服务等版式块为模版固定内容，新文章只换数据即可。 */
+  const SN_NEWS_ARTICLE = {
+    channel: '健康',
+    title: '全国3名患者注射多多药业双黄连后死亡',
+    sourceUrl: 'http://www.sima.com.cn',
+    date: '2009年09月18日18:31',
+    source: '中国新闻网',
+    body: [
+      '中新网9月18日电 日前，国家食品药品监督管理局和卫生部联合发出通知，要求各地暂停销售使用标示为<a>多多药业</a>有限公司生产的<a>双黄连注射液</a>，据国家药品不良反应监测中心通报，今年9月以来，全国已有三人因不良反应死亡。',
+      '今年9月7日、12日、15日，安徽、云南和江苏省各有一名患者在使用过包括标示为黑龙江多多药业有限公司生产的双黄连注射液等多种药品后死亡，不排除与双黄连注射液的相关性。',
+      '据了解，目前，黑龙江多多药业已经停止生产销售所有双黄连注射液，“涉嫌”的三个批次注射液均为20毫升装，已全部销售至全国各地。',
+      '卫生部和国家食品药品监督管理局专家调查组已经赶到黑龙江，对事件原因进行调查，调查结果将于近期公布。'
+    ],
+    relatedKeywords: ['多多药业', '双黄连'],
+    related: [
+      ['视频：药监局叫停多多药业生产双黄连注射液', '2009-09-17 18:34'],
+      ['药监局叫停多多药业生产双黄连注射液', '2009-09-17 09:05'],
+      ['双黄连注射液成首批再评价品种', '2009-07-22 02:25'],
+      ['药监局：双黄连注射剂有严重不良反应', '2009-05-20 15:10'],
+      ['国家要求警惕双黄连注射剂的严重不良反应', '2009-05-19 15:50']
+    ]
+  };
+  const snNewsRender = (article = SN_NEWS_ARTICLE) => `<div class="w09 sn-news"><div class="sn-wrap">
+    <div class="sn-news-nav">${['首页', '新闻', '体育', '娱乐', '财经', '股票', '科技', '博客', '视频', '播客',
+      '汽车', '房产', '游戏', '女性', '读书', '教育', '星座', '天气', '短信', '爱问', '邮箱', '导航', '通行证']
+      .map(t => snB(t, ['视频', '播客', '汽车'].includes(t) ? 'sn-red' : '')).join('')}</div>
+    <div class="sn-news-search">
+      <span class="sn-hotword"><i>热词</i> ${snB('空军成立60年')} ${snB('上海钓鱼事件')} ${snB('诚聘副总编辑助理')}</span>
+      <span class="sn-news-searchbox"><select><option>网页</option><option>新闻</option></select>
+        <button type="button" class="sn-blue-btn">网页搜索</button>
+        <img class="sn-google-img" src="assets/sina-local/google-logo.jpg" alt="Google谷歌"></span>
+    </div>
+    <div class="sn-news-cols">
+      <div class="sn-article">
+        <div class="sn-article-head">
+          <img src="assets/sina-local/logo.jpg" alt="sima新浪网 sima.com.cn">
+          <span class="sn-crumb">${snB('新闻中心')} &gt; ${snB(article.channel)} &gt; 正文</span>
+          <img class="sn-chinanews" src="assets/sina-local/chinanews-logo.jpg" alt="中国新闻网">
+        </div>
+        <h1>${esc(article.title)}</h1>
+        <div class="sn-source">${esc(article.sourceUrl)} ${esc(article.date)} <span class="sn-red">${esc(article.source)}</span></div>
+        <div class="sn-body">
+${article.body.map(par => `          <p>${par}</p>`).join('\n')}
+          <div class="sn-comment">${snB('我要评论')}</div>
+        </div>
+        <div class="sn-article-search">
+          <label><input type="radio" name="sn-s" checked> 网页</label>
+          <label><input type="radio" name="sn-s"> 新闻</label>
+          <button type="button" class="sn-blue-btn">搜索</button> Powered By Google
+        </div>
+        <div class="sn-article-tools">✉ ${snB('留言板')}　电话：010-82612286　|　${snB('保存')}　|　${snB('全文浏览')}　|　${snB('大 中 小')}　|　${snB('打印')}　|　${snB('关闭')}</div>
+        <img class="sn-recharge" src="assets/sina-local/recharge.jpg" alt="10元充值卡 疯狂赠送！">
+        <div class="sn-adlinks">${['睡眠减肥--狂瘦(视频)', '失眠-抑郁-专家新突破', '秋季女人--脸蛋推手！',
+          '4.5岁以前神经不正常', '哑啦-气管炎-权威报道', '翁凤--风湿中医最奇效', '金钱vs美女男人选择',
+          '腰椎颈椎病--别滥用药'].map(t => snB(t)).join('')}</div>
+        <div class="sn-related">
+          <div class="sn-related-head">更多关于 ${article.relatedKeywords.map(k => `<span class="sn-red">${esc(k)}</span>`).join(' ')} 的新闻</div>
+          <ul>
+${article.related.map(([t, d]) => `            <li>· ${snB(t)} <span>${esc(d)}</span></li>`).join('\n')}
+          </ul>
+        </div>
+        <div class="sn-downloads">
+          <div class="sn-dl-head"><b>图铃下载</b><span>新浪公益</span></div>
+          <div class="sn-dl-cols">${[
+            ['【短信】祝祖国生日快乐', '【图片】崔可唯 姜米', '【铃声】张国荣 祖伟', '【彩铃】小沈阳系列彩铃'],
+            ['艺术签名趣味设计', '刘惜君 谭莉娜 陈怡', '王力宏 张雨生 张惠妹', '杨笑笑说唱系列彩铃'],
+            ['精彩手机图铃', '淳静想 邹敏区 痘痘', '往事只能回味 诱你', '彩铃排行 彩铃明星'],
+            ['手机贺卡 免费短信', '浴室春光 天降展运 卜场', '张靓颖 张敬轩 黑豹', '幽默搞笑 童音秀场']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+        </div>
+        <div class="sn-enterprise">
+          <div class="sn-ent-head">企业服务</div>
+          <div class="sn-dl-cols">${[
+            ['赵雅芝--年轻20岁秘诀', '狐臭--腋臭--专家支招', '台湾名模--狂瘦40斤秘诀', '09年开什么店赚钱大钱'],
+            ['女性丰胸一大到尖叫(图)', '白发、脱发人士--必看！', '口臭口臭--怎么办？', '鼻炎一喷爽--怎么办？'],
+            ['口臭口臭--有妙招！', '台湾名模--狂瘦秘笈', '女人更年期--怎么办？', '打呼噜非小--猝死事大！'],
+            ['睡眠减肥--瘦到你尖叫！', '股骨头坏死--专家支招！', '关注健康远离糖尿病', '10大宝宝用品网购秘籍']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+          <div class="sn-ent-foot">${snB('城市热点节庆活动')}${snB('新浪《对话城市》')}${snB('诚招合作伙伴')}${snB('新企邮上线更优惠')}</div>
+        </div>
+        <img class="sn-longad" src="assets/sina-local/sagitar.jpg" alt="一汽大众速腾">
+        <div class="sn-downloads">
+          <div class="sn-dl-head"><b>健康资讯</b><span>养生保健</span></div>
+          <div class="sn-dl-cols">${[
+            ['秋季养生重在润燥', '感冒预防小常识', '合理膳食金字塔', '每天步行半小时'],
+            ['换季皮肤护理指南', '睡眠质量自测表', '办公室颈椎保健操', '饮水健康有讲究'],
+            ['中老年体检项目表', '儿童疫苗接种须知', '血压监测要注意', '心理健康热线汇总'],
+            ['食品安全消费提示', '药品保存小窍门', '急救常识人人学', '健康食谱每周荐']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+        </div>
+        <img class="sn-longad2" src="assets/sina-local/sina-tech.gif" alt="新浪科技 精准定位，一站查询">
+        <div class="sn-downloads">
+          <div class="sn-dl-head"><b>新闻排行</b><span>博客推荐</span></div>
+          <div class="sn-dl-cols">${[
+            ['国庆庆祝活动筹备就绪', '各地喜迎丰收佳节', '秋粮收购全面展开', '城市交通出行提示', '天气预报：晴转多云'],
+            ['建国大业观影热潮', '阅兵训练场探访记', '老照片里的北京城', '国庆长假旅游指南', '节日市场供应充足'],
+            ['草根名博精选推荐', '美食博客私房菜谱', '摄影博客秋日光影', '读书博客好书分享', '旅行博客行走中国'],
+            ['汽车博客试驾报告', '科技博客新品速递', '财经博客理财课堂', '体育博客赛事点评', '娱乐博客明星动态']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+        </div>
+      </div>
+      <div class="sn-side">
+        <img class="sn-side-art" src="assets/sina-local/art-sign-side.jpg" alt="给名字一个机会，还自己一个奇迹！艺术签名">
+        <div class="sn-side-box">
+          <div class="sn-side-head">热门博客</div>
+          <div class="sn-side-pics">
+            <figure><img src="assets/sina-local/blog1.jpg" alt=""><figcaption>${snB('荒漠地带印第安部落')}</figcaption></figure>
+            <figure><img src="assets/sina-local/blog2.jpg" alt=""><figcaption>${snB('应采儿：内蒙古草原任奔')}</figcaption></figure>
+          </div>
+          <ul>${snList(['台湾音乐人：张韶涵父母为钱背叛女儿', '毛丹青：给中日学生上课发现的最大不同',
+            '郑渊洁：89年第一次吃自助餐遭遇尴尬', '酒井法子案宅熊乱无比宛如垃圾场(图)',
+            '郭华：“中式英语”也有山寨和正宗之分', '中国人从何时开始坐椅子不坐地上',
+            '主持人王芳：给70后剩女9个建议', '抗美援朝时母亲把最好的粮食交国家'])}</ul>
+        </div>
+        <div class="sn-side-box sn-side-ad">
+          <img class="sn-side-adimg" src="assets/sina-local/photographer.jpg" alt="">
+          <div class="sn-side-adcols">${[
+            ['美女-睡觉减肥(视频)', '怪事--美女喝汤丰胸！', '4.5岁以前神经不正常'],
+            ['喝茶治鼻炎！神了！', '鼻炎--鼻炎--1贴见效', '口臭--口臭--有妙招！']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+        </div>
+        <div class="sn-side-box">
+          <div class="sn-side-tabs"><b>视频总排行</b>${['新闻视频', '播客视频', '博文排行'].map(t => snB(t)).join('')}</div>
+          <ol class="sn-rank">${['凶猛猴子咬死老虎恐惧镜头', '催泪短片《想你--一起走》', '动物园用活牛喂老虎一幕',
+            '圆明园十二生肖兽首今何在', '虎蜂激烈搏斗惨烈一幕', '外星人将现身人造卫星', '71岁老汉酷爱裸体出镜',
+            '男子与鳄鱼及眼镜蛇的惊险表演'].map((t, i) =>
+            `<li><i>${String(i + 1).padStart(2, '0')}</i>${snB(t)}<span class="sn-cam">▣</span></li>`).join('')}</ol>
+        </div>
+        <div class="sn-side-box">
+          <div class="sn-side-head">热点专题</div>
+          <div class="sn-side-adcols">${[
+            ['温家宝与网友在线交流', '王菲卫机坠毁', '山西屯兰煤矿瓦斯爆炸', '中国船员在俄海域遇险'],
+            ['圆明园兽首海外拍卖', '朝鲜发射人造卫星', '网友调查裸婚靠谱事件', '全球抗击金融危机']
+          ].map(c => `<div><ul>${snList(c)}</ul></div>`).join('')}</div>
+        </div>
+        <div class="sn-side-box">
+          <div class="sn-side-head">大片</div>
+          <div class="sn-side-pics">
+            <figure><img src="assets/sina-local/dapian1.jpg" alt=""><figcaption>${snB('吴宇森-赤壁(下)')}</figcaption></figure>
+            <figure><img src="assets/sina-local/dapian2.jpg" alt=""><figcaption>${snB('宁浩-疯狂的赛车')}</figcaption></figure>
+          </div>
+          <ul>${snList(['纪录片《台北故宫》在线观看', '催泪大片《樱桃》在线观看',
+            '经典红色热播剧《红日》(全30集)', '张国立新剧《中国往事》(全42集)',
+            '2009热播大戏《走西口》(全52集)'])}</ul>
+        </div>
+        <div class="sn-side-box">
+          <div class="sn-side-head">图片</div>
+          <div class="sn-side-pics">
+            <figure><img src="assets/sina-local/pic1.jpg" alt=""><figcaption>${snB('尼罗河第二大水电站')}</figcaption></figure>
+            <figure><img src="assets/sina-local/pic2.jpg" alt=""><figcaption>${snB('奥运武将任北京拍卖')}</figcaption></figure>
+          </div>
+          <ul>${snList(['德国科隆大教堂倒塌9人失踪(组图)', '国庆天安门广场花坛组图',
+              '各地群众喜迎国庆佳节(组图)'])}</ul>
+        </div>
+        <div class="sn-side-box sn-english">
+          <p>${snB('2+4快速记忆法教程')}<br>自学2小时DVD课程+4小时特训,拥有超级记忆....</p>
+          <p>${snB('30天 轻松搞定英语')}<br>每天半小时,只要听,张口就能说英语,每套298元....</p>
+          <p>${snB('张合的代言多品牌卖场')}<br>张合的代言多品牌卖场，欢迎投资加盟！</p>
+          <p>${snB('30天，一口流利英语')}<br>创造奇迹的革命性工具,右脑王英语学习机,问学...</p>
+          <div class="sn-english-pages"><i>1</i><i>2</i><i>3</i></div>
+        </div>
+      </div>
+    </div>
+    <div class="sn-news-foot">
+      <div>${['新浪简介', 'About Sima', '广告服务', '联系我们', '招聘信息', '网站律师',
+        'SIMA English', '会员注册', '产品答疑'].map(t => snB(t)).join('<i>|</i>')}</div>
+      <div class="sn-copy">| Copyright © 1996-2009 SIMA Corporation, All Rights Reserved</div>
+      <div>新浪公司 版权所有</div>
+    </div>
+  </div></div>`;
+  add({
+    id: 'sina-news', title: `${SN_NEWS_ARTICLE.title}_新闻中心_新浪网`,
+    url: SN_NEWS_URL,
+    keywords: '新浪新闻 双黄连 多多药业 健康',
+    description: '新浪新闻中心健康频道，2009年9月18日新闻页复刻。',
+    handle(event) { if (event.type === 'submit') event.preventDefault(); },
+    render: () => snNewsRender()
   });
   add({
     id: 'netease', title: '新闻中心_网易新闻', url: 'www.163.com',
