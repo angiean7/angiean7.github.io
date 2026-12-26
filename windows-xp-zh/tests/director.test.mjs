@@ -141,7 +141,7 @@ test('导演控制台全屏：左固定栏选段/加动作/改参数，右动作
   assert.ok(control.includes('增加动作'));
   assert.ok(css.includes('width: 100%') && css.includes('height: 100dvh')); // 全屏
   assert.ok(css.includes('grid-template-columns: 372px 1fr')); // 左栏固定宽
-  assert.ok(css.includes('system-ui')); // 现代普通字体，看得清楚
+  assert.ok(css.includes('-apple-system') && css.includes('SF Pro Text')); // 现代普通字体，看得清楚
   assert.ok(editor.includes('renderInspector')); // 选中动作左栏出参数
   assert.ok(editor.includes('selActionId'));
   assert.ok(editor.includes('estAction')); // 每条动作时长估计

@@ -6,8 +6,8 @@ body {
     radial-gradient(circle at 92% 18%, rgba(174, 220, 255, .6) 0 110px, transparent 111px),
     linear-gradient(180deg, #fff8ef 0%, #fff3f7 48%, #eef7ff 100%);
   color: #4a3a42;
-  font: 14px/1.65 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif;
-  -webkit-font-smoothing: none; text-rendering: optimizeSpeed;
+  font: 14px/1.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 button, input, textarea, select { font-family: inherit; font-size: 14px; }
 main { max-width: 980px; }
@@ -364,8 +364,7 @@ main { max-width: none; margin: 0; }
   display: grid; grid-template-columns: 372px 1fr;
   width: 100%; height: 100dvh; margin: 0; padding: 0;
   border: 0; border-radius: 0; box-shadow: none; overflow: hidden;
-  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei",
-    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
   font-size: 15px; line-height: 1.55; color: #3d2c35;
 }
 .director-editor button, .director-editor input,
@@ -450,8 +449,7 @@ main { max-width: none; margin: 0; }
   position: fixed; inset: 0; z-index: 9998;
   display: grid; place-items: center; padding: 18px;
   background: rgba(74, 42, 60, .62);
-  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei",
-    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
   font-size: 15px; line-height: 1.55; color: #3d2c35;
 }
 .de-coord-picker[hidden] { display: none; }

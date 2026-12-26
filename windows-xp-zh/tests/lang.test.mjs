@@ -188,8 +188,8 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(css,/@font-face\{font-family:'Fusion Pixel Latin';src:url\('assets\/fonts\/fusion-pixel-12px-zh-hans-subset\.woff2\?v=2'\) format\('woff2'\);font-weight:400;font-style:normal;font-display:swap;unicode-range:U\+0020-007E\}/);
  assert.match(css,/body\{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(css,/html\[lang="zh"\] \.welcome-user strong\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
- assert.match(read('director-editor.css'),/font: 14px\/1\.65 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/);
- assert.match(read('control.html'),/font-family: 'Fusion Pixel Latin'[\s\S]*unicode-range: U\+0020-007E/);
+ assert.match(read('director-editor.css'),/font: 14px\/1\.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 导演控制台现代无衬线（苹果正文字体栈）
+ assert.match(read('control.html'),/font: 14px\/1\.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 控制台整页现代无衬线
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.doesNotMatch(read('player.css'),/Arial/);
@@ -520,7 +520,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(control,/QQ 来消息/);
  assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
  assert.match(control,/xp-q0-msg-queue/);
- assert.match(control,/WinXP SimSun Pixel/);
+ assert.match(control,/-apple-system/); // 控制台现代无衬线
  // 主面板收取：播 msg.mp3、未读加类、storage+轮询、中文限定
  assert.match(main,/MSG_QUEUE_KEY = 'xp-q0-msg-queue'/);
  assert.match(chat,/assets\/q02008\/sounds-qq2006\/msg\.mp3/); // 收消息统一播
