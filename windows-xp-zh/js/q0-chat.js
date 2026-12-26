@@ -148,7 +148,21 @@
   // parts 渲染进消息体：文字走 textContent，表情只拼本地GIF路径（无HTML注入）
   const renderParts = (body, parts) => {
     parts.forEach(x => {
-      if (x.t === 'text') body.appendChild(document.createTextNode(x.v));
+      if (x.t === 'text') {
+        // 消息里的网址可点：蓝字下划线，点击在 IE 打开（QQ2009 式）
+        String(x.v).split(/(https?:\/\/[^\s]+)/g).forEach(seg => {
+          if (!seg) return;
+          if (/^https?:\/\//.test(seg)) {
+            const a = document.createElement('a');
+            a.className = 'q0c-link'; a.href = '#'; a.textContent = seg;
+            a.addEventListener('click', e => {
+              e.preventDefault();
+              window.XP?.openIE?.(seg.replace(/^https?:\/\//i, ''));
+            });
+            body.appendChild(a);
+          } else body.appendChild(document.createTextNode(seg));
+        });
+      }
       else {
         const im = document.createElement('img');
         im.className = 'q0c-emo';

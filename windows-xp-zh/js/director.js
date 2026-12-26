@@ -113,14 +113,6 @@
     });
   }
 
-  function ripple(x, y) {
-    const v = toStage(x, y);
-    const r = document.createElement('div');
-    r.className = 'xp-director-ripple';
-    r.style.left = v.x + 'px'; r.style.top = v.y + 'px';
-    document.body.appendChild(r);
-    setTimeout(() => r.remove(), 500);
-  }
 
   async function dispatchClick(x, y, dbl, tk) {
     const v = toView(x, y);
@@ -128,8 +120,7 @@
     if (!el) return;
     const opts = {bubbles: true, cancelable: true, view: window,
       clientX: v.x, clientY: v.y, button: 0, buttons: 1};
-    const down = () => {
-      ripple(x, y);
+    const down = () => { // 单击/双击都不要圈圈动画
       el.dispatchEvent(new PointerEvent('pointerdown', {...opts, pointerId: 1, pointerType: 'mouse'}));
       el.dispatchEvent(new MouseEvent('mousedown', opts));
     };
@@ -441,7 +432,7 @@
         showCursor();
       } else if (e.k === 'd') {
         pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
-        showCursor(); ripple(e.x, e.y);
+        showCursor();
         mouseAt(e, 'pointerdown', 1); mouseAt(e, 'mousedown', 1);
       } else if (e.k === 'u') {
         mouseAt(e, 'pointerup', 0); mouseAt(e, 'mouseup', 0);
@@ -545,6 +536,27 @@
       case 'custom':
         await playCustom(action, tk);
         break;
+      case 'open_web': {
+        const url = String(action.url || '').trim().replace(/^https?:\/\//i, '');
+        if (url) window.XP?.openIE?.(url);
+        await sleep(650, tk); // 等白闪+页面出来
+        break;
+      }
+      case 'open_app':
+        window.XP?.open?.(action.app || 'ttplayer');
+        await sleep(650, tk);
+        break;
+      case 'tt_control': {
+        const btn = document.querySelector('.tt-window [data-act="play"]');
+        const status = document.querySelector('.tt-window [data-status]')?.textContent || '';
+        const playing = status.includes('播放');
+        if (action.act === 'stop')
+          document.querySelector('.tt-window [data-act="stop"]')?.click();
+        else if (btn && ((action.act === 'play' && !playing) ||
+                 (action.act === 'pause' && playing))) btn.click();
+        await sleep(350, tk);
+        break;
+      }
       case 'popup':
         // 不 await：弹窗留在桌面等手动关，剧本继续走
         try {

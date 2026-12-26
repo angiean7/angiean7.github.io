@@ -134,7 +134,44 @@
       }
     },
     render() {
-      const results = XP.searchWeb(baiduQuery);
+      let results = XP.searchWeb(baiduQuery);
+      if (/淮阴中学|张梦雨/.test(baiduQuery)) {
+        // 固定10条：2009年百度搜一所中学的样子，新闻条在第3条
+        const news = results.find(p => p.id === 'sina-news-2') ||
+          {id: 'sina-news-2', title: '淮阴中学 高三5班 张梦雨 身亡_新闻中心_新浪网',
+           url: 'news.sima.com.cn/s/2009-09-13/091319283746.shtml',
+           description: '江苏淮安16岁女生张梦雨被发现死于钵池湖中，疑似投湖轻生。死者生前就读于淮阴中学高三5班，法医推定死亡时间为2009年8月21日。'};
+        results = [
+          {id: 'baidu', title: '江苏省淮阴中学', url: 'www.hyzx.net',
+           description: '江苏省淮阴中学官方网站。学校新闻、招生信息、教学科研、校园文化、校友之窗。地址：江苏省淮安市清河区淮海北路。',
+           date: '2009-9-10'},
+          {id: 'baidu', title: '江苏省淮阴中学_百度百科', url: 'baike.baidu.com/view/1846327.htm',
+           description: '江苏省淮阴中学创建于1902年，位于江苏省淮安市，是江苏省首批四星级高中。学校占地300余亩，在校学生5000余人，教职工400余人。',
+           date: '2009-8-27'},
+          {...news, date: '2009-9-13'},
+          {id: 'baidu', title: '淮阴中学吧_百度贴吧', url: 'tieba.baidu.com/f?kw=淮阴中学',
+           description: '淮阴中学吧，淮中学子的网上家园。在校生、校友都来发帖吧！吧主招募中，欢迎大家踊跃报名。',
+           date: '2009-9-12'},
+          {id: 'baidu', title: '淮阴中学2009年高考再创佳绩 本一达线人数创新高', url: 'www.hyzx.net/news/20090625.htm',
+           description: '2009年高考成绩揭晓，我校本一达线人数再创历史新高，多名同学被清华大学、北京大学录取，谨向全校师生报喜。',
+           date: '2009-6-25'},
+          {id: 'baidu', title: '淮阴中学2009年高一新生招生简章', url: 'www.hyzx.net/zhaosheng/2009.htm',
+           description: '2009年我校计划招收高一新生1200人，其中统招生、指标生、择校生比例按市教育局文件执行，欢迎广大考生报考。',
+           date: '2009-5-18'},
+          {id: 'baidu', title: '淮阴中学举行2009年秋季开学典礼', url: 'www.hyzx.net/news/20090901.htm',
+           description: '9月1日上午，我校隆重举行2009年秋季开学典礼。校长寄语高三学子：珍惜时间，冲刺高考，为母校争光。',
+           date: '2009-9-1'},
+          {id: 'baidu', title: '江苏省淮阴中学2009年公开招聘教师公告', url: 'www.hars.gov.cn/2009/0320.htm',
+           description: '因教学需要，淮阴中学面向社会公开招聘语文、数学、英语教师若干名，要求本科及以上学历，有教师资格证。',
+           date: '2009-3-20'},
+          {id: 'baidu', title: '淮阴中学地址电话_淮安地图', url: 'map.baidu.com/淮安/淮阴中学',
+           description: '江苏省淮阴中学地址：淮安市清河区淮海北路62号。电话：0517-8xxxxxx。公交：1路、12路、22路淮阴中学站下车即到。',
+           date: '2009-7-14'},
+          {id: 'baidu', title: '淮阴中学校友网 寻找失散多年的老同学', url: 'www.hyzxxy.com',
+           description: '淮阴中学校友交流平台。按毕业年份、班级查找老同学，分享校园照片，回忆那些年我们一起走过的青春。',
+           date: '2009-9-5'}
+        ];
+      }
       return `<div class="w09"><div class="wrap">
         <div class="tieba-head">
           <button type="button" class="lnk" data-url="www.baidu.com" style="text-decoration:none"><span class="baidu-logo">${baidnLogo(130)}</span></button>
@@ -144,7 +181,7 @@
         <p class="gray">百度为您找到相关结果约 ${results.length} 个（本地演示）</p>
         ${results.length ? results.map(p => `<div class="bd-result">
           <button type="button" class="lnk" data-page="${p.id}">${esc(p.title)}</button>
-          <p>${esc(p.description)}</p><span class="u">${esc(p.url)}</span> <span class="gray">- 百度快照</span></div>`).join('')
+          <p>${esc(p.description)}</p><span class="u">${esc(p.url)}</span> <span class="gray">- 百度快照${p.date ? ' - ' + esc(p.date) : ''}</span></div>`).join('')
         : `<p>很抱歉，没有找到与“<b>${esc(baiduQuery)}</b>”相关的网页。</p>
            <p>建议您：检查输入是否正确；换一个关键词试试；去${L('www.hao123.com', 'hao123网址导航')}看看。</p>`}
         <div class="foot">©2009 Baidu（本地演示页）</div>
@@ -1196,6 +1233,29 @@
       ['国家要求警惕双黄连注射剂的严重不良反应', '2009-05-19 15:50']
     ]
   };
+
+  const SN_NEWS_URL_2 = 'news.sima.com.cn/s/2009-09-13/091319283746.shtml';
+  const SN_NEWS_ARTICLE_2 = {
+    channel: '社会',
+    title: '江苏淮安16岁女生被发现死于湖中 疑似投湖轻生',
+    sourceUrl: 'http://www.sima.com.cn',
+    date: '2009年09月13日09:42',
+    source: '中国新闻网',
+    body: [
+      '中新网淮安9月13日电 9月12日晚，江苏省淮安市钵池湖中发现一具女尸。经警方初步调查，死者疑似投湖轻生，现场未发现明显打斗痕迹，具体情况仍在进一步调查中。',
+      '据警方介绍，12日21时许，有市民在钵池湖边散步时发现湖面漂浮着一具尸体，随即报警。民警赶到后将尸体打捞上岸，经法医初步检验，推定死亡时间约为2009年8月21日。',
+      '经家属辨认确认，死者名叫张梦雨，16岁，江苏省淮安人，生前就读于淮阴中学，为该校高三5班学生。家属表示，孩子暑假期间离家后便一直联系不上，家人曾多方寻找，没想到会是这样的结果。',
+      '记者从淮阴中学了解到，张梦雨开学后未到校报到，班主任曾多次联系其家长询问情况。校方表示对此事深感痛心，已安排人员配合警方调查，并对同班学生进行心理疏导。',
+      '目前，警方正在对死者生前活动轨迹进行走访调查，死亡原因有待法医进一步鉴定。'
+    ],
+    relatedKeywords: ['张梦雨', '淮阴中学'],
+    related: [
+      ['淮阴中学举行开学典礼 高三学生宣誓冲刺高考', '2009-09-01 16:20'],
+      ['江苏淮安钵池湖周边加强夜间巡逻', '2009-08-28 10:15'],
+      ['专家提醒：开学季关注青少年心理健康', '2009-08-25 14:03'],
+      ['淮安警方开展暑期水域安全隐患排查', '2009-07-30 09:47']
+    ]
+  };
   const snNewsRender = (article = SN_NEWS_ARTICLE) => `<div class="w09 sn-news"><div class="sn-wrap">
     <div class="sn-news-nav">${['首页', '新闻', '体育', '娱乐', '财经', '股票', '科技', '博客', '视频', '播客',
       '汽车', '房产', '游戏', '女性', '读书', '教育', '星座', '天气', '短信', '爱问', '邮箱', '导航', '通行证']
@@ -1351,6 +1411,14 @@ ${article.related.map(([t, d]) => `            <li>· ${snB(t)} <span>${esc(d)}<
     description: '新浪新闻中心健康频道，2009年9月18日新闻页复刻。',
     handle(event) { if (event.type === 'submit') event.preventDefault(); },
     render: () => snNewsRender()
+  });
+  add({
+    id: 'sina-news-2', title: '淮阴中学 高三5班 张梦雨 身亡_新闻中心_新浪网',
+    url: SN_NEWS_URL_2,
+    keywords: '江苏淮安淮阴中学 淮阴中学 高三5班 张梦雨 身亡 钵池湖 投湖',
+    description: '江苏淮安16岁女生张梦雨被发现死于钵池湖中，疑似投湖轻生。死者生前就读于淮阴中学高三5班，法医推定死亡时间为2009年8月21日。',
+    handle(event) { if (event.type === 'submit') event.preventDefault(); },
+    render: () => snNewsRender(SN_NEWS_ARTICLE_2)
   });
   add({
     id: 'netease', title: '新闻中心_网易新闻', url: 'www.163.com',

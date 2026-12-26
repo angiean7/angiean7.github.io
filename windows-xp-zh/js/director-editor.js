@@ -78,6 +78,19 @@
       desc: '录制好的鼠标键盘操作回放',
       defaults: {name: '自定义动作', duration: 0, events: []},
       fields: [{k: 'name', label: '动作名', kind: 'text', wide: true}]},
+    open_web: {label: '打开网页', cat: 'window', short: '开网页', desc: 'IE 打开某个网址',
+      defaults: {url: 'www.baidu.com'},
+      fields: [{k: 'url', label: '网址（不用写 http://）', kind: 'text', wide: true}]},
+    open_app: {label: '打开程序', cat: 'window', short: '开程序', desc: '打开桌面程序',
+      defaults: {app: 'ttplayer'},
+      fields: [{k: 'app', label: '哪个程序', kind: 'select', options: () => [
+        {value: 'ttplayer', label: '千千静听'}, {value: 'ie', label: 'Internet Explorer'},
+        {value: 'q0', label: 'QQ2009'}]}]},
+    tt_control: {label: '千千静听控制', cat: 'op', short: '音乐控制', desc: '播放/暂停/停止音乐',
+      defaults: {act: 'play'},
+      fields: [{k: 'act', label: '做什么', kind: 'select', options: () => [
+        {value: 'play', label: '播放'}, {value: 'pause', label: '暂停'},
+        {value: 'stop', label: '停止'}]}]},
     popup: {label: '系统弹窗', cat: 'wait', short: '弹窗', desc: '弹出 XP 系统提示框', defaults: {title: '提示', body: '系统检测到异常登录。'},
       fields: [{k: 'title', label: '弹窗标题', kind: 'text'},
         {k: 'body', label: '弹窗说什么', kind: 'textarea', wide: true}]},
@@ -86,8 +99,8 @@
   // 添加动作大按钮网格分组：点一下插入到当前选中动作之后
   const ACTION_GROUPS = [
     {name: '💬 消息类', types: ['qq_in', 'qq_group_in', 'mail_in', 'status']},
-    {name: '🪟 窗口类', types: ['open_qq', 'open_group', 'popup']},
-    {name: '🖱 操作类', types: ['mouse_move', 'click', 'dblclick', 'type_text', 'key']},
+    {name: '🪟 窗口类', types: ['open_qq', 'open_group', 'open_web', 'open_app', 'popup']},
+    {name: '🖱 操作类', types: ['mouse_move', 'click', 'dblclick', 'type_text', 'key', 'tt_control']},
     {name: '⏱ 等待', types: ['wait']},
   ];
   const CAT_LABEL = {msg: '消息', window: '窗口', op: '操作', wait: '等待 / 弹窗'};
@@ -189,7 +202,8 @@
      a.type === 'type_text' ? String(a.text || '').length *
        ({slow: 300, normal: 225, fast: 175, panic: 135}[a.speed] || 225) :
      a.type === 'custom' ? a.duration || 0 :
-     a.type === 'click' || a.type === 'dblclick' ? 700 : 0);
+     a.type === 'click' || a.type === 'dblclick' ? 700 :
+     a.type === 'open_web' || a.type === 'open_app' ? 900 : 0);
   const estimate = seg => seg.actions.reduce((sum, a) => sum + estAction(a), 0);
   const fmtEst = ms => ms >= 1000 ? `约${(ms / 1000).toFixed(1)}秒` : `约${ms}毫秒`;
   const fmtSec = ms => {
@@ -225,6 +239,9 @@
         `${a.speed && a.speed !== 'normal' ? '（' + optLabel(TYPES.type_text.fields[1].options(), a.speed) + '）' : ''}${a.typo ? '（会打错）' : ''}`;
       case 'key': return a.key === 'Escape' ? '按一下 Esc' : '按一下回车';
       case 'custom': return `自定义「${trunc(a.name) || '未命名'}」（${(a.events || []).length}个事件，${fmtEst(a.duration || 0)}）`;
+      case 'open_web': return `IE 打开 ${trunc(a.url, 34) || '（还没填网址）'}`;
+      case 'open_app': return '打开' + ({ttplayer: '千千静听', ie: 'Internet Explorer', q0: 'QQ2009'}[a.app] || a.app);
+      case 'tt_control': return '千千静听' + ({play: '播放', pause: '暂停', stop: '停止'}[a.act] || a.act);
       case 'popup': return `弹出提示：${trunc(a.title) || '（无标题）'}`;
       default: return TYPES[a.type]?.label || a.type;
     }
@@ -236,6 +253,7 @@
       return '还没填文字';
     if (a.type === 'mail_in' && empty(a.subject)) return '邮件还没标题';
     if (a.type === 'popup' && empty(a.body)) return '弹窗还没内容';
+    if (a.type === 'open_web' && empty(a.url)) return '还没填网址';
     if (a.type === 'custom' && !(a.events || []).length) return '自定义动作是空的';
     if ('x' in a && (a.x < 0 || a.x > 1024 || a.y < 0 || a.y > 768))
       return '坐标超出 1024×768';
@@ -690,6 +708,24 @@
   $('deEpisode').addEventListener('input', e => {
     script.episode = e.target.value;
     saveScript();
+  });
+  $('deLoadSample')?.addEventListener('click', async () => {
+    $('deFileMenu')?.removeAttribute('open');
+    try {
+      const res = await fetch('data/sample-segment.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const {script: sample} = normalize(await res.json());
+      const seg = sample.segments[0];
+      seg.id = uid('seg');
+      seg.actions.forEach(a => { a.id = uid('a'); });
+      script.segments.push(seg);
+      selSegId = seg.id;
+      selActionId = seg.actions[0]?.id || null;
+      saveScript(); renderAll();
+      setMsg(`示例片段「${seg.name}」已作为新分段加进来（${seg.actions.length}个动作），当前草稿没动。`);
+    } catch (err) {
+      setMsg('示例片段载入失败：' + err.message, true);
+    }
   });
   $('deExport').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(script, null, 2)],

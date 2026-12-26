@@ -84,6 +84,7 @@
       <details class="de-file-menu" id="deFileMenu">
         <summary title="导出备份，或导入以前保存的剧本">剧本文件</summary>
         <div class="de-file-pop">
+          <button type="button" id="deLoadSample" title="把示例片段作为新分段加进来，不覆盖当前草稿">载入示例片段</button>
           <button type="button" id="deExport" title="把整集剧本下载成 JSON 文件备份">导出 JSON</button>
           <label class="de-file-btn" title="导入以前导出的 JSON 剧本">导入 JSON<input id="deImportFile" type="file" accept=".json,application/json" hidden></label>
           <small>换电脑时，用这里把剧本带走。</small>
@@ -149,7 +150,7 @@
     <div class="empty">选一位好友、填消息发送：XP 里登录着 QQ 的话会响消息声、该好友头像在主面板跳动，双击打开聊天窗就能看到；聊天窗正开着则直接进窗口。同样需要同一浏览器同一站点。</div>
     <label for="qqFriend">好友</label>
     <select id="qqFriend">
-      <option value="c0">淡莣、</option>
+      <option value="c0">眉庄</option>
       <option value="c1">★彡夜未央彡★</option>
       <option value="c2">Miss丶小样°</option>
       <option value="c3">无心╰☆╮</option>
@@ -179,7 +180,7 @@
     <div class="empty">选一位好友切在线/离开/离线：由离线或离开变在线时 XP 里响敲门声、头像变彩色上移；切离线头像变灰沉底不响声，切离开挂黄时钟不响敲门声。没登录 QQ 时排队，登录后应用并对新上线者敲门。状态会保存，刷新保留。</div>
     <label for="statusFriend">好友</label>
     <select id="statusFriend">
-      <option value="c0">淡莣、</option>
+      <option value="c0">眉庄</option>
       <option value="c1">★彡夜未央彡★</option>
       <option value="c2">Miss丶小样°</option>
       <option value="c3">无心╰☆╮</option>
@@ -625,7 +626,7 @@ document.querySelectorAll('.status-btn').forEach(btn => {
 // QQ 群消息：写进同源队列，XP 主面板 js/q0-main.js 收取
 //（群窗开着直达；没开/最小化群头像跳+托盘群头像闪+任务栏淡橙，msg.mp3 必响）。
 // 群/成员名单由 tools/gen-contacts.mjs 从 data/groups.csv + contacts.csv 同步。
-/*GROUP_DATA_START*/const GROUP_MEMBERS = {"grp-anime":[{"id":"c0","nick":"淡莣、"},{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c11","nick":"-恋☆梦-"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c9","nick":"∮bear…"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"}],"grp-class":[{"id":"c4","nick":"乖乖猪╭⌒☆"},{"id":"c5","nick":"Ever丶seen"},{"id":"c7","nick":"@心碎★神话&"},{"id":"c10","nick":"⊙◎:⊙◎"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c6","nick":".小情绪°"}],"grp-game":[{"id":"c12","nick":"秒回小雪"},{"id":"c14","nick":"话痨小猪"},{"id":"c13","nick":"慢回阿夜"},{"id":"c15","nick":"离开测试员"},{"id":"star","nick":"88886666"}],"disc-anime":[{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"},{"id":"c5","nick":"Ever丶seen"},{"id":"c10","nick":"⊙◎:⊙◎"}]};/*GROUP_DATA_END*/
+/*GROUP_DATA_START*/const GROUP_MEMBERS = {"grp-anime":[{"id":"c0","nick":"眉庄"},{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c11","nick":"-恋☆梦-"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c9","nick":"∮bear…"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"}],"grp-class":[{"id":"c4","nick":"乖乖猪╭⌒☆"},{"id":"c5","nick":"Ever丶seen"},{"id":"c7","nick":"@心碎★神话&"},{"id":"c10","nick":"⊙◎:⊙◎"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c6","nick":".小情绪°"}],"grp-game":[{"id":"c12","nick":"秒回小雪"},{"id":"c14","nick":"话痨小猪"},{"id":"c13","nick":"慢回阿夜"},{"id":"c15","nick":"离开测试员"},{"id":"star","nick":"88886666"}],"disc-anime":[{"id":"c1","nick":"★彡夜未央彡★"},{"id":"c6","nick":".小情绪°"},{"id":"c8","nick":"『烟圈缭绕』"},{"id":"c3","nick":"无心╰☆╮"},{"id":"c2","nick":"Miss丶小样°"},{"id":"c5","nick":"Ever丶seen"},{"id":"c10","nick":"⊙◎:⊙◎"}]};/*GROUP_DATA_END*/
 const QQ_GROUP_QUEUE_KEY = 'xp-q0-group-queue';
 function syncGroupMembers() {
   const members = GROUP_MEMBERS[$('groupId').value] || [];
@@ -657,6 +658,6 @@ importReplies();
 renderInbox();
 renderLog();
 </script>
-<script src="js/director-editor.js?v=7"></script>
+<script src="js/director-editor.js?v=8"></script>
 </body>
 </html>

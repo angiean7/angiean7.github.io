@@ -4,7 +4,7 @@
 window.Q0_CONTACTS = [
  {
   "id": "c0",
-  "nickname": "淡莣、",
+  "nickname": "眉庄",
   "account": "385741845",
   "group_id": "g1",
   "group": "挥霍，青春。",
