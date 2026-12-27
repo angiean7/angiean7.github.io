@@ -364,7 +364,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
  assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=36/);
+ assert.match(html,/js\/internet\.js\?v=37/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -718,7 +718,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=36/); assert.match(html,/js\/web-qzone\.js\?v=3/);
+ assert.match(html,/js\/internet\.js\?v=37/); assert.match(html,/js\/web-qzone\.js\?v=3/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);
@@ -944,4 +944,30 @@ test('QQ chat header shift + custom message scrollbar (private/group/discussion)
  // 括号QQ号超链接蓝+下划线只样式不跳转
  assert.match(chatCss,/\.q0g-msg-account\{[^}]*color:#0050d8;text-decoration:underline/);
  assert.match(chat,/account\.className = 'q0g-msg-account'/);
+});
+
+test('Google home has no Hungarian scope; SSH file exchange runs inside cmd, Chinese-edition only',()=>{
+ const internet=read('js/internet.js'),ssh=read('js/ssh.js'),start=read('js/start.js'),html=read('index.html'),apps=read('js/apps.js');
+ assert.doesNotMatch(internet,/text_pages_in_hungarian|value="hu"/);
+ assert.match(internet,/name="scope" value="web" checked/);
+ assert.match(html,/js\/ssh\.js\?v=4/); assert.match(html,/ssh\.css\?v=2/);
+ assert.doesNotMatch(ssh,/register\('ssh'/); // 没有独立窗口/桌面图标
+ assert.doesNotMatch(start,/文件交换/); // 桌面图标和开始菜单入口都去掉
+ assert.match(ssh,/XP\.sshConnect = /);
+ assert.match(ssh,/if \(!XP\.zhEdition\) return false/);
+ assert.match(apps,/cmd==='ssh'\|\|cmd==='scp'\)&&XP\.zhEdition/);
+ assert.match(apps,/SSH guest@exchange-server/); // cmd help 里有一行 ssh 用法
+ assert.match(ssh,/XP\.scpRun = /); // cmd 里 scp 一条命令传文件
+ assert.match(apps,/cmd==='scp'/);
+ assert.match(apps,/SCP guest@exchange-server:文件 \./); // cmd help 里有一行 scp 用法
+ assert.match(apps,/zhEdition\?\['ssh','scp'\]/); // Tab 补全只中文版有 ssh/scp
+ assert.match(ssh,/No such file or directory/); // scp 错文件/错目录报错
+ assert.match(ssh,/usage: scp/); // 裸 scp 给 usage
+ assert.match(ssh,/xp-ssh-server-v1/); // 服务器文件列表持久化
+ assert.match(ssh,/示例文件\.txt/); // 家目录有示例下载文件
+ assert.match(ssh,/get 示例文件\.txt/); // 示例/说明里写明下载命令
+ assert.match(ssh,/sampleV1/); // 老存档迁移补示例文件，不清用户文件
+ assert.match(ssh,/parent: 'documents'/); // get 落到我的文档
+ assert.match(ssh,/dataset\.ime = phase === 'password' \? 'off'/); // 密码不走输入法
+ assert.match(read('js/ime.js'),/el\.dataset\.ime === 'off'/);
 });

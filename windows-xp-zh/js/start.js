@@ -94,12 +94,12 @@ const PROGRAM_ITEMS={
  taskmgr:['Feladatkezelő','taskmgr'],help:['Súgó és támogatás','help'],ie:['Internet Explorer','ie'],outlook:['Outlook Express','mail'],ttplayer:['千千静听','ttplayer']
 };
 const DEFAULT_FREQUENT=['player','notepad','paint','calculator','mines'];
-const pinnedPrograms=()=>(Array.isArray(state.pinnedPrograms)?state.pinnedPrograms.filter(app=>PROGRAM_ITEMS[app]):['ie','outlook']).filter(app=>XP.zhEdition||app!=='ttplayer');
+const pinnedPrograms=()=>(Array.isArray(state.pinnedPrograms)?state.pinnedPrograms.filter(app=>PROGRAM_ITEMS[app]):['ie','outlook']).filter(app=>XP.zhEdition||!['ttplayer'].includes(app));
 // Internet and E-mail are pinned above, so they never take a place in the list below.
 function frequentPrograms(){
   const pinned=pinnedPrograms();
   const used=Object.entries(state.programUse||{})
-   .filter(([app,count])=>PROGRAM_ITEMS[app]&&(XP.zhEdition||app!=='ttplayer')&&!pinned.includes(app)&&count>=0)
+   .filter(([app,count])=>PROGRAM_ITEMS[app]&&(XP.zhEdition||!['ttplayer'].includes(app))&&!pinned.includes(app)&&count>=0)
   .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
   .map(([app])=>app);
   const list=[...used,...DEFAULT_FREQUENT.filter(app=>!used.includes(app)&&!pinned.includes(app)&&state.programUse?.[app]!==-1)];
@@ -121,7 +121,7 @@ const programsMenu=[
 ];
 // A folder opens its own little menu beside itself, like every cascading menu in XP.
 function programsMarkup(entries){
- return entries.filter(entry=>XP.zhEdition||!entry||entry[2]!=='ttplayer').map(entry=>{
+ return entries.filter(entry=>XP.zhEdition||!entry||!['ttplayer'].includes(entry[2])).map(entry=>{
   if(entry===null)return '<div class="start-separator"></div>';
   const [label,ic,target]=entry;
   if(!Array.isArray(target))return startItem(label,ic,target);
@@ -365,7 +365,7 @@ register('logoff',()=>powerDialog(true));register('power',()=>powerDialog(false)
 function powerDialog(logoff){const w=XP.createWindow({title:logoff?t("text_log_off"):t("text_turn_off_computer"),icon:'shutdown',width:390,height:230,fixed:true,modal:true,className:'power-dialog'});$('.title-bar',w.el).hidden=true;w.onClose=()=>{};
  const shade=document.createElement('div');shade.className='power-shade';document.body.append(shade);w.cleanup.push(()=>shade.remove());w.body.innerHTML=`<header class="power-heading"><span>${logoff?t("text_log_off"):t("text_turn_off_computer")}</span>${icon('windows')}</header><div class="power-options">${logoff?`<button data-power="switch">${icon('switchuser')} ${t("text_switch_user")}</button><button data-power="logoff">${icon('logoff')} ${t("text_log_off")}</button>`:`<button data-power="standby">${icon('standby')} ${t("text_stand_by")}</button><button data-power="shutdown">${icon('shutdown')} ${t("text_turn_off")}</button><button data-power="restart">${icon('restart')} ${t("text_restart")}</button>`}</div><footer class="power-bottom"><button class="xp-button" data-power="cancel">${t("text_cancel")}</button></footer>`;w.body.onclick=e=>{const a=e.target.closest('[data-power]')?.dataset.power;if(!a)return;w.close();if(a==='cancel')return;persist();if(a==='switch'){XP.sound('logoff');XP.parkSession();loginScreen(true);}
    if(a==='logoff'){XP.sound('logoff');loginScreen();}if(a==='restart'){closeAll();XP.closeParked();boot();}if(a==='shutdown'){closeAll();XP.closeParked();XP.sound('shutdown');$('#balloon').hidden=true;$('#off-screen').hidden=false;bootPhase='off';}if(a==='standby'){bootPhase='standby';$('#welcome-screen').hidden=false;$('.welcome-center').innerHTML=`<button class="welcome-user"><span><strong>${esc(t("text_stand_by"))}</strong><small>${esc(t("text_click_to_continue"))}</small></span></button>`;$('.welcome-user').onclick=()=>{bootPhase='desktop';$('#welcome-screen').hidden=true;};}};}
-$('#skip-boot').onclick=loginScreen;$('#boot-screen').onclick=loginScreen;$('#power-on').onclick=boot;
+$('#boot-screen').onclick=loginScreen;$('#power-on').onclick=boot;
 document.addEventListener('keydown',e=>{if(bootPhase==='boot'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();loginScreen();}if(e.key==='F1'&&bootPhase==='desktop'&&!XP.modal){e.preventDefault();XP.open('help');}});
 document.addEventListener('xp-files-changed',renderIcons);document.addEventListener('xp-settings-changed',()=>{renderIcons();if(!$('#start-menu').hidden)renderStart();});window.addEventListener('resize',renderIcons);
 XP.applySettings();renderIcons();updateClock();setInterval(updateClock,1000);boot();

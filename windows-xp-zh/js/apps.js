@@ -188,7 +188,7 @@ register('calculator',()=>{
 });
 
 register('cmd',()=>{
- const w=createWindow({title:t("text_c_windows_system32_cmd_exe"),icon:'cmd',app:'cmd',width:690,height:390});const body=document.createElement('div');body.className='cmd-body';body.innerHTML=`<pre>Microsoft Windows XP [Version 5.1.2600]\n(C) Copyright 1985-2001 Microsoft Corp.\n\n</pre><form class="cmd-line"><span></span><input type="text" aria-label="${esc(t("text_command"))}" autocomplete="off" spellcheck="false"></form>`;w.body.append(body);const output=$('pre',body),input=$('input',body);let current='profile',history=[],index=0;
+ const w=createWindow({title:t("text_c_windows_system32_cmd_exe"),icon:'cmd',app:'cmd',width:690,height:390});const body=document.createElement('div');body.className='cmd-body';body.innerHTML=`<pre>Microsoft Windows XP [Version 5.1.2600]\n(C) Copyright 1985-2001 Microsoft Corp.\n\n</pre><form class="cmd-line"><span></span><input type="text" aria-label="${esc(t("text_command"))}" autocomplete="off" spellcheck="false"></form>`;w.body.append(body);const output=$('pre',body),input=$('input',body);let current='profile',history=[],index=0,sshActive=false;
  const virtual={
   c:{name:'C:',parent:null,children:[['WINDOWS','windows'],['Program Files','program-files'],['Documents and Settings','documents-settings']]},
   windows:{name:'WINDOWS',parent:'c',children:[['system32','system32'],['Fonts','fonts'],['explorer.exe',null,'file'],['win.ini',null,'file']]},
@@ -256,7 +256,7 @@ register('cmd',()=>{
    }else result=t("text_the_system_cannot_find_the_path_specified");
   }
   else if(redirect){const storage=writableParent(),name=fileName(clean(redirect[2]));if(!storage||!name)result=t("text_access_is_denied");else{const existing=state.files.find(file=>!file.deleted&&file.parent===storage&&file.name.toLowerCase()===name.toLowerCase());XP.saveFile({id:existing?.id||XP.uniqueId(),name,type:'text',parent:storage,content:redirect[1]});}}
-  else if(cmd==='help')result=help;else if(cmd==='cls')output.textContent='';else if(cmd==='ver')result='Microsoft Windows XP [Version 5.1.2600]';else if(cmd==='date')result=XP.now().toLocaleDateString(locale());else if(cmd==='time')result=XP.now().toLocaleTimeString(locale());else if(cmd==='whoami')result=state.user;else if(cmd==='echo')result=arg;
+  else if(cmd==='help')result=help+(XP.zhEdition?'\nSSH guest@exchange-server  连接文件交换服务器（ls/get/put 交换文件，exit 断开）\nSCP guest@exchange-server:文件 .  直接下载到我的文档（上传：scp 文件 guest@exchange-server:）':'');else if(cmd==='cls')output.textContent='';else if(cmd==='ver')result='Microsoft Windows XP [Version 5.1.2600]';else if(cmd==='date')result=XP.now().toLocaleDateString(locale());else if(cmd==='time')result=XP.now().toLocaleTimeString(locale());else if(cmd==='whoami')result=state.user;else if(cmd==='echo')result=arg;
   else if(cmd==='dir'){const target=arg?resolvePath(arg):current;if(!target)result=t("text_the_system_cannot_find_the_path_specified");else{const list=entries(target);result=t("text_volume_in_drive_c_is_windows_xp")+` Directory of ${pathOf(target)}\n\n`+list.map(entry=>`${new Date(entry.file?.modified||Date.now()).toLocaleDateString(locale())}  ${entry.type==='folder'?'<DIR>       ':String(new Blob([entry.file?.content||'']).size).padStart(12)}  ${entry.name}`).join('\n')+`\n               ${list.length} File(s)`;}}
   else if(cmd==='type'){const found=resolveEntry(arg);result=found?.entry.file?.type==='text'?found.entry.file.content:t("text_the_system_cannot_find_the_text_file_specified");}
   else if(cmd==='cd'||cmd==='chdir'){if(!arg)result=pathOf(current);else{const target=resolvePath(arg);if(target)current=target;else result=t("text_the_system_cannot_find_the_path_specified");}}
@@ -310,23 +310,34 @@ register('cmd',()=>{
    if(map[target])XP.open(map[target]);else result=t("text_the_program_was_not_found_for_example_start_notepad");
   }
   else if(cmd==='color'){const colors={'0a':'#55ff55','07':'#c0c0c0','0f':'#ffffff','0b':'#55ffff'};if(colors[arg.toLowerCase()])body.style.color=colors[arg.toLowerCase()];else result=t("text_colours_to_choose_from_0a_07_0f_0b");}
+  else if((cmd==='ssh'||cmd==='scp')&&XP.zhEdition&&(XP.sshConnect||XP.scpRun)){
+   // 文件交换没有桌面图标，在 cmd 里 ssh 进去、scp 一条命令传文件
+   sshActive=(cmd==='ssh'?XP.sshConnect:XP.scpRun)(arg,{input,promptEl:$('.cmd-line span',body),
+    line:text=>{const node=document.createTextNode(text+'\n');output.append(node);body.scrollTop=body.scrollHeight;return{set:v=>{node.textContent=v+'\n';}};},
+    clear:()=>{output.textContent='';},scroll:()=>{body.scrollTop=body.scrollHeight;},
+    onCleanup:fn=>w.cleanup.push(fn),
+    onExit:()=>{sshActive=false;write('');$('.cmd-line span',body).textContent=pathOf(current)+'>';body.scrollTop=body.scrollHeight;input.focus();}});
+  }
   else if(cmd==='exit'){w.close();return;}
   else if(cmd==='ping'){const host=arg||'localhost';result=t("text_pinging_host_127_0_0_1_with_32_bytes_of_data",{host})+Array(4).fill(t("text_reply_from_127_0_0_1_bytes_32_time_1ms_ttl_128")).join('\n')+t("text_ping_statistics_for_127_0_0_1_packets_sent_4_received_4_lost_0_0_loss_21df0791");}
   else result=t("text_command_is_not_recognized_as_an_internal_or_external_command_type_help_b6e9dd48",{command:raw});
   if(result)write(result+'\n');
-  $('.cmd-line span',body).textContent=pathOf(current)+'>';body.scrollTop=body.scrollHeight;
+  if(!sshActive)$('.cmd-line span',body).textContent=pathOf(current)+'>';body.scrollTop=body.scrollHeight;
  }
- $('form',body).onsubmit=async e=>{
-  e.preventDefault();const command=input.value.trim();input.value='';
+ const submitCmd=async()=>{
+  const command=input.value.trim();input.value='';
   if(command){history.push(command);index=history.length;}
   await execute(command);
  };
+ $('form',body).onsubmit=e=>{e.preventDefault();if(!sshActive)submitCmd();};
  $('.cmd-line span',body).textContent=pathOf(current)+'>';
  input.onkeydown=e=>{
+  if(sshActive)return; // ssh 会话自己处理回车/Tab/历史
+  if(e.key==='Enter'){e.preventDefault();submitCmd();return;} // 导演台合成回车不触发 form 提交
   if(e.key==='Tab'){
    e.preventDefault();
    const value=input.value,parts=value.split(/\s+/),last=parts.at(-1)||'';
-   const commands=['help','dir','cd','type','md','rd','copy','move','ren','del','echo','edit','cls','start','ver','date','time','whoami','color','ping','exit','wordpad','charmap','sndrec32','regedit'];
+   const commands=['help','dir','cd','type','md','rd','copy','move','ren','del','echo','edit','cls','start','ver','date','time','whoami','color','ping','exit',...(XP.zhEdition?['ssh','scp']:[]),'wordpad','charmap','sndrec32','regedit'];
    const pool=parts.length<=1?commands:entries(current).map(entry=>entry.name);
    const matches=pool.filter(name=>name.toLowerCase().startsWith(last.toLowerCase()));
    if(matches.length===1){parts[parts.length-1]=matches[0];input.value=parts.join(' ')+(parts.length<=1?' ':'');}

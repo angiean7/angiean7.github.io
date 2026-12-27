@@ -315,6 +315,7 @@ window.XP_IME = (() => {
   // ---------- 键盘 ----------
   function editable(el) {
     if (!el || el.disabled || el.readOnly) return false;
+    if (el.dataset && el.dataset.ime === 'off') return false; // 密码框等不走输入法
     if (el.isContentEditable) return true;
     if (el.tagName === 'TEXTAREA') return true;
     if (el.tagName === 'INPUT') {

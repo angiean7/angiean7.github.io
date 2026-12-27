@@ -1,0 +1,2 @@
+/* SSH 文件交换会话跑在 cmd 窗口里（js/ssh.js）：提示符保留尾随空格 */
+.cmd-line span{white-space:pre}
