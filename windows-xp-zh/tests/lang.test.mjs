@@ -173,7 +173,9 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/if \(!XP\.zhEdition\) return;/);
  assert.match(login,/title: 'QQ2009'/);
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
- assert.match(html,/js\/q0-login\.js\?v=6/);
+ // 登录窗固定尺寸贴合面板：不可拉伸、最大化禁用
+ assert.match(login,/width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true/);
+ assert.match(html,/js\/q0-login\.js\?v=7/);
  assert.match(html,/q0\.css\?v=8/);
  const css=read('styles.css'),q0css=read('q0.css');
  // 中文开始按钮斜黑体「开始」，英文仍原图；快捷小箭头在图标左下角
@@ -426,7 +428,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  // 登录窗回退原样：DOM原字号、SVG中文恢复<text>原渲染（无路径烘入）
  const loginCss=read('q0.css'),loginSvg=read('assets/q02008/q0-login.svg');
- assert.match(html,/q0\.css\?v=8/); assert.match(html,/js\/q0-login\.js\?v=6/);
+ assert.match(html,/q0\.css\?v=8/); assert.match(html,/js\/q0-login\.js\?v=7/);
  assert.doesNotMatch(loginCss,/Fusion Pixel/);
  assert.match(loginCss,/\.q0-field\{[^}]*font-size:3\.6cqw/);
  assert.match(loginCss,/\.q0-success-title\{[^}]*font-size:5cqw;font-weight:700/);

@@ -7,7 +7,9 @@
     if (!XP.zhEdition) return; // 只在中文系统
     if (XP.singleton('q0-main')) return; // 已登录主面板在，点快捷方式回主面板
     if (XP.singleton('q0')) return;
-    const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0', className: 'q0-window', width: 346, height: 253, minWidth: 260, minHeight: 200});
+    // 固定尺寸：346×253 正好贴合 340×221 登录面板（边框 3px×2 + 标题栏 29px），
+    // fixed 让最大化按钮禁用、无拉伸边，真 QQ 登录窗就是固定大小。
+    const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0', className: 'q0-window', width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true});
     w.body.innerHTML = `<div class="q0-login"><div class="q0-login-frame">
       <img src="assets/q02008/q0-login.svg?v=3" alt="QQ2009 登录界面" draggable="false">
       <input class="q0-field q0-account" type="text" autocomplete="username" aria-label="帐号" spellcheck="false">
