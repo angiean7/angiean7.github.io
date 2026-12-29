@@ -46,14 +46,13 @@
     if(XP.singleton('import'))return;
     const w=XP.createWindow({title:t('text_import_file'),icon:'documents',app:'import',width:570,height:490});
     const account=XP.session;
-    w.body.innerHTML=`<div class="backup-body import-body"><h2>${esc(t('text_import_file'))}</h2><p>${esc(t('text_import_help'))}</p><label class="settings-field"><span>${esc(t('text_import_choose'))}</span><input type="file" accept=".txt,.png,text/plain,image/png" data-import-file></label><p data-import-status role="status"></p><div class="import-preview" data-import-preview></div><div class="button-row"><button class="xp-button" data-import-add disabled>${esc(t('text_import_add'))}</button><button class="xp-button" data-open="backup" hidden>${esc(t('text_backup'))}</button></div></div>`;
+    w.body.innerHTML=`<div class="backup-body import-body"><h2>${esc(t('text_import_file'))}</h2><p>${esc(t('text_import_help'))}</p><label class="settings-field"><span>${esc(t('text_import_choose'))}</span><input type="file" accept=".txt,.png,text/plain,image/png" data-import-file></label><p data-import-status role="status"></p><div class="import-preview" data-import-preview></div><div class="button-row"><button class="xp-button" data-import-add disabled>${esc(t('text_import_add'))}</button></div></div>`;
     const input=$('[data-import-file]',w.body),button=$('[data-import-add]',w.body),message=$('[data-import-status]',w.body),preview=$('[data-import-preview]',w.body);
     let candidate=null,sequence=0;
     function clear(){sequence++;candidate=null;input.value='';button.disabled=true;message.textContent='';preview.replaceChildren();}
     w.onPark=clear;w.cleanup.push(()=>sequence++);
     input.onchange=async()=>{
-      const selection=++sequence;candidate=null;button.disabled=true;preview.replaceChildren();$('[data-open=backup]',w.body).hidden=true;
-      const file=input.files[0];message.textContent=file?t('text_import_reading'):'';if(!file)return;
+      const selection=++sequence;candidate=null;button.disabled=true;preview.replaceChildren();const file=input.files[0];message.textContent=file?t('text_import_reading'):'';if(!file)return;
       try {
         const result=await read(file);
         if(selection!==sequence||w.parked||XP.session!==account)return;
@@ -68,7 +67,6 @@
       try {
         const result=add(candidate);candidate=null;button.disabled=true;
         message.textContent=t(result.saved?'text_import_saved':'text_import_unsaved',{name:result.file.name});
-        $('[data-open=backup]',w.body).hidden=result.saved;
         if(result.saved)XP.openFile(result.file.id);
       }catch {message.textContent=t('text_import_invalid');}
     };

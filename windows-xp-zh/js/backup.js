@@ -63,7 +63,7 @@
   });
   // A persistent, accessible entry point remains even after the balloon disappears.
   const warning=document.createElement('button');warning.id='save-warning';warning.hidden=true;
-  warning.innerHTML=XP.icon('disk');warning.onclick=()=>XP.open('backup');$('.tray').prepend(warning);
+  warning.innerHTML=XP.icon('disk');warning.onclick=()=>XP.open('backup');const trayToggle=$('#tray-toggle');if(trayToggle)trayToggle.after(warning);else $('.tray').prepend(warning);
   function updateWarning() {
     warning.hidden=storage.kind==='saved';warning.title=warning.ariaLabel=stateMessage();
   }

@@ -52,7 +52,7 @@ window.XP_STORAGE = (() => {
           if(!record(f)||typeof f.id!=='string'||!f.id||typeof f.name!=='string'||typeof f.parent!=='string'||!['text','image','folder','shortcut'].includes(f.type)||files.has(f.id))fail();
           for(const key of ['content','app','target','icon'])if(f[key]!==undefined&&typeof f[key]!=='string')fail();
           if(f.type==='text'&&f.content===undefined)f.content='';
-          if(f.type==='image'&&f.content!==undefined&&!/^data:image\/png;base64,[a-z0-9+/=\s]*$/i.test(f.content))fail();
+          if(f.type==='image'&&f.content!==undefined&&!/^data:image\/png;base64,[a-z0-9+/=\s]*$/i.test(f.content)&&!/^assets\/(xp\/assets\/)?[\w\-]+(\/[\w\-]+)*\.(jpg|jpeg|png|webp)$/i.test(f.content))fail();
           files.set(f.id,f);
         }
         // Legacy orphaned files are retained, but recursive graphs must not reach Explorer.
@@ -81,13 +81,34 @@ window.XP_STORAGE = (() => {
     if(!Array.isArray(backup.state.files))throw new Error('Missing files');
     return backup;
   }
+  // A save rejected only for a few stale fields (e.g. seeded desktop photos
+  // whose content was a local asset path) must not lock the desktop into
+  // recovery forever: drop just the invalid entries and retry validation.
+  function salvage(value) {
+    if(!record(value))return null;
+    const cleanProfile=p=>{
+      if(!record(p))return;
+      if(Array.isArray(p.files))for(const f of p.files)
+        if(record(f)&&f.type==='image'&&f.content!==undefined&&!/^data:image\/png;base64,[a-z0-9+/=\s]*$/i.test(f.content)&&!/^assets\/(xp\/assets\/)?[\w\-]+(\/[\w\-]+)*\.(jpg|jpeg|png|webp)$/i.test(f.content))delete f.content;
+      if(record(p.drafts))for(const [id,d] of Object.entries(p.drafts))
+        if(!record(d)||!['text','image'].includes(d.type)||typeof d.content!=='string'||(d.type==='image'&&!/^data:image\/png;base64,[a-z0-9+/=\s]*$/i.test(d.content)))delete p.drafts[id];
+      if(p.customWallpapers!==undefined&&(!Array.isArray(p.customWallpapers)||p.customWallpapers.some(w=>!record(w)||typeof w.data!=='string'||!/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=\s]*$/i.test(w.data))))delete p.customWallpapers;
+    };
+    cleanProfile(value);
+    if(record(value.profiles))for(const p of Object.values(value.profiles))cleanProfile(p);
+    try {return validateState(value);}catch {return null;}
+  }
   function create({key,defaults,onChange=()=>{}}) {
     let raw=null,recovery=null,kind='saved',initial,replaced=false;
     const change=next=>{kind=next;onChange(next);};
     try {
       raw=localStorage.getItem(key);
       try {initial=raw===null?defaults():{...defaults(),...validateState(JSON.parse(raw))};}
-      catch {recovery=raw;kind='recovery';initial=defaults();}
+      catch {
+        let rescued=null;try {rescued=raw===null?null:salvage(JSON.parse(raw));}catch {rescued=null;}
+        if(rescued)initial={...defaults(),...rescued};
+        else {recovery=raw;kind='recovery';initial=defaults();}
+      }
     }catch {kind='error';initial=defaults();}
     function current() {return localStorage.getItem(key);}
     function write(state) {

@@ -47,7 +47,7 @@ window.XP = (() => {
     clearTimeout(saveTimer);saveTimer=null;
     const ok=storage.write(state);
     if(ok)storageWarned=false;
-    else if(!storageWarned){storageWarned=true;setTimeout(()=>notify(t("text_the_save_did_not_succeed"),t(storage.kind==='conflict'?'text_save_conflict':storage.kind==='recovery'?'text_save_recovery':'text_the_browser_storage_is_full_or_unavailable_download_the_documents_that_7b575206')),0);}
+    else storageWarned=true; // Backup feature disabled: no save-failure balloon/notification.
     return ok;
   }
   function schedulePersist(){clearTimeout(saveTimer);saveTimer=setTimeout(persist,300);document.dispatchEvent(new CustomEvent('xp-save-pending'));}
@@ -221,7 +221,7 @@ window.XP = (() => {
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
   const uniqueId = () => `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
   const customWallpaper = name => (Array.isArray(state.customWallpapers)?state.customWallpapers:[]).find(w=>w&&w.id===name);
-  const wallpaperPath = name => (zhEdition()?customWallpaper(name)?.data:null)||(name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'');
+  const wallpaperPath = name => (zhEdition()?customWallpaper(name)?.data:null)||(name==='bliss'?'assets/wallpapers/bliss-hd.jpg':name==='none'?'':name==='windows-xp'?'assets/wallpapers/windows-xp.jpg':name==='flandre'&&zhEdition()?'assets/wallpapers/flandre.jpg':['autumn','azul'].includes(name)?`assets/wallpapers/${name}-1920.jpg`:'');
   // Extra wallpapers drawn with CSS gradients, no image files needed.
   const WALLPAPER_GRADIENTS={
     sunset:'linear-gradient(180deg,#2b1055 0%,#7597de 35%,#ff9a76 62%,#ff6b6b 78%,#3a1c71 100%)',

@@ -141,7 +141,7 @@ const programsMenu=[
  ['Kellékek','programs',[
   ['Jegyzettömb','notepad','notepad'],['text_wordpad','documents','wordpad'],['Paint','paint','paint'],['Parancssor','cmd','cmd'],
   ['Számológép','calculator','calculator'],['text_character_map','search','charmap'],['text_sound_recorder','volume','recorder'],['Windows Intéző','folder','explorer'],
-  ['Rendszereszközök','folder',[['text_registry_editor','control','regedit'],['Feladatkezelő','taskmgr','taskmgr'],['Vezérlőpult','control','control'],['text_backup','disk','backup'],['text_import_file','documents','import'],['text_simulator_options','control','simulatorOptions'],['text_recovered_drafts','documents','drafts']]]
+  ['Rendszereszközök','folder',[['text_registry_editor','control','regedit'],['Feladatkezelő','taskmgr','taskmgr'],['Vezérlőpult','control','control'],['text_import_file','documents','import'],['text_simulator_options','control','simulatorOptions'],['text_recovered_drafts','documents','drafts']]]
  ]],
  ['Játékok','programs',[
   ['Aknakereső','mines','mines'],['FreeCell','freecell','freecell'],['Hearts','hearts','hearts'],

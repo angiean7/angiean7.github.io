@@ -30,6 +30,23 @@ test('Valid legacy saves and both account file systems round-trip',()=>{
  const parsed=api.parseBackup(JSON.stringify(backup(manager.initial)));
  assert.equal(parsed.state.files[0].content,'eredeti');assert.equal(parsed.state.profiles.guest.files[0].content,'vendég');assert.equal(parsed.language,'de');
 });
+test('Seeded desktop photos with local asset paths load as a valid save',()=>{
+ const state=desktop();state.desktopPhotosAdded=true;state.desktopTxtAdded=true;
+ state.files.push({id:'photo-img3847',name:'IMG_3847.jpg',type:'image',parent:'desktop',content:'assets/wallpapers/bliss-hd.jpg'},{id:'photo-dsc02134',name:'DSC02134.JPG',type:'image',parent:'desktop',content:'assets/xp/assets/wallpapers/azul-1920.jpg'});
+ const {manager}=boot(new Map(),JSON.stringify(state));
+ assert.equal(manager.kind,'saved');assert.equal(manager.write(manager.initial),true);
+});
+test('A save with stale invalid image/draft fields is salvaged and can save again',()=>{
+ const state=desktop();
+ state.files.push({id:'photo-old',name:'old.jpg',type:'image',parent:'desktop',content:'https://example.test/remote.png'});
+ state.drafts={bad:{type:'image',content:'not-a-data-url'},good:{type:'text',content:'草稿'}};
+ const {manager,store}=boot(new Map(),JSON.stringify(state));
+ assert.equal(manager.kind,'saved');
+ assert.equal(manager.initial.files.find(f=>f.id==='photo-old').content,undefined);
+ assert.equal(manager.initial.drafts.good.content,'草稿');assert.equal(manager.initial.drafts.bad,undefined);
+ manager.initial.files[0].content='输入后自动保存';assert.equal(manager.write(manager.initial),true);
+ assert.equal(JSON.parse(store.get(KEY)).files[0].content,'输入后自动保存');
+});
 test('Invalid imports reject recursive graphs, malformed collections and unsafe image sources',()=>{
  const {api}=boot();
  const invalid=[{...desktop(),files:[null]},{...desktop(),favorites:[null]},{...desktop(),webDemo:{messages:[null]}},{...desktop(),outlook:{own:[null]}},{...desktop(),files:[{id:'a',name:'Loop',parent:'a',type:'folder'}]},{...desktop(),files:[{id:'a',name:'Image',parent:'pictures',type:'image',content:'https://example.test/remote.png'}]}];

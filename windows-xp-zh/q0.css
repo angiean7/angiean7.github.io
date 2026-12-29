@@ -22,7 +22,7 @@
   box-shadow:inset 0 2px 3px rgba(124,201,242,.14),inset 0 -1px 2px rgba(205,239,251,.35)}
 .q0-field:focus{border-color:#5db9e6;box-shadow:inset 0 2px 3px rgba(124,201,242,.18),0 0 0 1px rgba(124,201,242,.25)}
 .q0-account{top:35.75%;height:11.76%}
-.q0-password{top:51.13%;height:12.22%;padding-left:9.6cqw;letter-spacing:.35cqw}
+.q0-password{top:51.13%;height:12.22%;padding-left:9.6cqw;letter-spacing:.6cqw;-webkit-text-security:disc;font-family:Arial,"Helvetica Neue",sans-serif;font-size:9.5cqw}
 .q0-kbd{position:absolute;left:19.7%;top:52.9%;width:5.6%;height:8.1%;pointer-events:none;z-index:1}
 .q0-kbd img{width:100%;height:100%;object-fit:contain;transform:none}
 .q0-status{position:absolute;left:17.65%;top:70.14%;width:11.76%;height:9.05%;
