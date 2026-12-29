@@ -113,6 +113,22 @@ window.XP = (() => {
   localizeSeed('folder-games','text_games');
   localizeSeed('shortcut-mines','text_minesweeper');localizeSeed('shortcut-solitaire','text_solitaire');localizeSeed('shortcut-pinball','text_3d_pinball_space_cadet');
   localizeSeed('shortcut-freecell','text_freecell');localizeSeed('shortcut-spider','text_spider_solitaire');localizeSeed('shortcut-hearts','text_hearts');
+  // 中文版桌面散落的乱码名图片文件（2009 桌面常见），只播种一次，删了不恢复。
+  if(zhEdition()&&!state.desktopPhotosAdded){
+    for(const [id,name,content] of [
+      ['photo-img3847','IMG_3847.jpg','assets/wallpapers/bliss-hd.jpg'],
+      ['photo-dsc02134','DSC02134.JPG','assets/wallpapers/azul-1920.jpg'],
+      ['photo-a8f3k2','a8f3k2.jpg','assets/wallpapers/autumn-1920.jpg']
+    ])if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'image',parent:'desktop',content,modified:Date.now()});
+    state.desktopPhotosAdded=true;
+  }
+  // 桌面三个 txt（邮箱地址/课表/备忘录），只播种一次，删了不恢复；旧存档里多出的三张乱码图片一并清掉。
+  if(zhEdition()&&!state.desktopTxtAdded){
+    state.files=state.files.filter(f=>!['photo-untitled-copy','photo-qqshot','photo-p1010234'].includes(f.id));
+    for(const [id,name] of [['txt-email','邮箱地址.txt'],['txt-schedule','课表.txt'],['txt-memo','备忘录.txt']])
+      if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'text',parent:'desktop',content:'',modified:Date.now()});
+    state.desktopTxtAdded=true;
+  }
   localizeSeed('welcome','text_welcome_to_windows_xp_txt','text_welcome_back_to_2001_this_is_your_own_windows_xp_living_in_a_browser_d_82cbf277');
   localizeSeed('todo','text_to_do_txt','text_things_to_do_today_rediscover_the_start_menu_draw_something_in_paint_w_ed89fdbb');localizeSeed('folder-personal','text_personal');
   }
@@ -199,8 +215,8 @@ window.XP = (() => {
   const shortcutApps={mines:'mines',solitaire:'solitaire',pinball:'pinball',freecell:'freecell',spider:'spider',hearts:'hearts'};
   const recycleIcon=()=>state.files.some(f=>f.deleted)?'recycle-full':'recycle';
   const targetOf=file=>file.target?state.files.find(f=>f.id===file.target&&!f.deleted):null;
-  const fileIcon=file=>file.type==='folder'?'folder':file.type==='image'?'pictures':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
-    file.type==='shortcut'?(file.icon||shortcutApps[file.app]||(targetOf(file)?fileIcon(targetOf(file)):'help')):'notepad';
+  const fileIcon=file=>file.type==='folder'?'folder':file.type==='image'?'image-file':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
+    file.type==='shortcut'?(file.icon||shortcutApps[file.app]||(targetOf(file)?fileIcon(targetOf(file)):'help')):'notepad-file';
   const windows = new Map(), apps = {};
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
   const uniqueId = () => `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;

@@ -13,16 +13,48 @@ const baseIcons=[
  {id:'player',label:'Media Player',icon:'player',app:'player'},
  {id:'ttplayer',label:'千千静听',icon:'ttplayer',app:'ttplayer'},
  {id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets/q02008/q0-penguin-user.png'},
+ {id:'vicecity',label:'侠盗猎车手：罪恶都市',icon:'vice-city',shortcut:true,fake:true,pixel:true,iconSrc:'assets/icons/vice-city.png'},
+ {id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pvz.png'},
+ {id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/gold-miner.png'},
+ {id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pps.png'},
+ {id:'xunlei',label:'迅雷',icon:'xunlei',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/xunlei.png'},
+ {id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'},
+ {id:'cs16',label:'反恐精英1.6',icon:'cs16',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/cs16.png'},
+ {id:'richman',label:'大富翁',icon:'richman',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/richman.png'},
 ];
+const DEFAULT_ICON_POS={pvz:{col:1,row:4},goldminer:{col:1,row:5},pps:{col:1,row:6},xunlei:{col:1,row:7},qqspeed:{col:2,row:0},cs16:{col:2,row:1},richman:{col:2,row:2},'photo-img3847':{col:2,row:3},'photo-dsc02134':{col:2,row:4},'photo-a8f3k2':{col:2,row:5},'txt-email':{col:2,row:6},'txt-schedule':{col:2,row:7},'txt-memo':{col:3,row:0}};
 const BOOT_DURATION=5500,WELCOME_DURATION=2000;
 let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false,hiddenWindows=[],bootTimer,welcomeTimer,bootPhase='boot';
 let bootGeneration=0,startupPending=false;
-function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
-function activateIcon(item){if(item.file)XP.openFile(item.file);else XP.open(item.app);}
+function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||!/^(photo|txt)-/.test(f.id))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
+let fakeErrorWin=null;
+function activateIcon(item){
+ if(item.fake==='silent'){
+  document.body.style.cursor='wait';
+  setTimeout(()=>{document.body.style.cursor='';},700);
+  return;
+ }
+ if(item.fake){
+  if(fakeErrorWin&&XP.windows.has(fakeErrorWin.id)){fakeErrorWin.focus();return;}
+  document.body.style.cursor='wait';
+  setTimeout(()=>{
+   document.body.style.cursor='';XP.sound('critical-stop');
+   const w=XP.createWindow({title:item.label,icon:'vice-city',app:'vicecity',width:420,height:175,fixed:true});
+   fakeErrorWin=w;
+   w.body.innerHTML=`<div class="dialog-body">${icon('error')}<div class="dialog-copy"><p>无法启动此程序。缺少文件 vorbisFile.dll 或其组件之一。<br>请检查路径和文件名是否正确。</p></div></div><div class="button-row"><button class="xp-button primary">确定</button></div>`;
+   const ok=$('.button-row button',w.body);
+   ok.onclick=()=>w.close();
+   w.onClose=()=>{if(fakeErrorWin===w)fakeErrorWin=null;};
+   ok.focus();
+  },700);
+  return;
+ }
+ if(item.file)XP.openFile(item.file);else XP.open(item.app);
+}
 function renderIcons(){
  const el=$('#desktop-icons');el.replaceChildren();
  const items=desktopItems(),grid=XP.DesktopGrid.create($('#desktop').clientWidth,$('#desktop').clientHeight,items.length);
- let positions=XP.DesktopGrid.layout(items.map(item=>item.id),state.desktopOptions?.autoArrange?{}:state.iconPositions,grid);
+ let positions=XP.DesktopGrid.layout(items.map(item=>item.id),state.desktopOptions?.autoArrange?{}:{...DEFAULT_ICON_POS,...state.iconPositions},grid);
  const select=(id,add=false,range=false)=>{
   if(range&&selectedIcon){
    const ids=items.map(entry=>entry.id),from=ids.indexOf(selectedIcon),to=ids.indexOf(id);
@@ -35,7 +67,7 @@ function renderIcons(){
  const place=(button,id)=>{const p=XP.DesktopGrid.pixel(positions[id],grid);button.style.left=p.x+'px';button.style.top=p.y+'px';};
  items.forEach(item=>{
  const b=document.createElement('button');b.className='desktop-icon'+(selectedIcons.has(item.id)?' selected':'')+(XP.clipped===item.file?' cut':'')+(item.shortcut?' shortcut':'');b.dataset.iconId=item.id;place(b,item.id);
- b.innerHTML=`${item.iconSrc?`<img src="${item.iconSrc}" alt="" draggable="false">`:icon(item.icon)}<span class="icon-label">${esc(item.label)}</span>`;b.setAttribute('aria-label',item.label);b.title=item.label;
+ b.innerHTML=`${item.iconSrc?`<img${item.pixel?' class="pixel-icon"':''} src="${item.iconSrc}" alt="" draggable="false">`:icon(item.icon)}<span class="icon-label">${esc(item.label)}</span>`;b.setAttribute('aria-label',item.label);b.title=item.label;
  b.onclick=e=>{if(skipClick){skipClick=false;return;}select(item.id,e.ctrlKey,e.shiftKey);if(state.folderOptions?.singleClick&&!e.ctrlKey&&!e.shiftKey)activateIcon(item);};b.ondblclick=()=>{if(!state.folderOptions?.singleClick)activateIcon(item);};b.onkeydown=e=>{
   if(e.key==='Enter'){e.preventDefault();activateIcon(item);}
   if(e.key==='Delete'&&item.file)XP.trashFile(item.file);
@@ -231,7 +263,7 @@ $('#desktop').oncontextmenu=e=>{if(e.target.closest('.window,.desktop-icon'))ret
    {label:t("text_align_to_grid"),checked:state.desktopOptions?.alignToGrid!==false,action:alignDesktopIcons}
   ]},
   {label:t("text_refresh"),action:renderIcons},null,
-  {label:t("text_new"),items:[{label:t("text_folder"),icon:'folder',action:()=>newDesktop('folder')},{label:t("text_text_document"),icon:'notepad',action:()=>newDesktop('text')}]},{label:t("text_paste"),shortcut:'Ctrl+V',action:()=>XP.paste('desktop'),disabled:!XP.canPaste()},null,{label:document.fullscreenElement?t("text_exit_full_screen"):t("text_full_screen"),action:()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>notify(t("text_full_screen"),t("text_you_can_also_press_f11_for_full_screen")));}},{label:t("text_properties"),icon:'control',action:()=>XP.open('display')}],e.clientX,e.clientY);};
+  {label:t("text_new"),items:[{label:t("text_folder"),icon:'folder',action:()=>newDesktop('folder')},{label:t("text_text_document"),icon:'notepad-file',action:()=>newDesktop('text')}]},{label:t("text_paste"),shortcut:'Ctrl+V',action:()=>XP.paste('desktop'),disabled:!XP.canPaste()},null,{label:document.fullscreenElement?t("text_exit_full_screen"):t("text_full_screen"),action:()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>notify(t("text_full_screen"),t("text_you_can_also_press_f11_for_full_screen")));}},{label:t("text_properties"),icon:'control',action:()=>XP.open('display')}],e.clientX,e.clientY);};
 $('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),{x,y}=XP.stagePoint(e.clientX,e.clientY),original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){const {x:px,y:py}=XP.stagePoint(ev.clientX,ev.clientY);Object.assign(box.style,{left:Math.min(x,px)+'px',top:Math.min(y,py)+'px',width:Math.abs(x-px)+'px',height:Math.abs(y-py)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
 // Cascade and tile, both measured against the desktop the way the taskbar arranged them.
 function arrange(mode){

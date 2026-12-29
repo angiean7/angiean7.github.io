@@ -9,8 +9,8 @@
 .q0-login-frame img{display:block;width:100%;height:auto;transform:translateY(-11.6%)}
 /* 快捷方式小箭头压在企鹅图上层（企鹅填满图标框，不加层级会被翅膀挡住） */
 .desktop-icon[data-icon-id="q0"].shortcut:before{z-index:2}
-/* 小箭头往下挪到图标左下角（贴企鹅图底边下方左角，不悬在翅膀中部） */
-.desktop-icon[data-icon-id="q0"].shortcut:before{top:34px}
+/* 小箭头压企鹅图左下角（图标贴顶后 top:25 与 32px 图底边齐平） */
+.desktop-icon[data-icon-id="q0"].shortcut:before{top:25px}
 
 /* 真控件叠层：坐标按定版图 340×221（原图裁掉 29px 标题栏后）换算百分比。
    输入框淡蓝阴影改淡：边框 #8fd0ee、内阴影只留一层极淡的
