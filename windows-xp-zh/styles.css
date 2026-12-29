@@ -55,7 +55,7 @@ body[data-theme=silver] .window{border-color:#c1c1cc}body[data-theme=silver] .ti
 .file-item.cut img,.desktop-icon.cut img{opacity:.4}
 .desktop-icon.cut .icon-label,.file-item.cut span{opacity:.65}#start-button{height:30px;align-self:flex-start;flex-shrink:0;margin:0;padding:0;border:0;border-radius:0;background:url('assets/icons/start.png') 0 -2px/106px 34px no-repeat;box-shadow:none}#start-button>*{visibility:hidden}.google-home{padding-top:40px}.google-footer{margin-top:32px}.google-logo{margin-bottom:18px}.google-local{display:none}.settings-body{flex-shrink:1}.power-dialog .window-content{justify-content:space-between}
 .logon-power{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#00194a7a}
-.logon-power .power-panel{width:min(390px,90vw);background:#5478d5;border-radius:6px;overflow:hidden;box-shadow:0 8px 26px #000d2e73}
+.logon-power .power-panel{width:min(390px,calc(var(--stage-w,100vw)*0.9));background:#5478d5;border-radius:6px;overflow:hidden;box-shadow:0 8px 26px #000d2e73}
 .logon-power .power-options{padding:26px 20px 20px}
 .paint-tool{font-size:0;display:flex;align-items:center;justify-content:center}
 .paint-tool:before{content:'';width:16px;height:16px;flex-shrink:0;background:url('assets/icons/paint-tools.png') no-repeat;background-position-x:calc(var(--tool)*-16px);image-rendering:pixelated}
@@ -279,8 +279,8 @@ body[data-theme=classic] .settings-body,body[data-theme=classic] .dialog-window{
 body[data-theme=classic] .explorer-panel h3{background:linear-gradient(90deg,#fff,#c8c4bc);border-radius:0}
 body[data-theme=classic] .explorer-panel{background:#d4d0c8;border-radius:0;color:#111}
 body[data-theme=classic] .explorer-sidebar{background:#d4d0c8}
-@media(min-width:1600px){.google-home{padding-top:64px}.google-footer{margin-top:45px}}
-@media(max-width:700px){.quick-launch{display:none}#start-button{width:106px;min-width:106px}#start-menu{width:min(390px,100vw)}.tray{padding:0 4px}.tray>button[data-open],.tray>button[data-tray],.tray .tray-toggle,.tray-hidden{display:none}.window{min-width:260px}.toolbar{gap:0;padding:2px}.toolbar button{padding:4px}.toolbar .toolbar-label{display:none}.advanced-links{display:none}.google-home{padding:35px 14px 20px}.google-form{width:95%}.google-logo{width:220px;height:88px}.google-footer{margin-top:30px}.google-nav{gap:10px}.google-nav .right{display:none}.explorer-sidebar{width:145px;padding:8px}.window .explorer-files{padding:9px}.welcome-login{gap:20px;flex-direction:column;justify-content:center}.welcome-divider{display:none}.welcome-brand{align-items:center}.welcome-users{width:min(320px,86vw)}.welcome-user{padding:12px 14px}.welcome-login .windows-brand{border:0;padding-right:0;margin-left:0}.help-cards{grid-template-columns:1fr}.solitaire-body{padding:10px}.card-slot,.playing-card,.card-column{width:45px}.card-top,.solitaire-columns{gap:6px}.playing-card{font-size:14px}.playing-card .big-suit{font-size:22px;right:5px}.google-search-line input{font-size:15px}.search-header{padding:12px;gap:10px}.search-header img{width:85px}.search-header form{flex-wrap:wrap}.boot-bottom{left:20px;right:20px}.windows-brand{font-size:30px}}
+@media(min-width:1600px){body:not(.stage-43) .google-home{padding-top:64px}body:not(.stage-43) .google-footer{margin-top:45px}}
+@media(max-width:700px){body:not(.stage-43) .quick-launch{display:none}body:not(.stage-43) #start-button{width:106px;min-width:106px}body:not(.stage-43) #start-menu{width:min(390px,100vw)}body:not(.stage-43) .tray{padding:0 4px}body:not(.stage-43) .tray>button[data-open], body:not(.stage-43) .tray>button[data-tray], body:not(.stage-43) .tray .tray-toggle, body:not(.stage-43) .tray-hidden{display:none}body:not(.stage-43) .window{min-width:260px}body:not(.stage-43) .toolbar{gap:0;padding:2px}body:not(.stage-43) .toolbar button{padding:4px}body:not(.stage-43) .toolbar .toolbar-label{display:none}body:not(.stage-43) .advanced-links{display:none}body:not(.stage-43) .google-home{padding:35px 14px 20px}body:not(.stage-43) .google-form{width:95%}body:not(.stage-43) .google-logo{width:220px;height:88px}body:not(.stage-43) .google-footer{margin-top:30px}body:not(.stage-43) .google-nav{gap:10px}body:not(.stage-43) .google-nav .right{display:none}body:not(.stage-43) .explorer-sidebar{width:145px;padding:8px}body:not(.stage-43) .window .explorer-files{padding:9px}body:not(.stage-43) .welcome-login{gap:20px;flex-direction:column;justify-content:center}body:not(.stage-43) .welcome-divider{display:none}body:not(.stage-43) .welcome-brand{align-items:center}body:not(.stage-43) .welcome-users{width:min(320px,86vw)}body:not(.stage-43) .welcome-user{padding:12px 14px}body:not(.stage-43) .welcome-login .windows-brand{border:0;padding-right:0;margin-left:0}body:not(.stage-43) .help-cards{grid-template-columns:1fr}body:not(.stage-43) .solitaire-body{padding:10px}body:not(.stage-43) .card-slot, body:not(.stage-43) .playing-card, body:not(.stage-43) .card-column{width:45px}body:not(.stage-43) .card-top, body:not(.stage-43) .solitaire-columns{gap:6px}body:not(.stage-43) .playing-card{font-size:14px}body:not(.stage-43) .playing-card .big-suit{font-size:22px;right:5px}body:not(.stage-43) .google-search-line input{font-size:15px}body:not(.stage-43) .search-header{padding:12px;gap:10px}body:not(.stage-43) .search-header img{width:85px}body:not(.stage-43) .search-header form{flex-wrap:wrap}body:not(.stage-43) .boot-bottom{left:20px;right:20px}body:not(.stage-43) .windows-brand{font-size:30px}}
 
 body.no-clock #clock{display:none}
 body.no-quick-launch .quick-launch{display:none}
@@ -403,7 +403,7 @@ input[type=range][orient=vertical]::-webkit-slider-thumb{width:19px;height:11px;
 #balloon:not([hidden]){animation:balloon-appear .2s ease-out}
 #volume-flyout:not([hidden]){animation:menu-appear .13s ease-out}
 /* XP displayed a compact application chooser while Alt remained held. */
-.alt-tab-switcher{position:absolute;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;max-width:min(620px,90vw);padding:8px 10px 10px;background:#ece9d8;border:2px solid #245edb;box-shadow:2px 3px 8px #0008;color:#111}.alt-tab-switcher>strong{display:block;margin-bottom:7px}.alt-tab-switcher>div{display:flex;flex-wrap:wrap;gap:4px}.alt-tab-switcher span{display:grid;place-items:center;width:46px;height:46px;border:2px solid transparent}.alt-tab-switcher span.selected{background:#316ac5;border-color:#0b3f8c}.alt-tab-switcher img{width:32px;height:32px}.alt-tab-switcher p{margin:7px 0 0;min-height:17px;text-align:center}
+.alt-tab-switcher{position:absolute;z-index:20000;left:50%;top:50%;transform:translate(-50%,-50%);min-width:300px;max-width:min(620px,calc(var(--stage-w,100vw)*0.9));padding:8px 10px 10px;background:#ece9d8;border:2px solid #245edb;box-shadow:2px 3px 8px #0008;color:#111}.alt-tab-switcher>strong{display:block;margin-bottom:7px}.alt-tab-switcher>div{display:flex;flex-wrap:wrap;gap:4px}.alt-tab-switcher span{display:grid;place-items:center;width:46px;height:46px;border:2px solid transparent}.alt-tab-switcher span.selected{background:#316ac5;border-color:#0b3f8c}.alt-tab-switcher img{width:32px;height:32px}.alt-tab-switcher p{margin:7px 0 0;min-height:17px;text-align:center}
 .window.window-command{outline:2px dotted #fff;outline-offset:-3px}.window.window-command.moving .title-bar{cursor:var(--cursor-move),move}.window.window-command.sizing{cursor:var(--cursor-size-nwse),nwse-resize}
 @media(prefers-reduced-motion:reduce){
  .popup-menu:not([hidden]),#start-menu:not([hidden]),#balloon:not([hidden]),#volume-flyout:not([hidden]){animation:none}
@@ -508,7 +508,7 @@ body[data-taskbar-edge=right] #balloon{right:calc(var(--taskbar-size) + 16px);le
 .calendar-grid button{padding:5px 2px;background:#fff;border:1px solid transparent}.calendar-grid button:hover{border-color:#316ac5}.calendar-grid button.today{background:#316ac5;color:#fff}.calendar-time-input{display:block;margin:8px auto;width:155px;font:20px "Lucida Console",monospace;text-align:center}
 .calc.scientific .calc-grid{grid-template-columns:repeat(8,1fr)}.calc.scientific .calc-key{font-size:11px;height:31px}.calc.scientific .calc-foot{margin-top:8px}
 .backup-body{padding:14px;overflow:auto;line-height:1.5}.backup-body h2{font-size:16px;margin:0 0 8px}.backup-body fieldset{margin:12px 0;padding:10px}.backup-body p{margin:6px 0 10px}.backup-body button{margin:3px 4px 3px 0}.backup-status{border:1px solid #aca899;background:#fff;padding:8px}.backup-body input[type=file]{max-width:100%}#save-warning{background:#ffe29a;border:1px solid #b27400!important}#save-warning img{width:16px;height:16px}
-.mines-window{min-width:210px}.mines-window .mine-grid{grid-template-columns:repeat(var(--cols,9),var(--mine-cell-size,20px))}.mines-window .mine-cell{width:var(--mine-cell-size,20px);height:var(--mine-cell-size,20px);border-width:2px;font-size:var(--mine-font-size,14px)}.mines-window .mine-cell img{width:var(--mine-icon-size,14px);height:var(--mine-icon-size,14px)}.mines-window .mines-help{display:none}@media(pointer:coarse){.mines-window .mines-help{display:block}}
+.mines-window{min-width:210px}.mines-window .mine-grid{grid-template-columns:repeat(var(--cols,9),var(--mine-cell-size,20px))}.mines-window .mine-cell{width:var(--mine-cell-size,20px);height:var(--mine-cell-size,20px);border-width:2px;font-size:var(--mine-font-size,14px)}.mines-window .mine-cell img{width:var(--mine-icon-size,14px);height:var(--mine-icon-size,14px)}.mines-window .mines-help{display:none}@media(pointer:coarse){body:not(.stage-43) .mines-window .mines-help{display:block}}
 .import-preview{min-height:90px;max-height:235px;overflow:auto;border:1px inset #fff;background:#fff;padding:8px}.import-preview pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.import-preview img{display:block;max-width:100%;max-height:175px;object-fit:contain}.import-preview:empty{display:none}
 
 /* Window controls sit above the invisible resize strips, which otherwise
@@ -516,15 +516,15 @@ body[data-taskbar-edge=right] #balloon{right:calc(var(--taskbar-size) + 16px);le
 .window-controls{position:relative;z-index:6}
 /* Touch: title-bar controls and menu items get finger-sized targets. */
 @media(pointer:coarse){
- .title-bar{height:34px}
- .window-control{width:30px;height:26px;touch-action:manipulation}
- .window-control.minimize:after{left:10px;bottom:7px;width:8px}
- .window-control.maximize:after{left:9px;top:7px;width:11px;height:10px}
- .window.maximized .window-control.maximize:after{left:9px;top:9px}
- .window-control.close:before,.window-control.close:after{left:8px;top:12px;width:14px}
- .menu-bar{height:28px}
- .menu-bar button{height:24px;padding:2px 10px;touch-action:manipulation}
- .task-button{touch-action:manipulation}
+ body:not(.stage-43) .title-bar{height:34px}
+ body:not(.stage-43) .window-control{width:30px;height:26px;touch-action:manipulation}
+ body:not(.stage-43) .window-control.minimize:after{left:10px;bottom:7px;width:8px}
+ body:not(.stage-43) .window-control.maximize:after{left:9px;top:7px;width:11px;height:10px}
+ body:not(.stage-43) .window.maximized .window-control.maximize:after{left:9px;top:9px}
+ body:not(.stage-43) .window-control.close:before, body:not(.stage-43) .window-control.close:after{left:8px;top:12px;width:14px}
+ body:not(.stage-43) .menu-bar{height:28px}
+ body:not(.stage-43) .menu-bar button{height:24px;padding:2px 10px;touch-action:manipulation}
+ body:not(.stage-43) .task-button{touch-action:manipulation}
 }
 
 /* Low-DPI old-monitor mode (display properties > settings): the desktop is a
@@ -535,6 +535,13 @@ body[data-taskbar-edge=right] #balloon{right:calc(var(--taskbar-size) + 16px);le
    default antialiasing. Native resolution turns all of this off.
    Stage-contained layers (boot/welcome, menus, balloon, flyouts) are
    position:absolute against the body/stage, not fixed against the viewport. */
+/* Viewport-width / pointer media rules above are gated with
+   body:not(.stage-43): on the fixed 4:3 stage the logical size never
+   follows the phone viewport, so narrow-screen layout changes (welcome
+   screen stacking, hidden quick-launch/tray, wider start button, ...)
+   must not fire — phone and desktop render identically, only scaled.
+   Non-stage (native resolution / non-Chinese) keeps the old behaviour. */
+body.stage-43 .window-control,body.stage-43 .task-button{touch-action:manipulation}
 html:has(>body.stage-43){background:#000}
 body.stage-43{position:absolute;overflow:hidden}
 body.low-dpi img,body.low-dpi canvas,body.low-dpi #desktop{image-rendering:pixelated}

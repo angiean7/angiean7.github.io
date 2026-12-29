@@ -11,7 +11,7 @@ register('mines',()=>{
  let mode=['beginner','intermediate','expert','custom'].includes(state.mineMode)?state.mineMode:'beginner';
  let custom=mineRules.custom(state.mineCustom?.cols,state.mineCustom?.rows,state.mineCustom?.total),initial=mode==='custom'?custom:mineRules.presets[mode];
  let {cols,rows,total}=initial,board=[],started=false,finished=false,elapsed=0,flagMode=false,startTime=0,marks=state.mineMarks!==false;
- let zoom=[1,1.5,2].includes(state.mineZoom)?state.mineZoom:window.matchMedia?.('(pointer:coarse)').matches?1.5:1;
+ let zoom=[1,1.5,2].includes(state.mineZoom)?state.mineZoom:!document.body.classList.contains('stage-43')&&window.matchMedia?.('(pointer:coarse)').matches?1.5:1;
  const levelName=id=>t(({beginner:'text_beginner',intermediate:'text_intermediate',expert:'text_expert',custom:'text_custom'})[id]);
  const led=value=>value<0?'-'+String(Math.min(99,-value)).padStart(2,'0'):String(Math.min(999,value)).padStart(3,'0');
  const around=i=>{const x=i%cols,y=Math.floor(i/cols),list=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&nx<cols&&ny>=0&&ny<rows)list.push(ny*cols+nx);}return list;};

@@ -45,10 +45,10 @@
 .hearts-hand .playing-card:hover{top:-6px}
 
 @media(max-width:700px){
- .spider-body .card-slot,.spider-body .playing-card,.spider-body .card-column{width:40px;height:58px;font-size:11px}
- .spider-body .playing-card .suit{font-size:12px;line-height:12px}
- .spider-body .playing-card .big-suit{display:none}
- .spider-body .solitaire-columns{gap:4px}
- .hearts-hand .playing-card{left:calc(var(--card-i)*28px)}
- .hearts-seat{min-width:70px;font-size:10px}
+ body:not(.stage-43) .spider-body .card-slot, body:not(.stage-43) .spider-body .playing-card, body:not(.stage-43) .spider-body .card-column{width:40px;height:58px;font-size:11px}
+ body:not(.stage-43) .spider-body .playing-card .suit{font-size:12px;line-height:12px}
+ body:not(.stage-43) .spider-body .playing-card .big-suit{display:none}
+ body:not(.stage-43) .spider-body .solitaire-columns{gap:4px}
+ body:not(.stage-43) .hearts-hand .playing-card{left:calc(var(--card-i)*28px)}
+ body:not(.stage-43) .hearts-seat{min-width:70px;font-size:10px}
 }

@@ -182,7 +182,12 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=111/);
+ assert.match(html,/styles\.css\?v=112/);
+ // stage-43 固定舞台：窄屏/粗指针 media 规则不得在手机视口误触发（欢迎屏竖排等）
+ assert.match(css,/body:not\(\.stage-43\) \.welcome-login\{gap:20px;flex-direction:column/);
+ assert.match(css,/body:not\(\.stage-43\) \.quick-launch\{display:none\}/);
+ assert.match(css,/body:not\(\.stage-43\) \.title-bar\{height:34px\}/);
+ assert.doesNotMatch(css,/@media\(max-width:700px\)\{\.quick-launch/);
  // 记事本正文复古像素字只中文版（英文原Lucida Console），14px/1.5白底黑字关平滑
  assert.match(css,/html\[data-edition="zh"\] \.notepad-text\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1\.5;color:#000;background:#fff;-webkit-font-smoothing:none/);
  assert.match(css,/\.notepad-text\{[^}]*font:14px "Lucida Console",Consolas,monospace/);

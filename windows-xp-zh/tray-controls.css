@@ -20,4 +20,4 @@ body:not([data-theme=classic]) .tray .tray-toggle:active{--tray-chevron-y:-40px}
 .tray>button.tray-ttplayer img{display:block}
 .tray>button.tray-ttplayer:hover{outline:1px solid #95b5ef;background:#fff2}
 /* 手机宽度下 styles.css 会隐藏托盘图标，千千静听保留可见可点。 */
-@media(max-width:700px){.tray>button.tray-ttplayer{display:flex}}
+@media(max-width:700px){body:not(.stage-43) .tray>button.tray-ttplayer{display:flex}}
