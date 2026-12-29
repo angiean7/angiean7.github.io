@@ -168,16 +168,16 @@ test('French and Spanish can be chosen, persisted and applied to the document',(
 test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window',()=>{
  const start=read('js/start.js'),login=read('js/q0-login.js'),html=read('index.html');
  assert.match(start,/\{id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets\/q02008\/q0-penguin-user\.png'\}/);
- assert.match(start,/XP\.zhEdition\|\|!\['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman'\]\.includes\(i\.id\)/);
+ assert.match(start,/XP\.zhEdition\|\|!\['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman','sayonara'\]\.includes\(i\.id\)/);
  assert.match(login,/XP\.register\('q0'/);
  assert.match(login,/if \(!XP\.zhEdition\) return;/);
  assert.match(login,/title: 'QQ2009'/);
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
  // 登录窗固定尺寸贴合面板：不可拉伸、最大化禁用
  assert.match(login,/width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true/);
- assert.match(html,/js\/q0-login\.js\?v=8/);
- assert.match(html,/q0\.css\?v=11/);
- assert.match(html,/styles\.css\?v=139/);
+ assert.match(html,/js\/q0-login\.js\?v=9/);
+ assert.match(html,/q0\.css\?v=14/);
+ assert.match(html,/styles\.css\?v=143/);
  assert.match(read('styles.css'),/\.status-bar\{[^}]*padding:2px 19px 2px 3px/);
  // 桌面右键刷新：全部图标短暂消失再重绘（XP 经典闪烁 150ms，减动效 30ms）
  assert.match(start,/\{label:t\("text_refresh"\),action:refreshDesktopIcons\}/);
@@ -191,16 +191,31 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=92/);
+ assert.match(html,/js\/start\.js\?v=95/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
- assert.match(start,/DEFAULT_ICON_POS=\{pvz:\{col:1,row:4\},goldminer:\{col:1,row:5\},pps:\{col:1,row:6\},xunlei:\{col:1,row:7\},qqspeed:\{col:2,row:0\},cs16:\{col:2,row:1\},richman:\{col:2,row:2\},'photo-img3847':\{col:2,row:3\},'photo-dsc02134':\{col:2,row:4\},'photo-a8f3k2':\{col:2,row:5\},'txt-email':\{col:2,row:6\},'txt-schedule':\{col:2,row:7\},'txt-memo':\{col:3,row:0\}\}/);
+ assert.match(start,/DEFAULT_ICON_POS=\{pvz:\{col:1,row:4\},goldminer:\{col:1,row:5\},pps:\{col:1,row:6\},xunlei:\{col:1,row:7\},qqspeed:\{col:2,row:0\},cs16:\{col:2,row:1\},richman:\{col:2,row:2\},'photo-img3847':\{col:2,row:3\},'photo-dsc02134':\{col:2,row:4\},'photo-a8f3k2':\{col:2,row:5\},'txt-email':\{col:2,row:6\},'txt-schedule':\{col:2,row:7\},'txt-memo':\{col:3,row:0\},sayonara:\{col:3,row:1\},'txt-rightmemo':\{col:3,row:2\}\}/);
  // 植物大战僵尸/黄金矿工/PPS/迅雷/QQ飞车假图标：中文版专属，双击沙漏不弹窗
  // 七个假图标 48 像素位图 pixelated，QQ飞车高清 128 平滑
  for(const [id,label,src] of [['goldminer','黄金矿工','gold-miner'],['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
   assert.ok(start.includes(`{id:'${id}',label:'${label}',icon:'${src}',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/${src}.png'}`),id);
  // 植物大战僵尸是导演控制台入口：双击弹 control.html；红心大战不再是入口、恢复正常游戏
+ // 对你说再见：双击开游戏窗口（乱码标题/右键菜单），视频上传位在我的文档/个人
+ assert.ok(start.includes("{id:'sayonara',label:'对你说再见',icon:'sayonara',app:'sayonara',shortcut:true,pixel:true,iconSrc:'assets/icons/sayonara.png'}"));
+ const sayonara=read('js/sayonara-game.js');
+ assert.match(sayonara,/¶ÔÄãËµÔÙ¼ûSayonara wo oshiete/);
+ assert.match(sayonara,/对你说再见-游戏录像\.mp4/);
+ assert.match(sayonara,/indexedDB\.open/);
+ for(const label of ['ÂÔ¹ýÎÄ×Ö','Ïû³ýÎÄ×Ö','±£´æµµ°¸','¶ÁÈ¡µµ°¸','ÒôÁ¿Éè¶¨','ÓïÒôÉè¶¨','»­ÃæÉè¶¨','Ñ¡ÔñÉè¶¨','ÎÄ×ÖËÙ¶È','×Ô¶¯Ç°½ø','½áÊøÓÎÏ·'])assert.ok(sayonara.includes(label),label);
+ assert.match(html,/js\/sayonara-game\.js\?v=3/);
+ assert.match(sayonara,/SLOT_COUNT = 15/);
+ assert.ok(sayonara.includes('0000/00/00(00:00) £-£-£-£-£-£-£-£-£-£-'));
+ assert.match(sayonara,/state\.sayonaraSaves/);
+ assert.ok(sayonara.includes("'sayonara-menu'"));
+ assert.match(read('styles.css'),/\.popup-menu\.sayonara-menu[^{]*\{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px/);
+ assert.match(html,/js\/storage\.js\?v=7/);
+ assert.match(read('js/storage.js'),/'text','image','folder','shortcut','video'/);
  assert.ok(start.includes("{id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'director',pixel:true,iconSrc:'assets/icons/pvz.png'}"));
  assert.match(start,/item\.fake==='director'[\s\S]*?window\.open\('control\.html','xp-mail-control'/);
  assert.doesNotMatch(read('js/cardgames.js'),/control\.html|xp-mail-control/);
@@ -208,7 +223,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(read('styles.css'),/\.desktop-icon img\.pixel-icon\{image-rendering:pixelated\}/);
  assert.ok(start.includes("{id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'}"));
  assert.match(read('styles.css'),/\[data-icon-id="cs16"\]\.shortcut:before[,\{]/);
- assert.match(read('styles.css'),/\[data-icon-id="richman"\]\.shortcut:before\{z-index:2/);
+ assert.match(read('styles.css'),/\[data-icon-id="richman"\]\.shortcut:before[,\{]/);
  assert.doesNotMatch(read('styles.css'),/\.desktop-icon\.shortcut[^{]*\{position:relative\}/);
  // 快捷箭头压图标左下角：图标贴顶（button 默认居中会顶下8px），通用/文件夹箭头底边与图标底边齐平
  // 桌面乱码名图片文件：中文版播种一次，XP 图片文件图标（assets/icons/image-file.png，shell32 照片叠图，经 fileIcon；pictures.png 是图片收藏文件夹图标不用于文件），双击进图片查看器（type:image）
@@ -216,11 +231,12 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(core,/zhEdition\(\)&&!state\.desktopPhotosAdded/);
  for(const name of ['IMG_3847.jpg','DSC02134.JPG','a8f3k2.jpg'])assert.ok(core.includes(name),name);
  assert.match(core,/zhEdition\(\)&&!state\.desktopTxtAdded/);
+ assert.match(core,/desktopRightMemoAdded/);assert.match(core,/右键备忘录\.txt/);assert.match(core,/略过文字\\n消除文字/);assert.match(core,/画面设定 ＞\\n选择设定/);
  for(const name of ['邮箱地址.txt','课表.txt','备忘录.txt'])assert.ok(core.includes(name),name);
  assert.match(core,/:'notepad-file';/);
  assert.match(start,/XP\.zhEdition\|\|!\/\^\(photo\|txt\)-\/\.test\(f\.id\)/);
  assert.doesNotMatch(start,/thumb:true/); assert.doesNotMatch(read('styles.css'),/thumb-icon/); assert.match(core,/file\.type==='image'\?'image-file'/);
- assert.match(html,/js\/core\.js\?v=72/);
+ assert.match(html,/js\/core\.js\?v=75/);
 assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);assert.match(core,/name==='flandre'&&zhEdition\(\)\?'assets\/wallpapers\/flandre\.jpg'/);
  // 备份功能已禁用：不加载 backup.js、无托盘警告/通知、无开始菜单/控制面板/磁盘工具/帮助/导入入口；自动保存保持
  assert.doesNotMatch(html,/js\/backup\.js/);
@@ -239,7 +255,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=139/);
+ assert.match(html,/styles\.css\?v=143/);
  // stage-43 固定舞台：窄屏/粗指针 media 规则不得在手机视口误触发（欢迎屏竖排等）
  assert.match(css,/body:not\(\.stage-43\) \.welcome-login\{gap:20px;flex-direction:column/);
  assert.match(css,/body:not\(\.stage-43\) \.quick-launch\{display:none\}/);
@@ -264,10 +280,12 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(login,/class="q0-field q0-account" type="text"/);
  assert.match(login,/class="q0-field q0-password" type="password"/);
  // 密码圆点自绘层：大黑圆紧凑间隔，输入框字号正常光标不粗大
- assert.match(login,/q0-password-dots/);
- assert.match(q0css,/\.q0-password\{[^}]*letter-spacing:1\.64cqw;color:transparent;caret-color:#12222e\}/);
+ assert.match(login,/q0-password-dots/); assert.match(login,/q0-password-caret/); assert.match(q0css,/caret-color:transparent/); assert.match(q0css,/q0-caret-blink/);
+ assert.match(q0css,/\.q0-password\{[^}]*letter-spacing:1\.64cqw;color:transparent;caret-color:transparent\}/);
  assert.match(q0css,/\.q0-password-dots\{[^}]*radial-gradient\(circle at 50% 50%,#12222e 1\.2cqw/);
  assert.doesNotMatch(q0css,/-webkit-text-security/);
+ // 登录中禁用密码栏时原生掩码点不能显形（否则与自绘圆点叠出多余小点）
+ assert.match(q0css,/\.q0-password:disabled\{color:transparent;-webkit-text-fill-color:transparent\}/);
  assert.match(login,/q0-online-knock\.wav/);
  assert.match(login,/请输入帐号/);
  assert.match(q0css,/\.q0-field\{[^}]*rgba\(124,201,242,\.14\)/);
@@ -351,7 +369,7 @@ test('TTPlayer double-click plays, online fallback uses original filenames',()=>
 
 test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=>{
  const login=read('js/q0-login.js'),main=read('js/q0-main.js'),html=read('index.html'),css=read('q0-main.css');
- assert.match(html,/js\/q0-main\.js\?v=38/);
+ assert.match(html,/js\/q0-main\.js\?v=39/);
  assert.match(main,/avatars-classic\//);
  assert.match(main,/avatar: AVATAR_BASE \+ row\.avatar/); // 头像取CSV avatar列
  assert.match(read('data/contacts.csv'),/^star,88886666,[^,]*,g4,[^,]*,online,avatar-13\.jpg,/m);
@@ -463,11 +481,12 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
- assert.match(html,/js\/q0-chat\.js\?v=31/);
- assert.match(html,/q0-chat\.css\?v=41/);
+ assert.match(html,/js\/q0-chat\.js\?v=32/);
+ assert.match(html,/q0-chat\.css\?v=42/);
  // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
  assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
  assert.match(css,/\.q0c-head \.q0c-avatar\{[^}]*filter:saturate\(1\.15\)/);
+ assert.match(css,/\.q0c-msgs\{[^}]*user-select:text/); assert.match(chat,/msgs\.addEventListener\('contextmenu'/);
  assert.match(css,/\.q0c-head \.q0c-avatar\.off\{filter:grayscale\(1\);opacity:\.72\}/);
  // 双击好友开窗，单击仍只选中；同好友单窗聚焦，不同好友各一窗
  assert.match(main,/r\.ondblclick/);
@@ -499,7 +518,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  // 登录窗回退原样：DOM原字号、SVG中文恢复<text>原渲染（无路径烘入）
  const loginCss=read('q0.css'),loginSvg=read('assets/q02008/q0-login.svg');
- assert.match(html,/q0\.css\?v=11/); assert.match(html,/js\/q0-login\.js\?v=8/);
+ assert.match(html,/q0\.css\?v=14/); assert.match(html,/js\/q0-login\.js\?v=9/);
  assert.doesNotMatch(loginCss,/Fusion Pixel/);
  assert.match(loginCss,/\.q0-field\{[^}]*font-size:3\.6cqw/);
  assert.match(loginCss,/\.q0-success-title\{[^}]*font-size:5cqw;font-weight:700/);
@@ -588,7 +607,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
 test('QQ incoming message: control queue, avatar diagonal bounce, group flash',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),control=read('control.html');
- assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=39/);
  // 控制台 QQ 来消息+好友状态两区各17人下拉（13好友+4测试人）+文字+发送，写同源队列，像素宋体现状
  assert.match(control,/QQ 来消息/);
  assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
@@ -629,8 +648,8 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(css,/@keyframes q0m-tray-blink\{\s*0%,49\.9%\{opacity:1;visibility:visible\}\s*50%,100%\{opacity:0;visibility:hidden\}\}/);
  assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
  assert.match(html,/q0-main\.css\?v=50/);
- assert.match(html,/js\/q0-main\.js\?v=38/);
- assert.match(html,/js\/q0-chat\.js\?v=31/);
+ assert.match(html,/js\/q0-main\.js\?v=39/);
+ assert.match(html,/js\/q0-chat\.js\?v=32/);
  // 全状态：主面板X最小化到托盘不退出、托盘右键退出QQ、单击托盘先恢复主面板再开聊天
  assert.match(main,/\$\('\.q0m-cap-close'\)\.onclick = \(\) => XP\.minimize\(w\);/);
  assert.match(main,/trayBtn\.oncontextmenu/);
@@ -652,8 +671,8 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
 test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per window',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),csv=read('data/contacts.csv');
- assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
- assert.match(html,/q0-chat\.css\?v=41/); assert.match(html,/js\/q0-chat\.js\?v=31/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=39/);
+ assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=32/);
  // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CSV status=away）
  assert.match(csv,/^c3,无心╰☆╮,[^,]*,g1,[^,]*,away,/m);
  assert.match(csv,/^c4,乖乖猪╭⌒☆,[^,]*,g2,[^,]*,away,/m);
@@ -685,8 +704,8 @@ test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per wi
 test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replies',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    chatCss=read('q0-chat.css'),control=read('control.html'),csv=read('data/contacts.csv');
- assert.match(html,/js\/q0-main\.js\?v=38/); assert.match(html,/js\/q0-chat\.js\?v=31/);
- assert.match(html,/q0-chat\.css\?v=41/);
+ assert.match(html,/js\/q0-main\.js\?v=39/); assert.match(html,/js\/q0-chat\.js\?v=32/);
+ assert.match(html,/q0-chat\.css\?v=42/);
  // 测试组在陌生人前，4人签名写清pattern，reply_pattern列驱动延时回复
  assert.match(csv,/^c12,秒回小雪,.*测试：1秒延时回复.*fast$/m);
  assert.match(csv,/^c13,慢回阿夜,.*测试：5秒慢回复.*slow$/m);
@@ -735,7 +754,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
 
 test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-main.css'),chatCss=read('q0-chat.css');
- assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/); assert.match(html,/q0-chat\.css\?v=41/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=39/); assert.match(html,/q0-chat\.css\?v=42/);
  // 17人确定性资料、会员样例3位（眉庄VIP1/-恋☆梦-VIP2/秒回小雪VIP1）
  const csv=read('data/contacts.csv'),dataJs=read('js/contacts-data.js'),gen=read('tools/gen-contacts.mjs');
  assert.match(html,/js\/contacts-data\.js\?v=5/);
@@ -852,8 +871,8 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),control=read('control.html'),
    groupsCsv=read('data/groups.csv'),gen=read('tools/gen-contacts.mjs'),
    dataJs=read('js/contacts-data.js');
- assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=38/);
- assert.match(html,/q0-chat\.css\?v=41/); assert.match(html,/js\/q0-chat\.js\?v=31/);
+ assert.match(html,/q0-main\.css\?v=50/); assert.match(html,/js\/q0-main\.js\?v=39/);
+ assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=32/);
  assert.match(html,/js\/contacts-data\.js\?v=5/);
  // 群表3群+1讨论组(type列)：动漫8人/老同学6人/游戏开黑5人含测试人/
  // 周末补番讨论组7人，群号固定唯一

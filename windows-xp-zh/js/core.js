@@ -129,6 +129,11 @@ window.XP = (() => {
       if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'text',parent:'desktop',content:'',modified:Date.now()});
     state.desktopTxtAdded=true;
   }
+  // 桌面「右键备忘录.txt」，只播种一次，删了不恢复。
+  if(zhEdition()&&!state.desktopRightMemoAdded){
+    if(!state.files.some(f=>f.id==='txt-rightmemo'))state.files.push({id:'txt-rightmemo',name:'右键备忘录.txt',type:'text',parent:'desktop',content:'略过文字\n消除文字\n保存档案 ＞\n读取档案 ＞\n音量设定 ＞\n语音设定 ＞\n画面设定 ＞\n选择设定\n文字速度 ＞\n自动前进 ＞\n结束游戏',modified:Date.now()});
+    state.desktopRightMemoAdded=true;
+  }
   localizeSeed('welcome','text_welcome_to_windows_xp_txt','text_welcome_back_to_2001_this_is_your_own_windows_xp_living_in_a_browser_d_82cbf277');
   localizeSeed('todo','text_to_do_txt','text_things_to_do_today_rediscover_the_start_menu_draw_something_in_paint_w_ed89fdbb');localizeSeed('folder-personal','text_personal');
   }
@@ -215,7 +220,7 @@ window.XP = (() => {
   const shortcutApps={mines:'mines',solitaire:'solitaire',pinball:'pinball',freecell:'freecell',spider:'spider',hearts:'hearts'};
   const recycleIcon=()=>state.files.some(f=>f.deleted)?'recycle-full':'recycle';
   const targetOf=file=>file.target?state.files.find(f=>f.id===file.target&&!f.deleted):null;
-  const fileIcon=file=>file.type==='folder'?'folder':file.type==='image'?'image-file':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
+  const fileIcon=file=>file.type==='folder'?'folder':file.type==='image'?'image-file':file.type==='video'?'sayonara':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
     file.type==='shortcut'?(file.icon||shortcutApps[file.app]||(targetOf(file)?fileIcon(targetOf(file)):'help')):'notepad-file';
   const windows = new Map(), apps = {};
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
@@ -603,7 +608,7 @@ window.XP = (() => {
     if(submenus.at(-1)?.owner===button)return;
     const depth=depthOf(button.parentElement)+1;
     closeFrom(depth);
-    const el=document.createElement('div');el.className='popup-menu submenu';el.setAttribute('role','menu');
+    const el=document.createElement('div');el.className='popup-menu submenu'+(button.closest('.popup-menu')?.classList.contains('sayonara-menu')?' sayonara-menu':'');el.setAttribute('role','menu');
     document.body.append(el);submenus.push({owner:button,el,depth});
     paintMenu(el,typeof items==='function'?items():items);
     const anchor=button.getBoundingClientRect(),anchorLeft=(anchor.left-stageX)/uiScale,anchorRight=(anchor.right-stageX)/uiScale,anchorTop=(anchor.top-stageY)/uiScale;
@@ -611,8 +616,8 @@ window.XP = (() => {
     el.style.left=Math.max(0,left)+'px';
     el.style.top=Math.max(0,Math.min(anchorTop-3,logicalHeight()-el.offsetHeight-32))+'px';
   }
-  function menu(items,x,y){
-    const el=$('#context-menu');
+  function menu(items,x,y,cls=''){
+    const el=$('#context-menu');el.className='popup-menu'+(cls?' '+cls:'');
     if(el.hidden)menuOrigin=document.activeElement;
     closeFrom(0);
     paintMenu(el,items);
@@ -757,7 +762,7 @@ window.XP = (() => {
     const file={id:uniqueId(),name:uniqueName(name,parent)||name,type:'shortcut',app,icon:iconName,parent,modified:Date.now()};
     saveFile(file);return file;
   }
-  function openFile(id){const file=state.files.find(f=>f.id===id&&!f.deleted);if(!file)return;if(file.type==='folder')open('explorer',id);else if(file.type==='image')open('image',id);else if(file.type==='shortcut'){
+  function openFile(id){const file=state.files.find(f=>f.id===id&&!f.deleted);if(!file)return;if(file.type==='folder')open('explorer',id);else if(file.type==='image')open('image',id);else if(file.type==='video')open('sayonara-upload',id);else if(file.type==='shortcut'){
       if(file.target){
         const target=targetOf(file);
         if(target)openFile(target.id);

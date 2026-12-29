@@ -417,9 +417,26 @@
       if (type === 'pointerdown' || type === 'pointerup')
         el.dispatchEvent(new PointerEvent(type,
           {...opts, pointerId: 1, pointerType: 'mouse'}));
-      else if (type === 'wheel')
-        el.dispatchEvent(new WheelEvent('wheel',
-          {...opts, deltaY: e.dy || 0, deltaMode: 0}));
+      else if (type === 'wheel') {
+        const dy = e.dy || 0;
+        const ev = new WheelEvent('wheel',
+          {...opts, deltaY: dy, deltaMode: 0});
+        el.dispatchEvent(ev);
+        // 合成 wheel 事件不会触发浏览器原生滚动：没被页面自己的
+        // wheel 处理器接管（preventDefault）时，手动滚最近的可滚祖先，
+        // 滚不动（到顶/到底）就往外层冒泡，跟真滚轮一致。
+        if (!ev.defaultPrevented && dy) {
+          for (let n = el; n; n = n.parentElement) {
+            const oy = getComputedStyle(n).overflowY;
+            if ((oy === 'auto' || oy === 'scroll') &&
+                n.scrollHeight > n.clientHeight) {
+              const before = n.scrollTop;
+              n.scrollTop = before + dy;
+              if (n.scrollTop !== before) break;
+            }
+          }
+        }
+      }
       else el.dispatchEvent(new MouseEvent(type, opts));
       return el;
     };

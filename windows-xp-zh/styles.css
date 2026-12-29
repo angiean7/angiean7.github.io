@@ -305,6 +305,8 @@ body.taskbar-auto-hide #taskbar{transition:transform .14s ease .25s}body.taskbar
 .desktop-icon[data-icon-id="vicecity"].shortcut:before{z-index:2;width:12px;height:12px;background-size:100% 100%;left:calc(50% - 20px);top:32px}
 .desktop-icon[data-icon-id="qqspeed"] img{width:40px;height:40px;margin-bottom:3px;image-rendering:auto}
 .desktop-icon[data-icon-id="qqspeed"].shortcut:before{z-index:2;width:12px;height:12px;background-size:100% 100%;left:calc(50% - 22px);top:37px}
+.desktop-icon[data-icon-id="sayonara"] img{width:40px;height:40px;margin-bottom:3px}
+.desktop-icon[data-icon-id="sayonara"].shortcut:before{z-index:2;width:12px;height:12px;background-size:100% 100%;left:calc(50% - 20px);top:32px}
 .desktop-icon[data-icon-id="pvz"].shortcut:before,.desktop-icon[data-icon-id="goldminer"].shortcut:before,.desktop-icon[data-icon-id="pps"].shortcut:before,.desktop-icon[data-icon-id="xunlei"].shortcut:before,.desktop-icon[data-icon-id="cs16"].shortcut:before,.desktop-icon[data-icon-id="richman"].shortcut:before{z-index:2;width:12px;height:12px;background-size:100% 100%;left:calc(50% - 16px);top:24px}
 
 .account-tile.off{opacity:.72}
@@ -577,3 +579,13 @@ html[lang="zh"] body:not([data-theme="classic"]) #start-button img{width:20px;he
 html[lang="zh"] body:not([data-theme="classic"]) #start-button span{display:inline-block;font:italic 800 22px/1 "PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC",sans-serif;letter-spacing:3px;-webkit-font-smoothing:auto;color:rgba(255,255,255,.80);text-shadow:1px 1px 0 #072605,1px 2px 1px rgba(7,38,5,.9);transform:translate(5px,0) skewX(-13deg) scale(1,.94)}
 /* 记事本复古像素字（中文版）：中文 WinXP SimSun Pixel、英文数字 Fusion Latin 点阵，关平滑；英文版保持原Lucida Console，菜单/标题栏不动 */
 html[data-edition="zh"] .notepad-text{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1.5;color:#000;background:#fff;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+/* 《对你说再见》游戏窗口：黑底画面，视频等比居中（没上传时全黑）；上传窗口说明 */
+/* 游戏右键菜单+子菜单：SimSun 12px 像素宋体（老大选定），关平滑 */
+.popup-menu.sayonara-menu,.popup-menu.sayonara-menu button{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+.sayonara-stage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+.sayonara-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.sayonara-saved{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#ffffe1;border:1px solid #000;padding:3px 12px;font-size:13px;color:#000;pointer-events:none}
+.sayonara-upload{padding:16px 18px;line-height:1.7;overflow:auto}
+.sayonara-upload p{margin:0 0 10px}
+.sayonara-upload-status{font-weight:700}
+.sayonara-upload-hint{color:#444}

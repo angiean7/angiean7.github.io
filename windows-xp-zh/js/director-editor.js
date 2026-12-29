@@ -1335,8 +1335,12 @@
     on('mouseup', mouse('u'), true);
     on('click', mouse('c'), true);
     on('dblclick', mouse('dc'), true);
+    // deltaMode 归一化成像素：1=行（Firefox 鼠标滚轮一格 3 行）、2=页，
+    // 不换算的话回放只滚几像素，看着像没录到。
     on('wheel', e => push({t: now(), k: 'w', ...toLogical(e),
-      dy: clampNum(e.deltaY, -5000, 5000, 0)}), {capture: true, passive: true});
+      dy: clampNum(Math.round(e.deltaY *
+        (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 600 : 1)),
+        -5000, 5000, 0)}), {capture: true, passive: true});
     const modBits = e => (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) |
       (e.altKey ? 4 : 0) | (e.metaKey ? 8 : 0);
     on('keydown', e => push({t: now(), k: 'kd', key: e.key, code: e.code,

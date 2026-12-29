@@ -21,12 +21,13 @@ const baseIcons=[
  {id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'},
  {id:'cs16',label:'反恐精英1.6',icon:'cs16',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/cs16.png'},
  {id:'richman',label:'大富翁',icon:'richman',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/richman.png'},
+ {id:'sayonara',label:'对你说再见',icon:'sayonara',app:'sayonara',shortcut:true,pixel:true,iconSrc:'assets/icons/sayonara.png'},
 ];
-const DEFAULT_ICON_POS={pvz:{col:1,row:4},goldminer:{col:1,row:5},pps:{col:1,row:6},xunlei:{col:1,row:7},qqspeed:{col:2,row:0},cs16:{col:2,row:1},richman:{col:2,row:2},'photo-img3847':{col:2,row:3},'photo-dsc02134':{col:2,row:4},'photo-a8f3k2':{col:2,row:5},'txt-email':{col:2,row:6},'txt-schedule':{col:2,row:7},'txt-memo':{col:3,row:0}};
+const DEFAULT_ICON_POS={pvz:{col:1,row:4},goldminer:{col:1,row:5},pps:{col:1,row:6},xunlei:{col:1,row:7},qqspeed:{col:2,row:0},cs16:{col:2,row:1},richman:{col:2,row:2},'photo-img3847':{col:2,row:3},'photo-dsc02134':{col:2,row:4},'photo-a8f3k2':{col:2,row:5},'txt-email':{col:2,row:6},'txt-schedule':{col:2,row:7},'txt-memo':{col:3,row:0},sayonara:{col:3,row:1},'txt-rightmemo':{col:3,row:2}};
 const BOOT_DURATION=5500,WELCOME_DURATION=2000;
 let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false,hiddenWindows=[],bootTimer,welcomeTimer,bootPhase='boot';
 let bootGeneration=0,startupPending=false;
-function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||!/^(photo|txt)-/.test(f.id))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
+function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman','sayonara'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||!/^(photo|txt)-/.test(f.id))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 let fakeErrorWin=null;
 function activateIcon(item){
  if(item.fake==='director'){

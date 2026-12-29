@@ -86,7 +86,7 @@ register('explorer',(initial='computer')=>{
   const canEdit=()=>!!selectedFile()&&!readOnly()&&ownerOf(selected)===XP.session&&folder!=='recycle';
   const selectedEntry=()=>entry(selected);
   const storageFolder=()=>system[folder]?.profileRoot?profileContext.root:profileContext?realId(folder):(['computer','recycle','music'].includes(folder)?'documents':folder);
-  const entryType=f=>f.type==='folder'?t("text_folder"):f.type==='image'?t("text_png_image"):/\.rtf$/i.test(f.name)?t("text_rich_text_document"):/\.wav$/i.test(f.name)?t("text_sound_recorder"):f.type==='shortcut'?t("text_shortcut"):f.type==='system-file'?(/\.exe$/i.test(f.name)?t("text_application"):t("text_system_file")):f.type==='drive'?t("text_drive"):t("text_text_document");
+  const entryType=f=>f.type==='folder'?t("text_folder"):f.type==='image'?t("text_png_image"):f.type==='video'?'MP4 视频':/\.rtf$/i.test(f.name)?t("text_rich_text_document"):/\.wav$/i.test(f.name)?t("text_sound_recorder"):f.type==='shortcut'?t("text_shortcut"):f.type==='system-file'?(/\.exe$/i.test(f.name)?t("text_application"):t("text_system_file")):f.type==='drive'?t("text_drive"):t("text_text_document");
   function folderPath(id){
     const f=entry(id);if(f?.path)return f.path;
     if(id==='computer')return t("text_my_computer");if(id==='recycle')return t("text_recycle_bin");if(id.startsWith('network'))return id==='network'?t("text_my_network_places"):`${t("text_my_network_places")}\\${t(f?.name)}`;

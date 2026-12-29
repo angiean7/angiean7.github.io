@@ -79,7 +79,7 @@
   border:1px solid #9fd3ef;border-top:0;padding:10px 30px 14px 12px;
   font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:12px;line-height:18px;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed;
-  scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+  scrollbar-width:none;overscroll-behavior:contain;user-select:text;-webkit-user-select:text;cursor:text;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .q0c-msgs::-webkit-scrollbar{display:none}
 /* 消息框自绘滚动条：白区右边缘约16px显示宽（内部18×0.9），
    只留顶部上三角块+轨道滑块+底部下三角块，轨道极淡蓝白，
@@ -245,6 +245,7 @@
 .q0c-emo{width:24px;height:24px;vertical-align:-6px;margin:0 1px}
 .q0c-msg-text .q0c-emo{vertical-align:-6px}
 .q0c-msg-text .q0c-link{color:#00c;text-decoration:underline;cursor:pointer;word-break:break-all}
+.q0c-msg.own .q0c-link,.q0c-msg .q0c-link:visited{color:#00c;text-decoration:underline}
 
 /* QQ会员聊天窗顶部昵称红色（帐号黑），离线会员暗红灰 */
 .q0c-nick .q0c-nick-name.vip{color:#e60012}

@@ -150,9 +150,9 @@
     parts.forEach(x => {
       if (x.t === 'text') {
         // 消息里的网址可点：蓝字下划线，点击在 IE 打开（QQ2009 式）
-        String(x.v).split(/(https?:\/\/[^\s]+)/g).forEach(seg => {
+        String(x.v).split(/(https?:\/\/[^\s]+|www\.[^\s]+|[a-z0-9-]+(?:\.[a-z0-9-]+)+\.(?:com|cn|net|org|gov|edu)(?:\.[a-z]{2})?(?:\/[^\s]*)?)/gi).forEach(seg => {
           if (!seg) return;
-          if (/^https?:\/\//.test(seg)) {
+          if (/^(https?:\/\/|www\.)/i.test(seg) || /^[a-z0-9-]+(?:\.[a-z0-9-]+)+\.(?:com|cn|net|org|gov|edu)/i.test(seg)) {
             const a = document.createElement('a');
             a.className = 'q0c-link'; a.href = '#'; a.textContent = seg;
             a.addEventListener('click', e => {
@@ -607,6 +607,7 @@
     // 底部并入记录（restore 的只渲染不重复存）。
     const msgs = $('.q0c-msgs');
     attachMsgScrollbar(w, msgs);
+    msgs.addEventListener('contextmenu', e => e.stopPropagation()); // 聊天文字可选中，右键走浏览器复制菜单
     const appendMsg = (who, text, own, atTime, kind, opts = {}) => {
       const wasNear = nearBottom(msgs);
       const box = document.createElement('div');
@@ -1049,6 +1050,7 @@
     // QQ号，只写「雪美 时间」。表情 GIF 行内混排原生循环。
     const msgs = $('.q0c-msgs');
     attachMsgScrollbar(w, msgs);
+    msgs.addEventListener('contextmenu', e => e.stopPropagation()); // 聊天文字可选中，右键走浏览器复制菜单
     const appendGroupMsg = (member, text, own, opts = {}) => {
       const wasNear = nearBottom(msgs);
       const box = document.createElement('div');

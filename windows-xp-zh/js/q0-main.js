@@ -10,15 +10,21 @@
   // 生成 js/contacts-data.js（window.Q0_CONTACTS，index.html 在本文件前加载）。
   // 主面板行/资料卡/聊天窗/导演台名单全由表生成；改表后重跑生成脚本。
   // 分组按表内 group_id 首次出现顺序，空分组「陌生人」表里无行、末尾补。
-  const CONTACT_DATA = Array.isArray(window.Q0_CONTACTS) ? window.Q0_CONTACTS : [];
-  const GROUPS = [];
-  for (const row of CONTACT_DATA) {
-    let g = GROUPS.find(x => x.id === row.group_id);
-    if (!g) { g = {id: row.group_id, name: row.group, members: []}; GROUPS.push(g); }
-    g.members.push(row.id);
+  // 每次打开主面板重读 window.Q0_CONTACTS：个人/好友联系人.txt 编辑
+  // 保存后（js/contacts-file.js 更新该表）重开 QQ 即生效，无需刷新。
+  let CONTACT_DATA = [], GROUPS = [], DATA_BY_ID = new Map();
+  function refreshContacts() {
+    CONTACT_DATA = Array.isArray(window.Q0_CONTACTS) ? window.Q0_CONTACTS : [];
+    GROUPS = [];
+    for (const row of CONTACT_DATA) {
+      let g = GROUPS.find(x => x.id === row.group_id);
+      if (!g) { g = {id: row.group_id, name: row.group, members: []}; GROUPS.push(g); }
+      g.members.push(row.id);
+    }
+    if (!GROUPS.some(g => g.id === 'g5')) GROUPS.push({id: 'g5', name: '陌生人', members: []});
+    DATA_BY_ID = new Map(CONTACT_DATA.map((row, i) => [row.id, {...row, _order: i}]));
   }
-  if (!GROUPS.some(g => g.id === 'g5')) GROUPS.push({id: 'g5', name: '陌生人', members: []});
-  const DATA_BY_ID = new Map(CONTACT_DATA.map((row, i) => [row.id, {...row, _order: i}]));
+  refreshContacts();
   const GROUP_KEY = 'q0-main-groups';
   const savedNames = (() => {
     try { return JSON.parse(localStorage.getItem(GROUP_KEY) || '{}') || {}; }
@@ -39,6 +45,7 @@
   function openMain({account = '', status = '在线'} = {}) {
     if (!XP.zhEdition) return;
     if (XP.singleton('q0-main')) return;
+    refreshContacts();
     const st = STATUS[status] || STATUS['在线'];
     const desktop = document.querySelector('#desktop');
     const dw = desktop ? desktop.clientWidth : 1024;

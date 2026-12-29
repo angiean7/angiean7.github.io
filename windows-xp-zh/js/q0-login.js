@@ -15,7 +15,7 @@
       <input class="q0-field q0-account" type="text" autocomplete="username" aria-label="帐号" spellcheck="false">
       <span class="q0-kbd" aria-hidden="true"><img src="assets/q02008/q0-keyboard.png" alt=""></span>
       <input class="q0-field q0-password" type="password" autocomplete="current-password" aria-label="密码">
-      <span class="q0-password-dots" aria-hidden="true"></span>
+      <span class="q0-password-dots" aria-hidden="true"></span><span class="q0-password-caret" aria-hidden="true"></span>
       <button type="button" class="q0-status" aria-label="状态：在线" aria-haspopup="listbox" aria-expanded="false" title="在线"></button>
       <div class="q0-status-list" role="listbox" hidden>
         ${['在线', '隐身', '忙碌', '离开'].map(s => `<button type="button" role="option" data-status="${s}">${s}</button>`).join('')}
@@ -95,8 +95,10 @@
     });
     [account, password].forEach(el => el.addEventListener('input', () => { tip.hidden = true; }));
     // 密码圆点覆盖层同步个数（导演打字等程序化输入也靠定时同步兜底）
-    const dots = $('.q0-password-dots');
-    const syncDots = () => dots.style.setProperty('--n', password.value.length);
+    const dots = $('.q0-password-dots'), caret = $('.q0-password-caret');
+    const syncDots = () => { dots.style.setProperty('--n', password.value.length);
+      caret.style.setProperty('--pos', password.selectionStart ?? password.value.length);
+      caret.classList.toggle('on', document.activeElement === password); };
     password.addEventListener('input', syncDots);
     const dotsTimer = setInterval(syncDots, 120);
     w.cleanup.push(() => clearInterval(dotsTimer));

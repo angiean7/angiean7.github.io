@@ -214,4 +214,10 @@ test('自定义动作：录制数据结构、库、JSON 往返与回放组装', 
   assert.ok(player.includes("case 'custom':")); // 播放端回放
   assert.ok(player.includes('async function playCustom'));
   assert.ok(player.includes("e.k === 'kd'")); // 按时间轴派发键盘
+  assert.ok(editor.includes("on('wheel'")); // 滚轮也录（相对时间/坐标/dy）
+  assert.ok(editor.includes('deltaMode === 1')); // 行/页模式归一化成像素
+  assert.ok(player.includes("e.k === 'w'")); // 回放滚轮事件
+  // 合成 wheel 不触发原生滚动，回放端手动滚可滚祖先
+  assert.ok(player.includes('!ev.defaultPrevented'));
+  assert.ok(player.includes('n.scrollTop = before + dy'));
 });
