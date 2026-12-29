@@ -14,7 +14,7 @@ const baseIcons=[
  {id:'ttplayer',label:'千千静听',icon:'ttplayer',app:'ttplayer'},
  {id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets/q02008/q0-penguin-user.png'},
  {id:'vicecity',label:'侠盗猎车手：罪恶都市',icon:'vice-city',shortcut:true,fake:true,pixel:true,iconSrc:'assets/icons/vice-city.png'},
- {id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pvz.png'},
+ {id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'director',pixel:true,iconSrc:'assets/icons/pvz.png'},
  {id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/gold-miner.png'},
  {id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pps.png'},
  {id:'xunlei',label:'迅雷',icon:'xunlei',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/xunlei.png'},
@@ -29,6 +29,11 @@ let bootGeneration=0,startupPending=false;
 function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||!/^(photo|txt)-/.test(f.id))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 let fakeErrorWin=null;
 function activateIcon(item){
+ if(item.fake==='director'){
+  // 植物大战僵尸是导演控制台的隐藏入口：双击弹出 control.html 小窗口（同名复用）
+  try{const cw=window.open('control.html','xp-mail-control','width=520,height=680,menubar=no,toolbar=no,location=no,status=no');if(cw)cw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
+  return;
+ }
  if(item.fake==='silent'){
   document.body.style.cursor='wait';
   setTimeout(()=>{document.body.style.cursor='';},700);
@@ -116,6 +121,15 @@ function renderIcons(){
   b.onlostpointercapture=ev=>finish(ev,true);
  };el.append(b);
  });
+}
+// XP desktop Refresh: all icons vanish briefly, then redraw (classic flicker).
+let desktopRefreshTimer=null;
+function refreshDesktopIcons(){
+ const el=$('#desktop-icons');
+ if(desktopRefreshTimer)clearTimeout(desktopRefreshTimer);
+ el.classList.add('desktop-refreshing');el.setAttribute('aria-busy','true');
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ desktopRefreshTimer=setTimeout(()=>{desktopRefreshTimer=null;renderIcons();el.classList.remove('desktop-refreshing');el.removeAttribute('aria-busy');},reduced?30:150);
 }
 // Everything the frequent list may show, with the name and icon it wears there.
 const PROGRAM_ITEMS={
@@ -262,7 +276,7 @@ $('#desktop').oncontextmenu=e=>{if(e.target.closest('.window,.desktop-icon'))ret
    {label:t("text_auto_arrange"),checked:!!state.desktopOptions?.autoArrange,action:toggleAutoArrange},
    {label:t("text_align_to_grid"),checked:state.desktopOptions?.alignToGrid!==false,action:alignDesktopIcons}
   ]},
-  {label:t("text_refresh"),action:renderIcons},null,
+  {label:t("text_refresh"),action:refreshDesktopIcons},null,
   {label:t("text_new"),items:[{label:t("text_folder"),icon:'folder',action:()=>newDesktop('folder')},{label:t("text_text_document"),icon:'notepad-file',action:()=>newDesktop('text')}]},{label:t("text_paste"),shortcut:'Ctrl+V',action:()=>XP.paste('desktop'),disabled:!XP.canPaste()},null,{label:document.fullscreenElement?t("text_exit_full_screen"):t("text_full_screen"),action:()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>notify(t("text_full_screen"),t("text_you_can_also_press_f11_for_full_screen")));}},{label:t("text_properties"),icon:'control',action:()=>XP.open('display')}],e.clientX,e.clientY);};
 $('#desktop').addEventListener('pointerdown',e=>{if(e.target.closest('.window,.desktop-icon')||e.button!==0||XP.modal)return;if(!e.ctrlKey){selectedIcon=null;selectedIcons.clear();$$('.desktop-icon').forEach(b=>b.classList.remove('selected'));}const box=$('#selection-box'),{x,y}=XP.stagePoint(e.clientX,e.clientY),original=new Set(selectedIcons);box.hidden=false;Object.assign(box.style,{left:x+'px',top:y+'px',width:'0px',height:'0px'});function move(ev){const {x:px,y:py}=XP.stagePoint(ev.clientX,ev.clientY);Object.assign(box.style,{left:Math.min(x,px)+'px',top:Math.min(y,py)+'px',width:Math.abs(x-px)+'px',height:Math.abs(y-py)+'px'});const r=box.getBoundingClientRect();selectedIcons=new Set(original);$$('.desktop-icon').forEach(b=>{const br=b.getBoundingClientRect(),inside=br.left<r.right&&br.right>r.left&&br.top<r.bottom&&br.bottom>r.top;if(inside)selectedIcons.add(b.dataset.iconId);b.classList.toggle('selected',selectedIcons.has(b.dataset.iconId));});selectedIcon=[...selectedIcons].at(-1)||null;}function up(){box.hidden=true;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);}document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);});
 // Cascade and tile, both measured against the desktop the way the taskbar arranged them.

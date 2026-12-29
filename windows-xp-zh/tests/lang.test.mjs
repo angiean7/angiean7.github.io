@@ -175,10 +175,14 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/assets\/q02008\/q0-login\.svg/);
  // 登录窗固定尺寸贴合面板：不可拉伸、最大化禁用
  assert.match(login,/width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true/);
- assert.match(html,/js\/q0-login\.js\?v=7/);
- assert.match(html,/q0\.css\?v=10/);
- assert.match(html,/styles\.css\?v=138/);
+ assert.match(html,/js\/q0-login\.js\?v=8/);
+ assert.match(html,/q0\.css\?v=11/);
+ assert.match(html,/styles\.css\?v=139/);
  assert.match(read('styles.css'),/\.status-bar\{[^}]*padding:2px 19px 2px 3px/);
+ // 桌面右键刷新：全部图标短暂消失再重绘（XP 经典闪烁 150ms，减动效 30ms）
+ assert.match(start,/\{label:t\("text_refresh"\),action:refreshDesktopIcons\}/);
+ assert.match(start,/desktop-refreshing[\s\S]*?reduced\?30:150/);
+ assert.match(read('styles.css'),/#desktop-icons\.desktop-refreshing\{visibility:hidden\}/);
  assert.match(read('styles.css'),/\.desktop-icon\[data-icon-id="vicecity"\] img\{width:40px;height:40px;margin-bottom:3px\}/);
  assert.match(read('styles.css'),/\.desktop-icon\[data-icon-id="qqspeed"\] img\{width:40px;height:40px;margin-bottom:3px;image-rendering:auto\}/);
  assert.match(read('styles.css'),/\.desktop-icon\[data-icon-id="qqspeed"\]\.shortcut:before\{z-index:2;width:12px;height:12px;background-size:100% 100%;left:calc\(50% - 22px\);top:37px\}/);
@@ -187,15 +191,20 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=90/);
+ assert.match(html,/js\/start\.js\?v=92/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
  assert.match(start,/DEFAULT_ICON_POS=\{pvz:\{col:1,row:4\},goldminer:\{col:1,row:5\},pps:\{col:1,row:6\},xunlei:\{col:1,row:7\},qqspeed:\{col:2,row:0\},cs16:\{col:2,row:1\},richman:\{col:2,row:2\},'photo-img3847':\{col:2,row:3\},'photo-dsc02134':\{col:2,row:4\},'photo-a8f3k2':\{col:2,row:5\},'txt-email':\{col:2,row:6\},'txt-schedule':\{col:2,row:7\},'txt-memo':\{col:3,row:0\}\}/);
  // 植物大战僵尸/黄金矿工/PPS/迅雷/QQ飞车假图标：中文版专属，双击沙漏不弹窗
  // 七个假图标 48 像素位图 pixelated，QQ飞车高清 128 平滑
- for(const [id,label,src] of [['pvz','植物大战僵尸','pvz'],['goldminer','黄金矿工','gold-miner'],['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
+ for(const [id,label,src] of [['goldminer','黄金矿工','gold-miner'],['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
   assert.ok(start.includes(`{id:'${id}',label:'${label}',icon:'${src}',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/${src}.png'}`),id);
+ // 植物大战僵尸是导演控制台入口：双击弹 control.html；红心大战不再是入口、恢复正常游戏
+ assert.ok(start.includes("{id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'director',pixel:true,iconSrc:'assets/icons/pvz.png'}"));
+ assert.match(start,/item\.fake==='director'[\s\S]*?window\.open\('control\.html','xp-mail-control'/);
+ assert.doesNotMatch(read('js/cardgames.js'),/control\.html|xp-mail-control/);
+ assert.match(html,/js\/cardgames\.js\?v=13/);
  assert.match(read('styles.css'),/\.desktop-icon img\.pixel-icon\{image-rendering:pixelated\}/);
  assert.ok(start.includes("{id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'}"));
  assert.match(read('styles.css'),/\[data-icon-id="cs16"\]\.shortcut:before[,\{]/);
@@ -211,7 +220,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(core,/:'notepad-file';/);
  assert.match(start,/XP\.zhEdition\|\|!\/\^\(photo\|txt\)-\/\.test\(f\.id\)/);
  assert.doesNotMatch(start,/thumb:true/); assert.doesNotMatch(read('styles.css'),/thumb-icon/); assert.match(core,/file\.type==='image'\?'image-file'/);
- assert.match(html,/js\/core\.js\?v=71/);
+ assert.match(html,/js\/core\.js\?v=72/);
 assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);assert.match(core,/name==='flandre'&&zhEdition\(\)\?'assets\/wallpapers\/flandre\.jpg'/);
  // 备份功能已禁用：不加载 backup.js、无托盘警告/通知、无开始菜单/控制面板/磁盘工具/帮助/导入入口；自动保存保持
  assert.doesNotMatch(html,/js\/backup\.js/);
@@ -230,7 +239,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=138/);
+ assert.match(html,/styles\.css\?v=139/);
  // stage-43 固定舞台：窄屏/粗指针 media 规则不得在手机视口误触发（欢迎屏竖排等）
  assert.match(css,/body:not\(\.stage-43\) \.welcome-login\{gap:20px;flex-direction:column/);
  assert.match(css,/body:not\(\.stage-43\) \.quick-launch\{display:none\}/);
@@ -254,6 +263,11 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  // 真登录控件：帐号/密码/勾选/状态/登录按钮 + 敲门声，淡蓝阴影改淡
  assert.match(login,/class="q0-field q0-account" type="text"/);
  assert.match(login,/class="q0-field q0-password" type="password"/);
+ // 密码圆点自绘层：大黑圆紧凑间隔，输入框字号正常光标不粗大
+ assert.match(login,/q0-password-dots/);
+ assert.match(q0css,/\.q0-password\{[^}]*letter-spacing:1\.64cqw;color:transparent;caret-color:#12222e\}/);
+ assert.match(q0css,/\.q0-password-dots\{[^}]*radial-gradient\(circle at 50% 50%,#12222e 1\.2cqw/);
+ assert.doesNotMatch(q0css,/-webkit-text-security/);
  assert.match(login,/q0-online-knock\.wav/);
  assert.match(login,/请输入帐号/);
  assert.match(q0css,/\.q0-field\{[^}]*rgba\(124,201,242,\.14\)/);
@@ -307,7 +321,11 @@ test('Real office mouse click sound is Chinese-edition only, mouse/pen only',()=
 
 test('TTPlayer double-click plays, online fallback uses original filenames',()=>{
  const tt=read('js/ttplayer.js'),html=read('index.html');
- assert.match(html,/js\/ttplayer\.js\?v=16/);
+ assert.match(html,/js\/ttplayer.js\?v=17/);
+ assert.match(html,/ttplayer\.css\?v=35/);
+ // 1.5x size: 341×530 window, shell at natural size (no 2/3 scale)
+ assert.match(tt,/width:341,height:530,minWidth:300,minHeight:420/);
+ assert.doesNotMatch(read('ttplayer.css'),/scale\(\.6667\)/);
  // 单击只原地切选中类不重渲染换节点（换节点会让浏览器不发 dblclick），
  // 第二击 detail>=2 直接播放，dblclick 保留但防重复 load
  assert.match(tt,/if\(e\.detail>=2\)\{lastTrackDbl=\{index:selected,at:Date\.now\(\)\};load\(selected,true\);return;\}/);
@@ -481,7 +499,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  // 登录窗回退原样：DOM原字号、SVG中文恢复<text>原渲染（无路径烘入）
  const loginCss=read('q0.css'),loginSvg=read('assets/q02008/q0-login.svg');
- assert.match(html,/q0\.css\?v=10/); assert.match(html,/js\/q0-login\.js\?v=7/);
+ assert.match(html,/q0\.css\?v=11/); assert.match(html,/js\/q0-login\.js\?v=8/);
  assert.doesNotMatch(loginCss,/Fusion Pixel/);
  assert.match(loginCss,/\.q0-field\{[^}]*font-size:3\.6cqw/);
  assert.match(loginCss,/\.q0-success-title\{[^}]*font-size:5cqw;font-weight:700/);

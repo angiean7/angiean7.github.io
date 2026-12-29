@@ -338,7 +338,7 @@ window.XP = (() => {
   function focus(win){
     if(!win || (modalDepth&&!win.modal))return;
     const waking=win.minimized&&!win.parked;
-    if(waking){sound('restore');const from=taskRect(win);win.el.hidden=false;flyWindow(win,from,true);}
+    if(waking)sound('restore');
     win.taskAlert=false;active=win.id;mru=[win.id,...mru.filter(id=>id!==win.id)];win.el.hidden=false;win.minimized=false;win.el.style.zIndex=++z;for(const w of windows.values())w.el.classList.toggle('inactive',w.id!==active);renderTasks();win.onFocus?.();}
   // Taskbar attention flash (XP orange): a background window with new
   // activity (QQ chat message while minimized/unfocused) flashes orange
@@ -429,28 +429,6 @@ window.XP = (() => {
       }else container.append(taskButton(win));
     }
   }
-  const motionOff=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-  const taskRect=win=>$(`[data-win="${win.id}"]`)?.getBoundingClientRect()||$('#task-buttons')?.getBoundingClientRect();
-  function flyWindow(win,rect,back){
-    const box=win.el.getBoundingClientRect();
-    if(motionOff()||!rect||!box.width||!box.height)return Promise.resolve();
-    const scaleX=Math.max(0.04,rect.width/box.width),scaleY=Math.max(0.04,rect.height/box.height);
-    const shift=`translate(${(rect.left-box.left)/uiScale}px,${(rect.top-box.top)/uiScale}px) scale(${scaleX},${scaleY})`;
-    const style=win.el.style;
-    style.transformOrigin='top left';
-    if(back){
-      // Start small, force the layout, then let it grow into place — a frame callback
-      // would never arrive while the page is hidden, leaving the window shrunk.
-      style.transition='none';style.transform=shift;style.opacity='0.4';
-      void win.el.offsetWidth;
-      style.transition='transform .16s ease-out,opacity .16s ease-out';style.transform='';style.opacity='';
-      return new Promise(done=>setTimeout(()=>{style.transition='';style.transformOrigin='';done();},170));
-    }
-    style.transition='transform .16s ease-in,opacity .16s ease-in';style.transform=shift;style.opacity='0.4';
-    return new Promise(done=>setTimeout(()=>{
-      style.transition='';style.transform='';style.opacity='';style.transformOrigin='';done();
-    },160));
-  }
   function taskButton(win){
     const b=document.createElement('button');
     b.dataset.win=win.id;
@@ -501,9 +479,8 @@ window.XP = (() => {
   function minimize(win,quiet){
     if(win.modal)return;
     if(!quiet)sound('minimize');
-    const target=taskRect(win);
     win.minimized=true;
-    flyWindow(win,target).then(()=>{if(win.minimized)win.el.hidden=true;});
+    win.el.hidden=true;
     frontmost();
   }
   function maximize(win){if(win.fixed)return;sound('restore');win.maximized=!win.maximized;win.el.classList.toggle('maximized',win.maximized);if(win.maximized){win.restore={left:win.el.style.left,top:win.el.style.top,width:win.el.style.width,height:win.el.style.height};Object.assign(win.el.style,{left:'0px',top:'0px',width:'100%',height:'100%'});}else Object.assign(win.el.style,win.restore);focus(win);}
