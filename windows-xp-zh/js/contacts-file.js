@@ -80,15 +80,37 @@
   const state = XP.state;
 
   // 首次播种到 我的文档/个人（个人文件夹不在了就放我的文档），删了不恢复。
+  // 播种内容记在 state.contactsFileSeed：文件与播种一致=没改过，名单
+  // 数据更新时自动刷新成新版（不然旧 txt 会盖住新联系人）；改过就保留，
+  // 只气泡提示名单有更新。无播种记录的旧存档按未改过处理，刷新一次。
+  const fresh = render(base);
   if (!state.contactsFileAdded) {
     if (!state.files.some(f => f.id === FILE_ID)) {
       const personal = state.files.find(f => f.id === 'folder-personal' && !f.deleted);
       state.files.push({id: FILE_ID, name: FILE_NAME, type: 'text',
         parent: personal ? 'folder-personal' : 'documents',
-        content: render(base), modified: Date.now()});
+        content: fresh, modified: Date.now()});
     }
     state.contactsFileAdded = true;
+    state.contactsFileSeed = fresh;
     XP.persist();
+  } else {
+    const f = state.files.find(x => x.id === FILE_ID && !x.deleted);
+    if (f && f.content !== fresh) {
+      if (!state.contactsFileSeed || f.content === state.contactsFileSeed) {
+        f.content = fresh;
+        f.modified = Date.now();
+        state.contactsFileSeed = fresh;
+        XP.persist();
+      } else if (state.contactsFileSeed !== fresh) {
+        state.contactsFileSeed = fresh;
+        XP.persist();
+        XP.notify('好友联系人', 'QQ 名单有更新，但好友联系人.txt 是你改过的，雪美没动它；想用新名单就删掉这个文件再刷新。');
+      }
+    } else if (f && state.contactsFileSeed !== fresh) {
+      state.contactsFileSeed = fresh;
+      XP.persist();
+    }
   }
 
   const file = () => state.files.find(f => f.id === FILE_ID && !f.deleted);

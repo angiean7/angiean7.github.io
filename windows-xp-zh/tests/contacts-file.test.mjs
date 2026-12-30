@@ -61,11 +61,15 @@ test('bad format reports the line instead of producing rows', () => {
 
 test('wiring: file seeds into 个人 and QQ re-reads contacts on open', () => {
   const html = read('index.html'), main = read('js/q0-main.js');
-  assert.match(html, /js\/contacts-file\.js\?v=1/);
+  assert.match(html, /js\/contacts-file\.js\?v=2/);
   assert.ok(html.indexOf('contacts-file.js') > html.indexOf('contacts-data.js'));
   assert.ok(html.indexOf('contacts-file.js') < html.indexOf('q0-main.js'));
   assert.match(source, /parent: personal \? 'folder-personal' : 'documents'/);
   assert.match(source, /contactsFileAdded/);
+  // 未改过的播种 txt 随名单数据自动刷新，改过的保留+提示
+  assert.match(source, /contactsFileSeed/);
+  assert.match(source, /f\.content === state\.contactsFileSeed/);
+  assert.match(source, /名单有更新，但好友联系人\.txt 是你改过的/);
   assert.match(main, /function refreshContacts\(\)/);
   assert.match(main, /refreshContacts\(\);\n    const st = STATUS/);
 });
