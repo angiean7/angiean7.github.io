@@ -510,7 +510,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(web2009,/const SN_NEWS_ARTICLE = \{/);
  assert.match(web2009,/const snNewsRender = \(article = SN_NEWS_ARTICLE\) =>/);
  assert.match(web2009,/江北省淮明市淮明中学/); assert.doesNotMatch(web2009,/江苏|淮安|淮阴|钵池湖|清河区|淮海北路/); // 地名虚构化：网页不出现真实地名
- assert.match(html,/js\/web-2009\.js\?v=52/);
+ assert.match(html,/js\/web-2009\.js\?v=53/);
  // 淮明两条新闻：张梦雨(8/8失联,8/23废弃民房,高二)替换旧投湖页，贾妮(疑似8/21投湖,9/12发现,身份确认,高二)新页
  assert.match(web2009,/SN_NEWS_URL_2 = 'news\.sima\.com\.cn\/s\/2009-08-24\/082410261835\.shtml'/);
  assert.match(web2009,/江北省淮明市16岁女生失联半月 被发现在废弃民房内死亡/);
