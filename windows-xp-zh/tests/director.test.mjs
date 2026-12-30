@@ -279,5 +279,5 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
   assert.ok(index.includes('js/director.js?v=9'));
-  assert.ok(index.includes('js/start.js?v=98'));
+  assert.ok(index.includes('js/start.js?v=99'));
 });

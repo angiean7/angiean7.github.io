@@ -16,7 +16,7 @@ const baseIcons=[
  {id:'vicecity',label:'侠盗猎车手：罪恶都市',icon:'vice-city',shortcut:true,fake:true,pixel:true,iconSrc:'assets/icons/vice-city.png'},
  {id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'director',pixel:true,iconSrc:'assets/icons/pvz.png'},
  {id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'remote',pixel:true,iconSrc:'assets/icons/gold-miner.png'},
- {id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pps.png'},
+ {id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'snapshot',pixel:true,iconSrc:'assets/icons/pps.png'},
  {id:'xunlei',label:'迅雷',icon:'xunlei',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/xunlei.png'},
  {id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'},
  {id:'cs16',label:'反恐精英1.6',icon:'cs16',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/cs16.png'},
@@ -39,6 +39,11 @@ function activateIcon(item){
   // 黄金矿工是副屏遥控打字入口：双击弹出 remote.html 小窗口（同名复用），
   // 拖到副屏输入一句话点执行，主屏 QQ 输入框自动走拼音打字，光标不用动
   try{const rw=window.open('remote.html?v=2','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');if(rw)rw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
+  return;
+ }
+ if(item.fake==='snapshot'){
+  // PPS网络电视是状态快照入口：双击打开存档框（保存/读取）
+  XP.open('pps-snapshot');
   return;
  }
  if(item.fake==='silent'){

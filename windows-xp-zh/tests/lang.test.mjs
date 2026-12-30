@@ -195,15 +195,24 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=98/);
+ assert.match(html,/js\/start\.js\?v=99/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
  assert.match(start,/DEFAULT_ICON_POS=\{pvz:\{col:1,row:4\},goldminer:\{col:1,row:5\},pps:\{col:1,row:6\},xunlei:\{col:1,row:7\},qqspeed:\{col:2,row:0\},cs16:\{col:2,row:1\},richman:\{col:2,row:2\},'photo-img3847':\{col:2,row:3\},'photo-dsc02134':\{col:2,row:4\},'photo-a8f3k2':\{col:2,row:5\},'txt-email':\{col:2,row:6\},'txt-schedule':\{col:2,row:7\},'txt-memo':\{col:3,row:0\},sayonara:\{col:3,row:1\},'txt-rightmemo':\{col:3,row:2\}\}/);
  // 植物大战僵尸/黄金矿工/PPS/迅雷/QQ飞车假图标：中文版专属，双击沙漏不弹窗
  // 七个假图标 48 像素位图 pixelated，QQ飞车高清 128 平滑
- for(const [id,label,src] of [['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
+ for(const [id,label,src] of [['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
   assert.ok(start.includes(`{id:'${id}',label:'${label}',icon:'${src}',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/${src}.png'}`),id);
+ // PPS网络电视是状态快照入口：双击打开存档框（保存/读取），导演台数据不进快照
+ assert.ok(start.includes("{id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'snapshot',pixel:true,iconSrc:'assets/icons/pps.png'}"));
+ assert.match(start,/item\.fake==='snapshot'[\s\S]*?XP\.open\('pps-snapshot'\)/);
+ assert.match(html,/js\/snapshot\.js\?v=1/);
+ const snapshot=read('js/snapshot.js');
+ assert.match(snapshot,/register\('pps-snapshot'/);
+ assert.match(snapshot,/xp-snapshots-v1/);
+ assert.match(snapshot,/startsWith\('xp-director-'\)/); // 导演台片段/规则不进快照
+ assert.match(snapshot,/snap-save/); assert.match(snapshot,/snap-load/);
  // 黄金矿工是副屏遥控打字入口：双击弹 remote.html（BroadcastChannel 同机通讯）
  assert.ok(start.includes("{id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'remote',pixel:true,iconSrc:'assets/icons/gold-miner.png'}"));
  assert.match(start,/item\.fake==='remote'[\s\S]*?window\.open\('remote\.html\?v=2','xp-remote-type'/);
