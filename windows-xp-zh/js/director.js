@@ -308,7 +308,9 @@
   };
 
   async function typeText(action, tk) {
-    const target = typeTarget();
+    // action.target 指定时只打那个框（连按 Ctrl 触发时锁定的聚焦框），
+    // 不回退到别的输入框，避免焦点漂移打错地方。
+    const target = action.target || typeTarget();
     if (!target) return; // 打字目标不存在：跳过该动作继续播
     target.focus();
     const text = String(action.text || '');
@@ -1049,8 +1051,7 @@
   let remoteTyping = false;
   let remoteBc = null;
   const remoteSay = msg => { try { remoteBc?.postMessage(msg); } catch {} };
-  const remoteTargetName = () => {
-    const t = typeTarget();
+  const remoteTargetName = (t = typeTarget()) => {
     if (!t) return '';
     if (t.classList?.contains('q0c-input')) return 'QQ 聊天输入框';
     return t.placeholder || t.getAttribute?.('aria-label') || '当前输入框';
@@ -1064,16 +1065,17 @@
     while (playing) await new Promise(r => setTimeout(r, 200));
     const tk = token;
     remoteSay({kind: 'status', instance: remoteInstance, id: job.id,
-      state: 'typing', message: '主屏正在打字（' + (remoteTargetName() || '无目标') + '）'});
+      state: 'typing', message: '主屏正在打字（' +
+        (remoteTargetName(job.target) || '无目标') + '）'});
     let ok = true;
     try {
-      if (!typeTarget()) {
+      if (job.target ? !job.target.isConnected : !typeTarget()) {
         ok = false;
         remoteSay({kind: 'status', instance: remoteInstance, id: job.id,
-          state: 'error', message: '主屏没有可打字的输入框：先打开 QQ 聊天窗并点一下输入框。'});
+          state: 'error', message: '主屏没有可打字的输入框：先点一下要打字的输入框（QQ 聊天框、百度搜索框等）。'});
       } else {
         await typeText({text: job.text, speed: job.speed,
-          send: !!job.send, typo: !!job.typo}, tk);
+          send: !!job.send, typo: !!job.typo, target: job.target}, tk);
       }
     } catch { ok = false; }
     remoteTyping = false;
@@ -1121,11 +1123,13 @@
       };
     } catch { remoteBc = null; }
   }
-  // 双击 QQ 聊天输入框 = 执行遥控打字下一条预设台词（拍时不用切副屏）：
+  // 连按两下 Ctrl = 执行遥控打字下一条预设台词（拍时不用切副屏）：
   // 台词/进度/设置与 remote.html 共用 localStorage，执行后进度+1 写回，
   // 面板经 storage 事件同步选中行；走同一 remoteQueue/typeText 上屏
-  // （拼音逐字+键盘声）。没台词/已用完/打字中/播放中/录制取坐标中
-  // 双击无动作；只认物理双击（合成回放不触发）。
+  // （拼音逐字+键盘声，Ctrl 本身键盘声已静默）。打进当前聚焦的输入框，
+  // 不限 QQ 聊天框：百度搜索框、IE 地址栏、记事本、邮箱等都算；
+  // 没有输入框聚焦/没台词/已用完/打字中/播放中/录制取坐标中无动作。
+  // 只认物理按键（合成回放不触发）。
   const PRESET_KEY = 'xp-remote-preset-v1';
   const PRESET_SEL_KEY = 'xp-remote-preset-sel-v1';
   const REMOTE_SETTINGS_KEY = 'xp-remote-settings-v1';
@@ -1139,12 +1143,18 @@
     } catch {}
     return {lines, sel: Math.max(0, sel), settings};
   }
-  const presetAvailable = () => {
-    const {lines, sel} = presetState();
-    return sel < lines.length;
-  };
+  // 当前聚焦且能打字的输入框；没聚焦返回 null（不回退 QQ 框乱打）
+  function focusedInput() {
+    const el = document.activeElement;
+    if (!el || el.disabled || el.readOnly) return null;
+    const ok = el.isContentEditable || el.tagName === 'TEXTAREA' ||
+      (el.tagName === 'INPUT' &&
+        ['', 'text', 'search', 'url', 'email', 'password', 'tel']
+          .includes(el.type));
+    return ok && el.getClientRects().length ? el : null;
+  }
   function execNextPresetLine(input) {
-    if (!window.XP?.zhEdition) return false;
+    if (!window.XP?.zhEdition || !input) return false;
     if (remoteTyping || playing || remoteQueue.length) return false;
     if (typeof activePick !== 'undefined' && activePick) return false;
     if (typeof activeRecord !== 'undefined' && activeRecord) return false;
@@ -1152,48 +1162,66 @@
     if (sel >= lines.length) return false; // 没台词/已用完
     input.focus();
     try { // 光标收到末尾，台词接在已有文字后面打
-      const range = document.createRange();
-      range.selectNodeContents(input);
-      range.collapse(false);
-      const s = getSelection();
-      s.removeAllRanges();
-      s.addRange(range);
+      if (input.isContentEditable) {
+        const range = document.createRange();
+        range.selectNodeContents(input);
+        range.collapse(false);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(range);
+      } else {
+        const end = input.value.length;
+        input.setSelectionRange(end, end);
+      }
     } catch {}
     remoteQueue.push({id: uid('t'), text: lines[sel].slice(0, 2000),
       speed: SPEED[settings.speed] ? settings.speed : 'normal',
-      send: !!settings.send, typo: !!settings.typo});
+      send: !!settings.send, typo: !!settings.typo, target: input});
     try { localStorage.setItem(PRESET_SEL_KEY, String(sel + 1)); } catch {}
     remoteSay({kind: 'status', instance: remoteInstance,
-      state: 'typing', message: '主屏正在打字（QQ 聊天输入框）'});
+      state: 'typing',
+      message: '主屏正在打字（' + remoteTargetName(input) + '）'});
     remotePump();
     return true;
   }
-  // 第二下 mousedown 就拦下选词（dblclick 时已选中一片，画面穿帮）；
-  // 没台词可用时不拦，保留原双击选词。焦点手动给输入框、光标到末尾。
-  document.addEventListener('mousedown', e => {
+  // 双击 Ctrl 检测：两次干净的 Ctrl 点按（按下-松开，中间没按别的键），
+  // 第二下松开时触发——这样 Ctrl+C/V 等组合在第二下按住期间按了别的键
+  // 就作废，不误触；按住不放只算一下（repeat 忽略、长按超 500ms 不算
+  // 点按）；两次点按间隔超 450ms 不算连按。
+  let ctrlDownAt = 0;      // 当前 Ctrl 按下的时刻，0=没按住
+  let ctrlTapClean = false; // 本次按住期间没按过别的键
+  let lastCtrlTapAt = 0;   // 上一次干净点按松开的时刻
+  document.addEventListener('keydown', e => {
     if (!e.isTrusted) return;
-    const input = e.target.closest?.('.q0c-input');
-    if (!input || !window.XP?.zhEdition) return;
-    // 打字进行中点输入框不挪光标/不选词（否则选中的字会被打字替换）
-    if (remoteTyping || remoteQueue.length) { e.preventDefault(); return; }
-    if (e.detail !== 2 || !presetAvailable()) return;
-    e.preventDefault();
-    input.focus();
-    try {
-      const range = document.createRange();
-      range.selectNodeContents(input);
-      range.collapse(false);
-      const s = getSelection();
-      s.removeAllRanges();
-      s.addRange(range);
-    } catch {}
+    if (e.key !== 'Control') { // 别的键：本次按住作废，连按序列清零
+      ctrlTapClean = false;
+      lastCtrlTapAt = 0;
+      return;
+    }
+    if (e.repeat || ctrlDownAt) return; // 按住不放只算一下
+    ctrlDownAt = performance.now();
+    ctrlTapClean = !e.altKey && !e.metaKey && !e.shiftKey;
   }, true);
-  document.addEventListener('dblclick', e => {
-    if (!e.isTrusted) return;
-    const input = e.target.closest?.('.q0c-input');
-    if (!input) return;
-    if (execNextPresetLine(input)) e.preventDefault();
+  document.addEventListener('keyup', e => {
+    if (!e.isTrusted || e.key !== 'Control' || !ctrlDownAt) return;
+    const now = performance.now();
+    const cleanTap = ctrlTapClean && now - ctrlDownAt <= 500;
+    ctrlDownAt = 0;
+    ctrlTapClean = false;
+    if (!cleanTap) { lastCtrlTapAt = 0; return; }
+    if (now - lastCtrlTapAt <= 450) {
+      lastCtrlTapAt = 0; // 触发后清零，第三下重新起算
+      execNextPresetLine(focusedInput());
+    } else {
+      lastCtrlTapAt = now;
+    }
   }, true);
+  // 切走窗口时 Ctrl 松开事件可能丢，回来别误判成连按
+  window.addEventListener('blur', () => {
+    ctrlDownAt = 0;
+    ctrlTapClean = false;
+    lastCtrlTapAt = 0;
+  });
   window.__xpDirectorPlayer = {play, stop, segmentText, playCustom, fireRules, loadRules,
     remoteInstance, pickLogical, get playing() { return playing; },
     get picking() { return !!activePick; },

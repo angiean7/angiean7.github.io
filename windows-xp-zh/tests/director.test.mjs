@@ -340,14 +340,18 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
-  // 双击 QQ 输入框执行下一条台词：物理双击才触发、进度共享同步面板
+  // 连按两下 Ctrl 执行下一条台词：物理按键才触发、进度共享同步面板，
+  // 打进当前聚焦的任意输入框（QQ/百度搜索/地址栏等），双击已撤
   assert.ok(player.includes('execNextPresetLine'));
   assert.ok(player.includes("'xp-remote-preset-sel-v1'"));
   assert.ok(remote.includes("'xp-remote-preset-sel-v1'"));
-  assert.ok(player.includes("closest?.('.q0c-input')"));
-  assert.ok(player.includes('e.detail !== 2')); // 第二下拦选词
+  assert.ok(player.includes("e.key !== 'Control'")); // 双击 Ctrl 检测
+  assert.ok(player.includes('focusedInput')); // 目标=当前聚焦输入框
+  assert.ok(!player.includes("closest?.('.q0c-input')")); // 双击触发已撤
+  assert.ok(!player.includes('e.detail !== 2')); // 不再拦双击选词
   assert.ok(player.includes('remoteTyping || playing || remoteQueue.length')); // 打字中不叠加
   assert.ok(remote.includes("e.key === PRESET_SEL_KEY")); // 面板同步选中行
-  assert.ok(index.includes('js/director.js?v=13'));
+  assert.ok(remote.includes('连按两下 Ctrl')); // 面板用法说明同步
+  assert.ok(index.includes('js/director.js?v=14'));
   assert.ok(index.includes('js/start.js?v=104'));
 });

@@ -96,7 +96,7 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
       <ul class="xp-history" id="remoteHistory"></ul>
       <p class="xp-note" id="remoteHistoryEmpty">还没有记录。</p>
     </fieldset>
-    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。回车执行；预设台词上下键选、回车执行，执行后自动跳到下一句。主屏 XP 页按 Alt+T 唤醒这个窗口，焦点直接落预设台词列表，上下键选、回车执行，不用碰鼠标（Tab 切输入框手动打字）；在这里再按 Alt+T 或 Esc，焦点回到主屏。也可以不切面板：主屏双击 QQ 聊天输入框，就自动执行预设台词的下一条，进度和这里的选中行同步。</p>
+    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。回车执行；预设台词上下键选、回车执行，执行后自动跳到下一句。主屏 XP 页按 Alt+T 唤醒这个窗口，焦点直接落预设台词列表，上下键选、回车执行，不用碰鼠标（Tab 切输入框手动打字）；在这里再按 Alt+T 或 Esc，焦点回到主屏。也可以不切面板：主屏先点进要打字的输入框（QQ 聊天框、百度搜索框、IE 地址栏等都行），连按两下 Ctrl，就自动执行预设台词的下一条打进那个框，进度和这里的选中行同步。</p>
   </div>
   <footer class="xp-statusbar" id="remoteFoot">BroadcastChannel 同机通讯，不用服务器</footer>
 </main>
@@ -208,8 +208,8 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     }
   });
   // 预设台词：一行一句，上下键选，回车执行并自动跳下一句。
-  // 选中行进度存 xp-remote-preset-sel-v1 与 XP 页共享：主屏双击 QQ
-  // 输入框执行下一条后写回进度，这里经 storage 事件同步选中行；
+  // 选中行进度存 xp-remote-preset-sel-v1 与 XP 页共享：主屏连按两下
+  // Ctrl 执行下一条后写回进度，这里经 storage 事件同步选中行；
   // sel === lines.length 表示台词已用完（无选中行，↑ 可回到最后一句）。
   const presetText = $('presetText'), presetLines = $('presetLines');
   const PRESET_SEL_KEY = 'xp-remote-preset-sel-v1';
@@ -244,7 +244,7 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     try { localStorage.setItem('xp-remote-preset-v1', presetText.value); } catch {}
     sel = 0; saveSel(); renderLines();
   });
-  // 主屏双击 QQ 输入框执行下一条后进度写回 localStorage，这里同步
+  // 主屏连按两下 Ctrl 执行下一条后进度写回 localStorage，这里同步
   window.addEventListener('storage', e => {
     if (e.key === PRESET_SEL_KEY) {
       sel = Math.max(0, parseInt(e.newValue, 10) || 0);
