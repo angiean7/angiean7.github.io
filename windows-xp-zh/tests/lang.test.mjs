@@ -510,7 +510,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(web2009,/const SN_NEWS_ARTICLE = \{/);
  assert.match(web2009,/const snNewsRender = \(article = SN_NEWS_ARTICLE\) =>/);
  assert.match(web2009,/江北省淮明市淮明中学/); assert.doesNotMatch(web2009,/江苏|淮安|淮阴|钵池湖|清河区|淮海北路/); // 地名虚构化：网页不出现真实地名
- assert.match(html,/js\/web-2009\.js\?v=53/);
+ assert.match(html,/js\/web-2009\.js\?v=55/);
  // 淮明两条新闻：张梦雨(8/8失联,8/23废弃民房,高二)替换旧投湖页，贾妮(疑似8/21投湖,9/12发现,身份确认,高二)新页
  assert.match(web2009,/SN_NEWS_URL_2 = 'news\.sima\.com\.cn\/s\/2009-08-24\/082410261835\.shtml'/);
  assert.match(web2009,/江北省淮明市16岁女生失联半月 被发现在废弃民房内死亡/);
@@ -522,9 +522,10 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(web2009,/9月12日晚，江北省淮明市明镜湖中发现一具女尸/);
  assert.match(web2009,/高二（3）班学生/); assert.match(web2009,/身份已经确认/);
  assert.doesNotMatch(web2009,/高三5班|张梦雨被发现死于明镜湖/);
- // 百度搜淮明中学/张梦雨/贾妮出两条新闻(搜谁谁在前)，相关新闻互链可点，收藏种子只加一次
- assert.match(web2009,/\/淮明中学\|张梦雨\|贾妮\//);
- assert.match(web2009,/newsPair/);
+ // 百度搜索是条目库打分：一条一条的条目按关键词捞出来拼页，每页10条
+ assert.match(web2009,/搜索结果条目库/);
+ assert.match(web2009,/条目库打分/);
+ assert.match(web2009,/scored\.slice\(0, 10\)/);
  assert.match(web2009,/article\.related\.map\(\(\[t, d, u\]\)/);
  assert.match(internet,/favoritesSeededNewsHM/);
  assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'news\.sima\.com\.cn\/s\/2009-08-24\/082410261835\.shtml'[^\]]*'news\.sima\.com\.cn\/s\/2009-09-13\/091309424716\.shtml'/);
