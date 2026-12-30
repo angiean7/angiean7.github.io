@@ -3,77 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XP 邮箱控制页</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 16px; background: #eef3f8; color: #222;
-    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; }
-  button, input, textarea, select { font-family: inherit; font-size: 14px; }
-  main { max-width: 980px; margin: 0 auto; }
-  h1 { font: 600 20px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; margin: 4px 0 8px; }
-  .hint { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px;
-    padding: 10px 14px; font-size: 12px; color: #445; margin-bottom: 14px; }
-  form, .log { background: #fff; border: 1px solid #c9d8e8; border-radius: 8px; padding: 14px; }
-  label { display: block; font-size: 12px; color: #556; margin: 10px 0 4px; }
-  label:first-child { margin-top: 0; }
-  input, textarea { width: 100%; padding: 10px; font: inherit; border: 1px solid #b8c8da;
-    border-radius: 6px; background: #fbfdff; }
-  textarea { min-height: 160px; resize: vertical; }
-  select { width: 100%; padding: 10px; border: 1px solid #b8c8da; border-radius: 6px; background: #fbfdff; }
-  .editor { width: 100%; min-height: 160px; padding: 10px; border: 1px solid #b8c8da;
-    border-radius: 6px; background: #fbfdff; line-height: 1.6; word-break: break-word; }
-  .editor:empty::before { content: attr(data-placeholder); color: #99a; }
-  .editor img, .item .body img { max-width: 100%; }
-  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; align-items: center; }
-  .tools .file-btn { display: inline-block; cursor: pointer; border-radius: 6px;
-    border: 1px solid #b8c8da; background: #f2f7fc; padding: 8px 14px; margin: 0; color: #222; }
-  .attach-list { font-size: 12px; color: #445; }
-  .attach-list button { padding: 1px 8px; font-size: 12px; }
-  .item .atts { font-size: 12px; color: #445; margin-top: 4px; }
-  .item .atts img { max-width: 100%; display: block; margin-top: 6px; }
-  .row { display: flex; gap: 10px; }
-  .row > div { flex: 1; }
-  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid #b8c8da;
-    background: #f2f7fc; padding: 8px 14px; }
-  .send { width: 100%; margin-top: 14px; padding: 12px; font-size: 14px; font-weight: 700;
-    background: #1b6ac9; border-color: #1b6ac9; color: #fff; }
-  .send:active { background: #155aa8; }
-  #msg { min-height: 24px; margin-top: 8px; color: #177245; font-size: 12px; }
-  .log { margin-top: 14px; }
-  .log h2 { font: 600 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; margin: 0 0 8px; }
-  .item { border-top: 1px solid #e3ebf4; padding: 10px 0; }
-  .item:first-of-type { border-top: 0; }
-  .item .subj { font-weight: 700; }
-  .item .meta { font-size: 12px; color: #778; }
-  .item .body { font-size: 12px; color: #445; white-space: pre-wrap; word-break: break-word;
-    max-height: 72px; overflow: hidden; }
-  .item .ops { margin-top: 6px; display: flex; gap: 8px; }
-  .item .ops button { padding: 4px 12px; font-size: 12px; }
-  .tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #fff3d6; color: #8a6d00; }
-  .tag.done { background: #e2f4e8; color: #177245; }
-  .empty { color: #99a; font-size: 12px; }
-  .inbox { margin-bottom: 14px; }
-  .item.unread .subj::before { content: '● '; color: #d33; font-size: 11px; }
-  .item.unread .subj { color: #123; }
-  .item .body.full { max-height: none; }
-  .reply-bar { display: none; background: #fff8e1; border: 1px solid #e6cf8a; border-radius: 6px;
-    padding: 8px 12px; font-size: 12px; margin-bottom: 10px; }
-  .reply-bar.on { display: block; }
-  .reply-bar button { padding: 2px 10px; font-size: 12px; margin-left: 8px; }
-  .unread-num { color: #d33; }
-</style>
-<link rel="stylesheet" href="director-editor.css?v=7">
+<title>导演控制台</title>
+<link rel="stylesheet" href="director-editor.css?v=8">
 </head>
 <body>
-<main>
+<main class="xp-console">
+  <header class="xp-titlebar">
+    <img src="assets/icons/control.png" alt="">
+    <span class="xp-title">导演控制台</span>
+    <span class="xp-win-btns" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span>
+  </header>
+  <div class="xp-menubar" aria-hidden="true"><span>文件(F)</span><span>编辑(E)</span><span>查看(V)</span><span>帮助(H)</span></div>
+  <div class="xp-shell">
+    <nav class="xp-sidebar" aria-label="导演控制台侧边页">
+      <button type="button" class="xp-nav sel" data-page="segment"><img src="assets/icons/notepad.png" alt=""><span><b>片段</b><small>分段 / 动作 / 预览录制</small></span></button>
+      <button type="button" class="xp-nav" data-page="mail"><img src="assets/icons/mail.png" alt=""><span><b>收发邮件</b><small>写信 / 收件箱 / 已发送</small></span></button>
+      <button type="button" class="xp-nav" data-page="qq"><img src="assets/icons/addressbook.png" alt=""><span><b>发 QQ</b><small>好友消息 / 状态 / 群消息</small></span></button>
+      <div class="xp-side-note">同一浏览器、同一站点打开 XP 页，注入才会到达。</div>
+    </nav>
+    <div class="xp-pages">
+      <section class="xp-page sel" id="page-segment" aria-label="片段">
   <section class="director-editor" id="directorEditor">
     <aside class="de-left" aria-label="导演控制台左栏">
       <div class="de-head">
         <div>
-          <h2>导演控制台</h2>
+          <h2>片段编辑</h2>
           <p>左边选分段、加动作、改参数；右边是动作时间顺序。</p>
         </div>
-        <span class="de-paws" aria-hidden="true"><span class="de-paw"><i></i><i></i><i></i><i></i><b></b></span><span class="de-paw small"><i></i><i></i><i></i><i></i><b></b></span></span>
       </div>
     <div class="de-toolbar">
       <label class="de-episode-wrap">集名
@@ -122,11 +78,6 @@
       <div class="de-msg" id="deMsg" aria-live="polite"></div>
     </aside>
     <div class="de-right" aria-label="动作时间顺序">
-    <ol class="de-steps" id="deSteps" aria-label="使用步骤">
-      <li data-step="1"><span>1</span><b>选 / 建分段</b><small>左栏挑一段</small></li>
-      <li data-step="2"><span>2</span><b>往段里加动作</b><small>左栏点大按钮</small></li>
-      <li data-step="3"><span>3</span><b>预览或一键录制</b><small>右边看顺序</small></li>
-    </ol>
       <p class="de-col-title de-action-title" id="deActionTitle">动作顺序</p>
       <div id="deActionList"></div>
     </div>
@@ -136,100 +87,15 @@
       <button type="button" id="deCountdownCancel" title="放弃这次录制，不播放">取消录制</button>
     </div>
   </section>
-
-  <div class="de-below">
-  <h1>✉️ XP 邮箱控制页</h1>
+      </section>
+      <section class="xp-page" id="page-mail" aria-label="收发邮件">
   <div class="hint">
     在这里写信发送，可选寄到 XP 网页的 <b>QQ邮箱</b> 或 <b>Outlook Express</b>，就像真寄到了一样；对方在 XP 里回复，回复会回到下面「收件箱」，点「回复」就能接着上一条继续聊。正文可插入图片，也可添加附件（单个限 2MB，图片会自动压缩）。<br>
     用法：用<b>同一个浏览器、同一个站点</b>打开 XP 网页（另一个窗口即可），登录邮箱后点「收信」或打开收件箱就能收到；XP 邮箱正开着的话会即时出现，本页开着时回复也会即时到。<br>
     注意：控制页和 XP 页必须在同一域名下（例如都从 angiean7.github.io 打开），换浏览器或换设备收不到。
   </div>
-
-  <section class="log inbox">
-    <h2>💬 QQ 来消息</h2>
-    <div class="empty">选一位好友、填消息发送：XP 里登录着 QQ 的话会响消息声、该好友头像在主面板跳动，双击打开聊天窗就能看到；聊天窗正开着则直接进窗口。同样需要同一浏览器同一站点。</div>
-    <label for="qqFriend">好友</label>
-    <select id="qqFriend">
-      <option value="c0">眉庄</option>
-      <option value="c1">★彡夜未央彡★</option>
-      <option value="c2">Miss丶小样°</option>
-      <option value="c3">无心╰☆╮</option>
-      <option value="c4">乖乖猪╭⌒☆</option>
-      <option value="c5">Ever丶seen</option>
-      <option value="c6">.小情绪°</option>
-      <option value="c7">@心碎★神话&amp;</option>
-      <option value="c8">『烟圈缭绕』</option>
-      <option value="c9">∮bear…</option>
-      <option value="c10">⊙◎:⊙◎</option>
-      <option value="c11">-恋☆梦-</option>
-      <option value="star">88886666</option>
-      <option value="c12">秒回小雪（测试）</option>
-      <option value="c13">慢回阿夜（测试）</option>
-      <option value="c14">话痨小猪（测试）</option>
-      <option value="c15">离开测试员（测试）</option>
-    </select>
-    <label for="qqText">消息</label>
-    <input id="qqText" placeholder="例如：在吗？作业借我抄一下" autocomplete="off">
-    <button class="send" type="button" id="qqSend" title="把这条消息发到 XP 里的 QQ">发送 QQ 消息</button>
-    <div id="qqMsg"></div>
-  </section>
-
-
-  <section class="log inbox">
-    <h2>🟢 QQ 好友状态</h2>
-    <div class="empty">选一位好友切在线/离开/离线：由离线或离开变在线时 XP 里响敲门声、头像变彩色上移；切离线头像变灰沉底不响声，切离开挂黄时钟不响敲门声。没登录 QQ 时排队，登录后应用并对新上线者敲门。状态会保存，刷新保留。</div>
-    <label for="statusFriend">好友</label>
-    <select id="statusFriend">
-      <option value="c0">眉庄</option>
-      <option value="c1">★彡夜未央彡★</option>
-      <option value="c2">Miss丶小样°</option>
-      <option value="c3">无心╰☆╮</option>
-      <option value="c4">乖乖猪╭⌒☆</option>
-      <option value="c5">Ever丶seen</option>
-      <option value="c6">.小情绪°</option>
-      <option value="c7">@心碎★神话&amp;</option>
-      <option value="c8">『烟圈缭绕』</option>
-      <option value="c9">∮bear…</option>
-      <option value="c10">⊙◎:⊙◎</option>
-      <option value="c11">-恋☆梦-</option>
-      <option value="star">88886666</option>
-      <option value="c12">秒回小雪（测试）</option>
-      <option value="c13">慢回阿夜（测试）</option>
-      <option value="c14">话痨小猪（测试）</option>
-      <option value="c15">离开测试员（测试）</option>
-    </select>
-    <div class="tools">
-      <button type="button" class="status-btn" data-status="online">切在线</button>
-      <button type="button" class="status-btn" data-status="away">切离开</button>
-      <button type="button" class="status-btn" data-status="offline">切离线</button>
-    </div>
-    <div id="statusMsg"></div>
-  </section>
-
-  <section class="log inbox">
-    <h2>👥 QQ 群消息</h2>
-    <div class="empty">选一个群、选一位群成员的身份发消息：XP 里登录着 QQ 的话会响消息声，群聊窗开着直接进群、没开或最小化则主面板群头像跳动+托盘群头像闪，点托盘打开群聊。群与成员名单来自 data/groups.csv + contacts.csv，改表重跑生成脚本同步。</div>
-    <label for="groupId">群</label>
-    <select id="groupId">
-      <option value="grp-anime">动漫交流群（87654321）</option>
-      <option value="grp-class">老同学群（65432198）</option>
-      <option value="grp-game">游戏开黑群（99887766）</option>
-      <option value="disc-anime">周末补番讨论组（70000001）</option>
-    </select>
-    <label for="groupMember">成员身份</label>
-    <select id="groupMember"></select>
-    <label for="groupText">消息</label>
-    <input id="groupText" placeholder="例如：今晚补番的举手！" autocomplete="off">
-    <button class="send" type="button" id="groupSend" title="用选中的成员身份把消息发到群里">发送群消息</button>
-    <div id="groupMsg"></div>
-  </section>
-
-  <section class="log inbox">
-    <h2>收件箱 <span id="unreadNum" class="unread-num"></span></h2>
-    <div id="inboxList"></div>
-  </section>
-
   <form id="f">
+    <h2>写信发送</h2>
     <div class="reply-bar" id="replyBar"></div>
     <div class="row">
       <div>
@@ -259,19 +125,102 @@
     <label for="body">正文</label>
     <div id="body" class="editor" contenteditable="true" data-placeholder="写点什么……"></div>
     <div class="tools">
-      <label class="file-btn">🖼 插入图片<input id="imgFile" type="file" accept="image/*" hidden></label>
-      <label class="file-btn">📎 添加附件<input id="attachFile" type="file" multiple hidden></label>
+      <label class="file-btn">插入图片<input id="imgFile" type="file" accept="image/*" hidden></label>
+      <label class="file-btn">添加附件<input id="attachFile" type="file" multiple hidden></label>
       <span class="attach-list" id="attachList"></span>
     </div>
     <button class="send" type="submit" id="sendBtn">发送到 QQ邮箱</button>
     <div id="msg"></div>
   </form>
-
+  <section class="log inbox">
+    <h2>收件箱 <span id="unreadNum" class="unread-num"></span></h2>
+    <div id="inboxList"></div>
+  </section>
   <section class="log">
     <h2>已发送记录</h2>
     <div id="list"></div>
   </section>
+      </section>
+      <section class="xp-page" id="page-qq" aria-label="发 QQ">
+  <section class="log inbox">
+    <h2>QQ 来消息</h2>
+    <div class="empty">选一位好友、填消息发送：XP 里登录着 QQ 的话会响消息声、该好友头像在主面板跳动，双击打开聊天窗就能看到；聊天窗正开着则直接进窗口。同样需要同一浏览器同一站点。</div>
+    <label for="qqFriend">好友</label>
+    <select id="qqFriend">
+      <option value="c0">眉庄</option>
+      <option value="c1">★彡夜未央彡★</option>
+      <option value="c2">Miss丶小样°</option>
+      <option value="c3">无心╰☆╮</option>
+      <option value="c4">乖乖猪╭⌒☆</option>
+      <option value="c5">Ever丶seen</option>
+      <option value="c6">.小情绪°</option>
+      <option value="c7">@心碎★神话&amp;</option>
+      <option value="c8">『烟圈缭绕』</option>
+      <option value="c9">∮bear…</option>
+      <option value="c10">⊙◎:⊙◎</option>
+      <option value="c11">-恋☆梦-</option>
+      <option value="star">88886666</option>
+      <option value="c12">秒回小雪（测试）</option>
+      <option value="c13">慢回阿夜（测试）</option>
+      <option value="c14">话痨小猪（测试）</option>
+      <option value="c15">离开测试员（测试）</option>
+    </select>
+    <label for="qqText">消息</label>
+    <input id="qqText" placeholder="例如：在吗？作业借我抄一下" autocomplete="off">
+    <button class="send" type="button" id="qqSend" title="把这条消息发到 XP 里的 QQ">发送 QQ 消息</button>
+    <div id="qqMsg"></div>
+  </section>
+  <section class="log inbox">
+    <h2>QQ 好友状态</h2>
+    <div class="empty">选一位好友切在线/离开/离线：由离线或离开变在线时 XP 里响敲门声、头像变彩色上移；切离线头像变灰沉底不响声，切离开挂黄时钟不响敲门声。没登录 QQ 时排队，登录后应用并对新上线者敲门。状态会保存，刷新保留。</div>
+    <label for="statusFriend">好友</label>
+    <select id="statusFriend">
+      <option value="c0">眉庄</option>
+      <option value="c1">★彡夜未央彡★</option>
+      <option value="c2">Miss丶小样°</option>
+      <option value="c3">无心╰☆╮</option>
+      <option value="c4">乖乖猪╭⌒☆</option>
+      <option value="c5">Ever丶seen</option>
+      <option value="c6">.小情绪°</option>
+      <option value="c7">@心碎★神话&amp;</option>
+      <option value="c8">『烟圈缭绕』</option>
+      <option value="c9">∮bear…</option>
+      <option value="c10">⊙◎:⊙◎</option>
+      <option value="c11">-恋☆梦-</option>
+      <option value="star">88886666</option>
+      <option value="c12">秒回小雪（测试）</option>
+      <option value="c13">慢回阿夜（测试）</option>
+      <option value="c14">话痨小猪（测试）</option>
+      <option value="c15">离开测试员（测试）</option>
+    </select>
+    <div class="tools">
+      <button type="button" class="status-btn" data-status="online">切在线</button>
+      <button type="button" class="status-btn" data-status="away">切离开</button>
+      <button type="button" class="status-btn" data-status="offline">切离线</button>
+    </div>
+    <div id="statusMsg"></div>
+  </section>
+  <section class="log inbox">
+    <h2>QQ 群消息</h2>
+    <div class="empty">选一个群、选一位群成员的身份发消息：XP 里登录着 QQ 的话会响消息声，群聊窗开着直接进群、没开或最小化则主面板群头像跳动+托盘群头像闪，点托盘打开群聊。群与成员名单来自 data/groups.csv + contacts.csv，改表重跑生成脚本同步。</div>
+    <label for="groupId">群</label>
+    <select id="groupId">
+      <option value="grp-anime">动漫交流群（87654321）</option>
+      <option value="grp-class">老同学群（65432198）</option>
+      <option value="grp-game">游戏开黑群（99887766）</option>
+      <option value="disc-anime">周末补番讨论组（70000001）</option>
+    </select>
+    <label for="groupMember">成员身份</label>
+    <select id="groupMember"></select>
+    <label for="groupText">消息</label>
+    <input id="groupText" placeholder="例如：今晚补番的举手！" autocomplete="off">
+    <button class="send" type="button" id="groupSend" title="用选中的成员身份把消息发到群里">发送群消息</button>
+    <div id="groupMsg"></div>
+  </section>
+      </section>
+    </div>
   </div>
+  <footer class="xp-statusbar"><span id="xpStatusPage">就绪 — 片段</span><span>坐标按 1024×768 桌面</span></footer>
   <div class="de-coord-picker" id="deCoordPicker" hidden role="dialog" aria-label="取坐标">
     <div class="de-coord-box">
       <div class="de-coord-head">
@@ -309,6 +258,28 @@
   </div>
 </main>
 
+<script>
+'use strict';
+// 侧边页切换：片段 / 收发邮件 / 发 QQ；#mail、#qq 可直达
+(() => {
+  const names = {segment: '片段', mail: '收发邮件', qq: '发 QQ'};
+  const show = page => {
+    if (!names[page]) page = 'segment';
+    document.querySelectorAll('.xp-nav').forEach(b =>
+      b.classList.toggle('sel', b.dataset.page === page));
+    document.querySelectorAll('.xp-page').forEach(el =>
+      el.classList.toggle('sel', el.id === 'page-' + page));
+    document.getElementById('xpStatusPage').textContent = '就绪 — ' + names[page];
+  };
+  document.querySelectorAll('.xp-nav').forEach(b =>
+    b.addEventListener('click', () => {
+      history.replaceState(null, '', '#' + b.dataset.page);
+      show(b.dataset.page);
+    }));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+</script>
 <script>
 'use strict';
 const QUEUE_KEY = 'xp-mail-inject-queue';   // XP 邮箱 js/web-mail.js 读取同一键
@@ -405,7 +376,7 @@ function renderInbox() {
   const inbox = load(INBOX_KEY, []);
   const unread = inbox.filter(m => !m.read).length;
   $('unreadNum').textContent = unread ? `（${unread} 封未读）` : '';
-  document.title = (unread ? `(${unread}) ` : '') + 'XP 邮箱控制页';
+  document.title = (unread ? `(${unread}) ` : '') + '导演控制台';
   $('inboxList').innerHTML = inbox.length ? inbox.map(m => `
     <div class="item ${m.read ? '' : 'unread'}">
       <div class="subj">${esc(m.subject || '（无主题）')} <span class="tag done">${m.dest === 'outlook' ? 'Outlook' : 'QQ邮箱'}</span>${m.read ? '' : ' <span class="tag">未读</span>'}</div>
@@ -658,6 +629,6 @@ importReplies();
 renderInbox();
 renderLog();
 </script>
-<script src="js/director-editor.js?v=9"></script>
+<script src="js/director-editor.js?v=10"></script>
 </body>
 </html>

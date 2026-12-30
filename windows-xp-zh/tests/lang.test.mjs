@@ -282,8 +282,8 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(read('web-2009.css'),/\.fy\{background:#fff;font-family:"MS PGothic","MS Gothic"/); // 翻译页正文 MS Gothic
  assert.match(read('web-2009.css'),/\.fy-text\{[^}]*font:13px\/1\.7 "MS PGothic","MS Gothic"/); // 翻译框内 MS Gothic
  assert.match(read('index.html'),/web-2009\.css\?v=45/);
- assert.match(read('director-editor.css'),/font: 14px\/1\.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 导演控制台现代无衬线（苹果正文字体栈）
- assert.match(read('control.html'),/font: 14px\/1\.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 控制台整页现代无衬线
+ assert.match(read('director-editor.css'),/font: 12px\/1\.5 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/); // 导演控制台 XP 像素宋体统一字号
+ assert.match(read('control.html'),/director-editor\.css\?v=8/); // 控制台 XP 风格侧边页
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.doesNotMatch(read('player.css'),/Arial/);
@@ -637,7 +637,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(control,/QQ 来消息/);
  assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
  assert.match(control,/xp-q0-msg-queue/);
- assert.match(control,/-apple-system/); // 控制台现代无衬线
+ assert.match(control,/data-page="qq"/); // 控制台 XP 风格侧边页：发 QQ
  // 主面板收取：播 msg.mp3、未读加类、storage+轮询、中文限定
  assert.match(main,/MSG_QUEUE_KEY = 'xp-q0-msg-queue'/);
  assert.match(chat,/assets\/q02008\/sounds-qq2006\/msg\.mp3/); // 收消息统一播

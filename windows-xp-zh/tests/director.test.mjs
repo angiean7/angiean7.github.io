@@ -12,7 +12,7 @@ test('导演分段编辑器：control 区/工具栏/双列齐全，原功能保�
   const control = read('control.html');
   for (const id of ['directorEditor', 'deEpisode', 'deSaveState', 'dePlayState',
     'deExport', 'deImportFile', 'dePreview', 'dePlayAll', 'deStop',
-    'deSegList', 'deAddSeg', 'deSteps', 'deAddGrid', 'deStickyBar',
+    'deSegList', 'deAddSeg', 'deAddGrid', 'deStickyBar',
     'deFileMenu', 'deActionList', 'deMsg', 'deInspector'])
     assert.ok(control.includes(`id="${id}"`), id);
   assert.ok(control.includes('director-editor.css'));
@@ -91,15 +91,13 @@ test('一键录制：按钮/倒计时/结果区齐全，选屏参数与收尾逻
   assert.ok(css.includes('.de-countdown-num')); // 大字倒计时
 });
 
-test('导演编辑器可爱易用：三步/分组大按钮/人话摘要/延迟档/粘性条', () => {
+test('导演编辑器易用：分组按钮/人话摘要/延迟档/粘性条', () => {
   const control = read('control.html');
   const editor = read('js/director-editor.js');
   const css = read('director-editor.css');
-  assert.ok(control.includes('选 / 建分段') && control.includes('往段里加动作'));
-  assert.ok(control.includes('预览或一键录制'));
   assert.ok(control.includes('剧本文件')); // 导出导入收进小菜单
   assert.ok(!control.includes('deNewType')); // 不再下拉+添加
-  for (const g of ['💬 消息类', '🪟 窗口类', '🖱 操作类', '⏱ 等待'])
+  for (const g of ['消息类', '窗口类', '操作类', '等待'])
     assert.ok(editor.includes(g), g);
   assert.ok(editor.includes('data-add-type')); // 点大按钮直接加
   assert.ok(editor.includes('data-type-change')); // 卡内可换类型
@@ -112,7 +110,6 @@ test('导演编辑器可爱易用：三步/分组大按钮/人话摘要/延迟�
   assert.ok(css.includes('position: sticky')); // 粘性大按钮条
   for (const cat of ['cat-msg', 'cat-window', 'cat-op', 'cat-wait'])
     assert.ok(css.includes(cat), cat);
-  assert.ok(css.includes('.de-paw')); // 小爪印点缀
   assert.ok(css.includes('border-style: dashed') || css.includes('dashed')); // 新增分段虚线
 });
 
@@ -131,7 +128,7 @@ test('导演打字走真键盘+输入法选词，鼠标弧线人性化', () => {
   assert.ok(!editor.includes('perChar'));          // 旧固定间隔已退役
 });
 
-test('导演控制台全屏：左固定栏选段/加动作/改参数，右动作时间顺序，现代字体', () => {
+test('导演控制台 XP 风格：蓝标题栏/米色面板/像素宋体统一字号/侧边页', () => {
   const control = read('control.html');
   const editor = read('js/director-editor.js');
   const css = read('director-editor.css');
@@ -139,9 +136,15 @@ test('导演控制台全屏：左固定栏选段/加动作/改参数，右动作
   assert.ok(control.includes('class="de-right"')); // 右边时间顺序
   assert.ok(control.includes('当前动作参数')); // 参数编辑在左栏
   assert.ok(control.includes('增加动作'));
-  assert.ok(css.includes('width: 100%') && css.includes('height: 100dvh')); // 全屏
-  assert.ok(css.includes('grid-template-columns: 372px 1fr')); // 左栏固定宽
-  assert.ok(css.includes('-apple-system') && css.includes('SF Pro Text')); // 现代普通字体，看得清楚
+  assert.ok(css.includes('height: 100dvh')); // 全屏 XP 窗口
+  assert.ok(css.includes('grid-template-columns: 340px 1fr')); // 片段页左栏固定宽
+  assert.ok(css.includes('grid-template-columns: 168px 1fr')); // 侧边页栏
+  for (const page of ['segment', 'mail', 'qq'])
+    assert.ok(control.includes(`data-page="${page}"`) && control.includes(`id="page-${page}"`), page);
+  assert.ok(control.includes('收发邮件') && control.includes('发 QQ')); // 侧边页名
+  assert.ok(css.includes('.xp-titlebar') && css.includes('#ece9d8')); // 蓝标题栏+米色面板
+  assert.ok(css.includes('font: 12px/1.5 "Fusion Pixel Latin", "WinXP SimSun Pixel"')); // 像素宋体字号统一
+  assert.ok(!css.includes('-apple-system') && !control.includes('SF Pro Text')); // 现代字体退役
   assert.ok(editor.includes('renderInspector')); // 选中动作左栏出参数
   assert.ok(editor.includes('selActionId'));
   assert.ok(editor.includes('estAction')); // 每条动作时长估计

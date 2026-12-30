@@ -98,10 +98,10 @@
 
   // 添加动作大按钮网格分组：点一下插入到当前选中动作之后
   const ACTION_GROUPS = [
-    {name: '💬 消息类', types: ['qq_in', 'qq_group_in', 'mail_in', 'status']},
-    {name: '🪟 窗口类', types: ['open_qq', 'open_group', 'open_web', 'open_app', 'popup']},
-    {name: '🖱 操作类', types: ['mouse_move', 'click', 'dblclick', 'type_text', 'key', 'tt_control']},
-    {name: '⏱ 等待', types: ['wait']},
+    {name: '消息类', types: ['qq_in', 'qq_group_in', 'mail_in', 'status']},
+    {name: '窗口类', types: ['open_qq', 'open_group', 'open_web', 'open_app', 'popup']},
+    {name: '操作类', types: ['mouse_move', 'click', 'dblclick', 'type_text', 'key', 'tt_control']},
+    {name: '等待', types: ['wait']},
   ];
   const CAT_LABEL = {msg: '消息', window: '窗口', op: '操作', wait: '等待 / 弹窗'};
   const DELAY_CHIPS = [0, 500, 1000, 2000, 5000];
