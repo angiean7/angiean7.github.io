@@ -19,7 +19,7 @@ const pages=[
 // 地址显示统一 http:// 前缀：剥掉已有 http(s)://（含重复）再加，about: 原样。
 const displayUrl=u=>{const v=String(u||'').trim();return !v||/^about:/i.test(v)?v:'http://'+v.replace(/^(?:https?:\/\/)+/i,'');};
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml'];
+const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml','www.dongzhou-fanyi.com'];
 const visiblePages=()=>XP.zhEdition?pages:pages.filter(p=>!p.raw); // 2009中文站/QQ空间/QQ邮箱只在中文系统
 const ORIGINAL_FAVORITE_TITLES={'google.hu':()=>t("text_google"),'hu.wikipedia.org':()=>t("text_wikipedia"),'about:offline':()=>t("text_web_directory"),'www.microsoft.com/windowsxp':()=>t("text_windows_xp")};
 const favKey=f=>String(f.url).toLowerCase().replace(/^https?:\/\//,'');
@@ -78,6 +78,13 @@ if(XP.zhEdition&&!state.favoritesSeededSima){
     else if(exist.title==='新浪网')exist.title=title;
   }
   state.favoritesSeededSima=true;persist();
+}
+// 中日翻译在线收藏种子：只加一次，删了不会回来；已种子过的用户也能拿到。
+if(XP.zhEdition&&!state.favoritesSeededFanyi){
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  if(!state.favorites.some(f=>f.url==='www.dongzhou-fanyi.com'))
+    state.favorites.push({title:'中日翻译在线',url:'www.dongzhou-fanyi.com'});
+  state.favoritesSeededFanyi=true;persist();
 }
 const defaultHome=XP.zhEdition?'www.baidu.com':'google.hu';
 if(XP.zhEdition&&!state.browserHomeBaidu){

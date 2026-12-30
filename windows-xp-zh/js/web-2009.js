@@ -2133,4 +2133,154 @@ ${article.related.map(([t, d]) => `            <li>· ${snB(t)} <span>${esc(d)}<
     </div>`;
     }
   });
+
+  /* ---------------- 中日翻译在线（古早翻译站，假翻译：10段示例对照） ---------------- */
+  const FY_SAMPLES = [
+    ['天气预报', '明日は晴れるでしょう。最高気温は二十五度で、洗濯日和になりそうです。',
+      '明天将会放晴。最高气温二十五度，看来会是个适合洗衣服的好天气。'],
+    ['学校生活', '私は毎朝七時に起きて、自転車で学校へ行きます。授業は八時半から始まります。',
+      '我每天早上七点起床，骑自行车去学校。课程从八点半开始。'],
+    ['电车晚点', '人身事故の影響で、電車は三十分ほど遅れています。ご迷惑をおかけして申し訳ございません。',
+      '受人身事故影响，电车晚点了大约三十分钟。给您带来不便，我们深表歉意。'],
+    ['给朋友的信', 'お元気ですか。こちらはもうすっかり秋らしくなりました。近いうちにまた会いましょう。',
+      '你好吗？这边已经完全是秋天的样子了。我们找个时间再见面吧。'],
+    ['新闻报道', '市内では昨日、強い雨が降り、川の水位が上がりました。市役所は住民に注意を呼びかけています。',
+      '市内昨天降下大雨，河流水位上涨。市政府呼吁居民注意防范。'],
+    ['家常菜谱', 'まず野菜を洗って、一口大に切ります。フライパンに油を熱し、塩と醤油で味を調えます。',
+      '先把蔬菜洗净，切成一口大小。在平底锅里热油，用盐和酱油调味。'],
+    ['旅行计划', '来月、友達と京都へ旅行に行く予定です。古いお寺や庭園をゆっくり見て回りたいです。',
+      '下个月我打算和朋友去京都旅行。想慢慢参观古老的寺庙和庭园。'],
+    ['电脑故障', 'パソコンの電源が入らなくなりました。修理に出す前に、大切なデータを保存しておくべきでした。',
+      '电脑开不了机了。送去修理之前，本应该先把重要数据保存好。'],
+    ['四季', '春は桜、夏は海、秋は紅葉、冬は雪。日本の四季はそれぞれに美しいと思います。',
+      '春天有樱花，夏天有大海，秋天有红叶，冬天有雪。我觉得日本的四季各有各的美。'],
+    ['图书馆', '図書館では静かにしなければなりません。本を借りるときは、学生証を忘れないでください。',
+      '在图书馆里必须保持安静。借书的时候，请不要忘记带学生证。']
+  ];
+  // 未收录文本的逐词拼凑词典（古早机器翻译感）
+  const FY_DICT_JA = [['私','我'],['あなた','你'],['今日','今天'],['明日','明天'],['昨日','昨天'],
+    ['学校','学校'],['先生','老师'],['友達','朋友'],['天気','天气'],['雨','雨'],['雪','雪'],
+    ['電車','电车'],['本','书'],['映画','电影'],['音楽','音乐'],['ありがとう','谢谢'],
+    ['おはよう','早上好'],['こんにちは','你好'],['さようなら','再见'],['日本','日本'],
+    ['中国','中国'],['学生','学生'],['会社','公司'],['家','家'],['猫','猫'],['犬','狗'],
+    ['は',''],['が',''],['を',''],['に','在'],['へ','去'],['と','和'],['の','的'],
+    ['です','是'],['ます',''],['した','了'],['して',''],['。','。'],['、','，']];
+  const FY_DICT_ZH = [['我','私'],['你','あなた'],['今天','今日'],['明天','明日'],['昨天','昨日'],
+    ['学校','学校'],['老师','先生'],['朋友','友達'],['天气','天気'],['下雨','雨が降る'],
+    ['电车','電車'],['书','本'],['电影','映画'],['音乐','音楽'],['谢谢','ありがとう'],
+    ['早上好','おはようございます'],['你好','こんにちは'],['再见','さようなら'],
+    ['日本','日本'],['中国','中国'],['学生','学生'],['公司','会社'],['家','家'],
+    ['猫','猫'],['狗','犬'],['是','です'],['的','の'],['了','しました'],['去','へ行く'],
+    ['在','に'],['和','と'],['。','。'],['，','、']];
+  let fyJa = '', fyZh = '', fyMsg = '日文または中文を入力して「翻訳」ボタンを押してください。（请输入日文或中文，然后点击翻译按钮。）';
+  const fyNorm = s => String(s || '').replace(/[\s　]+/g, '').replace(/[。．.！!？?、,，]/g, '');
+  function fyTranslate(text, dir) {
+    const input = String(text || '').trim();
+    if (!input) return {out: '', msg: '※ 入力が空です。文章を入力してください。（输入为空，请先输入文章。）'};
+    const n = fyNorm(input);
+    const hit = FY_SAMPLES.find(([, ja, zh]) => {
+      const s = fyNorm(dir === 'ja' ? ja : zh);
+      return n === s || (n.length >= 6 && (s.includes(n) || n.includes(s)));
+    });
+    if (hit) return {out: dir === 'ja' ? hit[2] : hit[1],
+      msg: `翻訳が完了しました。（翻译完成。示例「${hit[0]}」）`};
+    const dict = dir === 'ja' ? FY_DICT_JA : FY_DICT_ZH;
+    let out = input;
+    for (const [from, to] of dict) out = out.split(from).join(to ? ` ${to} ` : ' ');
+    out = out.replace(/\s+/g, ' ').replace(/ ([。，、！？])/g, '$1').trim();
+    return {out, msg: '※ 辞書にない単語が含まれているため、一部そのまま表示されています。（含有词典未收录的词语，部分原文照样显示。建议使用下方示例文章。）'};
+  }
+  const FY_ADS = [
+    ['assets/2cha-soudan-orig/46860.gif', '広告'],
+    ['assets/2cha-board-orig/banner-credit.gif', '広告'],
+    ['assets/2cha-soudan-orig/ad-banner.gif', '広告'],
+    ['assets/2cha-board-orig/banner-buy.gif', '広告'],
+    ['assets/2cha-board-orig/banner-isupport.gif', '広告']
+  ];
+  const FY_LINKS = [
+    ['东州外国语大学陈建国教授研究室', 'www.dongzhou-fanyi.com'],
+    ['东州外国语大学日本语学院', 'www.dongzhou-fanyi.com'],
+    ['中日翻译研究会（东州分会）', 'www.dongzhou-fanyi.com'],
+    ['日语能力考试报名中心', 'www.dongzhou-fanyi.com'],
+    ['新编日汉词典 在线版', 'www.dongzhou-fanyi.com'],
+    ['留学日本咨询室', 'www.dongzhou-fanyi.com'],
+    ['2ちゃんねろ掲示板', 'www.2cha.net'],
+    ['人生相談＠2ちゃんねろ', 'gimpo.2cha.net/jinsei']
+  ];
+  add({
+    id: 'fanyi', title: '中日翻译在线 - 东州翻译网', url: 'www.dongzhou-fanyi.com',
+    keywords: '翻译 中日翻译 日中翻译 在线翻译 日语 翻译网',
+    description: '中日翻译在线，东州外国语大学陈建国教授研究室监修，2009年版。',
+    handle(event, api) {
+      if (event.type !== 'click') return;
+      const sample = event.target.closest('[data-fy-sample]');
+      if (sample) {
+        const s = FY_SAMPLES[Number(sample.dataset.fySample)];
+        if (s) { fyJa = s[1]; fyZh = ''; fyMsg = `示例「${s[0]}」を読み込みました。「日译中」を押してください。（已载入示例，请点击日译中。）`; api.refresh(); }
+        return;
+      }
+      const btn = event.target.closest('[data-fy]');
+      if (!btn) return;
+      const jaBox = api.view.querySelector('[data-fy-ja]');
+      const zhBox = api.view.querySelector('[data-fy-zh]');
+      if (jaBox) fyJa = jaBox.value;
+      if (zhBox) fyZh = zhBox.value;
+      if (btn.dataset.fy === 'ja2zh') {
+        const r = fyTranslate(fyJa, 'ja'); fyZh = r.out; fyMsg = r.msg;
+      } else if (btn.dataset.fy === 'zh2ja') {
+        const r = fyTranslate(fyZh, 'zh'); fyJa = r.out; fyMsg = r.msg;
+      } else if (btn.dataset.fy === 'clear') {
+        fyJa = ''; fyZh = ''; fyMsg = '入力を消去しました。（已清空输入。）';
+      }
+      api.refresh();
+    },
+    render: () => `<div class="w09 fy"><div class="wrap fy-wrap">
+      <div class="fy-top"><span>${L('www.dongzhou-fanyi.com', '设为首页')} | ${L('www.dongzhou-fanyi.com', '加入收藏')} | ${L('www.dongzhou-fanyi.com', '联系我们')}</span>
+        <span>东州外国语大学 陈建国教授研究室 监修</span></div>
+      <div class="fy-head">
+        <div class="fy-logo">中日翻译<span>在线</span></div>
+        <div class="fy-headsub">日中翻訳オンライン　www.dongzhou-fanyi.com<br>
+          <span class="gray">辞書収録語数 128,456語　最终更新：2009年6月30日</span></div>
+        <div class="fy-counter">访问计数<br><img src="assets/2cha-board-orig/counter.gif" width="88" height="31" alt="counter"></div>
+      </div>
+      <div class="fy-nav">${['首页', '日译中', '中译日', '日汉词典', '汉日词典', '翻译论坛', '留学咨询', '关于本站'].map((n, i) =>
+        i === 0 ? `<b>${n}</b>` : L('www.dongzhou-fanyi.com', n)).join('')}</div>
+      <div class="fy-cols">
+        <div class="fy-main">
+          <div class="fy-boxhead"><b>■ 日文</b><span>（日本語を入力してください）</span>
+            <span class="fy-count">${fyJa.length} 字</span></div>
+          <textarea class="fy-text" data-fy-ja rows="7" spellcheck="false"
+            placeholder="ここに日本語の文章を入力してください…">${esc(fyJa)}</textarea>
+          <div class="fy-btns">
+            <button type="button" class="fy-btn fy-btn-main" data-fy="ja2zh">▼ 日译中 翻訳</button>
+            <button type="button" class="fy-btn fy-btn-main" data-fy="zh2ja">▲ 中译日 翻訳</button>
+            <button type="button" class="fy-btn" data-fy="clear">清空 消去</button>
+          </div>
+          <div class="fy-boxhead"><b>■ 中文</b><span>（请输入中文文章）</span>
+            <span class="fy-count">${fyZh.length} 字</span></div>
+          <textarea class="fy-text" data-fy-zh rows="7" spellcheck="false"
+            placeholder="在这里输入中文文章…">${esc(fyZh)}</textarea>
+          <p class="fy-msg">${esc(fyMsg)}</p>
+          <div class="fy-samples"><b>▼ 示例文章（点击载入日文框）：</b><br>
+            ${FY_SAMPLES.map((s, i) =>
+              `<button type="button" class="lnk" data-fy-sample="${i}">${i + 1}. ${esc(s[0])}</button>`).join('　')}
+          </div>
+          <div class="fy-note">※ 本站翻译结果仅供参考，正式文件请委托专业翻译机构。<br>
+            ※ 翻訳結果は参考用です。正式な文書は専門機関にご依頼ください。</div>
+        </div>
+        <aside class="fy-side">
+          <div class="fy-adlabel">- 广告 -</div>
+          ${FY_ADS.map(([src, alt]) =>
+            `<img class="fy-ad" src="${src}" width="468" height="60" alt="${alt}">`).join('')}
+          <div class="fy-links"><h3>■ 相关链接</h3>
+            ${FY_LINKS.map(([label, url]) => `<p>・${L(url, label)}</p>`).join('')}
+          </div>
+          <img class="fy-ad75" src="assets/2cha-soudan-orig/7575.gif" width="75" height="75" alt="広告">
+          <div class="fy-side-note">広告出稿のお問い合わせ<br>广告投放请联系站长</div>
+        </aside>
+      </div>
+      <div class="foot">东州翻译网 ©2005-2009 东州外国语大学陈建国教授研究室<br>
+        地址：东州市学院路88号　电话：010-8888-2009　京ICP备09088888号</div>
+    </div></div>`
+  });
 })();

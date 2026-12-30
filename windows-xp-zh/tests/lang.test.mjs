@@ -177,7 +177,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true/);
  assert.match(html,/js\/q0-login\.js\?v=9/);
  assert.match(html,/q0\.css\?v=14/);
- assert.match(html,/styles\.css\?v=143/);
+ assert.match(html,/styles\.css\?v=144/);
  assert.match(read('styles.css'),/\.status-bar\{[^}]*padding:2px 19px 2px 3px/);
  // 桌面右键刷新：全部图标短暂消失再重绘（XP 经典闪烁 150ms，减动效 30ms）
  assert.match(start,/\{label:t\("text_refresh"\),action:refreshDesktopIcons\}/);
@@ -255,7 +255,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=143/);
+ assert.match(html,/styles\.css\?v=144/);
  // stage-43 固定舞台：窄屏/粗指针 media 规则不得在手机视口误触发（欢迎屏竖排等）
  assert.match(css,/body:not\(\.stage-43\) \.welcome-login\{gap:20px;flex-direction:column/);
  assert.match(css,/body:not\(\.stage-43\) \.quick-launch\{display:none\}/);
@@ -267,7 +267,9 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  // 全项目默认：中文像素宋体、英文数字 Fusion Latin 点阵（unicode-range 只 ASCII）；品牌/等宽例外保留
  assert.match(css,/@font-face\{font-family:'Fusion Pixel Latin';src:url\('assets\/fonts\/fusion-pixel-12px-zh-hans-subset\.woff2\?v=2'\) format\('woff2'\);font-weight:400;font-style:normal;font-display:swap;unicode-range:U\+0020-007E\}/);
  assert.match(css,/body\{font:12px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
- assert.match(css,/html\[lang="zh"\] \.welcome-user strong\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
+ assert.match(css,/html\[lang="zh"\] \.welcome-user strong\{font-family:"SimHei","PingFang SC","Microsoft YaHei"/); // 欢迎界面用户名/Guest 黑体
+ assert.match(read('js/web-2009.js'),/最终更新：2009年6月30日/); // 翻译页最终更新日期
+ assert.match(read('web-2009.css'),/\.fy-logo\{font-family:SimSun,"Songti SC","STSong",serif/); // 翻译页标题宋体
  assert.match(read('director-editor.css'),/font: 14px\/1\.65 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 导演控制台现代无衬线（苹果正文字体栈）
  assert.match(read('control.html'),/font: 14px\/1\.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"/); // 控制台整页现代无衬线
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
@@ -455,7 +457,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(css,/\.q0m-qzone\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
  assert.match(css,/\.q0m-qzone:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=37/);
+ assert.match(html,/js\/internet\.js\?v=38/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -463,7 +465,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(internet,/favoritesSeededSima/);
  assert.match(internet,/\['新浪首页','www\.sima\.com\.cn'\]/);
  assert.match(internet,/\['全国3名患者注射多多药业双黄连后死亡','news\.sima\.com\.cn\/h\/2009-09-18\/183118680393\.shtml'\]/);
- assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'news\.sima\.com\.cn\/h\/2009-09-18\/183118680393\.shtml'\]/);
+ assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'news\.sima\.com\.cn\/h\/2009-09-18\/183118680393\.shtml'/);
  // IE跳转白闪：导航统一走flashRender，内容区先白150ms再显示新页，快速连点取消前一次
  assert.match(internet,/function flashRender\(after\)/);
  assert.match(internet,/view\.classList\.add\('ie-refreshing'\)/);
@@ -476,7 +478,18 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(web2009,/单条新闻模版/);
  assert.match(web2009,/const SN_NEWS_ARTICLE = \{/);
  assert.match(web2009,/const snNewsRender = \(article = SN_NEWS_ARTICLE\) =>/);
- assert.match(html,/js\/web-2009\.js\?v=46/);
+ assert.match(html,/js\/web-2009\.js\?v=48/);
+ assert.match(html,/web-2009\.css\?v=44/);
+ // 中日翻译在线：左上下双框（上日文下中文）、右2cha广告GIF、10段示例假翻译、收藏种子只加一次
+ assert.match(web2009,/id: 'fanyi', title: '中日翻译在线 - 东州翻译网', url: 'www\.dongzhou-fanyi\.com'/);
+ assert.match(web2009,/const FY_SAMPLES = \[/);
+ assert.equal((web2009.match(/data-fy-sample/g)||[]).length>=2,true);
+ assert.match(web2009,/东州外国语大学陈建国教授研究室/);
+ assert.match(web2009,/assets\/2cha-soudan-orig\/46860\.gif/);
+ assert.match(web2009,/data-fy="ja2zh"/); assert.match(web2009,/data-fy="zh2ja"/);
+ assert.match(internet,/favoritesSeededFanyi/);
+ assert.match(internet,/\{title:'中日翻译在线',url:'www\.dongzhou-fanyi\.com'\}/);
+ assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'www\.dongzhou-fanyi\.com'\]/);
 });
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
@@ -810,7 +823,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=37/); assert.match(html,/js\/web-qzone\.js\?v=3/);
+ assert.match(html,/js\/internet\.js\?v=38/); assert.match(html,/js\/web-qzone\.js\?v=3/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);

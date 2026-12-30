@@ -568,7 +568,7 @@ html:not([lang="zh"]) body,html:not([lang="zh"]) button,html:not([lang="zh"]) in
 html:not([lang="zh"]) *:not(pre):not(code){font-family:Tahoma,"Segoe UI",sans-serif!important}
 html:not([lang="zh"]) .tray-ttplayer,html:not([lang="zh"]) #ime-bar,html:not([lang="zh"]) #ime-lang,html:not([lang="zh"]) #ime-cand,html:not([lang="zh"]) #ime-menu{display:none!important}
 html[lang="zh"] body{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
-html[lang="zh"] .welcome-user strong{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-weight:700}
+html[lang="zh"] .welcome-user strong{font-family:"SimHei","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700}
 
 /* 中文版开始按钮：照 XP 中文版，绿色按钮 + Windows 旗标 + 白色粗斜黑体「开始」
    （原 start.png 是英文 start 图片，中文版不用它，改回文字渲染；
