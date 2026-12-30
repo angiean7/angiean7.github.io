@@ -343,7 +343,7 @@ test('Alpaca keyboard typing sound is Chinese-edition only with separate big key
  const control=read('control.html'),editor=read('js/director-editor.js');
  assert.match(control,/id="deKbMute" aria-pressed="false"/);
  assert.match(control,/🔊 键盘声：开/);
- assert.match(control,/js\/director-editor\.js\?v=15/);
+ assert.match(control,/js\/director-editor\.js\?v=16/);
  assert.match(editor,/const KB_MUTE_KEY = 'xp-keyboard-sound-muted';/);
  assert.match(editor,/btn\.textContent = muted \? '🔇 键盘声：关' : '🔊 键盘声：开';/);
  assert.match(editor,/\$\('deKbMute'\)\?\.\addEventListener\('click'/);
@@ -564,7 +564,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
  assert.match(html,/js\/q0-chat\.js\?v=35/);
- assert.match(html,/q0-chat\.css\?v=42/);
+ assert.match(html,/q0-chat\.css\?v=44/);
  // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
  assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
  assert.match(css,/\.q0c-head \.q0c-avatar\{[^}]*filter:saturate\(1\.15\)/);
@@ -583,7 +583,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(css,/\.q0c\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.equal((css.match(/Fusion Pixel/g)||[]).length,21); // 群相关 Fusion 全字9处+注释2处+Latin点阵栈10处
  assert.match(css,/\.q0c-msgs\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel"[^}]*font-size:12px;line-height:18px/);
- assert.match(css,/\.q0c-msg-head\{[^}]*font-size:12px;line-height:16px/);
+ assert.match(css,/\.q0c-msg-head\{[^}]*font-size:13px;line-height:17px/);
  assert.match(css,/\.q0c-nick\{[^}]*font-size:17px;line-height:22px;font-weight:700/);
  // 私聊左上ID+QQ号古早细宋体400不合成加粗（英文数字 Latin 点阵）；群窗标题/副行Fusion Pixel点阵400，私聊签名像素宋体15px
  assert.match(css,/\.q0c:not\(\.q0c-group\) \.q0c-nick\{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;\s*font-weight:400;font-synthesis:none;-webkit-font-smoothing:none;text-rendering:optimizeSpeed\}/);
@@ -593,8 +593,8 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
  assert.match(css,/\.q0c-group \.q0c-sig\{[^}]*font-family:'Fusion Pixel 12px'[^}]*-webkit-font-smoothing:none/);
  assert.match(css,/\.q0c-sig\{[^}]*font-size:15px;line-height:19px/);
  assert.match(css,/\.q0c-notice\{[^}]*font-size:12\.5px/);
- assert.match(css,/\.q0c-input\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;[^}]*font-size:13px;line-height:19px;color:#111;[^}]*-webkit-font-smoothing:none/);
- assert.match(css,/\.q0c-msg-text\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:13px;line-height:19px/); // 输入框与消息正文同字体字号行高
+ assert.match(css,/\.q0c-input\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;[^}]*font-size:16px;line-height:23px;color:#111;[^}]*-webkit-font-smoothing:none/);
+ assert.match(css,/\.q0c-msg-text\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:16px;line-height:23px/); // 输入框与消息正文同字体字号行高
  assert.match(css,/\.q0c-ad\{[^}]*font-size:13px;line-height:20px/);
  assert.match(css,/\.q0c-pop\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(css,/\.q0c-emo-panel\{[^}]*font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
@@ -754,7 +754,7 @@ test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per wi
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),csv=read('data/contacts.csv');
  assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/);
- assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
+ assert.match(html,/q0-chat\.css\?v=44/); assert.match(html,/js\/q0-chat\.js\?v=35/);
  // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CSV status=away）
  assert.match(csv,/^c3,无心╰☆╮,[^,]*,g1,[^,]*,away,/m);
  assert.match(csv,/^c4,乖乖猪╭⌒☆,[^,]*,g2,[^,]*,away,/m);
@@ -787,7 +787,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    chatCss=read('q0-chat.css'),control=read('control.html'),csv=read('data/contacts.csv');
  assert.match(html,/js\/q0-main\.js\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
- assert.match(html,/q0-chat\.css\?v=42/);
+ assert.match(html,/q0-chat\.css\?v=44/);
  // 测试组在陌生人前，4人签名写清pattern，reply_pattern列驱动延时回复
  assert.match(csv,/^c12,秒回小雪,.*测试：1秒延时回复.*fast$/m);
  assert.match(csv,/^c13,慢回阿夜,.*测试：5秒慢回复.*slow$/m);
@@ -836,7 +836,7 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
 
 test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-main.css'),chatCss=read('q0-chat.css');
- assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/); assert.match(html,/q0-chat\.css\?v=42/);
+ assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/); assert.match(html,/q0-chat\.css\?v=44/);
  // 56人确定性资料（含同学40人）、会员样例3位（( ´Д`)玉･~~VIP1/-恋☆梦-VIP2/秒回小雪VIP1）
  const csv=read('data/contacts.csv'),dataJs=read('js/contacts-data.js'),gen=read('tools/gen-contacts.mjs');
  assert.match(html,/js\/contacts-data\.js\?v=7/);
@@ -954,7 +954,7 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
    groupsCsv=read('data/groups.csv'),gen=read('tools/gen-contacts.mjs'),
    dataJs=read('js/contacts-data.js');
  assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/);
- assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
+ assert.match(html,/q0-chat\.css\?v=44/); assert.match(html,/js\/q0-chat\.js\?v=35/);
  assert.match(html,/js\/contacts-data\.js\?v=7/);
  // 群表3群+1讨论组(type列)：动漫20人/老同学5人/游戏开黑5人含测试人/
  // 周末补番讨论组6人，群号固定唯一

@@ -113,11 +113,11 @@
 .q0c-scrollbar.disabled .q0c-scroll-btn{cursor:default;opacity:.55}
 .q0c-scrollbar.disabled .q0c-scroll-track{cursor:default}
 .q0c-msg{margin:0 0 10px}
-.q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:12px;line-height:16px}
+.q0c-msg-head{display:flex;align-items:center;gap:6px;color:#1b3fae;font-size:13px;line-height:17px}
 .q0c-msg.own .q0c-msg-head{color:#0a7a42}
-/* 消息正文与输入框同字体：中文 WinXP SimSun Pixel、英文数字 Fusion Latin 点阵 13px/19px（显示约11.7px），打字发送不跳字号 */
+/* 消息正文与输入框同字体同字号 16px/23px（2026-12-31 demo 后放大，老大：消息和输入框文字偏小），打字发送不跳字号 */
 .q0c-msg-text{padding-left:22px;color:#111;white-space:pre-wrap;word-break:break-word;
-  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:13px;line-height:19px;
+  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:16px;line-height:23px;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 /* 离开自动回复整条深灰（昵称/时间/正文 #555），点阵宋体消息字体不变 */
 .q0c-msg.auto .q0c-msg-head,.q0c-msg.auto .q0c-msg-text{color:#555}
@@ -145,7 +145,7 @@
 .q0c-input{flex:none;height:86px;width:100%;resize:none;outline:none;padding:7px 9px;
   background:#fdfefe;border:1px solid #9fd3ef;border-top:0;border-radius:0 0 3px 3px;
   font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
-  font-size:13px;line-height:19px;color:#111;
+  font-size:16px;line-height:23px;color:#111;
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0c-input:focus{box-shadow:inset 0 0 0 1px rgba(124,201,242,.65)}
 .q0c-foot{flex:none;height:40px;display:flex;align-items:center;gap:8px;padding-top:5px}
@@ -301,7 +301,7 @@
   -webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-msg.own .q0c-msg-head{color:#0a7a42}
 .q0g-msg-text{padding-left:18px;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;
-  font-size:13px;line-height:19px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+  font-size:16px;line-height:23px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .q0g-side{flex:none;width:168px;margin-top:36px;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,#fdfefe,#eef8fd);border:1px solid #9fd3ef;border-radius:3px}
 .q0g-side.discussion .q0g-side-head{margin-top:-1px}

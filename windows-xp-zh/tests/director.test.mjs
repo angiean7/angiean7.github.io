@@ -220,14 +220,14 @@ test('自定义动作当前界面录制：XP 真实操作录制、悬浮条停�
   assert.ok(control.includes('在当前开着的 XP 界面上录'));
 });
 
-test('打字速度整体提速：慢速=原熟练档，逐级加快', () => {
+test('打字速度整体提速：demo 后再提速约三成', () => {
   const player = read('js/director.js');
   const editor = read('js/director-editor.js');
-  assert.ok(player.includes('slow:   {key: 72, select: 270, think: 340}'));
-  assert.ok(player.includes('normal: {key: 56, select: 205, think: 260}'));
-  assert.ok(player.includes('fast:   {key: 44, select: 155, think: 200}'));
-  assert.ok(player.includes('panic:  {key: 36, select: 130, think: 160}'));
-  assert.ok(editor.includes('{slow: 300, normal: 225, fast: 175, panic: 135}')); // 估时同步
+  assert.ok(player.includes('slow:   {key: 54, select: 205, think: 260}'));
+  assert.ok(player.includes('normal: {key: 42, select: 155, think: 195}'));
+  assert.ok(player.includes('fast:   {key: 34, select: 118, think: 152}'));
+  assert.ok(player.includes('panic:  {key: 28, select: 100, think: 122}'));
+  assert.ok(editor.includes('{slow: 225, normal: 170, fast: 132, panic: 102}')); // 估时同步
 });
 
 test('XP 舞台固定 4:3：居中留边、逻辑坐标与窗口比例无关', () => {
@@ -352,6 +352,6 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(player.includes('remoteTyping || playing || remoteQueue.length')); // 打字中不叠加
   assert.ok(remote.includes("e.key === PRESET_SEL_KEY")); // 面板同步选中行
   assert.ok(remote.includes('连按两下 Ctrl')); // 面板用法说明同步
-  assert.ok(index.includes('js/director.js?v=14'));
+  assert.ok(index.includes('js/director.js?v=15'));
   assert.ok(index.includes('js/start.js?v=104'));
 });

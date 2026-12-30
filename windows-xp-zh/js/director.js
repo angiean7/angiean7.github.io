@@ -164,13 +164,12 @@
   // 键盘音效监听 window 键盘事件，普通键/空格/回车/退格自动分开响。
   // 合成事件没有浏览器默认上屏，所以输入法没吃掉的键（英文/数字等）
   // 由 pressKey 按 defaultPrevented 判断后手动补上默认动作。
-  // 整体提速（用户 2026-12-26）：慢速=原「快（熟练）」档，正常/快/慌张逐级再快，
-  // 慌张选词停顿仍留 130ms，候选框看得清。
+  // 整体提速：2026-12-26 一次，2026-12-31 demo 后再提速约三成（老大：整体打字速度还是慢了）。
   const SPEED = {
-    slow:   {key: 72, select: 270, think: 340},
-    normal: {key: 56, select: 205, think: 260},
-    fast:   {key: 44, select: 155, think: 200},
-    panic:  {key: 36, select: 130, think: 160},
+    slow:   {key: 54, select: 205, think: 260},
+    normal: {key: 42, select: 155, think: 195},
+    fast:   {key: 34, select: 118, think: 152},
+    panic:  {key: 28, select: 100, think: 122},
   };
   let pyMaps = null;
   function buildPyMaps() {

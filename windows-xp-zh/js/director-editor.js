@@ -200,7 +200,7 @@
     (a.type === 'wait' ? a.ms || 0 :
      a.type === 'mouse_move' ? a.duration || 0 :
      a.type === 'type_text' ? String(a.text || '').length *
-       ({slow: 300, normal: 225, fast: 175, panic: 135}[a.speed] || 225) :
+       ({slow: 225, normal: 170, fast: 132, panic: 102}[a.speed] || 225) :
      a.type === 'custom' ? a.duration || 0 :
      a.type === 'click' || a.type === 'dblclick' ? 700 :
      a.type === 'open_web' || a.type === 'open_app' ? 900 : 0);
