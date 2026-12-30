@@ -709,24 +709,6 @@
     script.episode = e.target.value;
     saveScript();
   });
-  $('deLoadSample')?.addEventListener('click', async () => {
-    $('deFileMenu')?.removeAttribute('open');
-    try {
-      const res = await fetch('data/sample-segment.json');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const {script: sample} = normalize(await res.json());
-      const seg = sample.segments[0];
-      seg.id = uid('seg');
-      seg.actions.forEach(a => { a.id = uid('a'); });
-      script.segments.push(seg);
-      selSegId = seg.id;
-      selActionId = seg.actions[0]?.id || null;
-      saveScript(); renderAll();
-      setMsg(`示例片段「${seg.name}」已作为新分段加进来（${seg.actions.length}个动作），当前草稿没动。`);
-    } catch (err) {
-      setMsg('示例片段载入失败：' + err.message, true);
-    }
-  });
   $('deExport').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(script, null, 2)],
       {type: 'application/json'});
