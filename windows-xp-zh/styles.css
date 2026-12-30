@@ -589,3 +589,18 @@ html[data-edition="zh"] .notepad-text{font-family:"Fusion Pixel Latin","WinXP Si
 .sayonara-upload p{margin:0 0 10px}
 .sayonara-upload-status{font-weight:700}
 .sayonara-upload-hint{color:#444}
+.mojibake-panel{flex:1;min-height:0;overflow:auto;background:#ece9d8;padding:12px 14px;font-size:12px;color:#000}
+.mojibake-label{display:block;margin:6px 0 3px}
+.mojibake-input,.mojibake-output{width:100%;box-sizing:border-box;border:1px solid #7f9db9;background:#fff;padding:5px 6px;font:12px "MS PGothic","MS Gothic","ＭＳ Ｐゴシック","ＭＳ ゴシック",Osaka,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;resize:vertical}
+.mojibake-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.mojibake-examples{flex:1;min-width:0;height:23px;font:12px "MS PGothic","MS Gothic","ＭＳ Ｐゴシック","ＭＳ ゴシック",Osaka,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+.mojibake-note{color:#c00;margin:8px 0 0}
+.mojibake-extract{flex:1;background:#ece9d8;padding:16px 18px 12px;font-size:12px;color:#000;display:flex;flex-direction:column}
+.mojibake-extract-head{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.mojibake-extract-head img{width:40px;height:40px}
+.mojibake-extract-from{margin-bottom:5px}
+.mojibake-extract-file{color:#444}
+.mojibake-progress{height:18px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px #0002;padding:2px}
+.mojibake-progress-fill{height:100%;width:0;background:repeating-linear-gradient(90deg,#3db93d 0 9px,#fff 9px 11px)}
+.mojibake-extract-meta{display:flex;justify-content:space-between;margin-top:7px;color:#333}
+.mojibake-extract-row{display:flex;justify-content:flex-end;margin-top:auto;padding-top:12px}

@@ -12,7 +12,7 @@
     const w = XP.createWindow({title: 'QQ2009', icon: 'q0', app: 'q0', className: 'q0-window', width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true});
     w.body.innerHTML = `<div class="q0-login"><div class="q0-login-frame">
       <img src="assets/q02008/q0-login.svg?v=3" alt="QQ2009 登录界面" draggable="false">
-      <input class="q0-field q0-account" type="text" autocomplete="username" aria-label="帐号" spellcheck="false">
+      <input class="q0-field q0-account" type="text" value="836198725" autocomplete="username" aria-label="帐号" spellcheck="false">
       <span class="q0-kbd" aria-hidden="true"><img src="assets/q02008/q0-keyboard.png" alt=""></span>
       <input class="q0-field q0-password" type="password" autocomplete="current-password" aria-label="密码">
       <span class="q0-password-dots" aria-hidden="true"></span><span class="q0-password-caret" aria-hidden="true"></span>
@@ -49,7 +49,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem('q0-login') || 'null');
       if (saved) {
-        if (saved.remember) { account.value = saved.account || ''; remember.checked = true; }
+        if (saved.remember) { if (saved.account) account.value = saved.account; remember.checked = true; }
         auto.checked = !!saved.auto;
         if (saved.status) setStatus(saved.status);
       }

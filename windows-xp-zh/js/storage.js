@@ -49,7 +49,7 @@ window.XP_STORAGE = (() => {
         if(!Array.isArray(p.files))fail();
         const files=new Map();
         for(const f of p.files) {
-          if(!record(f)||typeof f.id!=='string'||!f.id||typeof f.name!=='string'||typeof f.parent!=='string'||!['text','image','folder','shortcut','video'].includes(f.type)||files.has(f.id))fail();
+          if(!record(f)||typeof f.id!=='string'||!f.id||typeof f.name!=='string'||typeof f.parent!=='string'||!['text','image','folder','shortcut','video','archive','program'].includes(f.type)||files.has(f.id))fail();
           for(const key of ['content','app','target','icon'])if(f[key]!==undefined&&typeof f[key]!=='string')fail();
           if(f.type==='text'&&f.content===undefined)f.content='';
           if(f.type==='image'&&f.content!==undefined&&!/^data:image\/png;base64,[a-z0-9+/=\s]*$/i.test(f.content)&&!/^assets\/(xp\/assets\/)?[\w\-]+(\/[\w\-]+)*\.(jpg|jpeg|png|webp)$/i.test(f.content))fail();

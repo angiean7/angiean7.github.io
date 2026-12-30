@@ -220,7 +220,7 @@ window.XP = (() => {
   const shortcutApps={mines:'mines',solitaire:'solitaire',pinball:'pinball',freecell:'freecell',spider:'spider',hearts:'hearts'};
   const recycleIcon=()=>state.files.some(f=>f.deleted)?'recycle-full':'recycle';
   const targetOf=file=>file.target?state.files.find(f=>f.id===file.target&&!f.deleted):null;
-  const fileIcon=file=>file.type==='folder'?'folder':file.type==='image'?'image-file':file.type==='video'?'sayonara':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
+  const fileIcon=file=>file.type==='archive'?'archive':file.type==='program'?(file.icon||'windows'):file.type==='folder'?'folder':file.type==='image'?'image-file':file.type==='video'?'sayonara':/\.wav$/i.test(file.name)?'music':/\.rtf$/i.test(file.name)?'documents':/\.reg$/i.test(file.name)?'control':
     file.type==='shortcut'?(file.icon||shortcutApps[file.app]||(targetOf(file)?fileIcon(targetOf(file)):'help')):'notepad-file';
   const windows = new Map(), apps = {};
   let sequence=0,z=20,active=null,modalDepth=0,mru=[],altSwitch=null;
@@ -762,7 +762,7 @@ window.XP = (() => {
     const file={id:uniqueId(),name:uniqueName(name,parent)||name,type:'shortcut',app,icon:iconName,parent,modified:Date.now()};
     saveFile(file);return file;
   }
-  function openFile(id){const file=state.files.find(f=>f.id===id&&!f.deleted);if(!file)return;if(file.type==='folder')open('explorer',id);else if(file.type==='image')open('image',id);else if(file.type==='video')open('sayonara-upload',id);else if(file.type==='shortcut'){
+  function openFile(id){const file=state.files.find(f=>f.id===id&&!f.deleted);if(!file)return;if(file.type==='folder')open('explorer',id);else if(file.type==='archive'&&apps['mojibake-extract'])open('mojibake-extract',id);else if(file.type==='program'&&apps.mojibake)open('mojibake');else if(file.type==='image')open('image',id);else if(file.type==='video')open('sayonara-upload',id);else if(file.type==='shortcut'){
       if(file.target){
         const target=targetOf(file);
         if(target)openFile(target.id);

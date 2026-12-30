@@ -104,6 +104,7 @@
       </div>
       <img class="q0m-topstrip" src="${BASE}top_shortcut_strip.png" alt="" draggable="false">
       <button type="button" class="q0m-qzone" title="QQ空间" aria-label="QQ空间"></button>
+      <button type="button" class="q0m-qqmail" title="QQ邮箱" aria-label="QQ邮箱"></button>
       <div class="q0m-search"><div class="q0m-pill"></div>
         <input type="text" placeholder="搜索好友及关联信息" aria-label="搜索好友及关联信息" spellcheck="false">
         <img src="${BASE}search_icon_orig.png" alt="" draggable="false"></div>
@@ -150,9 +151,118 @@
     // 已有IE则聚焦复用/新标签（XP.openIE），其他快捷图标不动。只中文系统（主面板本就限定）。
     $('.q0m-qzone').onclick = () => {
       if (!XP.zhEdition) return;
-      if (XP.openIE) XP.openIE('qzone.qq.com');
-      else XP.open('ie', 'qzone.qq.com');
+      if (XP.openIE) XP.openIE('user.qzone.qq.com/836198725');
+      else XP.open('ie', 'user.qzone.qq.com/836198725');
     };
+
+    // 快捷条第二个信封 = QQ邮箱：点击以林江雪帐号自动登录直达邮箱界面。
+    $('.q0m-qqmail').onclick = () => {
+      if (!XP.zhEdition) return;
+      if (XP.qqMailAutoLogin) XP.qqMailAutoLogin('836198725');
+      if (XP.openIE) XP.openIE('mail.qq.com');
+      else XP.open('ie', 'mail.qq.com');
+    };
+
+    // 本人头像/签名：双击头像开选头像窗（默认头像+全部17张QQ经典旧头像），
+    // 点选即应用；签名点击原地输入，回车/失焦保存，Esc取消。存 localStorage。
+    const PROFILE_KEY = 'q0-profile';
+    const AVATAR_CHOICES = [{file: 'default', src: BASE + 'profile_avatar.png', label: '默认头像'}]
+      .concat(Array.from({length: 17}, (_, i) => {
+        const file = 'avatar-' + String(i + 1).padStart(2, '0') + '.jpg';
+        return {file, src: 'assets/q02008/avatars-classic/' + file, label: '经典头像' + (i + 1)};
+      }));
+    const profile = (() => {
+      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}; }
+      catch { return {}; }
+    })();
+    if (!AVATAR_CHOICES.some(a => a.file === profile.avatar)) profile.avatar = 'default';
+    if (typeof profile.nick !== 'string' || !profile.nick.trim()) profile.nick = '雪美';
+    if (typeof profile.sig !== 'string') profile.sig = '🐹 今天也要可爱一点，对呀';
+    const saveProfile = () => {
+      try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { /* 忽略 */ }
+    };
+    const avatarImg = $('.q0m-avatar'), sigEl = $('.q0m-sig'), nickEl = $('.q0m-nick');
+    const applyNick = () => { nickEl.firstChild.textContent = profile.nick; };
+    const applyAvatar = () => {
+      avatarImg.src = AVATAR_CHOICES.find(a => a.file === profile.avatar).src;
+    };
+    const applySig = () => {
+      sigEl.textContent = profile.sig || '点击编辑个性签名';
+      sigEl.classList.toggle('q0m-sig-empty', !profile.sig);
+    };
+    applyNick(); applyAvatar(); applySig();
+    avatarImg.title = '双击更换头像';
+    avatarImg.addEventListener('dblclick', () => {
+      if (XP.singleton('q0-avatar-picker')) return;
+      const pw = XP.createWindow({title: '更换头像', icon: 'q0', app: 'q0-avatar-picker',
+        className: 'q0-avatar-picker-window', width: 386, height: 368,
+        minWidth: 386, minHeight: 368, fixed: true});
+      pw.body.innerHTML = `<div class="q0ap">
+        <div class="q0ap-head">请选择一个头像：</div>
+        <div class="q0ap-grid"></div>
+        <div class="q0ap-nick"><label for="q0ap-nick-input">QQ昵称：</label><input id="q0ap-nick-input" class="q0ap-nick-input" type="text" maxlength="20" spellcheck="false"></div>
+        <div class="q0ap-foot"><button type="button" class="q0ap-ok">确定</button></div>
+      </div>`;
+      const nickInput = pw.body.querySelector('.q0ap-nick-input');
+      nickInput.value = profile.nick;
+      nickInput.addEventListener('input', () => {
+        const v = nickInput.value.trim();
+        if (!v) return; // 昵称不能为空，清空时保留原昵称
+        profile.nick = v;
+        saveProfile(); applyNick();
+      });
+      nickInput.addEventListener('blur', () => { nickInput.value = profile.nick; });
+      nickInput.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Enter') XP.close(pw);
+      });
+      const grid = pw.body.querySelector('.q0ap-grid');
+      AVATAR_CHOICES.forEach(a => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'q0ap-item' + (a.file === profile.avatar ? ' sel' : '');
+        b.title = a.label;
+        b.setAttribute('aria-label', a.label);
+        const im = document.createElement('img');
+        im.src = a.src; im.alt = ''; im.draggable = false;
+        b.appendChild(im);
+        b.onclick = () => {
+          profile.avatar = a.file;
+          saveProfile(); applyAvatar();
+          grid.querySelectorAll('.q0ap-item').forEach(el => el.classList.remove('sel'));
+          b.classList.add('sel');
+        };
+        b.ondblclick = () => XP.close(pw);
+        grid.appendChild(b);
+      });
+      pw.body.querySelector('.q0ap-ok').onclick = () => XP.close(pw);
+    });
+    sigEl.title = '点击编辑个性签名';
+    sigEl.addEventListener('click', () => {
+      if (sigEl.querySelector('input')) return;
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'q0m-sig-input';
+      input.value = profile.sig;
+      input.maxLength = 60;
+      input.setAttribute('aria-label', '个性签名');
+      sigEl.textContent = '';
+      sigEl.appendChild(input);
+      input.focus(); input.select();
+      let done = false;
+      const finish = save => {
+        if (done) return; done = true;
+        if (save) { profile.sig = input.value.trim(); saveProfile(); }
+        applySig();
+      };
+      input.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Enter') finish(true);
+        else if (e.key === 'Escape') finish(false);
+      });
+      input.addEventListener('blur', () => finish(true));
+      input.addEventListener('click', e => e.stopPropagation());
+    });
 
     // 拖 QQ 标题移动窗口（按钮热区不拖）。
     const title = $('.q0m-title');

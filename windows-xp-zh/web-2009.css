@@ -796,7 +796,7 @@
 .sn-longad2{display:block;width:100%;height:64px;object-fit:fill;margin-top:12px;border:1px solid #d8d8d8;box-sizing:border-box}
 
 /* 中日翻译在线（古早翻译站：左上下双框，右广告栏） */
-.fy{background:#fff}
+.fy{background:#fff;font-family:"MS PGothic","MS Gothic","ＭＳ Ｐゴシック","ＭＳ ゴシック",Osaka,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
 .fy-wrap{width:960px}
 .fy-top{display:flex;justify-content:space-between;border-bottom:1px solid #ccc;padding-bottom:3px;color:#333}
 .fy-head{display:flex;align-items:center;gap:18px;padding:10px 2px 8px}
@@ -815,10 +815,10 @@
 .fy-boxhead span{color:#666}
 .fy-count{margin-left:auto}
 .fy-text{width:100%;box-sizing:border-box;border:1px solid #7f9db9;padding:6px 8px;resize:vertical;
-  font:13px/1.7 "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;background:#fff}
+  font:13px/1.7 "MS PGothic","MS Gothic","ＭＳ Ｐゴシック","ＭＳ ゴシック",Osaka,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff}
 .fy-text:focus{outline:1px dotted #0a4d8c;outline-offset:-3px}
 .fy-btns{display:flex;gap:10px;justify-content:center;padding:10px 0}
-.fy-btn{font:13px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;background:#ece9d8;
+.fy-btn{font:13px "MS PGothic","MS Gothic","ＭＳ Ｐゴシック","ＭＳ ゴシック",Osaka,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#ece9d8;
   border:1px solid #aca899;padding:5px 18px;cursor:pointer}
 .fy-btn:active{background:#dedacc}
 .fy-btn-main{background:#0a4d8c;color:#fff;border-color:#063a6b;font-weight:bold;padding:6px 26px}

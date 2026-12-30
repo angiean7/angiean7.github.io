@@ -38,11 +38,12 @@
 .q0m-sun{position:absolute;right:3px;top:-4px;width:47px;height:48px;filter:saturate(1.5) drop-shadow(0 1px 2px rgba(200,120,0,.45));pointer-events:none}
 .q0m-topstrip{position:absolute;left:3px;top:70px;width:230px;height:29px;object-fit:cover;object-position:left center}
 /* 快捷条第一个黄色星星Z（QQ空间）透明热区：只盖星星框内，hover才显淡蓝边框 */
-.q0m-qzone{position:absolute;left:9px;top:71px;width:22px;height:27px;z-index:2;padding:0;
+.q0m-qzone,.q0m-qqmail{position:absolute;left:9px;top:71px;width:22px;height:27px;z-index:2;padding:0;
   background:transparent;border:1px solid transparent;border-radius:3px;cursor:pointer}
-.q0m-qzone:hover{border-color:#b9e6fa;background:rgba(216,242,253,.28);
+.q0m-qqmail{left:37px;width:24px}
+.q0m-qzone:hover,.q0m-qqmail:hover{border-color:#b9e6fa;background:rgba(216,242,253,.28);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 4px rgba(60,170,230,.40)}
-.q0m-qzone:active{background:rgba(0,90,160,.18)}
+.q0m-qzone:active,.q0m-qqmail:active{background:rgba(0,90,160,.18)}
 .q0m-search{position:absolute;left:0;top:98px;width:236px;height:22px;
   background:linear-gradient(180deg,#0593d9 0 1px,#0daeee 19px,#17caf7 21px,#0daeee 22px)}
 .q0m-search .q0m-pill{position:absolute;left:3px;right:3px;top:1px;height:18px;background:#fdfefe;border-radius:9px;
@@ -378,3 +379,25 @@
 
 /* 默认像素宋体+英文数字点阵：关平滑保颗粒 */
 .q0m,.q0p-pop,.q0g-info{-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+/* 本人头像双击更换/签名点击编辑（2026-12-30） */
+.q0m-profile img.q0m-avatar{cursor:pointer}
+.q0m-sig{cursor:text}
+.q0m-sig-empty{color:#7a8a99}
+.q0m-sig-input{width:126px;height:16px;padding:0 2px;border:1px solid #7f9db9;background:#fff;
+  color:#0a0a0a;font:inherit;font-size:12px;outline:none}
+.q0ap{display:flex;flex-direction:column;height:100%;padding:10px 12px;background:#ece9d8;
+  font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;color:#000}
+.q0ap-head{margin-bottom:8px}
+.q0ap-grid{display:grid;grid-template-columns:repeat(6,52px);gap:6px;justify-content:center;
+  padding:8px;background:#fff;border:1px solid #7f9db9;overflow-y:auto}
+.q0ap-item{width:52px;height:52px;padding:1px;background:#fff;border:1px solid #d4d0c8;cursor:pointer}
+.q0ap-item img{width:48px;height:48px;display:block}
+.q0ap-item:hover{border-color:#316ac5;background:#e8f1fc}
+.q0ap-item.sel{border-color:#316ac5;outline:2px solid #316ac5;outline-offset:-2px;background:#cfe3fa}
+.q0ap-nick{display:flex;align-items:center;gap:4px;margin-top:10px}
+.q0ap-nick-input{flex:1;height:21px;padding:0 4px;border:1px solid #7f9db9;background:#fff;
+  color:#000;font:inherit;outline:none}
+.q0ap-foot{display:flex;justify-content:flex-end;margin-top:10px}
+.q0ap-ok{min-width:72px;height:23px;padding:0 12px;background:linear-gradient(180deg,#fff,#ecebe5 45%,#ddd8c8);
+  border:1px solid #003c74;border-radius:3px;font:inherit;cursor:pointer}
+.q0ap-ok:hover{box-shadow:inset 0 0 0 1px #f8b636}

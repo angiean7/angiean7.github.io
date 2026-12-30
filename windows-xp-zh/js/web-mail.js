@@ -3,6 +3,14 @@
    版式照用户截图，logo 为文字排版，无官方图片资产。数据存 state.mail。 */
 (() => {
   const {esc, webPages: pages, state, persist} = XP;
+  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认雪美）
+  const ownerNick = () => {
+    try {
+      const n = (JSON.parse(localStorage.getItem('q0-profile') || '{}') || {}).nick;
+      return typeof n === 'string' && n.trim() ? n.trim() : '雪美';
+    } catch { return '雪美'; }
+  };
+  const displayNick = s => String(s.account) === '836198725' ? ownerNick() : (s.nick || s.account);
 
   const SEED = [
     {folder:'inbox', from:'QQ会员 <vip@qq.com>', subject:'您的QQ会员已成功开通', date:'2009-12-20 10:24', unread:true, star:true,
@@ -364,7 +372,7 @@
     return `<div class="wrap">
     <div class="mail-top">
       <div>${logo()}
-        <span class="who">欢迎您，<b>${esc(s.nick || s.account)}</b>&lt;${esc(s.account)}@qq.com&gt;<br>
+        <span class="who">欢迎您，<b>${esc(displayNick(s))}</b>&lt;${esc(s.account)}@qq.com&gt;<br>
         <button class="lnk" data-m="home">邮箱首页</button> |
         <button class="lnk" data-m="settings">设置</button> |
         <button class="lnk" data-m="skin">换肤</button></span>
@@ -416,7 +424,7 @@
     return frameHTML(`
     <div class="mail-home-head">
       <div class="mail-home-hello">
-        <h3>您好，${esc(s.nick || s.account)}！</h3>
+        <h3>您好，${esc(displayNick(s))}！</h3>
         <div>积分：4621　等级：★★★★　会员：QQ会员开通中</div>
         <div class="mail-festival">🎉 今天是中国产品质量法86条发布通过日10周年。</div>
         <div class="mail-festival">🧧 元旦贺卡中心上线，给亲友发一张电子贺卡吧！</div>
@@ -1017,6 +1025,16 @@
       lastApi.refresh();
     }
   });
+
+  // QQ 主面板信封图标直达：以林江雪帐号自动登录进邮箱首页（已登录态）
+  XP.qqMailAutoLogin = account => {
+    const s = S();
+    s.account = String(account || '836198725');
+    s.nick = ownerNick(); // 与 QQ 主面板昵称同步
+    s.remember = true;
+    view = 'home';
+    persist();
+  };
 
   pages.push({
     raw: true, id: 'qqmail', title: 'QQ邮箱', url: 'mail.qq.com',

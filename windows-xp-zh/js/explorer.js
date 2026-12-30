@@ -86,7 +86,7 @@ register('explorer',(initial='computer')=>{
   const canEdit=()=>!!selectedFile()&&!readOnly()&&ownerOf(selected)===XP.session&&folder!=='recycle';
   const selectedEntry=()=>entry(selected);
   const storageFolder=()=>system[folder]?.profileRoot?profileContext.root:profileContext?realId(folder):(['computer','recycle','music'].includes(folder)?'documents':folder);
-  const entryType=f=>f.type==='folder'?t("text_folder"):f.type==='image'?t("text_png_image"):f.type==='video'?'MP4 视频':/\.rtf$/i.test(f.name)?t("text_rich_text_document"):/\.wav$/i.test(f.name)?t("text_sound_recorder"):f.type==='shortcut'?t("text_shortcut"):f.type==='system-file'?(/\.exe$/i.test(f.name)?t("text_application"):t("text_system_file")):f.type==='drive'?t("text_drive"):t("text_text_document");
+  const entryType=f=>f.type==='folder'?t("text_folder"):f.type==='image'?t("text_png_image"):f.type==='video'?'MP4 视频':f.type==='archive'?'压缩文件夹':f.type==='program'?'应用程序':/\.rtf$/i.test(f.name)?t("text_rich_text_document"):/\.wav$/i.test(f.name)?t("text_sound_recorder"):f.type==='shortcut'?t("text_shortcut"):f.type==='system-file'?(/\.exe$/i.test(f.name)?t("text_application"):t("text_system_file")):f.type==='drive'?t("text_drive"):t("text_text_document");
   function folderPath(id){
     const f=entry(id);if(f?.path)return f.path;
     if(id==='computer')return t("text_my_computer");if(id==='recycle')return t("text_recycle_bin");if(id.startsWith('network'))return id==='network'?t("text_my_network_places"):`${t("text_my_network_places")}\\${t(f?.name)}`;
@@ -216,7 +216,7 @@ register('explorer',(initial='computer')=>{
   const VIEWS=[['thumbnails',t("text_thumbnails")],['tiles',t("text_tiles")],['icons',t("text_icons")],['list',t("text_list")],['details',t("text_details")]];
   const viewItems=()=>VIEWS.map(([key,label])=>({label,checked:view===key,action:()=>{view=key;state.folderViews={...(state.folderViews||{}),[folder]:view};persist();render();}}));
   // What the Details columns show about an entry.
-  const TYPES={folder:t("text_file_folder"),text:t("text_text_document"),image:t("text_image"),shortcut:t("text_shortcut")};
+  const TYPES={folder:t("text_file_folder"),text:t("text_text_document"),image:t("text_image"),shortcut:t("text_shortcut"),archive:'压缩文件夹',program:'应用程序'};
   const typeName=file=>TYPES[file.type]||t("text_file");
   const sizeOf=file=>file.type==='folder'?null:Math.max(1,Math.ceil((file.content||'').length/1024));
   const sizeText=file=>{const size=sizeOf(file);return size===null?'':`${size.toLocaleString(locale())} KB`;};
@@ -384,6 +384,7 @@ register('explorer',(initial='computer')=>{
       if(f.type==='image'){const a=document.createElement('a');a.href=f.content;a.download=f.name;a.click();}else XP.download(f.name,f.content);
     }}];
     const chosen=selectedFile();
+    if(chosen&&XP.mojibakeMenuItems&&XP.mojibakeMenuItems(chosen).length)actions.push(null,...XP.mojibakeMenuItems(chosen));
     if(chosen&&!readOnly())actions.push(null,{label:t("text_send_to"),items:[
       {label:t("text_desktop_create_shortcut"),icon:'showdesktop',action:()=>{if(XP.shortcutToFile(chosen.id))XP.notify(t("text_shortcut"),t("text_the_shortcut_to_name_is_on_the_desktop",{name:chosen.name}));}},
       {label:t("text_my_documents"),icon:'documents',action:()=>XP.copyInto(chosen.id,'documents')}

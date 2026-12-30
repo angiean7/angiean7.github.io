@@ -19,7 +19,7 @@ const pages=[
 // 地址显示统一 http:// 前缀：剥掉已有 http(s)://（含重复）再加，about: 原样。
 const displayUrl=u=>{const v=String(u||'').trim();return !v||/^about:/i.test(v)?v:'http://'+v.replace(/^(?:https?:\/\/)+/i,'');};
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','qzone.qq.com','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml','www.dongzhou-fanyi.com'];
+const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','user.qzone.qq.com/836198725','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml','www.dongzhou-fanyi.com'];
 const visiblePages=()=>XP.zhEdition?pages:pages.filter(p=>!p.raw); // 2009中文站/QQ空间/QQ邮箱只在中文系统
 const ORIGINAL_FAVORITE_TITLES={'google.hu':()=>t("text_google"),'hu.wikipedia.org':()=>t("text_wikipedia"),'about:offline':()=>t("text_web_directory"),'www.microsoft.com/windowsxp':()=>t("text_windows_xp")};
 const favKey=f=>String(f.url).toLowerCase().replace(/^https?:\/\//,'');
@@ -39,9 +39,16 @@ if(XP.zhEdition&&!state.favoritesSeeded2009){
 // QQ空间收藏种子：已种子过 2009 站的用户也能拿到，只加一次。
 if(XP.zhEdition&&!state.favoritesSeededQzone){
   if(!Array.isArray(state.favorites))state.favorites=[];
-  if(!state.favorites.some(f=>f.url==='qzone.qq.com'))
-    state.favorites.push({title:'QQ空间',url:'qzone.qq.com'});
+  if(!state.favorites.some(f=>f.url==='user.qzone.qq.com/836198725'))
+    state.favorites.push({title:'QQ空间',url:'user.qzone.qq.com/836198725'});
   state.favoritesSeededQzone=true;persist();
+}
+// QQ空间收藏网址加主人QQ号后缀：旧收藏一次性迁移。
+if(XP.zhEdition&&!state.favoritesQzoneOwner){
+  if(Array.isArray(state.favorites))
+    for(const f of state.favorites)
+      if(f.url==='qzone.qq.com')f.url='user.qzone.qq.com/836198725';
+  state.favoritesQzoneOwner=true;persist();
 }
 // QQ邮箱收藏种子：只加一次。
 if(XP.zhEdition&&!state.favoritesSeededMail){

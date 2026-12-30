@@ -5,6 +5,13 @@
 (() => {
   const {esc, webPages: pages, state, persist} = XP;
   const A = 'assets/qzone/';
+  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认雪美）
+  const ownerNick = () => {
+    try {
+      const n = (JSON.parse(localStorage.getItem('q0-profile') || '{}') || {}).nick;
+      return typeof n === 'string' && n.trim() ? n.trim() : '雪美';
+    } catch { return '雪美'; }
+  };
 
   const SKINS = [
     [16428, "小可爱"], [35351, "花开花落"], [35357, "我的天空"], [36019, "雪之华"], [33487, "绿色爱情"],
@@ -145,13 +152,13 @@
     return `<div class="qz-side">
       <div class="qz-card">
         <div class="qz-avatar"><img src="${A}cursor/1148.png" alt="头像"></div>
-        <div class="qz-nick">〆雪美ゞ <span class="qz-huangzuan">黄钻</span></div>
+        <div class="qz-nick">${esc(ownerNick())} <span class="qz-huangzuan">黄钻</span></div>
         <div class="qz-meta">QQ等级：☀☀🌙🌙⭐⭐⭐<br>空间人气：12,345<br>今日访客：23</div>
         ${latest ? `<div class="qz-latest">“${esc(latest.text)}”</div>` : ''}
       </div>
       <div class="qz-card">
         <h3>个人档</h3>
-        <div class="qz-meta">昵称：〆雪美ゞ<br>性别：保密<br>生日：冬天<br>所在地：中国<br>爱好：听歌、写日志、装扮空间</div>
+        <div class="qz-meta">昵称：${esc(ownerNick())}<br>性别：保密<br>生日：冬天<br>所在地：中国<br>爱好：听歌、写日志、装扮空间</div>
       </div>
       <div class="qz-card">
         <h3>最近访客</h3>
@@ -224,7 +231,7 @@
            <span class="meta">还可以输入140字</span></p>
       </form>
       <ul class="qz-list">${s.shuoshuo.map(x =>
-        `<li><b>〆雪美ゞ</b>：${esc(x.text)} <span class="meta">${esc(x.date)}</span></li>`).join('')}</ul></div>`;
+        `<li><b>${esc(ownerNick())}</b>：${esc(x.text)} <span class="meta">${esc(x.date)}</span></li>`).join('')}</ul></div>`;
   }
 
   function boardHTML() {
@@ -324,10 +331,10 @@
           <span><b>QQ空间</b>　${[['www.hao123.com', 'hao123'], ['www.baidu.com', '百度'],
             ['tieba.baidu.com', '贴吧']].map(([u, n]) =>
             `<button type="button" class="lnk" data-url="${u}">${n}</button>`).join(' | ')}</span>
-          <span>〆雪美ゞ　装扮空间　退出</span>
+          <span>${esc(ownerNick())}　装扮空间　退出</span>
         </div>
         <div class="qz-banner" style="background-image:url('${A}skin/${s.skin}_top.jpg')">
-          <div class="qz-title">雪美的空间</div>
+          <div class="qz-title">${esc(ownerNick())}的空间</div>
           <div class="qz-sign">开心过每一天 ♪ 欢迎来踩踩</div>
           ${s.pendant ? `<img class="qz-pendant" src="${A}pendant/${s.pendant}.gif" alt="">` : ''}
           ${s.floaty ? `<img class="qz-floaty" src="${A}floaty/${s.floaty}_1.gif" alt="">` : ''}
@@ -346,6 +353,7 @@
   const friendOf = account => (window.Q0_CONTACTS || [])
     .find(c => String(c.account) === String(account));
   function friendHTML(account) {
+    if (String(account) === '836198725') return render(); // 主人林江雪的空间
     const c = friendOf(account);
     const scheme = SCHEMES[0];
     const wrap = inner => `<div class="w09 qz" style="--qz-nav:${scheme[1]};--qz-tabbg:${scheme[2]};
@@ -354,9 +362,9 @@
       <div class="qz-wrap">
         <div class="qz-topbar">
           <span><b>QQ空间</b>　${[['www.hao123.com', 'hao123'], ['www.baidu.com', '百度'],
-            ['tieba.baidu.com', '贴吧'], ['qzone.qq.com', '我的空间']].map(([u, n]) =>
+            ['tieba.baidu.com', '贴吧'], ['user.qzone.qq.com/836198725', '我的空间']].map(([u, n]) =>
             `<button type="button" class="lnk" data-url="${u}">${n}</button>`).join(' | ')}</span>
-          <span>〆雪美ゞ　退出</span>
+          <span>${esc(ownerNick())}　退出</span>
         </div>
         ${inner}
         <div class="foot">QQ空间 · 本地演示页（装扮素材来自 qzone2000 备份，版权归腾讯）</div>
@@ -364,7 +372,7 @@
     if (!c) return wrap(`<div class="qz-cols"><div class="qz-main">
       <div class="qz-box"><h3>空间不存在</h3>
       <p>您访问的QQ空间（${esc(account)}）不存在或已关闭，请核对QQ号码后重试。</p>
-      <p><button type="button" class="lnk" data-url="qzone.qq.com">去我的QQ空间&gt;&gt;</button></p>
+      <p><button type="button" class="lnk" data-url="user.qzone.qq.com/836198725">去我的QQ空间&gt;&gt;</button></p>
       </div></div></div>`);
     const seed = String(c.account).split('').reduce((a, d) => a + Number(d), 0);
     const skin = SKINS[seed % SKINS.length][0];
@@ -398,7 +406,7 @@
             <div class="qz-box"><h3>最新说说</h3>
               <ul class="qz-list"><li><b>${esc(c.nickname)}</b>：${esc(c.space_mood)}</li></ul></div>
             <div class="qz-box"><h3>留言板</h3>
-              <ul class="qz-list"><li><b>〆雪美ゞ</b>：踩踩~~空间装扮得真好看！
+              <ul class="qz-list"><li><b>${esc(ownerNick())}</b>：踩踩~~空间装扮得真好看！
                 <span class="meta">2009-12-24 20:14</span></li></ul></div>
           </div>
         </div>`);
@@ -476,6 +484,8 @@
 
   pages.push({
     raw: true, id: 'qzone', title: '雪美的空间 - QQ空间', url: 'qzone.qq.com',
+    titleFor: () => `${ownerNick()}的空间 - QQ空间`,
+    urlFor: () => 'http://user.qzone.qq.com/836198725',
     keywords: 'QQ空间 qzone 空间 日志 说说 装扮 黄钻',
     description: 'QQ空间，2009年版，可以换装扮、写日志、发说说。',
     render, handle
@@ -486,6 +496,7 @@
     raw: true, hidden: true, id: 'qzone-friend', title: 'QQ空间',
     url: 'user.qzone.qq.com', keywords: '', description: '',
     titleFor: entry => {
+      if (String(entry && entry.account) === '836198725') return `${ownerNick()}的空间 - QQ空间`;
       const c = friendOf(entry && entry.account);
       return c ? `${c.nickname}的空间 - QQ空间` : 'QQ空间';
     },
