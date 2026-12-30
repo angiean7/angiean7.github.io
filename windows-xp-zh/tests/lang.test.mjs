@@ -195,7 +195,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=102/);
+ assert.match(html,/js\/start\.js\?v=104/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
@@ -301,7 +301,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(read('web-2009.css'),/\.fy-text\{[^}]*font:13px\/1\.7 "MS PGothic","MS Gothic"/); // 翻译框内 MS Gothic
  assert.match(read('index.html'),/web-2009\.css\?v=46/);
  assert.match(read('director-editor.css'),/font: 12px\/1\.5 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/); // 导演控制台 XP 像素宋体统一字号
- assert.match(read('control.html'),/director-editor\.css\?v=11/); // 控制台 XP 风格侧边页
+ assert.match(read('control.html'),/director-editor\.css\?v=12/); // 控制台 XP 风格侧边页
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.doesNotMatch(read('player.css'),/Arial/);
@@ -328,7 +328,25 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
 
 test('Alpaca keyboard typing sound is Chinese-edition only with separate big keys',()=>{
  const kb=read('js/keyboard-sound.js'),html=read('index.html');
- assert.match(html,/js\/keyboard-sound\.js\?v=5/);
+ assert.match(html,/js\/keyboard-sound\.js\?v=7/);
+ // 快捷键操作不响：Alt+T 唤醒面板/Esc 收起是导演操作，响了穿帮；
+ // 正常打字与遥控上屏（无 Alt/Ctrl/Meta）照常响，Shift 真打字不静默
+ assert.match(kb,/function isSilentShortcut\(e\) \{\s*return e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.key === 'Escape';/);
+ assert.match(kb,/if \(silentHeld\.delete\(id\)\) return;/);
+ // 导演台键盘声 mute 开关：只 mute 物理键盘(isTrusted)，合成打字声保留，
+ // 状态 localStorage 持久化+storage 跨窗口同步，默认开
+ assert.match(kb,/const MUTE_KEY = 'xp-keyboard-sound-muted';/);
+ assert.match(kb,/const isMutedPhysical = e => physicalMuted && e\.isTrusted;/);
+ assert.match(kb,/if \(isSilentShortcut\(e\) \|\| isMutedPhysical\(e\)\) \{ silentHeld\.add\(id\); return; \}/);
+ assert.match(kb,/if \(isMutedPhysical\(e\)\) \{ held\.delete\(id\); return; \}/);
+ assert.match(kb,/window\.addEventListener\('storage', e => \{\s*if \(e\.key === MUTE_KEY\) physicalMuted = e\.newValue === '1';/);
+ const control=read('control.html'),editor=read('js/director-editor.js');
+ assert.match(control,/id="deKbMute" aria-pressed="false"/);
+ assert.match(control,/🔊 键盘声：开/);
+ assert.match(control,/js\/director-editor\.js\?v=15/);
+ assert.match(editor,/const KB_MUTE_KEY = 'xp-keyboard-sound-muted';/);
+ assert.match(editor,/btn\.textContent = muted \? '🔇 键盘声：关' : '🔊 键盘声：开';/);
+ assert.match(editor,/\$\('deKbMute'\)\?\.\addEventListener\('click'/);
  assert.match(kb,/PRESS_VOLUME = 1\.0/);
  assert.match(kb,/RELEASE_VOLUME = 0\.8/);
  assert.match(kb,/BACKSPACE_PRESS_VOLUME = 0\.65/);

@@ -36,7 +36,7 @@ test('导演编辑器逻辑：模型键/13种动作/导入校验/示例段', () 
   assert.ok(editor.includes('structuredClone')); // 复制深拷贝
 });
 
-test('XP 端播放器：中文门控/假光标/打字/停止/状态回写/队列复用', () => {
+test('XP 端播放器：中文门控/打字/停止/状态回写/队列复用', () => {
   const player = read('js/director.js');
   const index = read('index.html');
   const main = read('js/q0-main.js');
@@ -316,7 +316,7 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   const index = read('index.html');
   assert.ok(start.includes("fake:'remote'")); // 黄金矿工不再是静默假图标
   assert.ok(start.includes("window.open('','xp-remote-type'")); // 同名复用已开面板不重导航
-  assert.ok(start.includes("'remote.html?v=5'"));
+  assert.ok(start.includes("'remote.html?v=6'"));
   // Alt+T 唤醒面板，记住原聚焦元素，收起时精确还回（如 QQ 输入框）
   assert.ok(start.includes("e.altKey") && start.includes("wakeRemote"));
   assert.ok(start.includes('remoteReturnEl') && start.includes("'xp-remote-return'"));
@@ -335,11 +335,19 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(remote.includes('presetLines')); // 预设台词上下键选、回车执行
   assert.ok(remote.includes('xp-remote-preset-v1')); // 台词 txt 导入后持久化
   assert.ok(remote.includes('focusLinesOrText')); // Alt+T 唤醒焦点落台词列表，全键盘不用鼠标
-  assert.ok(start.includes('showFakeCaret') && start.includes('xp-fake-caret')); // 唤醒后主屏假光标继续闪
+  assert.ok(!start.includes('showFakeCaret') && !start.includes('xp-fake-caret')); // 假光标已撤（位置不对，老大不要了）
   assert.ok(player.includes("'xp-remote-type-v1'"));
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
-  assert.ok(index.includes('js/director.js?v=12'));
-  assert.ok(index.includes('js/start.js?v=102'));
+  // 双击 QQ 输入框执行下一条台词：物理双击才触发、进度共享同步面板
+  assert.ok(player.includes('execNextPresetLine'));
+  assert.ok(player.includes("'xp-remote-preset-sel-v1'"));
+  assert.ok(remote.includes("'xp-remote-preset-sel-v1'"));
+  assert.ok(player.includes("closest?.('.q0c-input')"));
+  assert.ok(player.includes('e.detail !== 2')); // 第二下拦选词
+  assert.ok(player.includes('remoteTyping || playing || remoteQueue.length')); // 打字中不叠加
+  assert.ok(remote.includes("e.key === PRESET_SEL_KEY")); // 面板同步选中行
+  assert.ok(index.includes('js/director.js?v=13'));
+  assert.ok(index.includes('js/start.js?v=104'));
 });

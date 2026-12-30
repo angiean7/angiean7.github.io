@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>导演控制台</title>
-<link rel="stylesheet" href="director-editor.css?v=11">
+<link rel="stylesheet" href="director-editor.css?v=12">
 </head>
 <body>
 <main class="xp-console">
@@ -55,6 +55,7 @@
       <button type="button" class="de-main-btn de-rec-btn" id="deRecAll" title="选 XP 标签页后，录下整集">● 录制整集</button>
       <button type="button" class="de-main-btn de-rec-stop" id="deRecStop" hidden title="停止当前录制，同时停止播放">■ 停止录制</button>
       <button type="button" class="de-main-btn stop" id="deStop" title="让 XP 页立刻停下当前播放">■ 停止</button>
+      <button type="button" class="de-main-btn de-kb-mute" id="deKbMute" aria-pressed="false" title="切换你自己物理键盘的打字声：关掉后你按键不响，遥控打字/自动打字的主角打字声照常">🔊 键盘声：开</button>
       <span class="de-rec-state" id="deRecState" aria-live="polite"></span>
     </div>
     <details class="de-help">
@@ -921,6 +922,6 @@ renderLog();
 })();
 </script>
 
-<script src="js/director-editor.js?v=14"></script>
+<script src="js/director-editor.js?v=15"></script>
 </body>
 </html>

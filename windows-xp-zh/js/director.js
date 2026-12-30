@@ -1121,6 +1121,79 @@
       };
     } catch { remoteBc = null; }
   }
+  // 双击 QQ 聊天输入框 = 执行遥控打字下一条预设台词（拍时不用切副屏）：
+  // 台词/进度/设置与 remote.html 共用 localStorage，执行后进度+1 写回，
+  // 面板经 storage 事件同步选中行；走同一 remoteQueue/typeText 上屏
+  // （拼音逐字+键盘声）。没台词/已用完/打字中/播放中/录制取坐标中
+  // 双击无动作；只认物理双击（合成回放不触发）。
+  const PRESET_KEY = 'xp-remote-preset-v1';
+  const PRESET_SEL_KEY = 'xp-remote-preset-sel-v1';
+  const REMOTE_SETTINGS_KEY = 'xp-remote-settings-v1';
+  function presetState() {
+    let lines = [], sel = 0, settings = {};
+    try {
+      lines = String(localStorage.getItem(PRESET_KEY) || '')
+        .split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      sel = parseInt(localStorage.getItem(PRESET_SEL_KEY), 10) || 0;
+      settings = JSON.parse(localStorage.getItem(REMOTE_SETTINGS_KEY) || '{}');
+    } catch {}
+    return {lines, sel: Math.max(0, sel), settings};
+  }
+  const presetAvailable = () => {
+    const {lines, sel} = presetState();
+    return sel < lines.length;
+  };
+  function execNextPresetLine(input) {
+    if (!window.XP?.zhEdition) return false;
+    if (remoteTyping || playing || remoteQueue.length) return false;
+    if (typeof activePick !== 'undefined' && activePick) return false;
+    if (typeof activeRecord !== 'undefined' && activeRecord) return false;
+    const {lines, sel, settings} = presetState();
+    if (sel >= lines.length) return false; // 没台词/已用完
+    input.focus();
+    try { // 光标收到末尾，台词接在已有文字后面打
+      const range = document.createRange();
+      range.selectNodeContents(input);
+      range.collapse(false);
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(range);
+    } catch {}
+    remoteQueue.push({id: uid('t'), text: lines[sel].slice(0, 2000),
+      speed: SPEED[settings.speed] ? settings.speed : 'normal',
+      send: !!settings.send, typo: !!settings.typo});
+    try { localStorage.setItem(PRESET_SEL_KEY, String(sel + 1)); } catch {}
+    remoteSay({kind: 'status', instance: remoteInstance,
+      state: 'typing', message: '主屏正在打字（QQ 聊天输入框）'});
+    remotePump();
+    return true;
+  }
+  // 第二下 mousedown 就拦下选词（dblclick 时已选中一片，画面穿帮）；
+  // 没台词可用时不拦，保留原双击选词。焦点手动给输入框、光标到末尾。
+  document.addEventListener('mousedown', e => {
+    if (!e.isTrusted) return;
+    const input = e.target.closest?.('.q0c-input');
+    if (!input || !window.XP?.zhEdition) return;
+    // 打字进行中点输入框不挪光标/不选词（否则选中的字会被打字替换）
+    if (remoteTyping || remoteQueue.length) { e.preventDefault(); return; }
+    if (e.detail !== 2 || !presetAvailable()) return;
+    e.preventDefault();
+    input.focus();
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(input);
+      range.collapse(false);
+      const s = getSelection();
+      s.removeAllRanges();
+      s.addRange(range);
+    } catch {}
+  }, true);
+  document.addEventListener('dblclick', e => {
+    if (!e.isTrusted) return;
+    const input = e.target.closest?.('.q0c-input');
+    if (!input) return;
+    if (execNextPresetLine(input)) e.preventDefault();
+  }, true);
   window.__xpDirectorPlayer = {play, stop, segmentText, playCustom, fireRules, loadRules,
     remoteInstance, pickLogical, get playing() { return playing; },
     get picking() { return !!activePick; },

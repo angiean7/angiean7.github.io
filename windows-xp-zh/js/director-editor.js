@@ -780,6 +780,33 @@
     setMsg(rec ? '已下发停止播放，录制会随之收尾。' : '已下发停止。');
   });
 
+  // 键盘声开关（toggle）：mute 老大物理键盘的打字声，状态存
+  // localStorage 持久化，XP 页 js/keyboard-sound.js 经 storage 事件
+  // 跨窗口同步；遥控上屏/自动打字的合成打字声不受影响。默认开。
+  const KB_MUTE_KEY = 'xp-keyboard-sound-muted';
+  const kbMuted = () => {
+    try { return localStorage.getItem(KB_MUTE_KEY) === '1'; } catch { return false; }
+  };
+  function renderKbMute() {
+    const btn = $('deKbMute');
+    if (!btn) return;
+    const muted = kbMuted();
+    btn.setAttribute('aria-pressed', String(muted));
+    btn.textContent = muted ? '🔇 键盘声：关' : '🔊 键盘声：开';
+  }
+  $('deKbMute')?.addEventListener('click', () => {
+    const next = !kbMuted();
+    try { localStorage.setItem(KB_MUTE_KEY, next ? '1' : '0'); } catch {}
+    renderKbMute();
+    setMsg(next
+      ? '键盘声已关：你自己按键不响，遥控/自动打字的主角打字声照常。'
+      : '键盘声已开：你自己按键恢复打字声。');
+  });
+  window.addEventListener('storage', e => {
+    if (e.key === KB_MUTE_KEY) renderKbMute();
+  });
+  renderKbMute();
+
   // ---- 一键录制：选 XP 标签页 -> 3 秒倒计时 -> MediaRecorder 与播放同时起
   // -> xp-director-state 认领 nonce 播完/停止后多录 1.5 秒尾巴自动停 ->
   // 生成 webm 自动下载 + 留下载链接。取消选屏不播放；无音频轨提示后继续。

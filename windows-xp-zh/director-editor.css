@@ -190,6 +190,10 @@ h1, h2 { font-size: 12px; font-weight: bold; color: #0046d5; margin: 0 0 8px; }
 }
 .director-editor .de-main-btn { flex: 1 1 42%; padding: 3px 8px; }
 .director-editor .de-rec-btn { color: #a00; font-weight: bold; }
+.director-editor .de-kb-mute[aria-pressed="true"] {
+  background: #d8d2c0; color: #777; font-weight: bold;
+  box-shadow: inset 1px 1px 2px #0006;
+}
 .director-editor .de-rec-stop { background: #f3c2c2; font-weight: bold; }
 .director-editor .de-rec-state { color: #c00; font-weight: bold; }
 .director-editor .de-rec-state .de-rec-dot {

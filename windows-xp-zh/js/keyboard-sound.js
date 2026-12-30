@@ -3,6 +3,12 @@
   // 羊驼轴键盘打字音效（中文系统专属，我们加的功能；英文系统恢复原样不响）。
   // 全局检测物理键盘动作：keydown 播按下音、keyup 播回弹音，
   // 回车/空格/退格单独分开，其余键普通键 5 个变体轮换不连重复。
+  // 快捷键操作不响：Alt/Ctrl/Meta 组合（如 Alt+T 唤醒遥控打字面板）和
+  // Esc 收起面板都是导演操作，主角没在打字，响了穿帮；正常打字、
+  // 遥控打字上屏的合成按键（无 Alt/Ctrl/Meta）照常响。
+  // 导演台「键盘声」开关（localStorage xp-keyboard-sound-muted）mute 后，
+  // 老大物理键盘（isTrusted）完全不响；遥控上屏/导演台自动打字是
+  // dispatchEvent 合成按键（isTrusted=false），那是主角打字声，照常响。
   // 只听不拦：capture + passive，不 preventDefault、不 stopPropagation，
   // 输入框/IME 组词/游戏快捷键的原逻辑完全不受影响。
   const BASE = 'assets/keyboard/alpaca/';
@@ -129,12 +135,33 @@
   }
 
   const held = new Set(); // 按住中的键（code 或 key），keyup 只给真按下过的键播回弹
+  const silentHeld = new Set(); // 静默按下的快捷键，松开时也不播回弹
   let lastRepeatAt = 0;
+
+  // Alt/Ctrl/Meta 本身及其组合、Esc 都是快捷键操作，不发打字声。
+  // Shift 不算：打大写/标点要按 Shift，那是真打字。
+  function isSilentShortcut(e) {
+    return e.altKey || e.ctrlKey || e.metaKey || e.key === 'Escape';
+  }
+
+  // 导演台 mute 开关：状态存 localStorage，storage 事件跨窗口同步
+  // （导演台和 XP 页是不同窗口）；默认开，不改变原有行为。
+  const MUTE_KEY = 'xp-keyboard-sound-muted';
+  const readMuted = () => {
+    try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
+  };
+  let physicalMuted = readMuted();
+  window.addEventListener('storage', e => {
+    if (e.key === MUTE_KEY) physicalMuted = e.newValue === '1';
+  });
+  // mute 只管物理键盘；合成按键（遥控上屏/自动打字）是主角打字声，不 mute
+  const isMutedPhysical = e => physicalMuted && e.isTrusted;
 
   window.addEventListener('keydown', e => {
     if (!zhEdition()) return;
-    preload();
     const id = e.code || e.key;
+    if (isSilentShortcut(e) || isMutedPhysical(e)) { silentHeld.add(id); return; }
+    preload();
     if (e.repeat) {
       const now = performance.now();
       if (now - lastRepeatAt < REPEAT_MIN_MS) return; // 长按节流
@@ -151,6 +178,10 @@
   window.addEventListener('keyup', e => {
     if (!zhEdition()) return;
     const id = e.code || e.key;
+    // 快捷键松开不响（Alt 松开时 altKey 已是 false，靠 silentHeld 认）
+    if (silentHeld.delete(id)) return;
+    // 按下时没 mute、松开前被 mute 的物理键，回弹也不响
+    if (isMutedPhysical(e)) { held.delete(id); return; }
     if (!held.delete(id)) return;
     const kind = classify(e);
     play(RELEASE[kind], kind === 'backspace' ? BACKSPACE_RELEASE_VOLUME : RELEASE_VOLUME);
