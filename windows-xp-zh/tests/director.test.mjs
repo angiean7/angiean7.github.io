@@ -223,4 +223,61 @@ test('自定义动作：录制数据结构、库、JSON 往返与回放组装', 
   // 合成 wheel 不触发原生滚动，回放端手动滚可滚祖先
   assert.ok(player.includes('!ev.defaultPrevented'));
   assert.ok(player.includes('n.scrollTop = before + dy'));
+  // 右键也录：contextmenu 单独成事件，回放派发 contextmenu 开菜单；
+  // 旧录制没 ctx 时靠右键抬起补发，不用重录
+  assert.ok(editor.includes("on('contextmenu', mouse('ctx')"));
+  assert.ok(editor.includes("'ctx'"));
+  assert.ok(player.includes("e.k === 'ctx'"));
+  assert.ok(player.includes("mouseAt(e, 'contextmenu', 0)"));
+  assert.ok(player.includes('e.b === 2 && !hasCtx'));
+});
+
+test('自动化规则 IF→THEN：侧边页/表单/列表/持久化/XP端引擎', () => {
+  const control = read('control.html');
+  const player = read('js/director.js');
+  assert.ok(control.includes('data-page="auto"'));
+  assert.ok(control.includes('id="page-auto"'));
+  // 自动化侧边页只一份，不重复
+  assert.equal(control.split('data-page="auto"').length - 1, 1);
+  assert.equal(control.split('id="page-auto"').length - 1, 1);
+  // 按钮上不要说明小字：侧边页与增加动作按钮只留名字
+  for (const desc of ['分段 / 动作 / 预览录制', '写信 / 收件箱 / 已发送',
+    'IF 触发 → THEN 动作', '好友消息 / 状态 / 群消息'])
+    assert.ok(!control.includes(desc), desc);
+  const editor = read('js/director-editor.js');
+  assert.ok(!editor.includes('<small>${esc(TYPES[t].desc)}</small>'));
+  for (const id of ['ruleTrigger', 'ruleKeyword', 'ruleThen', 'ruleAdd', 'ruleList'])
+    assert.ok(control.includes(`id="${id}"`), id);
+  assert.ok(control.includes("'xp-director-rules-v1'"));
+  for (const t of ['qq_msg', 'mail_in', 'action', 'open_app', 'open_web', 'play_start', 'play_done'])
+    assert.ok(control.includes(`value="${t}"`), t);
+  assert.ok(player.includes("'xp-director-rules-v1'"));
+  assert.ok(player.includes('fireRules'));
+  assert.ok(player.includes('_rule')); // 规则自引发不回触发防死循环
+  assert.ok(player.includes('ruleExecuting'));
+});
+
+test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端排队打字', () => {
+  const remote = read('remote.html');
+  const player = read('js/director.js');
+  const start = read('js/start.js');
+  const index = read('index.html');
+  assert.ok(start.includes("fake:'remote'")); // 黄金矿工不再是静默假图标
+  assert.ok(start.includes("window.open('remote.html','xp-remote-type'"));
+  for (const id of ['remoteText', 'remoteSpeed', 'remoteSend', 'remoteTypo',
+    'remoteGo', 'remoteStop', 'remoteClear', 'remoteStatus', 'remoteHistory'])
+    assert.ok(remote.includes(`id="${id}"`), id);
+  assert.ok(remote.includes('执行打字') && remote.includes('打完按回车发送'));
+  assert.ok(remote.includes("new BroadcastChannel(CHANNEL)"));
+  assert.ok(remote.includes("'xp-remote-type-v1'"));
+  assert.ok(remote.includes("kind: 'type'") && remote.includes("kind: 'ping'"));
+  assert.ok(remote.includes('xp-remote-history-v1')); // 最近打过可回填
+  assert.ok(remote.includes('Ctrl+Shift+Enter')); // 执行快捷键，浏览器不抢
+  assert.match(remote, /e\.key === 'Enter' && e\.ctrlKey && e\.shiftKey/);
+  assert.ok(player.includes("'xp-remote-type-v1'"));
+  assert.ok(player.includes('remotePump')); // 排队顺序打
+  assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
+  assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
+  assert.ok(index.includes('js/director.js?v=9'));
+  assert.ok(index.includes('js/start.js?v=98'));
 });

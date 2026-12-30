@@ -19,7 +19,7 @@ const pages=[
 // 地址显示统一 http:// 前缀：剥掉已有 http(s)://（含重复）再加，about: 原样。
 const displayUrl=u=>{const v=String(u||'').trim();return !v||/^about:/i.test(v)?v:'http://'+v.replace(/^(?:https?:\/\/)+/i,'');};
 const normalize=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','user.qzone.qq.com/836198725','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml','www.dongzhou-fanyi.com'];
+const ZH_FAVORITE_URLS=['www.hao123.com','www.baidu.com','tieba.baidu.com','www.tianya.cn','www.sima.com.cn','www.163.com','user.qzone.qq.com/836198725','mail.qq.com','www.2cha.net','menu.2cha.net/bbsmenu.html','gimpo.2cha.net/jinsei','news.sima.com.cn/h/2009-09-18/183118680393.shtml','news.sima.com.cn/s/2009-08-24/082410261835.shtml','news.sima.com.cn/s/2009-09-13/091309424716.shtml','www.dongzhou-fanyi.com'];
 const visiblePages=()=>XP.zhEdition?pages:pages.filter(p=>!p.raw); // 2009中文站/QQ空间/QQ邮箱只在中文系统
 const ORIGINAL_FAVORITE_TITLES={'google.hu':()=>t("text_google"),'hu.wikipedia.org':()=>t("text_wikipedia"),'about:offline':()=>t("text_web_directory"),'www.microsoft.com/windowsxp':()=>t("text_windows_xp")};
 const favKey=f=>String(f.url).toLowerCase().replace(/^https?:\/\//,'');
@@ -85,6 +85,15 @@ if(XP.zhEdition&&!state.favoritesSeededSima){
     else if(exist.title==='新浪网')exist.title=title;
   }
   state.favoritesSeededSima=true;persist();
+}
+// 淮明两条新闻收藏种子：张梦雨/贾妮，只加一次，删了不会回来；已种子过的用户也能拿到。
+if(XP.zhEdition&&!state.favoritesSeededNewsHM){
+  const seed=[['江北省淮明市16岁女生失联半月 被发现在废弃民房内死亡','news.sima.com.cn/s/2009-08-24/082410261835.shtml'],
+    ['江北省淮明市16岁女生被发现死于湖中 疑似投湖轻生 身份已确认','news.sima.com.cn/s/2009-09-13/091309424716.shtml']];
+  if(!Array.isArray(state.favorites))state.favorites=[];
+  for(const [title,url] of seed)
+    if(!state.favorites.some(f=>f.url===url))state.favorites.push({title,url});
+  state.favoritesSeededNewsHM=true;persist();
 }
 // 中日翻译在线收藏种子：只加一次，删了不会回来；已种子过的用户也能拿到。
 if(XP.zhEdition&&!state.favoritesSeededFanyi){
@@ -197,7 +206,7 @@ if(action==='back-menu')showHistMenu('back',b);
 if(action==='forward-menu')showHistMenu('forward',b);};
 function updateNavigation(){$('[data-nav=back]',toolbar).disabled=pos<=0;$('[data-nav=forward]',toolbar).disabled=pos>=history.length-1;$('[data-nav=back-menu]',toolbar).disabled=pos<=0;$('[data-nav=forward-menu]',toolbar).disabled=pos>=history.length-1;}
 function commit(page){if(pos>=0)XP.sound('navigation-start');const snapPage=page.kind==='page'?visiblePages().find(p=>p.id===page.id):null;if(snapPage?.snapshot)Object.assign(page,snapPage.snapshot());current=page;history=history.slice(0,pos+1);history.push(page);pos++;flashRender(()=>{state.browserCurrent=address.value;state.browserHistory=[{title:w.title,url:address.value,at:Date.now()},...(state.browserHistory||[]).filter(item=>item.url!==address.value)].slice(0,50);persist();});}
-function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei','sima.com.cn':'www.sima.com.cn','news.sima.com.cn/h/2009-09-18/183118680393':'news.sima.com.cn/h/2009-09-18/183118680393.shtml','news.sima.com.cn/s/2009-09-13/091319283746':'news.sima.com.cn/s/2009-09-13/091319283746.shtml'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
+function navigate(raw){const value=String(raw||'').trim();if(!value)return;let clean=value.replace(/^(?:https?:\/\/)+/i,'').replace(/\/$/,'').toLowerCase();clean={'2cha.net':'www.2cha.net','www.2cha.net/index.html':'www.2cha.net','2cha.net/index.html':'www.2cha.net','menu.2cha.net':'menu.2cha.net/bbsmenu.html','gimpo.2cha.net':'gimpo.2cha.net/jinsei','gimpo.2cha.net/jinsei/index.html':'gimpo.2cha.net/jinsei','sima.com.cn':'www.sima.com.cn','news.sima.com.cn/h/2009-09-18/183118680393':'news.sima.com.cn/h/2009-09-18/183118680393.shtml','news.sima.com.cn/s/2009-08-24/082410261835':'news.sima.com.cn/s/2009-08-24/082410261835.shtml','news.sima.com.cn/s/2009-09-13/091309424716':'news.sima.com.cn/s/2009-09-13/091309424716.shtml','news.sima.com.cn/s/2009-09-13/091319283746':'news.sima.com.cn/s/2009-09-13/091309424716.shtml','news.sima.com.cn/s/2009-09-13/091319283746.shtml':'news.sima.com.cn/s/2009-09-13/091309424716.shtml'}[clean]||clean;if(/^(www\.)?google\.(hu|com)(\/.*)?$/.test(clean)){const query=value.includes('?')?new URLSearchParams(value.split('?')[1]).get('q'):null;commit(query?{kind:'search',query}:{kind:'home'});return;}const qzm=clean.match(/^(?:www\.)?user\.qzone\.qq\.com\/(\d+)$/);if(qzm&&visiblePages().some(p=>p.id==='qzone-friend')){commit({kind:'page',id:'qzone-friend',account:qzm[1]});return;}const tbm=value.replace(/^(?:https?:\/\/)+/i,'').match(/^(?:www\.)?tieba\.baidu\.com(?:\/(.*))?$/i);
 if(tbm&&XP.zhEdition&&XP.tiebaDecodeKw){const rest=(tbm[1]||'').replace(/#.*$/,'');
 const qm=rest.match(/^(?:f|bar|thread)?\?(.*)$/i);
 if(qm){const params={};for(const pair of qm[1].split('&')){const eq=pair.indexOf('=');if(eq>0)params[pair.slice(0,eq).toLowerCase()]=pair.slice(eq+1);}

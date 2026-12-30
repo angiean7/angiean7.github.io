@@ -15,7 +15,7 @@ const baseIcons=[
  {id:'q0',label:'QQ2009',icon:'q0',app:'q0',shortcut:true,iconSrc:'assets/q02008/q0-penguin-user.png'},
  {id:'vicecity',label:'侠盗猎车手：罪恶都市',icon:'vice-city',shortcut:true,fake:true,pixel:true,iconSrc:'assets/icons/vice-city.png'},
  {id:'pvz',label:'植物大战僵尸',icon:'pvz',shortcut:true,fake:'director',pixel:true,iconSrc:'assets/icons/pvz.png'},
- {id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/gold-miner.png'},
+ {id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'remote',pixel:true,iconSrc:'assets/icons/gold-miner.png'},
  {id:'pps',label:'PPS网络电视',icon:'pps',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/pps.png'},
  {id:'xunlei',label:'迅雷',icon:'xunlei',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/xunlei.png'},
  {id:'qqspeed',label:'QQ飞车',icon:'qq-speed',shortcut:true,fake:'silent',iconSrc:'assets/icons/qq-speed.png'},
@@ -33,6 +33,12 @@ function activateIcon(item){
  if(item.fake==='director'){
   // 植物大战僵尸是导演控制台的隐藏入口：双击弹出 control.html 小窗口（同名复用）
   try{const cw=window.open('control.html','xp-mail-control','width=520,height=680,menubar=no,toolbar=no,location=no,status=no');if(cw)cw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
+  return;
+ }
+ if(item.fake==='remote'){
+  // 黄金矿工是副屏遥控打字入口：双击弹出 remote.html 小窗口（同名复用），
+  // 拖到副屏输入一句话点执行，主屏 QQ 输入框自动走拼音打字，光标不用动
+  try{const rw=window.open('remote.html','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');if(rw)rw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
   return;
  }
  if(item.fake==='silent'){
@@ -235,7 +241,9 @@ function showVolume(){
   volumeFlyout.style[edge==='left'?'left':'right']=(edge==='left'?bar.right:XP.logicalWidth()-bar.left)+'px';
  }
 }
-const volumeChanged=()=>{persist();document.dispatchEvent(new CustomEvent('xp-volume-changed'));document.dispatchEvent(new CustomEvent('xp-settings-changed'));};
+const syncTrayVolume=()=>{const img=$('#tray-volume-icon');if(img)img.src=`assets/icons/${!state.sounds||state.volume<=0?'tray-mute':'tray-volume'}.png`;};
+syncTrayVolume();
+const volumeChanged=()=>{syncTrayVolume();persist();document.dispatchEvent(new CustomEvent('xp-volume-changed'));document.dispatchEvent(new CustomEvent('xp-settings-changed'));};
 volumeDial.oninput=e=>{state.volume=Number(e.target.value);volumeChanged();};
 volumeMute.onchange=e=>{state.sounds=!e.target.checked;volumeChanged();};
 $('#volume-button').onclick=e=>{e.stopPropagation();showVolume();};

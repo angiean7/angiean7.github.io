@@ -21,3 +21,14 @@ body:not([data-theme=classic]) .tray .tray-toggle:active{--tray-chevron-y:-40px}
 .tray>button.tray-ttplayer:hover{outline:1px solid #95b5ef;background:#fff2}
 /* 手机宽度下 styles.css 会隐藏托盘图标，千千静听保留可见可点。 */
 @media(max-width:700px){body:not(.stage-43) .tray>button.tray-ttplayer{display:flex}}
+
+/* 托盘一排：同一条中线、等间距、图标略放大（16→19，箭头 19×20→21×22）。 */
+.tray{gap:7px}
+.tray>button,.tray .tray-hidden>button{height:30px;padding:0;display:flex;align-items:center;justify-content:center}
+.tray>button>img,.tray .tray-hidden>button>img{width:19px;height:19px;display:block}
+.tray .tray-hidden{gap:7px}
+body:not([data-theme=classic]) .tray .tray-toggle{width:21px;height:22px;min-width:21px;margin:0;background-size:42px 66px}
+body:not([data-theme=classic]) .tray .tray-toggle[aria-expanded=true]{--tray-chevron-x:-21px}
+body:not([data-theme=classic]) .tray .tray-toggle:hover{--tray-chevron-y:-22px}
+body:not([data-theme=classic]) .tray .tray-toggle:active{--tray-chevron-y:-44px}
+.tray #clock{height:30px;padding:0;min-width:0;display:flex;align-items:center;font-size:12px;line-height:1}

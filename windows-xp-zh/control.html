@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>导演控制台</title>
-<link rel="stylesheet" href="director-editor.css?v=8">
+<link rel="stylesheet" href="director-editor.css?v=10">
 </head>
 <body>
 <main class="xp-console">
@@ -16,9 +16,10 @@
   <div class="xp-menubar" aria-hidden="true"><span>文件(F)</span><span>编辑(E)</span><span>查看(V)</span><span>帮助(H)</span></div>
   <div class="xp-shell">
     <nav class="xp-sidebar" aria-label="导演控制台侧边页">
-      <button type="button" class="xp-nav sel" data-page="segment"><img src="assets/icons/notepad.png" alt=""><span><b>片段</b><small>分段 / 动作 / 预览录制</small></span></button>
-      <button type="button" class="xp-nav" data-page="mail"><img src="assets/icons/mail.png" alt=""><span><b>收发邮件</b><small>写信 / 收件箱 / 已发送</small></span></button>
-      <button type="button" class="xp-nav" data-page="qq"><img src="assets/icons/addressbook.png" alt=""><span><b>发 QQ</b><small>好友消息 / 状态 / 群消息</small></span></button>
+      <button type="button" class="xp-nav sel" data-page="segment"><img src="assets/icons/notepad.png" alt=""><span><b>片段</b></span></button>
+      <button type="button" class="xp-nav" data-page="mail"><img src="assets/icons/mail.png" alt=""><span><b>收发邮件</b></span></button>
+      <button type="button" class="xp-nav" data-page="auto"><img src="assets/icons/datetime.png" alt=""><span><b>自动化</b></span></button>
+      <button type="button" class="xp-nav" data-page="qq"><img src="assets/icons/addressbook.png" alt=""><span><b>发 QQ</b></span></button>
       <div class="xp-side-note">同一浏览器、同一站点打开 XP 页，注入才会到达。</div>
     </nav>
     <div class="xp-pages">
@@ -141,6 +142,85 @@
     <div id="list"></div>
   </section>
       </section>
+
+      <section class="xp-page" id="page-auto" aria-label="自动化">
+  <div class="hint">添加自动化指令：<b>IF</b> 发生了某个动作，<b>THEN</b> 自动执行另一个动作。规则保存在这个浏览器里，XP 页开着（中文版）就生效，播放片段时也生效。例：IF 收到 QQ 消息含「在吗」，THEN 眉庄回复「在的」。</div>
+  <section class="log inbox">
+    <h2>新建规则</h2>
+    <label for="ruleTrigger">IF 触发条件</label>
+    <select id="ruleTrigger">
+      <option value="qq_msg">收到 QQ 消息</option>
+      <option value="mail_in">收到邮件</option>
+      <option value="action">片段里做了某个动作</option>
+      <option value="open_app">打开了某个程序</option>
+      <option value="open_web">打开了网页</option>
+      <option value="play_start">片段开始播放</option>
+      <option value="play_done">片段播完</option>
+    </select>
+    <div id="ruleActionTypeWrap" hidden>
+      <label for="ruleActionType">哪个动作</label>
+      <select id="ruleActionType">
+        <option value="">任意动作</option>
+        <option value="qq_in">QQ 来消息</option>
+        <option value="mail_in">来邮件</option>
+        <option value="type_text">自动打字</option>
+        <option value="click">单击</option>
+        <option value="dblclick">双击</option>
+        <option value="open_web">打开网页</option>
+        <option value="open_app">打开程序</option>
+        <option value="popup">系统弹窗</option>
+        <option value="wait">等待</option>
+      </select>
+    </div>
+    <label for="ruleKeyword">关键词（可选，消息/邮件/网址含这个词才触发）</label>
+    <input id="ruleKeyword" placeholder="例如：在吗" autocomplete="off">
+    <label for="ruleThen">THEN 执行动作</label>
+    <select id="ruleThen">
+      <option value="qq_in">发 QQ 消息（好友来消息）</option>
+      <option value="mail_in">发邮件（来邮件）</option>
+      <option value="open_web">打开网页</option>
+      <option value="open_app">打开程序</option>
+      <option value="popup">系统弹窗</option>
+      <option value="status">好友状态变化</option>
+    </select>
+    <div id="ruleFriendWrap">
+      <label for="ruleFriend">好友</label>
+      <select id="ruleFriend"></select>
+    </div>
+    <div id="ruleStatusWrap" hidden>
+      <label for="ruleStatus">状态</label>
+      <select id="ruleStatus"><option value="online">在线</option><option value="away">离开</option><option value="offline">离线</option></select>
+    </div>
+    <div id="ruleTextWrap">
+      <label for="ruleText" id="ruleTextLabel">消息文字</label>
+      <input id="ruleText" placeholder="例如：在的，怎么了" autocomplete="off">
+    </div>
+    <div id="ruleBodyWrap" hidden>
+      <label for="ruleBody">正文</label>
+      <input id="ruleBody" placeholder="邮件正文" autocomplete="off">
+    </div>
+    <div id="ruleAppWrap" hidden>
+      <label for="ruleApp">程序</label>
+      <select id="ruleApp">
+        <option value="ttplayer">千千静听</option>
+        <option value="ie">Internet Explorer</option>
+        <option value="notepad">记事本</option>
+        <option value="explorer">资源管理器</option>
+        <option value="cmd">命令提示符</option>
+        <option value="paint">画图</option>
+      </select>
+    </div>
+    <label for="ruleDelay">延迟几秒再执行</label>
+    <input id="ruleDelay" type="number" min="0" max="600" step="0.5" value="1">
+    <button class="send" type="button" id="ruleAdd">添加规则</button>
+    <div id="ruleMsg"></div>
+  </section>
+  <section class="log">
+    <h2>规则列表</h2>
+    <div id="ruleList"></div>
+  </section>
+      </section>
+
       <section class="xp-page" id="page-qq" aria-label="发 QQ">
   <section class="log inbox">
     <h2>QQ 来消息</h2>
@@ -262,7 +342,7 @@
 'use strict';
 // 侧边页切换：片段 / 收发邮件 / 发 QQ；#mail、#qq 可直达
 (() => {
-  const names = {segment: '片段', mail: '收发邮件', qq: '发 QQ'};
+  const names = {segment: '片段', mail: '收发邮件', auto: '自动化', qq: '发 QQ'};
   const show = page => {
     if (!names[page]) page = 'segment';
     document.querySelectorAll('.xp-nav').forEach(b =>
@@ -629,6 +709,102 @@ importReplies();
 renderInbox();
 renderLog();
 </script>
-<script src="js/director-editor.js?v=10"></script>
+
+<script>
+'use strict';
+// 自动化规则 IF→THEN：存 xp-director-rules-v1，XP 端 js/director.js 读取执行
+(() => {
+  const RULES_KEY = 'xp-director-rules-v1';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g,
+    c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(RULES_KEY)); return Array.isArray(v) ? v : null; } catch { return null; } };
+  const save = v => { try { localStorage.setItem(RULES_KEY, JSON.stringify(v)); } catch {} };
+  let rules = load();
+  if (!rules) { // 首次给一条示例（默认停用，勾上启用才生效）
+    rules = [{id: 'r-example', enabled: false, trigger: 'qq_msg', actionType: '',
+      keyword: '在吗', then: {type: 'qq_in', friendId: 'c0', text: '在的，怎么了'}, delaySec: 2}];
+    save(rules);
+  }
+  // 好友下拉复用发 QQ 页的名单
+  $('ruleFriend').innerHTML = $('qqFriend').innerHTML;
+  const TRIGGER_LABEL = {qq_msg: '收到 QQ 消息', mail_in: '收到邮件',
+    action: '片段里做了动作', open_app: '打开了程序', open_web: '打开了网页',
+    play_start: '片段开始播放', play_done: '片段播完'};
+  const friendName = id => [...$('qqFriend').options].find(o => o.value === id)?.textContent || id;
+  const thenSummary = t => {
+    if (!t) return '';
+    if (t.type === 'qq_in') return `「${friendName(t.friendId)}」发来 QQ：${t.text || ''}`;
+    if (t.type === 'mail_in') return `来邮件「${t.subject || ''}」`;
+    if (t.type === 'open_web') return `打开网页 ${t.url || ''}`;
+    if (t.type === 'open_app') return `打开程序 ${t.app || ''}`;
+    if (t.type === 'popup') return `弹窗「${t.title || ''}」`;
+    if (t.type === 'status') return `「${friendName(t.friendId)}」变${{online:'在线',away:'离开',offline:'离线'}[t.status] || t.status}`;
+    return t.type;
+  };
+  function render() {
+    $('ruleList').innerHTML = rules.length ? rules.map(r => `
+      <div class="item">
+        <div class="subj">IF ${esc(TRIGGER_LABEL[r.trigger] || r.trigger)}${r.actionType ? '（' + esc(r.actionType) + '）' : ''}${r.keyword ? ' 含「' + esc(r.keyword) + '」' : ''}</div>
+        <div class="body">THEN ${esc(thenSummary(r.then))}${r.delaySec ? `（延迟 ${r.delaySec} 秒）` : ''}</div>
+        <div class="ops">
+          <label class="rule-enable"><input type="checkbox" data-rule-toggle="${esc(r.id)}" ${r.enabled ? 'checked' : ''}> 启用</label>
+          <button type="button" data-rule-del="${esc(r.id)}">删除</button>
+        </div>
+      </div>`).join('')
+      : '<div class="empty">还没有规则，在上面新建一条。</div>';
+  }
+  function syncForm() {
+    const then = $('ruleThen').value;
+    $('ruleActionTypeWrap').hidden = $('ruleTrigger').value !== 'action';
+    $('ruleFriendWrap').hidden = !(then === 'qq_in' || then === 'status');
+    $('ruleStatusWrap').hidden = then !== 'status';
+    $('ruleAppWrap').hidden = then !== 'open_app';
+    $('ruleBodyWrap').hidden = !(then === 'mail_in' || then === 'popup');
+    $('ruleTextWrap').hidden = then === 'status' || then === 'open_app';
+    $('ruleTextLabel').textContent = {qq_in: '消息文字', mail_in: '邮件主题',
+      open_web: '网址', popup: '弹窗标题'}[then] || '文字';
+    $('ruleText').placeholder = {qq_in: '例如：在的，怎么了', mail_in: '邮件主题',
+      open_web: '例如：www.baidu.com', popup: '弹窗标题'}[then] || '';
+  }
+  $('ruleTrigger').addEventListener('change', syncForm);
+  $('ruleThen').addEventListener('change', syncForm);
+  $('ruleAdd').addEventListener('click', () => {
+    const thenType = $('ruleThen').value, text = $('ruleText').value.trim();
+    const then = {type: thenType};
+    if (thenType === 'qq_in') { then.friendId = $('ruleFriend').value; then.text = text; }
+    if (thenType === 'status') { then.friendId = $('ruleFriend').value; then.status = $('ruleStatus').value; }
+    if (thenType === 'mail_in') { then.from = '导演台'; then.subject = text; then.body = $('ruleBody').value.trim(); }
+    if (thenType === 'open_web') then.url = text;
+    if (thenType === 'open_app') then.app = $('ruleApp').value;
+    if (thenType === 'popup') { then.title = text || '提示'; then.body = $('ruleBody').value.trim(); }
+    if ((thenType === 'qq_in' && !text) || (thenType === 'open_web' && !text)) {
+      $('ruleMsg').textContent = '先填文字/网址。'; return;
+    }
+    rules.push({id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      enabled: true, trigger: $('ruleTrigger').value,
+      actionType: $('ruleTrigger').value === 'action' ? $('ruleActionType').value : '',
+      keyword: $('ruleKeyword').value.trim(), then,
+      delaySec: Math.min(600, Math.max(0, Number($('ruleDelay').value) || 0))});
+    save(rules); render();
+    $('ruleMsg').textContent = '规则已添加并启用，XP 页开着就生效。';
+  });
+  $('ruleList').addEventListener('change', e => {
+    const t = e.target.closest('[data-rule-toggle]');
+    if (!t) return;
+    const r = rules.find(x => x.id === t.dataset.ruleToggle);
+    if (r) { r.enabled = t.checked; save(rules); }
+  });
+  $('ruleList').addEventListener('click', e => {
+    const d = e.target.closest('[data-rule-del]');
+    if (!d) return;
+    rules = rules.filter(x => x.id !== d.dataset.ruleDel);
+    save(rules); render();
+  });
+  syncForm(); render();
+})();
+</script>
+
+<script src="js/director-editor.js?v=11"></script>
 </body>
 </html>

@@ -409,6 +409,9 @@
     if (!events.length) return;
     showCursor();
     const start = performance.now();
+    // 旧录制没有 ctx 事件：靠右键抬起补发 contextmenu，老动作不用重录
+    const hasCtx = events.some(e => e.k === 'ctx');
+    const buttonsFor = b => [1, 4, 2][b] || 1; // button 0/1/2 -> buttons 位掩码
     const mouseAt = (e, type, buttons) => {
       const v = toView(e.x, e.y);
       const el = document.elementFromPoint(v.x, v.y) || document.body;
@@ -450,9 +453,17 @@
       } else if (e.k === 'd') {
         pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
         showCursor();
-        mouseAt(e, 'pointerdown', 1); mouseAt(e, 'mousedown', 1);
+        mouseAt(e, 'pointerdown', buttonsFor(e.b));
+        mouseAt(e, 'mousedown', buttonsFor(e.b));
       } else if (e.k === 'u') {
+        pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
+        showCursor();
         mouseAt(e, 'pointerup', 0); mouseAt(e, 'mouseup', 0);
+        if (e.b === 2 && !hasCtx) mouseAt(e, 'contextmenu', 0);
+      } else if (e.k === 'ctx') {
+        pos = {x: clamp(e.x, 0, 1024), y: clamp(e.y, 0, 768)};
+        showCursor();
+        mouseAt(e, 'contextmenu', 0);
       } else if (e.k === 'c' || e.k === 'dc') {
         const el = mouseAt(e, e.k === 'c' ? 'click' : 'dblclick', 0);
         const input = el.closest?.('input, textarea, [contenteditable="true"]');
@@ -493,7 +504,7 @@
         if (!text) break;
         if (!hook?.receivePrivate?.(action.friendId, text))
           queuePush('xp-q0-msg-queue',
-            {id: uid('q'), friendId: action.friendId, text, time: Date.now()});
+            {id: uid('q'), friendId: action.friendId, text, time: Date.now(), _rule: !!action._rule});
         break;
       }
       case 'qq_group_in': {
@@ -516,7 +527,7 @@
           to: 'annie@qq.com', dest: 'qq',
           subject: String(action.subject || ''), body: String(action.body || ''),
           bodyHtml: '', attachments: [], time: Date.now(),
-          threadId: id, inReplyTo: '',
+          threadId: id, inReplyTo: '', _rule: !!action._rule,
         });
         break;
       }
@@ -586,6 +597,78 @@
     }
   }
 
+
+  // ---------- 自动化规则 IF→THEN ----------
+  // control.html「自动化」页把规则存 xp-director-rules-v1：
+  // {enabled, trigger, actionType, keyword, then:{type,...}, delaySec}
+  // XP 页监听：片段动作完成/收到QQ/收到邮件/打开程序/打开网页/片段开始播完，
+  // 命中就延迟执行 THEN（复用 runAction）。规则自己引发的 QQ/邮件带 _rule
+  // 标记不再触发，避免死循环；每条规则 1 秒冷却。
+  const RULES_KEY = 'xp-director-rules-v1';
+  let rules = [];
+  const ruleLastFire = new Map();
+  let ruleExecuting = 0; // 规则自己打开程序/网页不算触发，防自循环
+  const loadRules = () => {
+    const v = load(RULES_KEY, []);
+    rules = Array.isArray(v) ? v.filter(r => r && r.enabled && r.then) : [];
+  };
+  loadRules();
+  function fireRules(trigger, detail = {}) {
+    if (!window.XP?.zhEdition || !rules.length) return;
+    for (const r of rules) {
+      if (r.trigger !== trigger) continue;
+      if (trigger === 'action' && r.actionType && r.actionType !== detail.actionType) continue;
+      if (r.keyword && !String(detail.text || '').includes(r.keyword)) continue;
+      const now = Date.now();
+      if (now - (ruleLastFire.get(r.id) || 0) < 1000) continue;
+      ruleLastFire.set(r.id, now);
+      const delay = clamp((Number(r.delaySec) || 0) * 1000, 0, 600000);
+      setTimeout(async () => {
+        ruleExecuting++;
+        try { await runAction({...r.then, _rule: true}, token); } catch {}
+        ruleExecuting--;
+      }, delay);
+    }
+  }
+  // 打开程序/网页：包装 XP.open / XP.openIE（用户手动打开也算）
+  const wrapOpeners = () => {
+    if (window.XP?.open && !window.XP.open._ruleWrapped) {
+      const orig = window.XP.open;
+      window.XP.open = function (...args) {
+        const out = orig.apply(this, args);
+        if (!ruleExecuting) fireRules('open_app', {text: String(args[0] || '')});
+        return out;
+      };
+      window.XP.open._ruleWrapped = true;
+    }
+    if (window.XP?.openIE && !window.XP.openIE._ruleWrapped) {
+      const orig = window.XP.openIE;
+      window.XP.openIE = function (url) {
+        const out = orig.call(this, url);
+        if (!ruleExecuting) fireRules('open_web', {text: String(url || '')});
+        return out;
+      };
+      window.XP.openIE._ruleWrapped = true;
+    }
+  };
+  wrapOpeners();
+  setInterval(wrapOpeners, 1000);
+  // 收到 QQ/邮件：队列新增条目（storage 事件带新旧值，条目被收取删除也不漏）
+  const seenQueueIds = new Set();
+  function queueArrivals(key, trigger, textOf) {
+    return e => {
+      let arr = [];
+      try { arr = JSON.parse(e.newValue || '[]'); } catch {}
+      if (!Array.isArray(arr)) return;
+      for (const item of arr) {
+        if (!item?.id || seenQueueIds.has(key + item.id)) continue;
+        seenQueueIds.add(key + item.id);
+        if (item._rule) continue;
+        fireRules(trigger, {text: textOf(item)});
+      }
+    };
+  }
+
   async function play(payload) {
     if (!payload || !Array.isArray(payload.actions)) return;
     if (!window.XP?.zhEdition) { // 英文版不执行
@@ -598,6 +681,7 @@
     const actions = payload.actions;
     writeState('playing', {nonce: payload.nonce, episode: payload.episode || '',
       index: 0, total: actions.length});
+    fireRules('play_start', {text: payload.episode || ''});
     for (let i = 0; i < actions.length; i++) {
       const action = actions[i] || {};
       if (action.delay && !await sleep(clamp(action.delay, 0, 600000), tk)) break;
@@ -605,6 +689,9 @@
       writeState('playing', {nonce: payload.nonce, episode: payload.episode || '',
         index: i + 1, total: actions.length});
       try { await runAction(action, tk); } catch { /* 单个动作出错不中断整集 */ }
+      if (tk === token) fireRules('action', {actionType: action.type,
+        text: [action.text, action.subject, action.body, action.url, action.app]
+          .filter(Boolean).join(' ')});
       if (tk !== token) break;
     }
     if (tk === token) {
@@ -612,6 +699,7 @@
       hideCursor();
       writeState('done', {nonce: payload.nonce, episode: payload.episode || '',
         index: actions.length, total: actions.length});
+      fireRules('play_done', {text: payload.episode || ''});
     }
   }
 
@@ -637,9 +725,15 @@
     stop();
   }
 
+  const onQqQueue = queueArrivals('xp-q0-msg-queue', 'qq_msg', m => m.text || '');
+  const onMailQueue = queueArrivals('xp-mail-inject-queue', 'mail_in',
+    m => [m.subject, m.body, m.from].filter(Boolean).join(' '));
   window.addEventListener('storage', e => {
     if (e.key === PLAY_KEY) checkPlay();
     if (e.key === STOP_KEY) checkStop();
+    if (e.key === RULES_KEY) loadRules();
+    if (e.key === 'xp-q0-msg-queue') onQqQueue(e);
+    if (e.key === 'xp-mail-inject-queue') onMailQueue(e);
   });
   // 同窗注入 storage 事件不触发，轮询兜底（与导演队列 1s 轮询同思路）
   setInterval(() => { checkPlay(); checkStop(); }, 500);
@@ -651,6 +745,92 @@
   } else if (pending?.nonce) {
     lastNonce = pending.nonce;
   }
-  window.__xpDirectorPlayer = {play, stop, segmentText, playCustom,
-    get playing() { return playing; }};
+  // ---------- 副屏遥控打字（黄金矿工 -> remote.html） ----------
+  // 同一浏览器同源 BroadcastChannel：遥控页发 {kind:'type', text, speed,
+  // send, typo}，本页在当前聚焦输入框（QQ 聊天框优先）复用 typeText 走
+  // 拼音输入法逐字打出，不动假鼠标/真光标。ping/pong 回连接状态与打字
+  // 目标；多个 XP 页时遥控页锁定第一个回 pong 的 instance，只打一个。
+  // 排队顺序打；片段播放中先等播完不插队；停止只停遥控打字。
+  const REMOTE_CHANNEL = 'xp-remote-type-v1';
+  const remoteInstance = uid('x');
+  const remoteQueue = [];
+  const remoteSeen = new Set();
+  let remoteTyping = false;
+  let remoteBc = null;
+  const remoteSay = msg => { try { remoteBc?.postMessage(msg); } catch {} };
+  const remoteTargetName = () => {
+    const t = typeTarget();
+    if (!t) return '';
+    if (t.classList?.contains('q0c-input')) return 'QQ 聊天输入框';
+    return t.placeholder || t.getAttribute?.('aria-label') || '当前输入框';
+  };
+  async function remotePump() {
+    if (remoteTyping) return;
+    const job = remoteQueue.shift();
+    if (!job) return;
+    remoteTyping = true;
+    // 片段在播就等它播完，遥控打字不和片段抢输入框
+    while (playing) await new Promise(r => setTimeout(r, 200));
+    const tk = token;
+    remoteSay({kind: 'status', instance: remoteInstance, id: job.id,
+      state: 'typing', message: '主屏正在打字（' + (remoteTargetName() || '无目标') + '）'});
+    let ok = true;
+    try {
+      if (!typeTarget()) {
+        ok = false;
+        remoteSay({kind: 'status', instance: remoteInstance, id: job.id,
+          state: 'error', message: '主屏没有可打字的输入框：先打开 QQ 聊天窗并点一下输入框。'});
+      } else {
+        await typeText({text: job.text, speed: job.speed,
+          send: !!job.send, typo: !!job.typo}, tk);
+      }
+    } catch { ok = false; }
+    remoteTyping = false;
+    if (ok) remoteSay({kind: 'status', instance: remoteInstance, id: job.id,
+      state: tk === token ? 'done' : 'stopped',
+      message: tk === token ? '打完了' : '已停止'});
+    remotePump();
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      remoteBc = new BroadcastChannel(REMOTE_CHANNEL);
+      remoteBc.onmessage = e => {
+        const m = e.data || {};
+        if (m.kind === 'ping') {
+          remoteSay({kind: 'pong', instance: remoteInstance,
+            zh: !!window.XP?.zhEdition, target: remoteTargetName(),
+            typing: remoteTyping || playing});
+          return;
+        }
+        if (m.instance && m.instance !== remoteInstance) return;
+        if (m.kind === 'stop') {
+          remoteQueue.length = 0;
+          // 只停遥控打字：片段在播时遥控还在排队等，清队列即可，不动 token
+          if (remoteTyping && !playing) token++;
+          remoteSay({kind: 'status', instance: remoteInstance,
+            state: 'stopped', message: '已停止'});
+          return;
+        }
+        if (m.kind !== 'type' || !m.id || remoteSeen.has(m.id)) return;
+        remoteSeen.add(m.id);
+        if (!window.XP?.zhEdition) {
+          remoteSay({kind: 'status', instance: remoteInstance, id: m.id,
+            state: 'error', message: '主屏不是中文版，遥控打字只在中文版执行。'});
+          return;
+        }
+        const text = String(m.text || '').slice(0, 2000);
+        if (!text.trim()) return;
+        remoteQueue.push({id: m.id, text,
+          speed: SPEED[m.speed] ? m.speed : 'normal',
+          send: m.send, typo: m.typo});
+        remoteSay({kind: 'status', instance: remoteInstance, id: m.id,
+          state: remoteTyping || playing ? 'queued' : 'typing',
+          message: remoteTyping || playing ? '已排队' : '主屏正在打字'});
+        remotePump();
+      };
+    } catch { remoteBc = null; }
+  }
+  window.__xpDirectorPlayer = {play, stop, segmentText, playCustom, fireRules, loadRules,
+    remoteInstance, get playing() { return playing; },
+    get remoteTyping() { return remoteTyping; }};
 })();

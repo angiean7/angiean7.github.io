@@ -302,6 +302,13 @@ test('The taskbar has the tray flyout and every window edge can be grabbed',()=>
  assert.match(html,/id="tray-hidden" class="tray-hidden" hidden/);
  assert.equal((html.match(/data-tray="/g)||[]).length,3);
  assert.match(html,/class="tray-ttplayer" data-tray="ttplayer"[^>]*><img src="assets\/icons\/ttplayer\.png"/);
+ // 托盘系统图标用原版 16x16：安全中心绿盾白勾、stobject 音量、netshell 双显示器
+ for(const n of ['tray-security','tray-volume','tray-network'])
+   assert.ok(html.includes(`assets/icons/${n}.png`),n);
+ const start=readFileSync(new URL('js/start.js',root),'utf8');
+ assert.ok(start.includes('tray-mute')); // 静音时托盘换静音图标
+ const imeCss=readFileSync(new URL('ime.css',root),'utf8');
+ assert.match(imeCss,/#ime-lang\{background:transparent;color:#fff/); // CH 白字直贴蓝任务栏
  assert.match(html,/id="show-desktop"[^>]*>\s*<img src="assets\/icons\/showdesktop\.png\?v=2"/);
  // The dotted handle only belongs on an unlocked taskbar, and XP locks it by default.
  assert.doesNotMatch(html,/class="grip"/);

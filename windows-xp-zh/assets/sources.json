@@ -4163,5 +4163,29 @@
     "file": "sounds/tada.wav",
     "url": "https://raw.githubusercontent.com/MCPlayer2015/all-windows-sounds/main/(2001)%20Windows%20XP/tada.wav",
     "bytes": 171100
+  },
+  {
+    "file": "icons/tray-volume.png",
+    "url": "https://github.com/kfh83/StobjectEx/blob/main/StobjectEx/Resources/ICO/volume.ico",
+    "bytes": 752,
+    "note": "stobject 音量托盘图标 16x16 原版条目提取"
+  },
+  {
+    "file": "icons/tray-mute.png",
+    "url": "https://github.com/kfh83/StobjectEx/blob/main/StobjectEx/Resources/ICO/mute.ico",
+    "bytes": 766,
+    "note": "stobject 静音托盘图标 16x16 原版条目提取"
+  },
+  {
+    "file": "icons/tray-network.png",
+    "url": "https://github.com/Eggy115/Icons/blob/main/netshell/netshell_190.ico",
+    "bytes": 608,
+    "note": "netshell.dll #190 双显示器托盘图标（收发都亮）16x16 条目提取"
+  },
+  {
+    "file": "icons/tray-security.png",
+    "url": "https://github.com/koszeggy/KGySoft.Drawing/blob/master/Help/Images/SecuritySuccess16.png",
+    "bytes": 767,
+    "note": "安全中心正常托盘图标：绿盾白勾 16x16"
   }
 ]

@@ -126,17 +126,17 @@
 
   // 校验/清洗一份剧本（导入与读存档共用）：坏结构抛错，未知动作跳过计数
   // 自定义动作事件清洗：{t,k,x,y,b,dy,key,code,mod}，上限 8000 条
-  const EVENT_KINDS = ['m', 'd', 'u', 'c', 'dc', 'w', 'kd', 'ku'];
+  const EVENT_KINDS = ['m', 'd', 'u', 'c', 'dc', 'ctx', 'w', 'kd', 'ku'];
   function sanitizeEvents(raw) {
     if (!Array.isArray(raw)) return [];
     return raw.slice(0, 8000).flatMap(e => {
       if (!e || !EVENT_KINDS.includes(e.k)) return [];
       const out = {t: clampNum(e.t, 0, 600000, 0), k: e.k};
-      if (['m', 'd', 'u', 'c', 'dc', 'w'].includes(e.k)) {
+      if (['m', 'd', 'u', 'c', 'dc', 'ctx', 'w'].includes(e.k)) {
         out.x = clampNum(e.x, 0, 1024, 0);
         out.y = clampNum(e.y, 0, 768, 0);
       }
-      if (['d', 'u', 'c', 'dc'].includes(e.k)) out.b = clampNum(e.b, 0, 2, 0);
+      if (['d', 'u', 'c', 'dc', 'ctx'].includes(e.k)) out.b = clampNum(e.b, 0, 2, 0);
       if (e.k === 'w') out.dy = clampNum(e.dy, -5000, 5000, 0);
       if (e.k === 'kd' || e.k === 'ku') {
         out.key = String(e.key || '').slice(0, 24);
@@ -419,7 +419,7 @@
         <p>${g.name}</p>
         <div class="de-add-btns">${g.types.map(t => `
           <button type="button" class="de-add-btn cat-${TYPES[t].cat}" data-add-type="${t}"
-            title="${esc(TYPES[t].desc)}；插入到当前选中动作之后">＋ ${esc(TYPES[t].label)}<small>${esc(TYPES[t].desc)}</small></button>`).join('')}
+            title="${esc(TYPES[t].desc)}；插入到当前选中动作之后">＋ ${esc(TYPES[t].label)}</button>`).join('')}
         </div>
       </div>`).join('');
   }
@@ -1335,6 +1335,9 @@
     on('mouseup', mouse('u'), true);
     on('click', mouse('c'), true);
     on('dblclick', mouse('dc'), true);
+    // 右键菜单靠 contextmenu 事件打开：只录 mousedown/up（b=2）的话，
+    // 回放合成的鼠标事件不会自动冒出 contextmenu，菜单就开不出来。
+    on('contextmenu', mouse('ctx'), true);
     // deltaMode 归一化成像素：1=行（Firefox 鼠标滚轮一格 3 行）、2=页，
     // 不换算的话回放只滚几像素，看着像没录到。
     on('wheel', e => push({t: now(), k: 'w', ...toLogical(e),

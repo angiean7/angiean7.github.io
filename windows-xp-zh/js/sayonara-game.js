@@ -127,7 +127,35 @@
       clearTimeout(savedTimer);
       savedTimer = setTimeout(() => { savedTip.hidden = true; }, 1200);
     };
-    const applyVolume = () => { video.volume = settings.voice ? settings.volume : 0; };
+    // 上传录像音量放大一倍：video.volume 上限 1，走 WebAudio 增益 2x，
+    // 音量菜单大/中/小相应为 2 / 1.2 / 0.6，语音关为 0；
+    // WebAudio 不可用时退回 video.volume（最大 1）。
+    const VOLUME_BOOST = 2;
+    let audioCtx = null, gainNode = null;
+    const ensureAudio = () => {
+      if (gainNode) return true;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try {
+        audioCtx = new AC();
+        const source = audioCtx.createMediaElementSource(video);
+        gainNode = audioCtx.createGain();
+        source.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        return true;
+      } catch { audioCtx = null; gainNode = null; return false; }
+    };
+    const applyVolume = () => {
+      const level = settings.voice ? settings.volume : 0;
+      if (ensureAudio()) {
+        video.volume = 1;
+        gainNode.gain.value = level * VOLUME_BOOST;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } else {
+        video.volume = Math.min(1, level);
+      }
+    };
+    video.addEventListener('play', applyVolume);
 
     loadVideo().then(record => {
       if (!record?.blob || !w.el.isConnected) return; // 没上传：窗口保持全黑
@@ -139,11 +167,13 @@
     w.cleanup.push(() => {
       clearTimeout(savedTimer);
       video.pause();
+      if (audioCtx) audioCtx.close().catch(() => {});
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     });
     // 左键点画面暂停/继续（没视频时无动作）
     stage.addEventListener('click', () => {
       if (!video.src) return;
+      applyVolume(); // 用户手势里恢复 AudioContext，避免增益链静音
       if (video.paused) video.play().catch(() => {}); else video.pause();
     });
     // 把视频拖进游戏窗口也可直接换上

@@ -38,7 +38,7 @@
 #ime-cand[data-skin="usagi"] .ime-item.sel{background:#ff8fb5}
 
 #ime-menu{z-index:14002}
-#ime-lang{background:#fff;color:#003399;border:1px solid #7f9db9;padding:0 3px;margin:0 2px;
-  font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;-webkit-font-smoothing:none;text-rendering:optimizeSpeed;font-size:11px;line-height:15px;cursor:pointer;border-radius:2px}
-#ime-lang:hover{background:#dce8fa}
+#ime-lang{background:transparent;color:#fff;border:0;padding:0;margin:0;height:30px;display:flex;align-items:center;
+  font-family:Tahoma,"Fusion Pixel Latin",sans-serif;font-size:12px;line-height:1;cursor:pointer}
+#ime-lang:hover{background:#ffffff33}
 .ime-mirror{position:fixed;visibility:hidden;white-space:pre-wrap;word-wrap:break-word;overflow:hidden;pointer-events:none;z-index:-1}

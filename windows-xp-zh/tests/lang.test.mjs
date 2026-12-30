@@ -195,15 +195,18 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=97/);
+ assert.match(html,/js\/start\.js\?v=98/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
  assert.match(start,/DEFAULT_ICON_POS=\{pvz:\{col:1,row:4\},goldminer:\{col:1,row:5\},pps:\{col:1,row:6\},xunlei:\{col:1,row:7\},qqspeed:\{col:2,row:0\},cs16:\{col:2,row:1\},richman:\{col:2,row:2\},'photo-img3847':\{col:2,row:3\},'photo-dsc02134':\{col:2,row:4\},'photo-a8f3k2':\{col:2,row:5\},'txt-email':\{col:2,row:6\},'txt-schedule':\{col:2,row:7\},'txt-memo':\{col:3,row:0\},sayonara:\{col:3,row:1\},'txt-rightmemo':\{col:3,row:2\}\}/);
  // 植物大战僵尸/黄金矿工/PPS/迅雷/QQ飞车假图标：中文版专属，双击沙漏不弹窗
  // 七个假图标 48 像素位图 pixelated，QQ飞车高清 128 平滑
- for(const [id,label,src] of [['goldminer','黄金矿工','gold-miner'],['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
+ for(const [id,label,src] of [['pps','PPS网络电视','pps'],['xunlei','迅雷','xunlei'],['cs16','反恐精英1.6','cs16'],['richman','大富翁','richman']])
   assert.ok(start.includes(`{id:'${id}',label:'${label}',icon:'${src}',shortcut:true,fake:'silent',pixel:true,iconSrc:'assets/icons/${src}.png'}`),id);
+ // 黄金矿工是副屏遥控打字入口：双击弹 remote.html（BroadcastChannel 同机通讯）
+ assert.ok(start.includes("{id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'remote',pixel:true,iconSrc:'assets/icons/gold-miner.png'}"));
+ assert.match(start,/item\.fake==='remote'[\s\S]*?window\.open\('remote\.html','xp-remote-type'/);
  // 植物大战僵尸是导演控制台入口：双击弹 control.html；红心大战不再是入口、恢复正常游戏
  // 对你说再见：双击开游戏窗口（乱码标题/右键菜单），视频上传位在我的文档/个人
  assert.ok(start.includes("{id:'sayonara',label:'对你说再见',icon:'sayonara',app:'sayonara',shortcut:true,pixel:true,iconSrc:'assets/icons/sayonara.png'}"));
@@ -212,7 +215,11 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(sayonara,/对你说再见-游戏录像\.mp4/);
  assert.match(sayonara,/indexedDB\.open/);
  for(const label of ['ÂÔ¹ýÎÄ×Ö','Ïû³ýÎÄ×Ö','±£´æµµ°¸','¶ÁÈ¡µµ°¸','ÒôÁ¿Éè¶¨','ÓïÒôÉè¶¨','»­ÃæÉè¶¨','Ñ¡ÔñÉè¶¨','ÎÄ×ÖËÙ¶È','×Ô¶¯Ç°½ø','½áÊøÓÎÏ·'])assert.ok(sayonara.includes(label),label);
- assert.match(html,/js\/sayonara-game\.js\?v=4/);
+ assert.match(html,/js\/sayonara-game\.js\?v=5/);
+ // 上传录像音量放大一倍：WebAudio 增益 2x，音量大/中/小为 2/1.2/0.6
+ assert.match(sayonara,/VOLUME_BOOST = 2/);
+ assert.match(sayonara,/createMediaElementSource\(video\)/);
+ assert.match(sayonara,/gainNode\.gain\.value = level \* VOLUME_BOOST/);
  assert.match(sayonara,/SLOT_COUNT = 15/);
  assert.ok(sayonara.includes('0000/00/00(00:00) £-£-£-£-£-£-£-£-£-£-'));
  assert.match(sayonara,/state\.sayonaraSaves/);
@@ -279,11 +286,12 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(css,/html\[lang="zh"\] \.welcome-user strong\{font-family:"SimHei","PingFang SC","Microsoft YaHei"/); // 欢迎界面用户名/Guest 黑体
  assert.match(read('js/web-2009.js'),/最终更新：2009年6月30日/); // 翻译页最终更新日期
  assert.match(read('web-2009.css'),/\.fy-logo\{font-family:SimSun,"Songti SC","STSong",serif/); // 翻译页标题宋体
+ assert.match(read('web-2009.css'),/\.sn-article h1\{font-family:"SimHei","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;[^}]*-webkit-font-smoothing:antialiased/); // 新闻标题黑体平滑不用点阵
  assert.match(read('web-2009.css'),/\.fy\{background:#fff;font-family:"MS PGothic","MS Gothic"/); // 翻译页正文 MS Gothic
  assert.match(read('web-2009.css'),/\.fy-text\{[^}]*font:13px\/1\.7 "MS PGothic","MS Gothic"/); // 翻译框内 MS Gothic
- assert.match(read('index.html'),/web-2009\.css\?v=45/);
+ assert.match(read('index.html'),/web-2009\.css\?v=46/);
  assert.match(read('director-editor.css'),/font: 12px\/1\.5 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/); // 导演控制台 XP 像素宋体统一字号
- assert.match(read('control.html'),/director-editor\.css\?v=8/); // 控制台 XP 风格侧边页
+ assert.match(read('control.html'),/director-editor\.css\?v=10/); // 控制台 XP 风格侧边页
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.doesNotMatch(read('player.css'),/Arial/);
@@ -391,7 +399,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  // 在线头像彩色微提饱和、离线全灰（主面板）
  assert.match(css,/\.q0m-row img\{[^}]*filter:saturate\(1\.15\)/);
  assert.match(css,/\.q0m-row\.off img\{filter:grayscale\(1\);opacity:\.72\}/);
- assert.match(html,/q0-main\.css\?v=52/);
+ assert.match(html,/q0-main\.css\?v=54/);
  // 联系人昵称黑色、个性签名深灰区别开；离线昵称#777签名再浅一档#ababab
  assert.match(css,/\.q0m-row \.q0m-n\{[^}]*color:#000\}/);
  assert.match(css,/\.q0m-row \.q0m-s\{[^}]*color:#6e6e6e\}/);
@@ -466,10 +474,12 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  // 快捷条第一个黄色星星Z点击弹出IE打开号主人QQ空间，已有IE聚焦复用标签不重复开窗
  assert.match(main,/class="q0m-qzone" title="QQ空间"/);
  assert.match(main,/XP\.openIE\('user\.qzone\.qq\.com\/836198725'\)/); // 主面板星星仍开主人空间
- assert.match(css,/\.q0m-qzone,\.q0m-qqmail\{[^}]*left:9px;top:71px;width:22px;height:27px[^}]*cursor:pointer/);
+ assert.match(css,/\.q0m-qzone,\.q0m-qqmail\{[^}]*left:9px;top:71px;width:22px;height:22px[^}]*cursor:pointer/);
+ // 信封热区与星星同宽22、居中对齐信封图标，高22不压搜索框（旧left:37/width:24/height:27右偏下扩）
+ assert.match(css,/\.q0m-qqmail\{left:31px;top:72px;width:22px;height:22px\}/);
  assert.match(css,/\.q0m-qzone:hover,\.q0m-qqmail:hover\{border-color:#b9e6fa/);
  const internet=read('js/internet.js');
- assert.match(html,/js\/internet\.js\?v=39/);
+ assert.match(html,/js\/internet\.js\?v=40/);
  assert.match(internet,/XP\.openIE=url=>/);
  assert.match(internet,/existing\.openWebTab/);
  assert.match(internet,/else newTab\(url\)/);
@@ -490,8 +500,26 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
  assert.match(web2009,/单条新闻模版/);
  assert.match(web2009,/const SN_NEWS_ARTICLE = \{/);
  assert.match(web2009,/const snNewsRender = \(article = SN_NEWS_ARTICLE\) =>/);
- assert.match(html,/js\/web-2009\.js\?v=50/);
- assert.match(html,/web-2009\.css\?v=45/);
+ assert.match(web2009,/江北省淮明市淮明中学/); assert.doesNotMatch(web2009,/江苏|淮安|淮阴|钵池湖|清河区|淮海北路/); // 地名虚构化：网页不出现真实地名
+ assert.match(html,/js\/web-2009\.js\?v=52/);
+ // 淮明两条新闻：张梦雨(8/8失联,8/23废弃民房,高二)替换旧投湖页，贾妮(疑似8/21投湖,9/12发现,身份确认,高二)新页
+ assert.match(web2009,/SN_NEWS_URL_2 = 'news\.sima\.com\.cn\/s\/2009-08-24\/082410261835\.shtml'/);
+ assert.match(web2009,/江北省淮明市16岁女生失联半月 被发现在废弃民房内死亡/);
+ assert.match(web2009,/张梦雨8月8日中午离家/); assert.match(web2009,/8月23日下午，淮明市城郊一处废弃民房/);
+ assert.match(web2009,/高二（7）班学生/);
+ assert.match(web2009,/SN_NEWS_URL_3 = 'news\.sima\.com\.cn\/s\/2009-09-13\/091309424716\.shtml'/);
+ assert.match(web2009,/id: 'sina-news-3'/);
+ assert.match(web2009,/贾妮，今年16岁/); assert.match(web2009,/死亡时间在8月21日前后/);
+ assert.match(web2009,/9月12日晚，江北省淮明市明镜湖中发现一具女尸/);
+ assert.match(web2009,/高二（3）班学生/); assert.match(web2009,/身份已经确认/);
+ assert.doesNotMatch(web2009,/高三5班|张梦雨被发现死于明镜湖/);
+ // 百度搜淮明中学/张梦雨/贾妮出两条新闻(搜谁谁在前)，相关新闻互链可点，收藏种子只加一次
+ assert.match(web2009,/\/淮明中学\|张梦雨\|贾妮\//);
+ assert.match(web2009,/newsPair/);
+ assert.match(web2009,/article\.related\.map\(\(\[t, d, u\]\)/);
+ assert.match(internet,/favoritesSeededNewsHM/);
+ assert.match(internet,/ZH_FAVORITE_URLS=\[[^\]]*'news\.sima\.com\.cn\/s\/2009-08-24\/082410261835\.shtml'[^\]]*'news\.sima\.com\.cn\/s\/2009-09-13\/091309424716\.shtml'/);
+ assert.match(html,/web-2009\.css\?v=46/);
  // 中日翻译在线：左上下双框（上日文下中文）、右2cha广告GIF、10段示例假翻译、收藏种子只加一次
  assert.match(web2009,/id: 'fanyi', title: '中日翻译在线 - 东州翻译网', url: 'www\.dongzhou-fanyi\.com'/);
  assert.match(web2009,/const FY_SAMPLES = \[/);
@@ -632,7 +660,7 @@ test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=
 test('QQ incoming message: control queue, avatar diagonal bounce, group flash',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),control=read('control.html');
- assert.match(html,/q0-main\.css\?v=52/); assert.match(html,/js\/q0-main\.js\?v=41/);
+ assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=41/);
  // 控制台 QQ 来消息+好友状态两区各17人下拉（13好友+4测试人）+文字+发送，写同源队列，像素宋体现状
  assert.match(control,/QQ 来消息/);
  assert.equal((control.match(/<option value="(c\d+|star)">/g)||[]).length,34);
@@ -672,7 +700,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(main,/if \(!unread\.length\) \{ XP\.focus\(w\); return; \}/);
  assert.match(css,/@keyframes q0m-tray-blink\{\s*0%,49\.9%\{opacity:1;visibility:visible\}\s*50%,100%\{opacity:0;visibility:hidden\}\}/);
  assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
- assert.match(html,/q0-main\.css\?v=52/);
+ assert.match(html,/q0-main\.css\?v=54/);
  assert.match(html,/js\/q0-main\.js\?v=41/);
  assert.match(html,/js\/q0-chat\.js\?v=33/);
  // 全状态：主面板X最小化到托盘不退出、托盘右键退出QQ、单击托盘先恢复主面板再开聊天
@@ -696,7 +724,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
 test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per window',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),csv=read('data/contacts.csv');
- assert.match(html,/q0-main\.css\?v=52/); assert.match(html,/js\/q0-main\.js\?v=41/);
+ assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=41/);
  assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=33/);
  // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CSV status=away）
  assert.match(csv,/^c3,无心╰☆╮,[^,]*,g1,[^,]*,away,/m);
@@ -779,10 +807,10 @@ test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replie
 
 test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-main.css'),chatCss=read('q0-chat.css');
- assert.match(html,/q0-main\.css\?v=52/); assert.match(html,/js\/q0-main\.js\?v=41/); assert.match(html,/q0-chat\.css\?v=42/);
+ assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=41/); assert.match(html,/q0-chat\.css\?v=42/);
  // 17人确定性资料、会员样例3位（眉庄VIP1/-恋☆梦-VIP2/秒回小雪VIP1）
  const csv=read('data/contacts.csv'),dataJs=read('js/contacts-data.js'),gen=read('tools/gen-contacts.mjs');
- assert.match(html,/js\/contacts-data\.js\?v=5/);
+ assert.match(html,/js\/contacts-data\.js\?v=6/);
  assert.match(main,/window\.Q0_CONTACTS/);
  assert.doesNotMatch(main,/const CONTACTS =|const PROFILE =|const ACCOUNTS =/);
  const csvLines=csv.trim().split('\n');
@@ -835,7 +863,7 @@ test('QQ friend profile card: hover avatar, VIP sample, flip clamp, qzone link',
  assert.match(csv,/河北 石家庄/);
  // IE路由 user.qzone.qq.com/<号> 好友空间页、未知号空间不存在、地址栏完整链接
  const internetJs=read('js/internet.js'),webQzone=read('js/web-qzone.js');
- assert.match(html,/js\/internet\.js\?v=39/); assert.match(html,/js\/web-qzone\.js\?v=6/);
+ assert.match(html,/js\/internet\.js\?v=40/); assert.match(html,/js\/web-qzone\.js\?v=6/);
  assert.match(html,/qzone\.css\?v=4/);
  assert.match(internetJs,/user\\\.qzone\\\.qq\\\.com\\\//);
  assert.match(internetJs,/id:'qzone-friend',account:qzm\[1\]/);
@@ -896,9 +924,9 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),control=read('control.html'),
    groupsCsv=read('data/groups.csv'),gen=read('tools/gen-contacts.mjs'),
    dataJs=read('js/contacts-data.js');
- assert.match(html,/q0-main\.css\?v=52/); assert.match(html,/js\/q0-main\.js\?v=41/);
+ assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=41/);
  assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=33/);
- assert.match(html,/js\/contacts-data\.js\?v=5/);
+ assert.match(html,/js\/contacts-data\.js\?v=6/);
  // 群表3群+1讨论组(type列)：动漫8人/老同学6人/游戏开黑5人含测试人/
  // 周末补番讨论组7人，群号固定唯一
  const gl=groupsCsv.trim().split('\n');
@@ -1101,7 +1129,7 @@ test('QQ mail 2009 seed: clinical school, homework, anime resources, ads',()=>{
 
 test('QQ main profile: dblclick avatar picker (default + 17 classic), click sig edit',()=>{
  const main=read('js/q0-main.js'),css=read('q0-main.css'),html=read('index.html');
- assert.match(html,/q0-main\.css\?v=52/);
+ assert.match(html,/q0-main\.css\?v=54/);
  assert.match(html,/js\/q0-main\.js\?v=41/);
  assert.match(main,/q0-profile/); // 头像/昵称/签名 localStorage 持久化
  assert.match(main,/profile\.nick = '雪美'/); // 昵称默认雪美
@@ -1130,7 +1158,7 @@ test('QQ main envelope icon opens QQ mail logged in as 836198725',()=>{
 
 test('Owner QQ zone URL carries account suffix 836198725',()=>{
  const main=read('js/q0-main.js'),net=read('js/internet.js'),qz=read('js/web-qzone.js'),html=read('index.html');
- assert.match(html,/js\/internet\.js\?v=39/);
+ assert.match(html,/js\/internet\.js\?v=40/);
  assert.match(html,/js\/web-qzone\.js\?v=6/);
  assert.match(main,/user\.qzone\.qq\.com\/836198725/);
  assert.match(net,/favoritesQzoneOwner/); // 旧收藏迁移

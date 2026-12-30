@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄金矿工 - 遥控打字</title>
+<link rel="icon" href="assets/icons/gold-miner.png">
+<style>
+@font-face{font-family:'WinXP SimSun Pixel';src:url('assets/fonts/simsun-12px.otf.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Fusion Pixel Latin';src:url('assets/fonts/fusion-pixel-12px-zh-hans-subset.woff2?v=2') format('woff2');font-display:swap;unicode-range:U+0020-007E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#3a6ea5;font:12px/1.5 "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;color:#111;-webkit-font-smoothing:none;padding:14px}
+.xp-window{max-width:520px;margin:0 auto;background:#ece9d8;border:3px solid #0e51e2;border-top:0;border-radius:5px 5px 0 0;box-shadow:2px 3px 8px #0006}
+.xp-titlebar{height:29px;margin:0 -3px;border-radius:5px 5px 0 0;display:flex;align-items:center;gap:5px;padding:3px 6px 3px 7px;color:#fff;background:linear-gradient(#0058ee,#3f97ff 8%,#0054e3 40%,#026afe 88%,#003dd7);font-weight:bold}
+.xp-titlebar img{width:16px;height:16px;image-rendering:pixelated}
+.xp-title{flex:1;text-shadow:1px 1px #0a1883;white-space:nowrap;overflow:hidden}
+.xp-win-btns{display:flex;gap:1px}
+.xp-win-btns i{width:21px;height:21px;border:1px solid #fff;border-radius:2.5px;background:linear-gradient(#63a3fa,#1058ca);position:relative}
+.xp-win-btns i.close{background:linear-gradient(#f6b79c,#e45f38 45%,#cf461c)}
+.xp-win-btns i.min:after{content:'';position:absolute;width:6px;height:2px;background:#fff;left:6px;bottom:5px}
+.xp-win-btns i.max:after{content:'';position:absolute;width:9px;height:8px;border:1px solid #fff;border-top-width:2px;left:5px;top:5px}
+.xp-win-btns i.close:after{content:'×';position:absolute;inset:0;color:#fff;text-align:center;line-height:19px;font-size:15px}
+.xp-body{padding:12px}
+.xp-status{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #aca899;padding:6px 8px;margin-bottom:10px}
+.xp-dot{width:10px;height:10px;border-radius:50%;background:#c33;box-shadow:inset 0 0 0 1px #0003;flex:none}
+.xp-dot.on{background:#35a835}
+.xp-dot.busy{background:#e8a13a}
+fieldset{border:1px solid #d0d0bf;border-radius:3px;margin:0 0 10px;padding:10px}
+legend{color:#0046d5;padding:0 4px}
+textarea{width:100%;height:96px;resize:vertical;border:1px solid #7f9db9;background:#fff;padding:6px;font:inherit;font-size:14px}
+textarea:focus{outline:none;border-color:#316ac5}
+.xp-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:9px}
+.xp-row label{display:flex;align-items:center;gap:4px}
+select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
+.xp-btns{display:flex;gap:8px;justify-content:flex-end}
+.xp-button{min-width:82px;min-height:26px;padding:3px 14px;border:1px solid #003c74;border-radius:3px;background:linear-gradient(#fff,#f6f5ef 45%,#eae7d8 90%,#d6d1ba);font:inherit;cursor:pointer}
+.xp-button:hover{box-shadow:inset 0 0 0 2px #f8d779}
+.xp-button:active{background:#dedacc}
+.xp-button.primary{box-shadow:inset 0 0 0 2px #b8d4f7;font-weight:bold}
+.xp-button:disabled{color:#8a887f;cursor:default}
+.xp-note{color:#444;line-height:1.7;margin:0}
+.xp-history{list-style:none;margin:0;padding:0;max-height:118px;overflow:auto;background:#fff;border:1px solid #aca899}
+.xp-history:empty{display:none}
+.xp-history li{padding:4px 7px;border-bottom:1px solid #eee;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-history li:hover{background:#316ac5;color:#fff}
+.xp-statusbar{border-top:1px solid #a8a495;box-shadow:inset 0 1px #fff;padding:4px 8px;color:#333}
+</style>
+</head>
+<body>
+<main class="xp-window">
+  <header class="xp-titlebar">
+    <img src="assets/icons/gold-miner.png" alt="">
+    <span class="xp-title">黄金矿工 - 遥控打字</span>
+    <span class="xp-win-btns" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span>
+  </header>
+  <div class="xp-body">
+    <div class="xp-status"><span class="xp-dot" id="remoteDot"></span><span id="remoteStatus">正在找主屏的 XP 页…</span></div>
+    <fieldset>
+      <legend>要打的话</legend>
+      <textarea id="remoteText" placeholder="在这里输入一句话，点「执行打字」，主屏就会自己打出来"></textarea>
+      <div class="xp-row">
+        <label>打字速度
+          <select id="remoteSpeed">
+            <option value="slow">慢</option>
+            <option value="normal" selected>正常</option>
+            <option value="fast">快</option>
+            <option value="panic">慌张</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="remoteSend"> 打完按回车发送</label>
+        <label><input type="checkbox" id="remoteTypo"> 偶尔打错退格重打</label>
+      </div>
+    </fieldset>
+    <div class="xp-btns">
+      <button type="button" class="xp-button" id="remoteStop">■ 停止打字</button>
+      <button type="button" class="xp-button" id="remoteClear">清空</button>
+      <button type="button" class="xp-button primary" id="remoteGo">执行打字</button>
+    </div>
+    <fieldset style="margin-top:12px">
+      <legend>最近打过（点一条填回来）</legend>
+      <ul class="xp-history" id="remoteHistory"></ul>
+      <p class="xp-note" id="remoteHistoryEmpty">还没有记录。</p>
+    </fieldset>
+    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。快捷键 Ctrl+Shift+Enter 执行。</p>
+  </div>
+  <footer class="xp-statusbar" id="remoteFoot">BroadcastChannel 同机通讯，不用服务器</footer>
+</main>
+<script>
+'use strict';
+(() => {
+  const CHANNEL = 'xp-remote-type-v1';
+  const $ = id => document.getElementById(id);
+  const dot = $('remoteDot'), status = $('remoteStatus'), foot = $('remoteFoot');
+  const textEl = $('remoteText'), speedEl = $('remoteSpeed');
+  const sendEl = $('remoteSend'), typoEl = $('remoteTypo');
+  const goBtn = $('remoteGo');
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const remoteId = uid('r');
+  let instance = null;      // 锁定的 XP 页（开多个 XP 时只打一个）
+  let lastPong = 0;
+  let busy = false;
+  let lastResultAt = 0; // 打完/停止回执留几秒，别被 ping 状态立刻盖掉
+
+  // 设置/历史持久化
+  try {
+    const saved = JSON.parse(localStorage.getItem('xp-remote-settings-v1') || '{}');
+    if (saved.speed) speedEl.value = saved.speed;
+    sendEl.checked = !!saved.send;
+    typoEl.checked = !!saved.typo;
+  } catch {}
+  const saveSettings = () => {
+    try { localStorage.setItem('xp-remote-settings-v1', JSON.stringify(
+      {speed: speedEl.value, send: sendEl.checked, typo: typoEl.checked})); } catch {}
+  };
+  [speedEl, sendEl, typoEl].forEach(el => el.addEventListener('change', saveSettings));
+
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem('xp-remote-history-v1') || '[]'); } catch {}
+  if (!Array.isArray(history)) history = [];
+  function renderHistory() {
+    const ul = $('remoteHistory');
+    ul.replaceChildren();
+    $('remoteHistoryEmpty').hidden = history.length > 0;
+    for (const item of history.slice(0, 12)) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      li.title = item;
+      li.onclick = () => { textEl.value = item; textEl.focus(); };
+      ul.append(li);
+    }
+  }
+  renderHistory();
+
+  if (typeof BroadcastChannel === 'undefined') {
+    status.textContent = '这个浏览器不支持 BroadcastChannel，换 Chrome/Edge 打开。';
+    goBtn.disabled = true;
+    return;
+  }
+  const bc = new BroadcastChannel(CHANNEL);
+
+  function setStatus(kind, msg) {
+    dot.className = 'xp-dot' + (kind === 'on' ? ' on' : kind === 'busy' ? ' busy' : '');
+    status.textContent = msg;
+  }
+  function ping() { bc.postMessage({kind: 'ping', remoteId}); }
+  ping();
+  setInterval(ping, 1500);
+  setInterval(() => {
+    if (Date.now() - lastPong > 4000) {
+      instance = null;
+      if (!busy) setStatus('off', '没找到主屏 XP 页：同一浏览器打开 XP 中文版再试。');
+    }
+  }, 1000);
+
+  bc.onmessage = e => {
+    const m = e.data || {};
+    if (m.kind === 'pong') {
+      if (instance && m.instance !== instance) return; // 已锁定别的 XP 页
+      instance = m.instance;
+      lastPong = Date.now();
+      if (!busy && Date.now() - lastResultAt > 6000) setStatus('on', m.zh
+        ? '已连接主屏 XP 页' + (m.target ? '，打字目标：' + m.target : '，先在主屏点一下 QQ 输入框')
+        : '连上了，但主屏不是中文版，遥控打字只在中文版执行。');
+    } else if (m.kind === 'status' && (!m.instance || m.instance === instance)) {
+      if (m.state === 'typing') { busy = true; setStatus('busy', '主屏正在打字…'); }
+      else if (m.state === 'queued') { busy = true; setStatus('busy', '已排队，等主屏打完上一句…'); }
+      else if (m.state === 'done') { busy = false; lastResultAt = Date.now(); setStatus('on', '打完了。可以打下一句。'); }
+      else if (m.state === 'stopped') { busy = false; lastResultAt = Date.now(); setStatus('on', '已停止打字。'); }
+      else if (m.state === 'error') { busy = false; lastResultAt = Date.now(); setStatus('off', m.message || '主屏没能打字。'); }
+      if (m.message && m.state !== 'error') foot.textContent = m.message;
+    }
+  };
+
+  function go() {
+    const text = textEl.value;
+    if (!text.trim()) { textEl.focus(); return; }
+    if (!instance) { setStatus('off', '还没连上主屏 XP 页，等状态变绿再执行。'); ping(); return; }
+    bc.postMessage({kind: 'type', id: uid('t'), remoteId, instance,
+      text, speed: speedEl.value, send: sendEl.checked, typo: typoEl.checked});
+    history = [text, ...history.filter(h => h !== text)].slice(0, 30);
+    try { localStorage.setItem('xp-remote-history-v1', JSON.stringify(history)); } catch {}
+    renderHistory();
+    busy = true;
+    setStatus('busy', '已发送，等主屏打字…');
+    textEl.select();
+  }
+  goBtn.onclick = go;
+  // 快捷键 Ctrl+Shift+Enter 执行（浏览器不抢这个组合）
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
+      e.preventDefault();
+      if (!e.repeat) go();
+    }
+  });
+  $('remoteClear').onclick = () => { textEl.value = ''; textEl.focus(); };
+  $('remoteStop').onclick = () => {
+    bc.postMessage({kind: 'stop', remoteId, instance});
+    busy = false;
+    setStatus(instance ? 'on' : 'off', '已发送停止。');
+  };
+  textEl.focus();
+})();
+</script>
+</body>
+</html>
