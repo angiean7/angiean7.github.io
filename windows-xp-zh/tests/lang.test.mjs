@@ -178,7 +178,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(login,/width: 346, height: 253, minWidth: 346, minHeight: 253, fixed: true/);
  assert.match(html,/js\/q0-login\.js\?v=10/);
  assert.match(html,/q0\.css\?v=14/);
- assert.match(html,/styles\.css\?v=149/);
+ assert.match(html,/styles\.css\?v=150/);
  assert.match(read('styles.css'),/\.calendar-time-input\{[^}]*WinXP SimSun Pixel Large/);
  assert.match(read('styles.css'),/\.calendar-heading,\.calendar-grid[^}]*WinXP SimSun Pixel[^}]*font-size:12px/);
  assert.doesNotMatch(read('styles.css'),/\.calendar-time-input\{[^}]*Lucida Console/);
@@ -271,7 +271,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(css,/html\[lang="zh"\] body:not\(\[data-theme="classic"\]\) #start-button span\{[^}]*italic 800 22px[^}]*"PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC"[^}]*translate\(5px,0\) skewX\(-13deg\)/);
  assert.match(css,/color:rgba\(255,255,255,\.80\);text-shadow:1px 1px 0 #072605/);
  assert.doesNotMatch(css,/Start Fangsong/);
- assert.match(html,/styles\.css\?v=149/);
+ assert.match(html,/styles\.css\?v=150/);
  // stage-43 固定舞台：窄屏/粗指针 media 规则不得在手机视口误触发（欢迎屏竖排等）
  assert.match(css,/body:not\(\.stage-43\) \.welcome-login\{gap:20px;flex-direction:column/);
  assert.match(css,/body:not\(\.stage-43\) \.quick-launch\{display:none\}/);

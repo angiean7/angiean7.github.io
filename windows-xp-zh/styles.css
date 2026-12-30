@@ -579,6 +579,8 @@ html[lang="zh"] body:not([data-theme="classic"]) #start-button img{width:20px;he
 html[lang="zh"] body:not([data-theme="classic"]) #start-button span{display:inline-block;font:italic 800 22px/1 "PingFang SC","Microsoft YaHei","SimHei","Noto Sans CJK SC",sans-serif;letter-spacing:3px;-webkit-font-smoothing:auto;color:rgba(255,255,255,.80);text-shadow:1px 1px 0 #072605,1px 2px 1px rgba(7,38,5,.9);transform:translate(5px,0) skewX(-13deg) scale(1,.94)}
 /* 记事本复古像素字（中文版）：中文 WinXP SimSun Pixel、英文数字 Fusion Latin 点阵，关平滑；英文版保持原Lucida Console，菜单/标题栏不动 */
 html[data-edition="zh"] .notepad-text{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;line-height:1.5;color:#000;background:#fff;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+/* cmd 命令行同记事本字体（中文版）：英文数字 Fusion Latin 点阵、中文 WinXP SimSun Pixel */
+html[data-edition="zh"] .cmd-body{font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif;font-size:14px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 /* 《对你说再见》游戏窗口：黑底画面，视频等比居中（没上传时全黑）；上传窗口说明 */
 /* 游戏右键菜单+子菜单：SimSun 12px 像素宋体（老大选定），关平滑 */
 .popup-menu.sayonara-menu,.popup-menu.sayonara-menu button{font-family:"WinXP SimSun Pixel",SimSun,serif;font-size:12px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}

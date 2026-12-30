@@ -39,10 +39,12 @@
 .regedit-table td{padding:3px 7px;white-space:nowrap}
 .regedit-table tbody tr:hover{background:#e8f0fe}
 .regedit-table tbody tr:focus{outline:1px dotted #316ac5;outline-offset:-1px}
-.run-body{padding:14px 16px;background:#ece9d8;flex:1}
-.run-body .run-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;line-height:1.55}
+.run-body{padding:12px 14px;background:#ece9d8;flex:1}
+.run-body .run-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;line-height:1.5}
 .run-body .run-head img{width:32px;height:32px}
 .run-open-row{display:flex;align-items:center;gap:8px}
+.run-open-row input{flex:1;min-width:0;height:23px}
+.run-body .button-row{padding:12px 0 0}
 .run-open-row select{flex:1;min-width:0;height:24px}
 .addremove-body{flex:1;min-height:0;display:flex;background:#fff}
 .addremove-side{width:150px;flex-shrink:0;background:linear-gradient(#7ba2e7,#678adb);padding:12px 10px;color:#fff}

@@ -812,7 +812,7 @@ register('search',()=>{
 });
 register('run',()=>{
  if(XP.singleton('run'))return;
- const w=createWindow({title:t("text_run_4e426da6"),icon:'run',app:'run',width:430,height:250,fixed:true});
+ const w=createWindow({title:t("text_run_4e426da6"),icon:'run',app:'run',width:380,height:156,fixed:true});
  if(!Array.isArray(state.runHistory))state.runHistory=[];
  const body=document.createElement('div');body.className='run-body';
  body.innerHTML=`
