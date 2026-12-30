@@ -11,43 +11,13 @@
   const KEY = 'xp-ssh-server-v1';
   const HOME = '/home/guest';
 
-  // 示例下载文件：ls 第一眼能看到，照着里面写的操作就能下载/上传
-  const SAMPLE_NAME = '示例文件.txt';
-  const SAMPLE_CONTENT =
-    '这是一个示例文件，下载成功啦！\r\n\r\n' +
-    '下载方法：在 ssh 里输入  get 示例文件.txt  回车，' +
-    '文件就会保存到「我的文档」。\r\n' +
-    '上传方法：输入  put 文件名  回车，就能把「我的文档」里的文件传到服务器。\r\n' +
-    '输入 ls 看看服务器上有什么文件，输入 help 看全部命令。\r\n\r\n' +
-    '——文件交换服务器 2009.9\r\n';
-  const sampleFile = () => ({name: SAMPLE_NAME, dir: HOME,
-    size: new TextEncoder().encode(SAMPLE_CONTENT).length,
-    date: '2009-09-10', content: SAMPLE_CONTENT});
-  const README_EXAMPLES =
-    '例子：get 示例文件.txt   把示例文件下载到我的文档\r\n' +
-    '      put 我的文件.txt   把我的文档里的「我的文件.txt」传上来\r\n';
-
-  // 服务器预置文件（2009 年感）：dir 为所在目录，size 字节，date 修改日期
+  // 服务器上只有一个文件：default.rar（52.4MB，日期 1980-01-01，
+  // 压缩包格式的起始年份；第一集里登服务器看到的就是它）
   const seed = () => ({
-    dirs: [HOME, HOME + '/照片', HOME + '/音乐'],
-    sampleV1: true, // 示例文件已播种，删掉后不再自动补回
+    dirs: [HOME],
+    defaultRarV1: true,
     files: [
-      sampleFile(),
-      {name: '说明.txt', dir: HOME, size: 486, date: '2009-09-10',
-       content: '文件交换服务器使用说明\r\n\r\n' +
-         'get 文件名   下载到我的文档\r\nput 文件名   把我的文档里的文件传上来\r\n' +
-         'ls           看看服务器上有什么\r\n\r\n' + README_EXAMPLES + '\r\n' +
-         '传上来的东西别乱删，大家都要用的。\r\n——管理员 2009.9.10\r\n'},
-      {name: '歌词.txt', dir: HOME, size: 2134, date: '2009-08-27',
-       content: '（歌词）\r\n\r\n风吹过山坡 吹过旧操场\r\n' +
-         '那年夏天的蝉鸣 还在耳边响\r\n你说毕业以后 还要常联系\r\n' +
-         '可QQ头像灰了 就再没亮起\r\n\r\n——手抄于 2009 年夏天\r\n'},
-      {name: '照片.rar', dir: HOME, size: 18432000, date: '2009-09-05'},
-      {name: '游戏存档.zip', dir: HOME, size: 356352, date: '2009-09-12'},
-      {name: '毕业照.jpg', dir: HOME + '/照片', size: 2457600, date: '2009-06-28'},
-      {name: '春游合影.jpg', dir: HOME + '/照片', size: 1984512, date: '2009-04-18'},
-      {name: '青花瓷.mp3', dir: HOME + '/音乐', size: 3981312, date: '2009-07-03'},
-      {name: '千里之外.mp3', dir: HOME + '/音乐', size: 3670016, date: '2009-07-03'},
+      {name: 'default.rar', dir: HOME, size: 54958182, date: '1980-01-01'},
     ],
   });
   const saveServer = srv => {
@@ -57,17 +27,11 @@
     try {
       const raw = JSON.parse(localStorage.getItem(KEY));
       if (raw && Array.isArray(raw.files) && Array.isArray(raw.dirs)) {
-        // 老存档迁移：补上示例文件和说明里的例子，不动用户已传/已改的文件
-        let changed = false;
-        if (!raw.sampleV1) {
-          if (!raw.dirs.includes(HOME)) raw.dirs.unshift(HOME);
-          if (!raw.files.some(f => f.dir === HOME && f.name === SAMPLE_NAME))
-            raw.files.unshift(sampleFile());
-          const readme = raw.files.find(f => f.dir === HOME && f.name === '说明.txt');
-          if (readme && typeof readme.content === 'string' &&
-              !readme.content.includes('get ' + SAMPLE_NAME))
-            readme.content += '\r\n' + README_EXAMPLES;
-          raw.sampleV1 = true; changed = true;
+        // 老存档迁移：服务器清空，只留 default.rar（老大 2026-12-30 定）
+        if (!raw.defaultRarV1) {
+          const fresh = seed();
+          raw.dirs = fresh.dirs; raw.files = fresh.files;
+          raw.defaultRarV1 = true; changed = true;
         }
         if (changed) saveServer(raw);
         return raw;
@@ -432,11 +396,11 @@
   };
 
   // ---------- scp：cmd 里一条命令传文件，不进 ssh 会话 ----------
-  // 下载 scp guest@exchange-server:示例文件.txt .
+  // 下载 scp guest@exchange-server:default.rar .
   // 上传 scp 我的文件.txt guest@exchange-server:
   const SCP_USAGE = [
     'usage: scp [[user@]host:]file ... [[user@]host:]file',
-    '  下载：scp guest@' + HOST + ':示例文件.txt .',
+    '  下载：scp guest@' + HOST + ':default.rar .',
     '  上传：scp 我的文件.txt guest@' + HOST + ':',
   ];
   // 解析 [user@]host:path；不是远程写法返回 null，主机不对返回 {error}

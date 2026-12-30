@@ -1093,7 +1093,7 @@ test('Google home has no Hungarian scope; SSH file exchange runs inside cmd, Chi
  const internet=read('js/internet.js'),ssh=read('js/ssh.js'),start=read('js/start.js'),html=read('index.html'),apps=read('js/apps.js');
  assert.doesNotMatch(internet,/text_pages_in_hungarian|value="hu"/);
  assert.match(internet,/name="scope" value="web" checked/);
- assert.match(html,/js\/ssh\.js\?v=4/); assert.match(html,/ssh\.css\?v=2/);
+ assert.match(html,/js\/ssh\.js\?v=5/); assert.match(html,/ssh\.css\?v=2/);
  assert.doesNotMatch(ssh,/register\('ssh'/); // 没有独立窗口/桌面图标
  assert.doesNotMatch(start,/文件交换/); // 桌面图标和开始菜单入口都去掉
  assert.match(ssh,/XP\.sshConnect = /);
@@ -1107,9 +1107,11 @@ test('Google home has no Hungarian scope; SSH file exchange runs inside cmd, Chi
  assert.match(ssh,/No such file or directory/); // scp 错文件/错目录报错
  assert.match(ssh,/usage: scp/); // 裸 scp 给 usage
  assert.match(ssh,/xp-ssh-server-v1/); // 服务器文件列表持久化
- assert.match(ssh,/示例文件\.txt/); // 家目录有示例下载文件
- assert.match(ssh,/get 示例文件\.txt/); // 示例/说明里写明下载命令
- assert.match(ssh,/sampleV1/); // 老存档迁移补示例文件，不清用户文件
+ assert.match(ssh,/default\.rar/); // 服务器上只有 default.rar
+ assert.match(ssh,/54958182/); // 52.4MB
+ assert.match(ssh,/'1980-01-01'/); // 日期 1980-01-01
+ assert.match(ssh,/defaultRarV1/); // 老存档迁移清空服务器只留 default.rar
+ assert.doesNotMatch(ssh,/示例文件/);
  assert.match(ssh,/parent: 'documents'/); // get 落到我的文档
  assert.match(ssh,/dataset\.ime = phase === 'password' \? 'off'/); // 密码不走输入法
  assert.match(read('js/ime.js'),/el\.dataset\.ime === 'off'/);
