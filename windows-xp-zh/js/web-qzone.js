@@ -135,7 +135,7 @@
   let blogId = null;      // 正在读的日志
   let editingId = null;   // 正在编辑的日志（'new' 为新建）
   const nowStr = () => {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const d = XP.now(), p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
 

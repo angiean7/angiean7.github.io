@@ -29,6 +29,9 @@ window.XP = (() => {
     document.dispatchEvent(new CustomEvent('xp-storage-changed',{detail:{kind}}));
   }});
   const state=storage.initial;
+  // XP 系统时钟：clockOffset 为与真实时间的差（毫秒），日期时间属性里可设/可恢复。
+  const nowMs=()=>Date.now()+(Number(state.clockOffset)||0);
+  const now=()=>new Date(nowMs());
   // One-time: the default went 1024x768 -> 800x600 -> back to 1024x768
   // (800 read as too chunky). Saves from the 800 era carry
   // resolutionDefault800; that flag was set both by the migration and by
@@ -58,8 +61,8 @@ window.XP = (() => {
   function seedProfile(){
   if(!state.draftsMigrated){
     state.drafts=state.drafts||{};
-    if(state.draft)state.drafts['legacy-text']={type:'text',content:state.draft,name:t('text_draft_text'),modified:Date.now()};
-    if(state.paintDraft)state.drafts['legacy-image']={type:'image',content:state.paintDraft,name:t('text_draft_image'),modified:Date.now()};
+    if(state.draft)state.drafts['legacy-text']={type:'text',content:state.draft,name:t('text_draft_text'),modified:nowMs()};
+    if(state.paintDraft)state.drafts['legacy-image']={type:'image',content:state.paintDraft,name:t('text_draft_image'),modified:nowMs()};
     state.draft='';delete state.paintDraft;state.draftsMigrated=true;
   }
   if(!state.iconPositions||typeof state.iconPositions!=='object'||Array.isArray(state.iconPositions))state.iconPositions={};
@@ -75,9 +78,9 @@ window.XP = (() => {
   }
   if(!state.gamesFolderAdded){
     let folder=state.files.find(f=>f.parent==='desktop'&&f.type==='folder'&&f.name===t("text_games")&&!f.deleted);
-    if(!folder){folder={id:'folder-games',name:t("text_games"),type:'folder',parent:'desktop',modified:Date.now()};state.files.push(folder);}
+    if(!folder){folder={id:'folder-games',name:t("text_games"),type:'folder',parent:'desktop',modified:nowMs()};state.files.push(folder);}
     for(const [app,name] of [['mines','Aknakereső'],['solitaire','Pasziánsz']]){
-      if(!state.files.some(f=>f.parent===folder.id&&f.type==='shortcut'&&f.app===app&&!f.deleted))state.files.push({id:`shortcut-${app}`,name:t(name),type:'shortcut',app,parent:folder.id,modified:Date.now()});
+      if(!state.files.some(f=>f.parent===folder.id&&f.type==='shortcut'&&f.app===app&&!f.deleted))state.files.push({id:`shortcut-${app}`,name:t(name),type:'shortcut',app,parent:folder.id,modified:nowMs()});
     }
     state.gamesFolderAdded=true;
   }
@@ -85,7 +88,7 @@ window.XP = (() => {
     const existing=state.files.find(f=>f.type==='shortcut'&&f.app==='pinball');
     const otherGame=state.files.find(f=>f.type==='shortcut'&&['mines','solitaire'].includes(f.app));
     const folder=state.files.find(f=>f.type==='folder'&&f.id===(otherGame?.parent||'folder-games'));
-    if(folder&&!existing)state.files.push({id:'shortcut-pinball',name:t("text_3d_pinball_space_cadet"),type:'shortcut',app:'pinball',parent:folder.id,modified:Date.now(),...(folder.deleted?{deleted:folder.deleted}:{})});
+    if(folder&&!existing)state.files.push({id:'shortcut-pinball',name:t("text_3d_pinball_space_cadet"),type:'shortcut',app:'pinball',parent:folder.id,modified:nowMs(),...(folder.deleted?{deleted:folder.deleted}:{})});
     state.pinballAdded=true;
   }
   // The web catalogue joins the favourites of desktops that were set up before it existed.
@@ -98,7 +101,7 @@ window.XP = (() => {
     const anchor=state.files.find(f=>f.type==='shortcut'&&['mines','solitaire','pinball'].includes(f.app));
     const folder=state.files.find(f=>f.type==='folder'&&f.id===(anchor?.parent||'folder-games'));
     if(folder)for(const [app,name] of [['freecell','FreeCell'],['spider','Pókpasziánsz'],['hearts','Hearts']]){
-      if(!state.files.some(f=>f.type==='shortcut'&&f.app===app))state.files.push({id:`shortcut-${app}`,name:t(name),type:'shortcut',app,parent:folder.id,modified:Date.now(),...(folder.deleted?{deleted:folder.deleted}:{})});
+      if(!state.files.some(f=>f.type==='shortcut'&&f.app===app))state.files.push({id:`shortcut-${app}`,name:t(name),type:'shortcut',app,parent:folder.id,modified:nowMs(),...(folder.deleted?{deleted:folder.deleted}:{})});
     }
     state.cardGamesAdded=true;
   }
@@ -119,19 +122,19 @@ window.XP = (() => {
       ['photo-img3847','IMG_3847.jpg','assets/wallpapers/bliss-hd.jpg'],
       ['photo-dsc02134','DSC02134.JPG','assets/wallpapers/azul-1920.jpg'],
       ['photo-a8f3k2','a8f3k2.jpg','assets/wallpapers/autumn-1920.jpg']
-    ])if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'image',parent:'desktop',content,modified:Date.now()});
+    ])if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'image',parent:'desktop',content,modified:nowMs()});
     state.desktopPhotosAdded=true;
   }
   // 桌面三个 txt（邮箱地址/课表/备忘录），只播种一次，删了不恢复；旧存档里多出的三张乱码图片一并清掉。
   if(zhEdition()&&!state.desktopTxtAdded){
     state.files=state.files.filter(f=>!['photo-untitled-copy','photo-qqshot','photo-p1010234'].includes(f.id));
     for(const [id,name] of [['txt-email','邮箱地址.txt'],['txt-schedule','课表.txt'],['txt-memo','备忘录.txt']])
-      if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'text',parent:'desktop',content:'',modified:Date.now()});
+      if(!state.files.some(f=>f.id===id))state.files.push({id,name,type:'text',parent:'desktop',content:'',modified:nowMs()});
     state.desktopTxtAdded=true;
   }
   // 桌面「右键备忘录.txt」，只播种一次，删了不恢复。
   if(zhEdition()&&!state.desktopRightMemoAdded){
-    if(!state.files.some(f=>f.id==='txt-rightmemo'))state.files.push({id:'txt-rightmemo',name:'右键备忘录.txt',type:'text',parent:'desktop',content:'略过文字\n消除文字\n保存档案 ＞\n读取档案 ＞\n音量设定 ＞\n语音设定 ＞\n画面设定 ＞\n选择设定\n文字速度 ＞\n自动前进 ＞\n结束游戏',modified:Date.now()});
+    if(!state.files.some(f=>f.id==='txt-rightmemo'))state.files.push({id:'txt-rightmemo',name:'右键备忘录.txt',type:'text',parent:'desktop',content:'略过文字\n消除文字\n保存档案 ＞\n读取档案 ＞\n音量设定 ＞\n语音设定 ＞\n画面设定 ＞\n选择设定\n文字速度 ＞\n自动前进 ＞\n结束游戏',modified:nowMs()});
     state.desktopRightMemoAdded=true;
   }
   localizeSeed('welcome','text_welcome_to_windows_xp_txt','text_welcome_back_to_2001_this_is_your_own_windows_xp_living_in_a_browser_d_82cbf277');
@@ -661,7 +664,7 @@ window.XP = (() => {
     const source=state.files.find(f=>f.id===id&&!f.deleted);if(!source)return null;
     if(source.type==='folder'&&descendants(id).includes(parent)){sound('error');notify(t("text_copy"),t("text_a_folder_cannot_be_copied_into_itself"),{quiet:true});return null;}
     const name=copyName(source.name,parent);if(!name)return null;
-    const clone=(file,newParent,newName)=>{const copy={...file,id:uniqueId(),parent:newParent,name:newName||file.name,modified:Date.now()};state.files.push(copy);return copy;};
+    const clone=(file,newParent,newName)=>{const copy={...file,id:uniqueId(),parent:newParent,name:newName||file.name,modified:nowMs()};state.files.push(copy);return copy;};
     const root=clone(source,parent,name);
     (function walk(originalId,copyId){
       for(const child of state.files.filter(f=>f.parent===originalId&&!f.deleted).slice())walk(child.id,clone(child,copyId).id);
@@ -733,7 +736,7 @@ window.XP = (() => {
     const ghost=document.createElement('div');ghost.className='drag-ghost';
     ghost.innerHTML=source.innerHTML;document.body.append(ghost);return ghost;
   }
-  function saveFile(file,deferred=false){const i=state.files.findIndex(f=>f.id===file.id);const next={...file,modified:Date.now()};if(i<0)state.files.push(next);else state.files[i]=next;if(deferred)schedulePersist();const ok=deferred?null:persist();document.dispatchEvent(new CustomEvent('xp-files-changed'));return ok;}
+  function saveFile(file,deferred=false){const i=state.files.findIndex(f=>f.id===file.id);const next={...file,modified:nowMs()};if(i<0)state.files.push(next);else state.files[i]=next;if(deferred)schedulePersist();const ok=deferred?null:persist();document.dispatchEvent(new CustomEvent('xp-files-changed'));return ok;}
   function descendants(id){const ids=[id];for(let i=0;i<ids.length;i++)state.files.filter(f=>f.parent===ids[i]).forEach(f=>ids.push(f.id));return ids;}
   async function trashFile(id){
     const file=state.files.find(f=>f.id===id&&!f.deleted);
@@ -743,7 +746,7 @@ window.XP = (() => {
     if(!answer)return false;
     deleteFile(id);return true;
   }
-  function deleteFile(id){const ids=descendants(id),deletedAt=Date.now();state.files.forEach(f=>{if(ids.includes(f.id)){f.deleted=true;if(f.id===id){f.deletedAt=deletedAt;f.originalParent=f.parent;}}});persist();sound('recycle');document.dispatchEvent(new CustomEvent('xp-files-changed'));}
+  function deleteFile(id){const ids=descendants(id),deletedAt=nowMs();state.files.forEach(f=>{if(ids.includes(f.id)){f.deleted=true;if(f.id===id){f.deletedAt=deletedAt;f.originalParent=f.parent;}}});persist();sound('recycle');document.dispatchEvent(new CustomEvent('xp-files-changed'));}
   async function emptyTrash(){
     if(!state.files.some(f=>f.deleted))return false;
     if(!await confirm(t("text_empty_recycle_bin"),t("text_are_you_sure_you_want_to_delete_everything_in_the_recycle_bin")))return false;
@@ -754,12 +757,12 @@ window.XP = (() => {
   function shortcutToFile(id,parent='desktop'){
     const source=state.files.find(f=>f.id===id&&!f.deleted);if(!source)return null;
     const file={id:uniqueId(),name:uniqueName(t("text_name_shortcut",{name:source.name}),parent)||source.name,
-      type:'shortcut',target:id,parent,modified:Date.now()};
+      type:'shortcut',target:id,parent,modified:nowMs()};
     saveFile(file);return file;
   }
   function shortcutTo(app,name,iconName,parent='desktop'){
     if(state.files.some(f=>f.type==='shortcut'&&f.app===app&&f.parent===parent&&!f.deleted))return null;
-    const file={id:uniqueId(),name:uniqueName(name,parent)||name,type:'shortcut',app,icon:iconName,parent,modified:Date.now()};
+    const file={id:uniqueId(),name:uniqueName(name,parent)||name,type:'shortcut',app,icon:iconName,parent,modified:nowMs()};
     saveFile(file);return file;
   }
   function openFile(id){const file=state.files.find(f=>f.id===id&&!f.deleted);if(!file)return;if(file.type==='folder')open('explorer',id);else if(file.type==='archive'&&apps['mojibake-extract'])open('mojibake-extract',id);else if(file.type==='program'&&apps.mojibake)open('mojibake');else if(file.type==='image')open('image',id);else if(file.type==='video')open('sayonara-upload',id);else if(file.type==='shortcut'){
@@ -771,7 +774,6 @@ window.XP = (() => {
     }else if(/\.rtf$/i.test(file.name))open('wordpad',id);else if(/\.wav$/i.test(file.name))open('recorder',id);else open('notepad',id);}
   function onFiles(win,fn){const guarded=()=>{if(!win.parked)fn();};document.addEventListener('xp-files-changed',guarded);win.cleanup.push(()=>document.removeEventListener('xp-files-changed',guarded));}
   function status(win,text,extra=''){const bar=document.createElement('footer');bar.className='status-bar';bar.innerHTML=`<span>${esc(text)}</span>${extra?`<span class="status-part">${esc(extra)}</span>`:''}`;win.body.append(bar);return bar;}
-  const now=()=>new Date(Date.now()+(Number(state.clockOffset)||0));
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#context-menu,.submenu,#start-menu,#start-button,.menu-bar,#volume-flyout,#volume-button'))hideMenus();});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open);});
   document.addEventListener('keydown',e=>{if(modalDepth)return;if(e.key==='Escape'){hideMenus();finishAltTab(true);}if(e.altKey&&e.key==='F4'){e.preventDefault();if(active)close(windows.get(active));}if(e.ctrlKey&&e.key==='Escape'){e.preventDefault();$('#start-button').click();}if(e.altKey&&e.key===' '&&active){e.preventDefault();const win=windows.get(active);if(win){const box=win.el.getBoundingClientRect();menu(windowMenu(win),box.left,box.top+26);}}
@@ -780,5 +782,5 @@ window.XP = (() => {
   window.addEventListener('resize',applySettings);
   document.addEventListener('xp-language-changed',()=>{applySettings();const b=$('#balloon');if(b)b.hidden=true;});
   return {$,$$,esc,icon,t,
-    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,setTaskAlert,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,stageOffset,stagePoint,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
+    get language(){return i18n.language;},get zhEdition(){return zhEdition();},locale,setLanguage:code=>i18n.setLanguage(code),get languages(){return i18n.languages;},applyToDom:root=>i18n.applyToDom(root),iconPath,recycleIcon,avatar,avatarPath,avatars,fileIcon,state,storage,persist,schedulePersist,flushPersist,resetStorage,apps,windows,open,register,singleton,createWindow,resizeBox,fitDialog,focus,setTaskAlert,close,minimize,maximize,menu,menubar,hideMenus,dialog,prompt,confirm,notify,sound,applySettings,taskbarMetrics,resolutions,screenResolution,logicalWidth,logicalHeight,stageOffset,stagePoint,get uiScale(){return uiScale;},wallpaperPath,wallpaperCss,now,nowMs,uniqueId,fileName,uniqueName,saveFile,moveFile,copyInto,clip,paste,canPaste,deleteFile,trashFile,emptyTrash,restoreFile,descendants,dropTarget,highlightDrop,applyDrop,dragGhost,download,openFile,shortcutTo,shortcutToFile,onFiles,status,accounts,accountInfo,profileFiles,switchUser,parkSession,closeParked,setGuest,get session(){return state.session;},get clipped(){return clipboard?.cut&&canPaste()?clipboard.id:null;},get active(){return active;},get modal(){return modalDepth>0;}};
 })();

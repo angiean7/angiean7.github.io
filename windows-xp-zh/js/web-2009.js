@@ -1899,7 +1899,7 @@ ${article.related.map(([t, d]) => `            <li>· ${snB(t)} <span>${esc(d)}<
       if (dt.nextElementSibling) dt.nextElementSibling.classList.remove('cha2s-hl'); }, 1600);
     return true;
   };
-  const cha2sStamp = () => { const now = new Date(), pad = n => String(n).padStart(2, '0');
+  const cha2sStamp = () => { const now = XP.now(), pad = n => String(n).padStart(2, '0');
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
     let id = ''; for (let i = 0; i < 9; i++) id += chars[Math.floor(Math.random() * chars.length)];
     return `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}(${'日月火水木金土'[now.getDay()]}) ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} ID:${id}`; };

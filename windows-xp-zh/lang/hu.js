@@ -1578,6 +1578,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {hu: {
   "text_time_zone": "Időzóna",
   "text_internet_time": "Internetes idő",
   "text_changes_apply_to_the_simulated_windows_clock": "A módosítás a Windows órájára, a parancssorra és a Jegyzettömb dátumbélyegére is érvényes.",
+  "text_restore_real_time": "Valós idő visszaállítása",
   "text_current_browser_time_zone": "A számítógép jelenlegi időzónája",
   "text_time_zone_is_saved_with_this_windows_profile": "Az időzóna beállítása ezzel a Windows profillal együtt marad meg.",
   "text_automatically_synchronize_with_an_internet_time_server": "Automatikus szinkronizálás internetes időkiszolgálóval",

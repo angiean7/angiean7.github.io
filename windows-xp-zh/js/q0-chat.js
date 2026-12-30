@@ -90,7 +90,7 @@
   let cascade = 0;
 
   const timeNow = () => {
-    const d = new Date();
+    const d = XP.now();
     const p = n => String(n).padStart(2, '0');
     return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
   };

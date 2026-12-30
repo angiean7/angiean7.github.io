@@ -184,7 +184,7 @@
     const saveSlots = () => Array.from({length: SLOT_COUNT}, (_, i) => ({
       label: slotLabel(saves()[i]),
       action: () => {
-        saves()[i] = {time: Date.now(), progress: fakeProgress()};
+        saves()[i] = {time: XP.nowMs(), progress: fakeProgress()};
         // 有数据的排上面：已存槽位按时间新到旧在前，空槽位在后
         state.sayonaraSaves = saves().filter(Boolean).sort((a, b) => b.time - a.time);
         XP.persist();

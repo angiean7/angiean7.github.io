@@ -184,7 +184,7 @@
   let view = null, receiving = false, lastApi = null;        // login/home/list/read/compose/contacts/settings/note/files
   let folder = 'inbox', mailId = null, setTab = '帐户', notice = '', draft = null, attachPreview = null;
   const nowStr = () => {
-    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const d = XP.now(), p = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
   /* 控制页（control.html）注入的邮件：同源 localStorage 队列 */

@@ -1577,6 +1577,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {es: {
   "text_time_zone": "Zona horaria",
   "text_internet_time": "Hora de Internet",
   "text_changes_apply_to_the_simulated_windows_clock": "El cambio también se aplica al reloj de Windows, al Símbolo del sistema y a la fecha insertada en el Bloc de notas.",
+  "text_restore_real_time": "Restaurar la hora real",
   "text_current_browser_time_zone": "Zona horaria actual del equipo",
   "text_time_zone_is_saved_with_this_windows_profile": "La zona horaria se guarda con este perfil de Windows.",
   "text_automatically_synchronize_with_an_internet_time_server": "Sincronizar automáticamente con un servidor horario de Internet",

@@ -191,7 +191,7 @@
             from:state.user||t("text_administrator"),fromAddr:ctrl.to||'annie@outlook.com',
             to:ctrl.from||'',toAddr:ctrl.fromAddr||draft.to,
             subject:draft.subject,body:draft.body,bodyHtml:draft.bodyHtml,
-            attachments:cleanAttachments(atts),time:Date.now()});
+            attachments:cleanAttachments(atts),time:XP.nowMs()});
           return;
         }
         // 写/转发给 QQ邮箱地址 -> QQ邮箱收件箱
@@ -200,7 +200,7 @@
           queuePush(INJECT_KEY,{id,dest:'qq',threadId:ctrl&&mode==='forward'?ctrl.threadId:id,inReplyTo:'',
             from:state.user||t("text_administrator"),fromAddr:(ctrl&&ctrl.to)||'annie@outlook.com',to:draft.to,
             subject:draft.subject,body:draft.body,bodyHtml:draft.bodyHtml,
-            attachments:cleanAttachments(atts),time:Date.now()});
+            attachments:cleanAttachments(atts),time:XP.nowMs()});
         }
       };
       const put=(target)=>{
@@ -208,7 +208,7 @@
         if(target==='sent'&&!draft.to){XP.dialog('Outlook Express',t("text_enter_at_least_one_recipient"),{icon:'error'});return;}
         box.own.push({id:`own-${Date.now().toString(36)}`,folder:target,from:state.user||t("text_administrator"),address:draft.to||t("text_no_recipient"),
           to:draft.to,subject:draft.subject||t("text_no_subject"),body:draft.body,bodyHtml:draft.bodyHtml,
-          attachments:cleanAttachments(atts),ctrl:ctrl||null,at:Date.now()});
+          attachments:cleanAttachments(atts),ctrl:ctrl||null,at:XP.nowMs()});
         save();c.close();
         if(target==='sent'){route(draft);notify('Outlook Express',t("text_the_message_has_been_sent"));}
         folder=target;selected=null;render();

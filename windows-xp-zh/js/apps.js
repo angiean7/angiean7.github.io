@@ -2,7 +2,7 @@
 (() => {
 const { $, $$, esc, icon, state, register, createWindow, menubar, status, persist, notify, fileName, t ,locale}=XP;
 const drafts=()=>state.drafts||(state.drafts={});
-function keepDraft(id,type,content,name,fileId=null){drafts()[id]={type,content,name,fileId,modified:Date.now()};XP.schedulePersist();}
+function keepDraft(id,type,content,name,fileId=null){drafts()[id]={type,content,name,fileId,modified:XP.nowMs()};XP.schedulePersist();}
 register('notepad',(fileId,blank=false,externalFile=null,recoveryId=null)=>{
   if(recoveryId){const existing=[...XP.windows.values()].find(win=>win.draftId===recoveryId);if(existing){XP.focus(existing);return existing;}}
   const recovered=recoveryId?drafts()[recoveryId]:null;
@@ -231,7 +231,7 @@ register('cmd',()=>{
  };
  const storageOf=dir=>dir.startsWith('file:')?dir.slice(5):['desktop','documents','pictures','music'].includes(dir)?dir:null;
  function cloneInto(file,parent,name){
-  const copy={...file,id:XP.uniqueId(),parent,name:name||file.name,modified:Date.now()};
+  const copy={...file,id:XP.uniqueId(),parent,name:name||file.name,modified:XP.nowMs()};
   delete copy.deleted;delete copy.deletedAt;delete copy.originalParent;
   XP.saveFile(copy);
   if(file.type==='folder')

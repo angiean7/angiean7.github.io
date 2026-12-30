@@ -1578,6 +1578,7 @@ window.XP_STRINGS = Object.assign(window.XP_STRINGS || {}, {de: {
   "text_time_zone": "Zeitzone",
   "text_internet_time": "Internetzeit",
   "text_changes_apply_to_the_simulated_windows_clock": "Die Änderung gilt auch für die Windows-Uhr, die Eingabeaufforderung und den Editor-Zeitstempel.",
+  "text_restore_real_time": "Echte Zeit wiederherstellen",
   "text_current_browser_time_zone": "Aktuelle Zeitzone des Computers",
   "text_time_zone_is_saved_with_this_windows_profile": "Die Zeitzoneneinstellung wird mit diesem Windows-Profil gespeichert.",
   "text_automatically_synchronize_with_an_internet_time_server": "Automatisch mit einem Internetzeitserver synchronisieren",
