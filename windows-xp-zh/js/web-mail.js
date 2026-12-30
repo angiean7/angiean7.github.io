@@ -55,6 +55,71 @@
     {folder:'subscribe', from:'QQ邮箱订阅 <dingyue@qq.com>', subject:'《星座运势》本周摩羯座', date:'2009-12-22 06:00', unread:false, star:false,
      body:'摩羯座本周运势：学业★★★★，财运★★★，\n周末适合和朋友出门走走，会有小惊喜。'}
   ];
+
+  /* 2009 临床医学/班级作业/动漫资源/广告种子（seedVer3 追加） */
+  const SEED3 = [
+    {folder:'inbox', from:'教务处 <jiaowuchu@meduniv.edu.cn>', subject:'关于2009年春季学期选课的通知', date:'2009-02-16 09:02', unread:false, star:true, attachments:[{name:'2009春临床医学选课表.xls',size:98304}],
+     body:'临床医学专业各年级同学：\n\n2009年春季学期选课系统将于2月20日9:00开放，2月27日17:00关闭。\n本学期必修：内科学、外科学、妇产科学、儿科学、医学影像学。\n选修课每人限选2门，逾期未选者由教务处统一安排。\n\n附件为选课表，请仔细核对学分。\n\n教务处\n2009年2月16日'},
+    {folder:'inbox', from:'临床医学院办公室 <linchuang@meduniv.edu.cn>', subject:'见习分组名单公布（附轮转表）', date:'2009-03-02 14:37', unread:false, star:false, attachments:[{name:'临床见习轮转表.doc',size:147456}],
+     body:'07级临床医学各班：\n\n本学期临床见习分组名单已公布，见附件轮转表。\n第一轮：内科（3月9日-4月3日），第二轮：外科（4月6日-5月1日）。\n请同学们提前准备白大褂、听诊器，见习期间不得无故缺勤。\n\n临床医学院办公室'},
+    {folder:'inbox', from:'王老师-内科学 <wanglaoshi@meduniv.edu.cn>', subject:'内科学平时作业要求', date:'2009-03-11 20:15', unread:false, star:false,
+     body:'同学们好：\n\n本学期内科学平时作业共4次，题目见教材课后习题。\n手写或打印均可，每次作业请在周五上课前交到课代表处。\n作业计入平时成绩20%，请认真完成，严禁抄袭。\n\n王老师'},
+    {folder:'inbox', from:'学工办 <xuegongban@meduniv.edu.cn>', subject:'关于甲型H1N1流感防控的通知', date:'2009-05-06 08:30', unread:false, star:true,
+     body:'全体同学：\n\n近期甲型H1N1流感疫情蔓延，请大家注意个人卫生，勤洗手、多通风。\n如出现发热、咳嗽等症状，请立即到校医院就诊并报告辅导员。\n宿舍每日消毒，近期暂停大型集会活动。\n\n学生工作办公室\n2009年5月6日'},
+    {folder:'inbox', from:'考试中心 <kaoshi@meduniv.edu.cn>', subject:'2009年春季学期期末考试安排', date:'2009-06-15 10:00', unread:false, star:false, attachments:[{name:'期末考试安排表.xls',size:65536}],
+     body:'各班同学：\n\n期末考试将于7月6日至7月15日进行，具体安排见附件。\n请携带学生证提前15分钟入场，手机关机放入书包。\n作弊者按学校规定严肃处理，取消学位授予资格。\n\n考试中心'},
+    {folder:'inbox', from:'附属医院科教科 <kejiaoke@fyhospital.cn>', subject:'暑期临床实习报到通知', date:'2009-06-28 16:44', unread:false, star:false,
+     body:'实习同学：\n\n暑期实习报到时间为7月20日上午8:30，地点：附属医院门诊楼五楼会议室。\n请携带实习手册、白大褂、工作鞋。\n实习期间实行考勤制度，夜班需提前与带教老师沟通。\n\n科教科'},
+    {folder:'inbox', from:'图书馆 <library@meduniv.edu.cn>', subject:'您借阅的《内科学》即将到期', date:'2009-04-08 07:55', unread:false, star:false,
+     body:'读者您好：\n\n您借阅的《内科学》（第7版）将于4月12日到期。\n如需续借，请登录图书馆网站或到服务台办理。\n逾期将按每天0.1元收取滞纳金。\n\n图书馆'},
+    {folder:'inbox', from:'辅导员-刘老师 <liulaoshi@meduniv.edu.cn>', subject:'国庆中秋放假及安全教育', date:'2009-09-25 17:20', unread:false, star:false,
+     body:'同学们：\n\n今年国庆、中秋双节连休，10月1日至10月8日放假。\n离校同学请登记去向，宿舍关好门窗、切断电源。\n祝大家节日快乐，返校注意交通安全。\n\n刘老师'},
+    {folder:'inbox', from:'教务处 <jiaowuchu@meduniv.edu.cn>', subject:'大学英语四六级考试报名通知', date:'2009-09-14 09:12', unread:false, star:false,
+     body:'各年级同学：\n\n2009年12月大学英语四、六级考试报名开始。\n报名时间：9月16日-9月25日，报名费30元，以班为单位交到教务处。\n请核对姓名、身份证号，信息错误将影响成绩单发放。\n\n教务处'},
+    {folder:'inbox', from:'临床技能中心 <jineng@meduniv.edu.cn>', subject:'心肺复苏技能培训报名', date:'2009-11-03 13:26', unread:true, star:false,
+     body:'临床医学专业同学：\n\n临床技能中心将于11月14日举办心肺复苏（CPR）技能培训，\n使用模拟人练习，考核合格者颁发培训证书。\n名额60人，请到技能中心办公室报名，先到先得。\n\n临床技能中心'},
+    {folder:'inbox', from:'班长-陈小明 <chenxiaoming@qq.com>', subject:'【催交】内科学作业周五截止！！', date:'2009-03-25 22:41', unread:false, star:false,
+     body:'各位：\n\n内科学第二次作业周五上课前交，还没交的抓紧了！\n已经交了的同学不用回，没交的周四晚自习给我。\n老师说了，迟交扣平时分，别怪我没提醒啊。\n\n小明'},
+    {folder:'inbox', from:'学习委员-赵雪 <zhaoxue@qq.com>', subject:'外科学实验报告模板发大家了', date:'2009-04-14 19:08', unread:false, star:false, attachments:[{name:'外科学实验报告模板.doc',size:45056}],
+     body:'大家好：\n\n外科学实验报告模板在附件里，格式按这个来。\n实验目的、步骤、结果、讨论四部分都要写，字数别太少。\n周三之前交电子版到我邮箱，我汇总打印。\n\n赵雪'},
+    {folder:'inbox', from:'同桌-孙鹏 <sunpeng@qq.com>', subject:'作业借我参考一下呗', date:'2009-04-21 23:17', unread:false, star:false,
+     body:'哥们，妇产科那道病例分析你写完了没？\n借我参考一下思路，我保证不抄，就是看看格式。\n明天早饭我请，食堂二楼肉夹馍管够。\n\n鹏子'},
+    {folder:'inbox', from:'王老师-内科学 <wanglaoshi@meduniv.edu.cn>', subject:'Re: 内科学作业批改反馈', date:'2009-05-12 21:33', unread:false, star:true,
+     body:'同学你好：\n\n作业已批改，总体不错。\n第三题心力衰竭分级写得很好，但第四题用药剂量有误，\n请对照教材第218页订正，下次作业一并交上。\n\n王老师'},
+    {folder:'inbox', from:'班级群发-陈小明 <chenxiaoming@qq.com>', subject:'【群发】生理学复习资料+历年真题', date:'2009-06-30 20:52', unread:false, star:false, attachments:[{name:'生理学历年真题.zip',size:3145728},{name:'生理学复习提纲.doc',size:204800}],
+     body:'全班同学：\n\n生理学复习资料整理好了，历年真题和提纲都在附件。\n期末考试重点在心血管和呼吸两章，大家加油！\n资料是学长传下来的，别外传哈。\n\n小明'},
+    {folder:'inbox', from:'室友-周杰 <zhoujie@qq.com>', subject:'我的实验报告发你邮箱了帮我打印', date:'2009-10-19 18:29', unread:false, star:false, attachments:[{name:'周杰-病理学实验报告.doc',size:88064}],
+     body:'兄弟，我在医院见习回不去，实验报告在附件。\n帮我在学校打印店打一份，明天上课帮我交一下。\n打印的钱回头给你，再请你喝奶茶。\n\n杰子'},
+    {folder:'inbox', from:'学习委员-赵雪 <zhaoxue@qq.com>', subject:'【通知】儿科学小组汇报分组', date:'2009-11-09 12:14', unread:true, star:false, attachments:[{name:'儿科学汇报分组名单.xls',size:36864}],
+     body:'大家好：\n\n儿科学小组汇报分组名单见附件，每组5人。\n汇报题目自选儿科常见病，PPT不超过15页。\n下周一开始汇报，组长提前把PPT发我邮箱。\n\n赵雪'},
+    {folder:'inbox', from:'班长-陈小明 <chenxiaoming@qq.com>', subject:'寒假社会实践报告格式要求', date:'2009-12-28 15:47', unread:true, star:false, attachments:[{name:'社会实践报告格式.doc',size:40960}],
+     body:'各位：\n\n寒假社会实践报告格式要求见附件，字数不少于2000字。\n开学第一周交，盖实践单位章的证明单独交。\n祝大家寒假愉快，提前拜个早年！\n\n小明'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 【资源】钢之炼金术师FA 第01-13话打包', date:'2009-07-05 23:58', unread:false, star:false, attachments:[{name:'钢炼FA-01-13.torrent',size:184320}],
+     body:'【动漫交流群资源发布】\n\n《钢之炼金术师 FULLMETAL ALCHEMIST》第01-13话\n字幕组：澄空学园，RMVB 1024x576，中日双语字幕\n种子在附件，迅雷直接下。做种到周末，下完别删种啊各位。\n\n——群主'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 海贼王 顶上战争篇更新啦', date:'2009-11-22 20:31', unread:true, star:false,
+     body:'【每周更新】\n\n海贼王第430话更新，顶上战争要开打了！\n网盘链接：http://www.rayfile.com/files/8f3a2b1c （飞速网盘）\n提取码在群公告里。速度下，过两天链接就失效了。\n\n——资源组-阿宅'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 轻音少女 全集+OST合集', date:'2009-06-27 22:16', unread:false, star:false, attachments:[{name:'K-ON全集种子.torrent',size:122880}],
+     body:'《轻音少女》TV全13话完结撒花！\n附带OST和角色歌合集，MP3 320K。\n种子附件自取。放学后茶会，永远的神！\n\n——唯酱后援会'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 凉宫春日的忧郁2009新作 漫无止境的八月', date:'2009-08-30 01:12', unread:false, star:false,
+     body:'八月终于结束了……整整八集循环，京阿尼你赢了。\n新作全集资源已上传群共享，文件夹「凉宫2009」。\n没看的同学做好心理准备，看到第5遍就懂了。\n\n——长门有希'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 【求种】谁有灌篮高手全国大赛漫画', date:'2009-03-18 21:45', unread:false, star:false,
+     body:'求灌篮高手漫画全国大赛篇，山王战那段。\n网上找的都是残缺的，谁有全集种子发一下，感激不尽！\n可以拿火影最新话资源交换。\n\n——樱木花道'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 东之伊甸+天元突破剧场版 资源', date:'2009-10-11 19:27', unread:false, star:false, attachments:[{name:'东之伊甸-全集.torrent',size:98304}],
+     body:'本月新番资源整理：\n《东之伊甸》全11话完结，神山健治新作，强推！\n《天元突破》剧场版红莲篇，画质1080P，文件有点大。\n种子见附件，电驴链接在群共享。\n\n——资源组'},
+    {folder:'group', from:'动漫交流群 <group@qq.com>', subject:'[群邮件] 元旦漫展组团报名+COS名单', date:'2009-12-13 16:08', unread:true, star:false,
+     body:'元旦漫展组团报名开始啦！\n地点：国际会展中心，门票团购35元/人。\n出COS的同学把角色报给我，统一安排更衣室。\n截止12月25日，过时不候哦。\n\n——群主'},
+    {folder:'inbox', from:'淘宝网 <taobao@taobao.com>', subject:'双十一？不，淘宝年货节全场5折起！', date:'2009-12-10 08:00', unread:false, star:false,
+     body:'亲爱的淘宝会员：\n\n淘宝年货节火热进行中，羽绒服、保暖内衣全场5折起！\n使用支付宝付款还可抽奖，最高赢4999元红包。\n活动截止12月31日，快来抢购吧！\n\n淘宝网'},
+    {folder:'inbox', from:'QQ会员 <vip@qq.com>', subject:'充Q币送QQ秀，移动手机充值更优惠', date:'2009-08-19 11:23', unread:false, star:false,
+     body:'尊敬的用户：\n\n使用移动手机充值Q币，1元=1Q币，充10元送2元！\n开通QQ会员再送限定QQ秀一套。\n编辑短信QB发送到10661700即可开通。\n\n腾讯公司'},
+    {folder:'inbox', from:'当当网 <dangdang@dangdang.com>', subject:'医学教材专场：内科学第7版特价', date:'2009-09-02 09:41', unread:false, star:false,
+     body:'当当网图书频道：\n\n医学教材专场开启！《内科学》第7版、《外科学》第7版\n全场7折，满99元免运费，支持货到付款。\n新学期教材一站购齐。\n\n当当网'},
+    {folder:'inbox', from:'瑞星杀毒 <rising@rising.com.cn>', subject:'瑞星杀毒软件2009版免费试用', date:'2009-01-20 10:15', unread:false, star:false,
+     body:'尊敬的用户：\n\n瑞星杀毒软件2009版震撼发布，新增云安全查杀。\n现在下载可免费试用3个月，注册即送小狮子卡卡桌面宠物。\n保护您的电脑，远离病毒木马。\n\n瑞星公司'},
+    {folder:'inbox', from:'智联招聘 <zhaopin@zhaopin.com.cn>', subject:'【职位推荐】三甲医院临床医师招聘', date:'2009-11-30 14:02', unread:true, star:false,
+     body:'根据您的求职意向，为您推荐以下职位：\n\n1. 市第一人民医院 - 内科住院医师（本科及以上）\n2. 省中医院 - 临床医师（应届生可投）\n3. 康泰医药公司 - 医药代表（月薪3000-5000）\n\n登录智联招聘查看详情并投递简历。'}
+  ];
+
   const CONTACTS = [
     ['〆雪美ゞ', 'xuemei@qq.com', '好友'], ['小雪', 'xiaoxue2009@qq.com', '同学'],
     ['阿哲', 'azhe_88@qq.com', '同学'], ['班长-李雷', 'lilei@qq.com', '同学'],
@@ -74,9 +139,9 @@
     if (!state.mail) {
       state.mail = {
         account: '', remember: false, nick: '', skin: 'blue',
-        mails: SEED.map((m, i) => ({id: 'm' + i, star: false, unread: false, to: '', ...m})),
+        mails: [...SEED, ...SEED3].map((m, i) => ({id: 'm' + i, star: false, unread: false, to: '', ...m})),
         contacts: CONTACTS.slice(), rules: [], otherAccounts: [], customFolders: [],
-        note: '', files: [], recvCount: 0, seedVer2: true, settings: {pageSize: 20, saveSent: true, spamFilter: true, spamToTrash: false}
+        note: '', files: [], recvCount: 0, seedVer2: true, seedVer3: true, settings: {pageSize: 20, saveSent: true, spamFilter: true, spamToTrash: false}
       };
       persist();
     }
@@ -86,6 +151,15 @@
         if (i >= 13 && !have.has('m' + i)) state.mail.mails.push({id: 'm' + i, star: false, unread: false, to: '', ...m});
       });
       state.mail.seedVer2 = true;
+      persist();
+    }
+    if (!state.mail.seedVer3) {           // 2009 临床/作业/动漫/广告种子只补一次
+      const have = new Set(state.mail.mails.map(m => m.id));
+      SEED3.forEach((m, i) => {
+        const id = 'm' + (SEED.length + i);
+        if (!have.has(id)) state.mail.mails.push({id, star: false, unread: false, to: '', ...m});
+      });
+      state.mail.seedVer3 = true;
       persist();
     }
     if (!Array.isArray(state.mail.importedIds)) state.mail.importedIds = [];

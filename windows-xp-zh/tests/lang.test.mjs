@@ -1076,3 +1076,13 @@ test('Google home has no Hungarian scope; SSH file exchange runs inside cmd, Chi
  assert.match(ssh,/dataset\.ime = phase === 'password' \? 'off'/); // 密码不走输入法
  assert.match(read('js/ime.js'),/el\.dataset\.ime === 'off'/);
 });
+
+test('QQ mail 2009 seed: clinical school, homework, anime resources, ads',()=>{
+ const mail=read('js/web-mail.js'),html=read('index.html');
+ assert.match(html,/js\/web-mail\.js\?v=7/);
+ assert.match(mail,/const SEED3 = \[/);
+ assert.match(mail,/seedVer3/);
+ for(const s of ['临床医学','见习分组','甲型H1N1','期末考试安排','催交','实验报告','钢之炼金术师','海贼王','轻音少女','淘宝','瑞星杀毒'])assert.ok(mail.includes(s),s);
+ const dates=[...mail.matchAll(/date:'(2009-\d\d-\d\d)/g)].map(m=>m[1]);
+ assert.ok(dates.length>=50);
+});
