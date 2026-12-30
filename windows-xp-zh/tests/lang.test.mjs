@@ -300,7 +300,7 @@ assert.match(read('js/utilities.js'),/\['flandre','フランドール'\]/);asser
  assert.match(read('web-2009.css'),/\.fy-text\{[^}]*font:13px\/1\.7 "MS PGothic","MS Gothic"/); // 翻译框内 MS Gothic
  assert.match(read('index.html'),/web-2009\.css\?v=46/);
  assert.match(read('director-editor.css'),/font: 12px\/1\.5 "Fusion Pixel Latin", "WinXP SimSun Pixel", SimSun, serif/); // 导演控制台 XP 像素宋体统一字号
- assert.match(read('control.html'),/director-editor\.css\?v=10/); // 控制台 XP 风格侧边页
+ assert.match(read('control.html'),/director-editor\.css\?v=11/); // 控制台 XP 风格侧边页
  assert.match(read('ime.css'),/#ime-cand \.ime-py\{display:block;font-family:"Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.match(read('web-2009.css'),/\.baidu-form input\{[^}]*font:16px "Fusion Pixel Latin","WinXP SimSun Pixel",SimSun,serif/);
  assert.doesNotMatch(read('player.css'),/Arial/);

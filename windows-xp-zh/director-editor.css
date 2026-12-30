@@ -349,6 +349,16 @@ h1, h2 { font-size: 12px; font-weight: bold; color: #0046d5; margin: 0 0 8px; }
 .director-editor .de-countdown-num { font-size: 96px; font-weight: bold; line-height: 1; text-shadow: 2px 2px #0a1883; }
 .director-editor .de-countdown-tip { font-weight: bold; }
 
+/* 当前 XP 界面取坐标等待条 */
+.de-live-pick-bar {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 9999; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  max-width: 94vw; padding: 7px 10px;
+  background: #ffffe1; border: 1px solid #111; color: #111;
+  box-shadow: 2px 3px 8px #0006;
+}
+.de-live-pick-bar[hidden] { display: none; }
+
 /* 取坐标 / 自定义录制弹层 */
 .de-coord-picker {
   position: fixed; inset: 0; z-index: 9998;

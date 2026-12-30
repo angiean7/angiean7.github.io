@@ -168,6 +168,34 @@ test('取坐标：mouse_move 动作 + XP 预览点选填回 1024×768 坐标', (
   assert.ok(css.includes('aspect-ratio: 1024 / 768'));
 });
 
+test('取坐标（当前界面）：导演台请求、XP 当前界面捕获层点选回填', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const player = read('js/director.js');
+  const playerCss = read('director.css');
+  // 同源频道握手：请求/应答/指定/结果/取消
+  for (const src of [editor, player])
+    assert.ok(src.includes("'xp-director-pick-v1'"));
+  for (const kind of ['pick-request', 'pick-ack', 'pick-go',
+    'pick-result', 'pick-cancel'])
+    assert.ok(editor.includes(kind) && player.includes(kind), kind);
+  // XP 端在当前界面盖捕获层，十字线+读数，Esc/右键取消，拦截点击
+  assert.ok(player.includes('xp-director-pick-banner'));
+  assert.ok(player.includes("e.key === 'Escape'"));
+  assert.ok(player.includes('pickLogical')); // 视口->1024×768 换算
+  assert.ok(player.includes('xp.stagePoint'));
+  assert.ok(playerCss.includes('.xp-director-pick {'));
+  assert.ok(playerCss.includes('cursor: crosshair'));
+  // 预览 iframe 不抢应答；播放中应答 busy
+  assert.ok(player.includes("'deCoordFrame'"));
+  assert.ok(player.includes('busy: true'));
+  // 导演台：找不到 XP 页回退预览，等待条可取消/改预览
+  assert.ok(control.includes('id="deLivePickBar"'));
+  assert.ok(editor.includes('没找到开着的 XP 页'));
+  assert.ok(editor.includes('startLivePick'));
+  assert.ok(editor.includes('在当前 XP 界面上点位置'));
+});
+
 test('打字速度整体提速：慢速=原熟练档，逐级加快', () => {
   const player = read('js/director.js');
   const editor = read('js/director-editor.js');
@@ -278,6 +306,6 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
-  assert.ok(index.includes('js/director.js?v=9'));
+  assert.ok(index.includes('js/director.js?v=11'));
   assert.ok(index.includes('js/start.js?v=99'));
 });

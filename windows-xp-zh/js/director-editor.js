@@ -409,8 +409,8 @@
         ${delayHtml(a)}
         ${TYPES[a.type].fields.map(f => fieldHtml(a, f)).join('')}
         ${'x' in a && 'y' in a ? `<button type="button" class="de-pick-coord"
-          data-pick-coord="${a.id}" title="打开 XP 桌面预览，点哪儿坐标就填哪儿">
-          🎯 取坐标（在 XP 预览上点位置）</button>` : ''}
+          data-pick-coord="${a.id}" title="在当前开着的 XP 界面上点位置取坐标；没开 XP 页时改用桌面预览">
+          🎯 取坐标（在当前 XP 界面上点位置）</button>` : ''}
       </div>`;
   }
   function renderAddGrid() {
@@ -1080,6 +1080,7 @@
     if (e.key === 'Escape') {
       $('deFileMenu')?.removeAttribute('open');
       if (!$('deCoordPicker').hidden) closeCoordPicker();
+      if (livePick) livePickCancel();
     }
   });
 
@@ -1150,11 +1151,129 @@
     return coordFromRatio((e.clientX - r.left) / r.width,
       (e.clientY - r.top) / r.height);
   }
+  // ---- 取坐标（当前界面优先）：先经 BroadcastChannel 找正在开着的
+  // XP 页，在它现在的界面（窗口开到哪算哪）上点选；找不到/播放中/
+  // 不支持时回退上面的桌面预览。拾取期间导演台小窗自动缩到右上角
+  // 让开 XP 界面，取完/取消恢复原大小位置。
+  const PICK_CHANNEL = 'xp-director-pick-v1';
+  let pickBc = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined')
+      pickBc = new BroadcastChannel(PICK_CHANNEL);
+  } catch { pickBc = null; }
+  let livePick = null; // {id, actionId, phase, ackTimer, timeout, geom}
+  const findActionAnywhere = id => {
+    for (const seg of script.segments) {
+      const a = seg.actions.find(v => v.id === id);
+      if (a) return a;
+    }
+    return null;
+  };
+  function livePickRestoreWindow() {
+    const g = livePick?.geom;
+    if (!g) return;
+    try { window.resizeTo(g.w, g.h); window.moveTo(g.x, g.y); } catch {}
+  }
+  function livePickEnd() {
+    if (!livePick) return;
+    clearTimeout(livePick.ackTimer);
+    clearTimeout(livePick.timeout);
+    livePickRestoreWindow();
+    livePick = null;
+    $('deLivePickBar').hidden = true;
+  }
+  function livePickCancel(notify = true) {
+    if (!livePick) return;
+    if (notify) {
+      try { pickBc?.postMessage({kind: 'pick-cancel', id: livePick.id}); }
+      catch {}
+    }
+    livePickEnd();
+    setMsg('已取消取坐标。');
+  }
+  function startLivePick(action) {
+    if (!pickBc) { openCoordPicker(action); return; }
+    if (livePick) livePickCancel();
+    const id = uid('pick');
+    livePick = {id, actionId: action.id, phase: 'wait-ack', geom: null,
+      ackTimer: null, timeout: null};
+    try {
+      pickBc.postMessage({kind: 'pick-request', id,
+        x: action.x || 0, y: action.y || 0});
+    } catch { livePick = null; openCoordPicker(action); return; }
+    setMsg('正在找开着的 XP 页…');
+    livePick.ackTimer = setTimeout(() => {
+      if (livePick?.id !== id || livePick.phase !== 'wait-ack') return;
+      livePickEnd();
+      setMsg('没找到开着的 XP 页（或 XP 不是中文版），改用桌面预览取坐标。');
+      const a = findActionAnywhere(action.id);
+      if (a) openCoordPicker(a);
+    }, 900);
+  }
+  if (pickBc) pickBc.onmessage = e => {
+    const m = e.data || {};
+    if (!livePick || m.id !== livePick.id) return;
+    if (m.kind === 'pick-ack' && livePick.phase === 'wait-ack') {
+      if (m.busy) {
+        const actionId = livePick.actionId;
+        livePickEnd();
+        setMsg('XP 正在播放片段，先停播再取坐标；这次改用桌面预览。', true);
+        const a = findActionAnywhere(actionId);
+        if (a) openCoordPicker(a);
+        return;
+      }
+      livePick.phase = 'picking';
+      clearTimeout(livePick.ackTimer);
+      try {
+        pickBc.postMessage({kind: 'pick-go', id: livePick.id,
+          instance: m.instance});
+      } catch {}
+      // 导演台让位：缩成小窗挪到右上角，别挡住要点的 XP 界面
+      try {
+        if (window.outerWidth < screen.availWidth ||
+            window.outerHeight < screen.availHeight) {
+          livePick.geom = {w: window.outerWidth, h: window.outerHeight,
+            x: window.screenX, y: window.screenY};
+          window.resizeTo(380, 200);
+          window.moveTo(screen.availWidth - 396, 24);
+        }
+      } catch {}
+      try { window.opener?.focus(); } catch {}
+      $('deLivePickBar').hidden = false;
+      setMsg('已在当前 XP 界面打开取坐标：点一下位置就填回来，Esc 取消。');
+      livePick.timeout = setTimeout(() => livePickCancel(), 90000);
+      return;
+    }
+    if (m.kind === 'pick-result') {
+      const actionId = livePick.actionId;
+      const picked = m.status === 'picked';
+      livePickEnd();
+      try { window.focus(); } catch {}
+      if (!picked) { setMsg('已取消取坐标。'); return; }
+      const action = findActionAnywhere(actionId);
+      if (!action) { setMsg('取坐标的动作已经不在了，坐标没填。', true); return; }
+      action.x = clampNum(m.x, 0, 1024, 0);
+      action.y = clampNum(m.y, 0, 768, 0);
+      saveScript(); renderAll();
+      setMsg(`坐标已填回：(${action.x}, ${action.y})。`);
+    }
+  };
+  $('deLivePickCancel').addEventListener('click', () => livePickCancel());
+  $('deLivePickPreview').addEventListener('click', () => {
+    const actionId = livePick?.actionId;
+    if (livePick) {
+      try { pickBc?.postMessage({kind: 'pick-cancel', id: livePick.id}); }
+      catch {}
+      livePickEnd();
+    }
+    const a = actionId && findActionAnywhere(actionId);
+    if (a) openCoordPicker(a);
+  });
   $('deInspector').addEventListener('click', e => {
     const btn = e.target.closest('[data-pick-coord]');
     if (!btn || rec) return;
     const action = selSeg().actions.find(a => a.id === btn.dataset.pickCoord);
-    if (action) openCoordPicker(action);
+    if (action) startLivePick(action);
   });
   $('deCoordCapture').addEventListener('mousemove', e => {
     const {x, y} = coordFromEvent(e);

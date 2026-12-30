@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>导演控制台</title>
-<link rel="stylesheet" href="director-editor.css?v=10">
+<link rel="stylesheet" href="director-editor.css?v=11">
 </head>
 <body>
 <main class="xp-console">
@@ -378,6 +378,11 @@
     </div>
   </div>
   <footer class="xp-statusbar"><span id="xpStatusPage">就绪 — 片段</span><span>坐标按 1024×768 桌面</span></footer>
+  <div class="de-live-pick-bar" id="deLivePickBar" hidden role="status">
+    <span>🎯 正在当前 XP 界面上取坐标：切到 XP 页点一下位置就填回来，Esc 取消。</span>
+    <button type="button" id="deLivePickCancel">取消取坐标</button>
+    <button type="button" id="deLivePickPreview">改用预览取坐标</button>
+  </div>
   <div class="de-coord-picker" id="deCoordPicker" hidden role="dialog" aria-label="取坐标">
     <div class="de-coord-box">
       <div class="de-coord-head">
@@ -882,6 +887,6 @@ renderLog();
 })();
 </script>
 
-<script src="js/director-editor.js?v=11"></script>
+<script src="js/director-editor.js?v=12"></script>
 </body>
 </html>

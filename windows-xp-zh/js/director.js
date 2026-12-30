@@ -675,6 +675,7 @@
       writeState('stopped', {nonce: payload.nonce, reason: 'non-zh'});
       return;
     }
+    endPick('cancelled'); // 播放开始先收起取坐标捕获层
     const tk = ++token; // 新播放先停旧的
     playing = true;
     pos = {x: 512, y: 384};
@@ -745,6 +746,160 @@
   } else if (pending?.nonce) {
     lastNonce = pending.nonce;
   }
+  // ---------- 在当前 XP 界面取坐标（control.html 导演台 -> 本页） ----------
+  // 导演台点「取坐标」先经 BroadcastChannel 问哪张 XP 页在开，
+  // 本页应答后等它指定（多张 XP 页只选第一张），再在当前界面上
+  // 盖透明捕获层：移动看十字线+坐标，点一下把 1024×768 逻辑坐标
+  // 回传导演台填回动作；Esc/右键取消。捕获层拦截全部点击，
+  // 不会误触发桌面图标/窗口按钮。预览 iframe（deCoordFrame/
+  // deCustomFrame）不参与，免得和真桌面抢应答。
+  const PICK_CHANNEL = 'xp-director-pick-v1';
+  const pickInstance = uid('p');
+  let pickBc = null;
+  let pendingPick = null;   // 已应答、等导演台指定本页 {id, x, y, timer}
+  let activePick = null;    // 捕获层已打开 {id, el, detach[]}
+  const pickSay = msg => { try { pickBc?.postMessage(msg); } catch {} };
+  const pickEligible = () => !!window.XP?.zhEdition &&
+    !['deCoordFrame', 'deCustomFrame'].includes(window.frameElement?.id);
+  // 视口指针 -> 1024×768 逻辑坐标：stagePoint 已处理舞台留边/缩放，
+  // 再按逻辑分辨率等比折回 1024×768（与自定义录制同一换算）。
+  const pickLogical = (clientX, clientY) => {
+    const xp = window.XP;
+    if (xp?.stagePoint) {
+      const p = xp.stagePoint(clientX, clientY);
+      return {
+        x: Math.round(clamp(p.x * 1024 / (xp.logicalWidth() || 1024), 0, 1024)),
+        y: Math.round(clamp(p.y * 768 / (xp.logicalHeight() || 768), 0, 768)),
+      };
+    }
+    const r = document.body.getBoundingClientRect();
+    return {
+      x: Math.round(clamp((clientX - r.left) / r.width * 1024, 0, 1024)),
+      y: Math.round(clamp((clientY - r.top) / r.height * 768, 0, 768)),
+    };
+  };
+  function endPick(status, point) {
+    if (!activePick) return;
+    const {id, el, detach} = activePick;
+    activePick = null;
+    detach.forEach(fn => { try { fn(); } catch {} });
+    el.remove();
+    pickSay({kind: 'pick-result', id, instance: pickInstance, status,
+      ...(point || {})});
+  }
+  function openPick(id, startX, startY) {
+    if (activePick) endPick('cancelled');
+    const el = document.createElement('div');
+    el.className = 'xp-director-pick';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', '取坐标');
+    el.innerHTML =
+      '<div class="xp-director-pick-banner">取坐标：移动鼠标看坐标，' +
+      '点一下填回导演台，Esc 取消（点击只取坐标，不会操作 XP）</div>' +
+      '<div class="xp-director-pick-line-v"></div>' +
+      '<div class="xp-director-pick-line-h"></div>' +
+      '<div class="xp-director-pick-marker"></div>' +
+      '<div class="xp-director-pick-tip"></div>';
+    // 挂在 html 上，避开 body 舞台 zoom，fixed 坐标就是视口坐标
+    document.documentElement.appendChild(el);
+    const lineV = el.querySelector('.xp-director-pick-line-v');
+    const lineH = el.querySelector('.xp-director-pick-line-h');
+    const marker = el.querySelector('.xp-director-pick-marker');
+    const tip = el.querySelector('.xp-director-pick-tip');
+    const show = (clientX, clientY) => {
+      const p = pickLogical(clientX, clientY);
+      lineV.style.left = clientX + 'px';
+      lineH.style.top = clientY + 'px';
+      marker.style.left = clientX + 'px';
+      marker.style.top = clientY + 'px';
+      tip.textContent = `(${p.x}, ${p.y})`;
+      tip.style.left = Math.min(clientX + 16,
+        window.innerWidth - 96) + 'px';
+      tip.style.top = Math.max(clientY - 36, 44) + 'px';
+      return p;
+    };
+    // 初始标记落在动作当前坐标上，先有个参照
+    const v = toView(startX || 0, startY || 0);
+    show(v.x, v.y);
+    const detach = [];
+    const on = (type, fn, opts) => {
+      el.addEventListener(type, fn, opts);
+      detach.push(() => el.removeEventListener(type, fn, opts));
+    };
+    const onKey = e => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.key === 'Escape') endPick('cancelled');
+    };
+    window.addEventListener('keydown', onKey, true);
+    detach.push(() => window.removeEventListener('keydown', onKey, true));
+    on('mousemove', e => show(e.clientX, e.clientY));
+    on('touchmove', e => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (t) show(t.clientX, t.clientY);
+    }, {passive: false});
+    // 只认左键点选；右键取消。mousedown 就拦截，桌面收不到任何点击
+    on('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.button === 2) endPick('cancelled');
+    });
+    on('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      endPick('picked', show(e.clientX, e.clientY));
+    });
+    on('touchend', e => {
+      e.preventDefault(); e.stopPropagation();
+      const t = e.changedTouches[0];
+      if (t) endPick('picked', show(t.clientX, t.clientY));
+    });
+    on('contextmenu', e => { e.preventDefault(); e.stopPropagation(); });
+    on('wheel', e => { e.preventDefault(); e.stopPropagation(); },
+      {passive: false});
+    on('dblclick', e => { e.preventDefault(); e.stopPropagation(); });
+    activePick = {id, el, detach};
+    try { window.focus(); } catch {}
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      pickBc = new BroadcastChannel(PICK_CHANNEL);
+      pickBc.onmessage = e => {
+        const m = e.data || {};
+        if (m.kind === 'pick-request' && m.id) {
+          if (!pickEligible()) return;
+          if (playing) {
+            pickSay({kind: 'pick-ack', id: m.id,
+              instance: pickInstance, busy: true});
+            return;
+          }
+          clearTimeout(pendingPick?.timer);
+          pendingPick = {id: m.id, x: m.x, y: m.y,
+            timer: setTimeout(() => { pendingPick = null; }, 6000)};
+          pickSay({kind: 'pick-ack', id: m.id, instance: pickInstance});
+          return;
+        }
+        if (m.kind === 'pick-go' && m.id) {
+          if (m.instance === pickInstance && pendingPick?.id === m.id) {
+            const {x, y} = pendingPick;
+            clearTimeout(pendingPick.timer);
+            pendingPick = null;
+            openPick(m.id, x, y);
+          } else if (pendingPick?.id === m.id) {
+            clearTimeout(pendingPick.timer);
+            pendingPick = null; // 选了别的 XP 页，本页不打开
+          }
+          return;
+        }
+        if (m.kind === 'pick-cancel' && m.id) {
+          if (pendingPick?.id === m.id) {
+            clearTimeout(pendingPick.timer);
+            pendingPick = null;
+          }
+          if (activePick?.id === m.id) endPick('cancelled');
+        }
+      };
+    } catch { pickBc = null; }
+  }
+
   // ---------- 副屏遥控打字（黄金矿工 -> remote.html） ----------
   // 同一浏览器同源 BroadcastChannel：遥控页发 {kind:'type', text, speed,
   // send, typo}，本页在当前聚焦输入框（QQ 聊天框优先）复用 typeText 走
@@ -831,6 +986,7 @@
     } catch { remoteBc = null; }
   }
   window.__xpDirectorPlayer = {play, stop, segmentText, playCustom, fireRules, loadRules,
-    remoteInstance, get playing() { return playing; },
+    remoteInstance, pickLogical, get playing() { return playing; },
+    get picking() { return !!activePick; },
     get remoteTyping() { return remoteTyping; }};
 })();
