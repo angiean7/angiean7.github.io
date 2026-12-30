@@ -29,6 +29,92 @@ let selectedIcon=null,selectedIcons=new Set(),skipClick=false,desktopShown=false
 let bootGeneration=0,startupPending=false;
 function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman','sayonara'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||(!/^(photo|txt|zip)-/.test(f.id)&&f.id!=='folder-mojibake'&&f.target!=='exe-mojibake'))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 let fakeErrorWin=null;
+let remoteWin=null,remoteReturnEl=null,remoteReturnSel=null,remoteReturnRange=null,remoteReturnSelector=null;
+// 遥控打字面板（remote.html 小窗）唤醒：已开着就只聚焦+让它聚焦输入框，
+// 不重新导航（保住已打的字/台词选中行）；没开才新开。同名窗口复用，
+// XP 页刷新后丢了引用也能靠名字找回已开的那个。唤醒前记住当前聚焦的
+// XP 窗口/输入框（如 QQ 聊天输入框），面板里再按 Alt+T/Esc 收起时
+// 把焦点精确还给它，老大能直接接着打字不用再点一下。
+function wakeRemote(){
+ const ae=document.activeElement;
+ if(ae&&ae!==document.body){
+  remoteReturnEl=ae;
+  // 聊天窗等会重渲染换掉输入框节点，记个选择器兜底找回现在那个
+  remoteReturnSelector=ae.id?'#'+CSS.escape(ae.id)
+   :(ae.classList.length?'.'+[...ae.classList].map(c=>CSS.escape(c)).join('.'):null);
+  try{remoteReturnSel=[ae.selectionStart,ae.selectionEnd];}
+  catch{remoteReturnSel=null;}
+  // QQ 聊天输入框是 contenteditable，光标在 Selection 里，单独记一份
+  remoteReturnRange=null;
+  try{
+   const sel=getSelection();
+   if(sel.rangeCount&&ae.contains(sel.anchorNode))
+    remoteReturnRange=sel.getRangeAt(0).cloneRange();
+  }catch{}
+ }
+ try{
+  if(remoteWin&&!remoteWin.closed){
+   remoteWin.focus();
+   remoteWin.postMessage({kind:'xp-remote-focus'},location.origin);
+   return;
+  }
+  const rw=window.open('','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');
+  if(!rw)return;
+  remoteWin=rw;
+  let onRemote=false;
+  try{onRemote=/\/remote\.html($|\?)/.test(rw.location.pathname+rw.location.search);}catch{}
+  if(onRemote){
+   rw.focus();
+   rw.postMessage({kind:'xp-remote-focus'},location.origin);
+  }else{
+   rw.location.href='remote.html?v=4';
+   rw.focus();
+  }
+ }catch{/* 弹窗被拦截时不影响桌面 */}
+}
+// Alt+T 唤醒遥控打字面板（F 键老大不能用）；面板里再按 Alt+T/Esc
+// 把焦点还回 XP 页，来回 toggle。捕获阶段拦下，免得被浏览器菜单/IME/
+// 录制自定义动作吃掉或录进去；中文版才有这个面板。
+document.addEventListener('keydown',e=>{
+ if(!XP.zhEdition||!e.altKey||e.ctrlKey||e.metaKey||e.key.toLowerCase()!=='t')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!e.repeat)wakeRemote();
+},true);
+// 面板收起时把焦点还给唤醒前那个元素（窗口已被关掉就什么都不做）
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.data?.kind!=='xp-remote-return')return;
+ let el=remoteReturnEl;
+ if(el&&!el.isConnected&&remoteReturnSelector){
+  const cands=[...document.querySelectorAll(remoteReturnSelector)]
+   .filter(n=>n.getClientRects().length);
+  el=cands.at(-1)||null;
+  remoteReturnEl=el;remoteReturnRange=null; // 旧节点的光标范围作废
+ }
+ if(!el||!el.isConnected)return;
+ const restore=()=>{
+  if(!el.isConnected)return;
+  el.focus();
+  if(remoteReturnSel){
+   try{el.setSelectionRange(remoteReturnSel[0],remoteReturnSel[1]);}catch{}
+  }
+  if(remoteReturnRange){
+   try{
+    const sel=getSelection();
+    sel.removeAllRanges();sel.addRange(remoteReturnRange);
+   }catch{}
+  }else if(el.isContentEditable){
+   try{
+    const sel=getSelection(),r=document.createRange();
+    r.selectNodeContents(el);r.collapse(false);
+    sel.removeAllRanges();sel.addRange(r);
+   }catch{}
+  }
+ };
+ restore();
+ // 窗口聚焦本身可能把焦点冲回 body，下一帧再还一次稳住
+ requestAnimationFrame(restore);
+ setTimeout(restore,60);
+});
 function activateIcon(item){
  if(item.fake==='director'){
   // 植物大战僵尸是导演控制台的隐藏入口：双击弹出 control.html 小窗口（同名复用）
@@ -37,8 +123,9 @@ function activateIcon(item){
  }
  if(item.fake==='remote'){
   // 黄金矿工是副屏遥控打字入口：双击弹出 remote.html 小窗口（同名复用），
-  // 拖到副屏输入一句话点执行，主屏 QQ 输入框自动走拼音打字，光标不用动
-  try{const rw=window.open('remote.html?v=2','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');if(rw)rw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
+  // 拖到副屏输入一句话点执行，主屏 QQ 输入框自动走拼音打字，光标不用动。
+  // Alt+T 同样唤醒（见 wakeRemote）。
+  wakeRemote();
   return;
  }
  if(item.fake==='snapshot'){

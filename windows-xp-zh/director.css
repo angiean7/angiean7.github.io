@@ -36,6 +36,7 @@
   pointer-events: none; font-weight: bold;
   background: #ffffe1; border: 1px solid #111; color: #111;
 }
+
 /* 导演台在当前 XP 界面录自定义动作：悬浮小条只显示状态和停止/取消，
    不盖桌面；操作照常真实生效，事件同时被记录。 */
 .xp-director-rec-bar {

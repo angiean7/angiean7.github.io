@@ -653,6 +653,11 @@
   };
   wrapOpeners();
   setInterval(wrapOpeners, 1000);
+  // 自己发出 QQ 消息（q0-chat 广播）：剧本流程 IF 我发出「x」THEN 对方回复
+  document.addEventListener('xp-qq-sent', e => {
+    if (ruleExecuting) return;
+    fireRules('qq_sent', {text: e.detail?.text || ''});
+  });
   // 收到 QQ/邮件：队列新增条目（storage 事件带新旧值，条目被收取删除也不漏）
   const seenQueueIds = new Set();
   function queueArrivals(key, trigger, textOf) {

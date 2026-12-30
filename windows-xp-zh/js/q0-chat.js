@@ -125,6 +125,8 @@
       list.push({...rec, parts: cleanParts(rec.parts)});
       localStorage.setItem(HISTORY_PREFIX + conv,
         JSON.stringify(list.slice(-HISTORY_MAX)));
+      if (rec.from === 'me') document.dispatchEvent(new CustomEvent('xp-qq-sent',
+        {detail: {conv, text: cleanParts(rec.parts).filter(p => p.t === 'text').map(p => p.v).join('')}}));
     } catch { /* 存储满/禁用忽略，不挡聊天 */ }
   };
   // 内容归一化为 parts：字符串/输入区fragment（文字+换行+表情img）/parts数组

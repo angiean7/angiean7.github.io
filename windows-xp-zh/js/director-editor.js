@@ -1084,6 +1084,61 @@
     }
   });
 
+  // Alt+T 唤醒遥控打字面板（和 XP 页同一快捷键）：已开只聚焦+聚焦其
+  // 输入框，不重新导航；面板里再按 Alt+T/Esc 焦点回到唤醒它的窗口，
+  // 精确还给唤醒前聚焦的元素（见 xp-remote-return 处理）。
+  let remoteWin = null, remoteReturnEl = null, remoteReturnSel = null;
+  function wakeRemote() {
+    const ae = document.activeElement;
+    if (ae && ae !== document.body) {
+      remoteReturnEl = ae;
+      try { remoteReturnSel = [ae.selectionStart, ae.selectionEnd]; }
+      catch { remoteReturnSel = null; }
+    }
+    try {
+      if (remoteWin && !remoteWin.closed) {
+        remoteWin.focus();
+        remoteWin.postMessage({kind: 'xp-remote-focus'}, location.origin);
+        return;
+      }
+      const rw = window.open('', 'xp-remote-type',
+        'width=470,height=620,menubar=no,toolbar=no,location=no,status=no');
+      if (!rw) return;
+      remoteWin = rw;
+      let onRemote = false;
+      try {
+        onRemote = /\/remote\.html($|\?)/.test(rw.location.pathname + rw.location.search);
+      } catch {}
+      if (onRemote) {
+        rw.focus();
+        rw.postMessage({kind: 'xp-remote-focus'}, location.origin);
+      } else {
+        rw.location.href = 'remote.html?v=4';
+        rw.focus();
+      }
+    } catch { /* 弹窗被拦截时不影响导演台 */ }
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || e.data?.kind !== 'xp-remote-return') return;
+    const el = remoteReturnEl;
+    if (!el || !el.isConnected) return;
+    const restore = () => {
+      if (!el.isConnected) return;
+      el.focus();
+      if (remoteReturnSel) {
+        try { el.setSelectionRange(remoteReturnSel[0], remoteReturnSel[1]); } catch {}
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
+    setTimeout(restore, 60);
+  });
+  document.addEventListener('keydown', e => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== 't') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat) wakeRemote();
+  }, true);
+
   // ---- 取坐标：XP 桌面等比预览（iframe index.html 1024×768 缩放），
   // 透明捕获层只取坐标不操作 XP；移动实时显示坐标+十字线，点击填回 x/y。
   const coordFromRatio = (rx, ry) => ({

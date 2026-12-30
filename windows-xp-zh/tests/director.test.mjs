@@ -315,7 +315,13 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   const start = read('js/start.js');
   const index = read('index.html');
   assert.ok(start.includes("fake:'remote'")); // 黄金矿工不再是静默假图标
-  assert.ok(start.includes("window.open('remote.html?v=2','xp-remote-type'"));
+  assert.ok(start.includes("window.open('','xp-remote-type'")); // 同名复用已开面板不重导航
+  assert.ok(start.includes("'remote.html?v=4'"));
+  // Alt+T 唤醒面板，记住原聚焦元素，收起时精确还回（如 QQ 输入框）
+  assert.ok(start.includes("e.altKey") && start.includes("wakeRemote"));
+  assert.ok(start.includes('remoteReturnEl') && start.includes("'xp-remote-return'"));
+  assert.ok(remote.includes("'xp-remote-focus'") && remote.includes("'xp-remote-return'"));
+  assert.ok(remote.includes('Alt+T')); // 面板里 Alt+T/Esc 收起还焦点
   for (const id of ['remoteText', 'remoteSpeed', 'remoteSend', 'remoteTypo',
     'remoteGo', 'remoteStop', 'remoteClear', 'remoteStatus', 'remoteHistory'])
     assert.ok(remote.includes(`id="${id}"`), id);
@@ -324,12 +330,14 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(remote.includes("'xp-remote-type-v1'"));
   assert.ok(remote.includes("kind: 'type'") && remote.includes("kind: 'ping'"));
   assert.ok(remote.includes('xp-remote-history-v1')); // 最近打过可回填
-  assert.ok(remote.includes('快捷键 F8 执行')); // 执行快捷键，浏览器不抢
-  assert.match(remote, /e\.key === 'F8'/);
+  assert.ok(!remote.includes('F8')); // F 键老大不能用，执行靠回车
+  assert.ok(remote.includes('回车执行')); // 输入框回车执行
+  assert.ok(remote.includes('presetLines')); // 预设台词上下键选、回车执行
+  assert.ok(remote.includes('xp-remote-preset-v1')); // 台词 txt 导入后持久化
   assert.ok(player.includes("'xp-remote-type-v1'"));
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
   assert.ok(index.includes('js/director.js?v=12'));
-  assert.ok(index.includes('js/start.js?v=99'));
+  assert.ok(index.includes('js/start.js?v=101'));
 });

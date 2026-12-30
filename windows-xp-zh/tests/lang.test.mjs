@@ -195,7 +195,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=99/);
+ assert.match(html,/js\/start\.js\?v=101/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
@@ -215,7 +215,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(snapshot,/snap-save/); assert.match(snapshot,/snap-load/);
  // 黄金矿工是副屏遥控打字入口：双击弹 remote.html（BroadcastChannel 同机通讯）
  assert.ok(start.includes("{id:'goldminer',label:'黄金矿工',icon:'gold-miner',shortcut:true,fake:'remote',pixel:true,iconSrc:'assets/icons/gold-miner.png'}"));
- assert.match(start,/item\.fake==='remote'[\s\S]*?window\.open\('remote\.html\?v=2','xp-remote-type'/);
+ assert.match(start,/item\.fake==='remote'[\s\S]*?wakeRemote\(\);/); // 双击与 Alt+T 共用唤醒
  // 植物大战僵尸是导演控制台入口：双击弹 control.html；红心大战不再是入口、恢复正常游戏
  // 对你说再见：双击开游戏窗口（乱码标题/右键菜单），视频上传位在我的文档/个人
  assert.ok(start.includes("{id:'sayonara',label:'对你说再见',icon:'sayonara',app:'sayonara',shortcut:true,pixel:true,iconSrc:'assets/icons/sayonara.png'}"));
@@ -544,7 +544,7 @@ test('QQ2009 main panel v9 opens directly after login, Chinese-edition only',()=
 
 test('QQ2009 chat window opens on friend double-click, Chinese-edition only',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),css=read('q0-chat.css');
- assert.match(html,/js\/q0-chat\.js\?v=34/);
+ assert.match(html,/js\/q0-chat\.js\?v=35/);
  assert.match(html,/q0-chat\.css\?v=42/);
  // 聊天窗顶部同一张经典头像，离线加 off 灰度、在线彩色
  assert.match(chat,/q0c-avatar\$\{friend\.online \? '' : ' off'\}/);
@@ -712,7 +712,7 @@ test('QQ incoming message: control queue, avatar diagonal bounce, group flash',(
  assert.match(css,/\.tray \.tray-q0\.q0m-tray-blink img\{width:18px;height:18px;object-fit:cover;filter:none;\s*animation:q0m-tray-blink 1s linear infinite\}/);
  assert.match(html,/q0-main\.css\?v=54/);
  assert.match(html,/js\/q0-main\.js\?v=42/);
- assert.match(html,/js\/q0-chat\.js\?v=34/);
+ assert.match(html,/js\/q0-chat\.js\?v=35/);
  // 全状态：主面板X最小化到托盘不退出、托盘右键退出QQ、单击托盘先恢复主面板再开聊天
  assert.match(main,/\$\('\.q0m-cap-close'\)\.onclick = \(\) => XP\.minimize\(w\);/);
  assert.match(main,/trayBtn\.oncontextmenu/);
@@ -735,7 +735,7 @@ test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per wi
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    css=read('q0-main.css'),chatCss=read('q0-chat.css'),csv=read('data/contacts.csv');
  assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/);
- assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=34/);
+ assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
  // 样例离开好友：无心╰☆╮、乖乖猪╭⌒☆（CSV status=away）
  assert.match(csv,/^c3,无心╰☆╮,[^,]*,g1,[^,]*,away,/m);
  assert.match(csv,/^c4,乖乖猪╭⌒☆,[^,]*,g2,[^,]*,away,/m);
@@ -767,7 +767,7 @@ test('QQ away status: yellow clock, count/sort, dark-grey auto reply once per wi
 test('QQ test people: fast/slow/pig/away patterns, typing, queued delayed replies',()=>{
  const main=read('js/q0-main.js'),chat=read('js/q0-chat.js'),html=read('index.html'),
    chatCss=read('q0-chat.css'),control=read('control.html'),csv=read('data/contacts.csv');
- assert.match(html,/js\/q0-main\.js\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=34/);
+ assert.match(html,/js\/q0-main\.js\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
  assert.match(html,/q0-chat\.css\?v=42/);
  // 测试组在陌生人前，4人签名写清pattern，reply_pattern列驱动延时回复
  assert.match(csv,/^c12,秒回小雪,.*测试：1秒延时回复.*fast$/m);
@@ -935,7 +935,7 @@ test('QQ group chat: groups.csv table, group tab list, group window, unread/tray
    groupsCsv=read('data/groups.csv'),gen=read('tools/gen-contacts.mjs'),
    dataJs=read('js/contacts-data.js');
  assert.match(html,/q0-main\.css\?v=54/); assert.match(html,/js\/q0-main\.js\?v=42/);
- assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=34/);
+ assert.match(html,/q0-chat\.css\?v=42/); assert.match(html,/js\/q0-chat\.js\?v=35/);
  assert.match(html,/js\/contacts-data\.js\?v=7/);
  // 群表3群+1讨论组(type列)：动漫20人/老同学5人/游戏开黑5人含测试人/
  // 周末补番讨论组6人，群号固定唯一

@@ -44,6 +44,11 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
 .xp-history:empty{display:none}
 .xp-history li{padding:4px 7px;border-bottom:1px solid #eee;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xp-history li:hover{background:#316ac5;color:#fff}
+.xp-lines{list-style:none;margin:0;padding:0;max-height:168px;overflow:auto;background:#fff;border:1px solid #aca899;outline:none}
+.xp-lines:focus{border-color:#316ac5}
+.xp-lines li{padding:4px 7px;border-bottom:1px solid #eee;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xp-lines li.sel{background:#316ac5;color:#fff}
+#presetText{height:64px;margin-top:8px}
 .xp-statusbar{border-top:1px solid #a8a495;box-shadow:inset 0 1px #fff;padding:4px 8px;color:#333}
 </style>
 </head>
@@ -78,11 +83,20 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
       <button type="button" class="xp-button primary" id="remoteGo">执行打字</button>
     </div>
     <fieldset style="margin-top:12px">
+      <legend>预设台词（上下键选，回车执行）</legend>
+      <ul class="xp-lines" id="presetLines" tabindex="0"></ul>
+      <textarea id="presetText" placeholder="把台词粘进来，一行一句；或者点下面打开 txt 文件"></textarea>
+      <div class="xp-row">
+        <button type="button" class="xp-button" id="presetOpen">打开台词 txt</button>
+        <input type="file" id="presetFile" accept=".txt,text/plain" hidden>
+      </div>
+    </fieldset>
+    <fieldset style="margin-top:12px">
       <legend>最近打过（点一条填回来）</legend>
       <ul class="xp-history" id="remoteHistory"></ul>
       <p class="xp-note" id="remoteHistoryEmpty">还没有记录。</p>
     </fieldset>
-    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。快捷键 F8 执行。</p>
+    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。回车执行；预设台词上下键选、回车执行，执行后自动跳到下一句。主屏 XP 页按 Alt+T 唤醒这个窗口并聚焦输入框；在这里再按 Alt+T 或 Esc，焦点回到主屏。</p>
   </div>
   <footer class="xp-statusbar" id="remoteFoot">BroadcastChannel 同机通讯，不用服务器</footer>
 </main>
@@ -172,8 +186,8 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     }
   };
 
-  function go() {
-    const text = textEl.value;
+  function go(preset) {
+    const text = typeof preset === 'string' ? preset : textEl.value;
     if (!text.trim()) { textEl.focus(); return; }
     if (!instance) { setStatus('off', '还没连上主屏 XP 页，等状态变绿再执行。'); ping(); return; }
     bc.postMessage({kind: 'type', id: uid('t'), remoteId, instance,
@@ -183,16 +197,87 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     renderHistory();
     busy = true;
     setStatus('busy', '已发送，等主屏打字…');
-    textEl.select();
+    if (typeof preset !== 'string') textEl.select();
   }
-  goBtn.onclick = go;
-  // 快捷键 F8 执行：浏览器、Windows、输入法都不占用，不会撞
-  document.addEventListener('keydown', e => {
-    if (e.key === 'F8') {
+  goBtn.onclick = () => go();
+  // 输入框里回车执行（Shift+回车换行；拼音组词中的回车不算）
+  textEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       if (!e.repeat) go();
     }
   });
+  // 预设台词：一行一句，上下键选，回车执行并自动跳下一句
+  const presetText = $('presetText'), presetLines = $('presetLines');
+  let lines = [], sel = 0;
+  try { presetText.value = localStorage.getItem('xp-remote-preset-v1') || ''; } catch {}
+  function renderLines() {
+    lines = presetText.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    sel = Math.min(sel, Math.max(0, lines.length - 1));
+    presetLines.replaceChildren();
+    lines.forEach((line, i) => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      li.title = line;
+      if (i === sel) li.className = 'sel';
+      li.onclick = () => { sel = i; renderLines(); presetLines.focus(); };
+      li.ondblclick = () => execLine();
+      presetLines.append(li);
+    });
+    const cur = presetLines.children[sel];
+    if (cur) cur.scrollIntoView({block: 'nearest'});
+  }
+  function execLine() {
+    if (!lines.length) return;
+    go(lines[sel]);
+    if (sel < lines.length - 1) { sel++; renderLines(); }
+  }
+  presetText.addEventListener('input', () => {
+    try { localStorage.setItem('xp-remote-preset-v1', presetText.value); } catch {}
+    sel = 0; renderLines();
+  });
+  presetLines.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      sel = Math.max(0, Math.min(lines.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
+      renderLines();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!e.repeat) execLine();
+    }
+  });
+  $('presetOpen').onclick = () => $('presetFile').click();
+  $('presetFile').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    f.text().then(t => {
+      presetText.value = t;
+      presetText.dispatchEvent(new Event('input'));
+      presetLines.focus();
+    });
+    e.target.value = '';
+  });
+  renderLines();
+  // Alt+T 唤醒/收起：XP 页按 Alt+T 把本窗叫到前面并聚焦输入框；
+  // 本窗里再按 Alt+T 或 Esc 把焦点还回 XP 页（窗口不关，字不丢）。
+  // 捕获阶段拦下，输入框打字时也管用；拼音组词中的 Esc 先让给输入法。
+  let returnWin = null; // 这次是谁唤醒的（XP 页或导演台），收起就还给谁
+  window.addEventListener('message', e => {
+    if (e.origin === location.origin && e.data?.kind === 'xp-remote-focus') {
+      returnWin = e.source;
+      textEl.focus();
+    }
+  });
+  document.addEventListener('keydown', e => {
+    const altT = e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 't';
+    if (!altT && !(e.key === 'Escape' && !e.isComposing)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    const target = (returnWin && !returnWin.closed) ? returnWin : window.opener;
+    try { target?.postMessage({kind: 'xp-remote-return'}, location.origin); } catch {}
+    try { target?.focus(); } catch {}
+    try { window.blur(); } catch {}
+  }, true);
   $('remoteClear').onclick = () => { textEl.value = ''; textEl.focus(); };
   $('remoteStop').onclick = () => {
     bc.postMessage({kind: 'stop', remoteId, instance});
