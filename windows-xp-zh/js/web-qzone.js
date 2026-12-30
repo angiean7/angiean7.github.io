@@ -5,12 +5,12 @@
 (() => {
   const {esc, webPages: pages, state, persist} = XP;
   const A = 'assets/qzone/';
-  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认雪美）
+  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认*～雪～*）
   const ownerNick = () => {
     try {
       const n = (JSON.parse(localStorage.getItem('q0-profile') || '{}') || {}).nick;
-      return typeof n === 'string' && n.trim() ? n.trim() : '雪美';
-    } catch { return '雪美'; }
+      return typeof n === 'string' && n.trim() ? n.trim() : '*～雪～*';
+    } catch { return '*～雪～*'; }
   };
 
   const SKINS = [
@@ -483,7 +483,7 @@
   }
 
   pages.push({
-    raw: true, id: 'qzone', title: '雪美的空间 - QQ空间', url: 'qzone.qq.com',
+    raw: true, id: 'qzone', title: '*～雪～*的空间 - QQ空间', url: 'qzone.qq.com',
     titleFor: () => `${ownerNick()}的空间 - QQ空间`,
     urlFor: () => 'http://user.qzone.qq.com/836198725',
     keywords: 'QQ空间 qzone 空间 日志 说说 装扮 黄钻',

@@ -91,15 +91,15 @@
         <button type="button" class="q0m-cap q0m-cap-close" aria-label="关闭" title="关闭"></button>
       </div>
       <div class="q0m-profile">
-        <img class="q0m-avatar" src="${BASE}profile_avatar.png" alt="" draggable="false">
+        <img class="q0m-avatar" src="assets/q02008/avatars-classic/avatar-12.jpg" alt="" draggable="false">
         <svg class="q0m-dot" width="11" height="11" viewBox="0 0 11 11" aria-label="${status}"><defs>
           <radialGradient id="${gid}" cx=".38" cy=".3" r=".85">
             <stop offset="0" stop-color="${st.stops[0]}"/><stop offset=".55" stop-color="${st.stops[1]}"/>
             <stop offset="1" stop-color="${st.stops[2]}"/></radialGradient></defs>
           <circle cx="5.5" cy="5.5" r="5" fill="url(#${gid})" stroke="${st.ring}" stroke-width="${st.ringWidth || '.6'}"/>${st.glyph}</svg>
         <svg class="q0m-caret" width="7" height="4" viewBox="0 0 7 4"><polygon points="0,0 7,0 3.5,4" fill="#2a6a97"/></svg>
-        <div class="q0m-nick">雪美<span>${st.label}</span></div>
-        <div class="q0m-sig">🐹 今天也要可爱一点，对呀</div>
+        <div class="q0m-nick">*～雪～*<span>${st.label}</span></div>
+        <div class="q0m-sig">每天都是晴天＜（＾－＾）＞</div>
         <img class="q0m-sun" src="${BASE}weather_sun.svg" alt="" draggable="false">
       </div>
       <img class="q0m-topstrip" src="${BASE}top_shortcut_strip.png" alt="" draggable="false">
@@ -175,9 +175,9 @@
       try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}; }
       catch { return {}; }
     })();
-    if (!AVATAR_CHOICES.some(a => a.file === profile.avatar)) profile.avatar = 'default';
-    if (typeof profile.nick !== 'string' || !profile.nick.trim()) profile.nick = '雪美';
-    if (typeof profile.sig !== 'string') profile.sig = '🐹 今天也要可爱一点，对呀';
+    if (!AVATAR_CHOICES.some(a => a.file === profile.avatar)) profile.avatar = 'avatar-12.jpg'; // 默认紫头发女孩
+    if (typeof profile.nick !== 'string' || !profile.nick.trim()) profile.nick = '*～雪～*';
+    if (typeof profile.sig !== 'string') profile.sig = '每天都是晴天＜（＾－＾）＞';
     const saveProfile = () => {
       try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { /* 忽略 */ }
     };

@@ -36,3 +36,19 @@
   pointer-events: none; font-weight: bold;
   background: #ffffe1; border: 1px solid #111; color: #111;
 }
+/* 导演台在当前 XP 界面录自定义动作：悬浮小条只显示状态和停止/取消，
+   不盖桌面；操作照常真实生效，事件同时被记录。 */
+.xp-director-rec-bar {
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+  z-index: 2147483001; display: flex; align-items: center; gap: 10px;
+  max-width: 94vw; padding: 5px 10px 5px 14px; white-space: nowrap;
+  background: #ffffe1; border: 1px solid #111; color: #111;
+  box-shadow: 2px 2px 4px rgba(0,0,0,.35);
+  font: 13px/1.5 "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+.xp-director-rec-dot { color: #c00; font-weight: bold; }
+.xp-director-rec-bar button {
+  padding: 1px 12px; cursor: pointer;
+  font: inherit; background: #ece9d8; border: 1px solid #7f7f7f;
+}
+.xp-director-rec-bar button:hover { background: #fff; }

@@ -1465,17 +1465,10 @@
     $('deCustomState').classList.add('de-rec-live');
     frame.focus();
   }
-  $('deRecordCustom').addEventListener('click', openCustomRecorder);
-  $('deCustomStart').addEventListener('click', startCustomCapture);
-  $('deCustomCancel').addEventListener('click', () => {
-    closeCustomRecorder();
-    setMsg('已取消录制自定义动作。');
-  });
-  $('deCustomStop').addEventListener('click', () => {
-    if (!customRec) return;
-    const events = sanitizeEvents(customRec.events);
+  // 录完起名保存（预览录制和当前界面录制共用）
+  function finishCustomRecording(rawEvents) {
+    const events = sanitizeEvents(rawEvents);
     const duration = events.at(-1)?.t || 0;
-    closeCustomRecorder();
     if (!events.length) {
       setMsg('没录到任何操作，这次不保存。', true);
       return;
@@ -1489,6 +1482,105 @@
     saveCustomLib(); renderCustomLib();
     setMsg(`已保存自定义「${item.name}」（${events.length} 个事件，${fmtEst(duration)}），` +
       '在左栏点「插入」加进时间顺序。');
+  }
+
+  // ---- 当前界面录制（默认）：找开着的 XP 页，在它现在的界面上录，
+  // 操作真实生效；找不到/播放中回退预览录制。录制期间导演台缩到
+  // 右上角让开，停止/取消后恢复。停止操作本身不录（XP 端排除小条）。
+  let liveRec = null; // {id, phase, ackTimer, geom}
+  function liveRecRestoreWindow() {
+    const g = liveRec?.geom;
+    if (!g) return;
+    try { window.resizeTo(g.w, g.h); window.moveTo(g.x, g.y); } catch {}
+  }
+  function liveRecEnd() {
+    if (!liveRec) return;
+    clearTimeout(liveRec.ackTimer);
+    liveRecRestoreWindow();
+    liveRec = null;
+    $('deLiveRecBar').hidden = true;
+  }
+  function liveRecSend(kind) {
+    if (!liveRec) return;
+    try { pickBc?.postMessage({kind, id: liveRec.id}); } catch {}
+  }
+  function startLiveRecord() {
+    if (rec) { setMsg('录像中不能录自定义动作，先停止录像。', true); return; }
+    if (!pickBc) { openCustomRecorder(); return; }
+    if (liveRec) { liveRecSend('record-cancel'); liveRecEnd(); }
+    if (livePick) livePickCancel(false);
+    const id = uid('rec');
+    liveRec = {id, phase: 'wait-ack', geom: null, ackTimer: null};
+    try { pickBc.postMessage({kind: 'record-request', id}); }
+    catch { liveRec = null; openCustomRecorder(); return; }
+    setMsg('正在找开着的 XP 页…');
+    liveRec.ackTimer = setTimeout(() => {
+      if (liveRec?.id !== id || liveRec.phase !== 'wait-ack') return;
+      liveRecEnd();
+      setMsg('没找到开着的 XP 页（或 XP 不是中文版），改用预览录制。');
+      openCustomRecorder();
+    }, 900);
+  }
+  if (pickBc) {
+    const prevPickOnMessage = pickBc.onmessage;
+    pickBc.onmessage = e => {
+      const m = e.data || {};
+      if (!liveRec || m.id !== liveRec.id) { prevPickOnMessage?.(e); return; }
+      if (m.kind === 'record-ack' && liveRec.phase === 'wait-ack') {
+        if (m.busy) {
+          liveRecEnd();
+          setMsg('XP 正在播放或录制，先停下再录；这次改用预览录制。', true);
+          openCustomRecorder();
+          return;
+        }
+        liveRec.phase = 'recording';
+        clearTimeout(liveRec.ackTimer);
+        try {
+          pickBc.postMessage({kind: 'record-go', id: liveRec.id,
+            instance: m.instance});
+        } catch {}
+        try {
+          if (window.outerWidth < screen.availWidth ||
+              window.outerHeight < screen.availHeight) {
+            liveRec.geom = {w: window.outerWidth, h: window.outerHeight,
+              x: window.screenX, y: window.screenY};
+            window.resizeTo(420, 200);
+            window.moveTo(screen.availWidth - 436, 24);
+          }
+        } catch {}
+        try { window.opener?.focus(); } catch {}
+        $('deLiveRecBar').hidden = false;
+        setMsg('已在当前 XP 界面开始录制：照常操作，录完点 XP 上小条的「停止并保存」。');
+        return;
+      }
+      if (m.kind === 'record-result') {
+        const done = m.status === 'done';
+        const events = m.events || [];
+        liveRecEnd();
+        try { window.focus(); } catch {}
+        if (!done) { setMsg('已取消录制自定义动作。'); return; }
+        finishCustomRecording(events);
+      }
+    };
+  }
+  $('deLiveRecStop').addEventListener('click', () => liveRecSend('record-stop'));
+  $('deLiveRecCancel').addEventListener('click', () => liveRecSend('record-cancel'));
+  $('deLiveRecPreview').addEventListener('click', () => {
+    liveRecSend('record-cancel');
+    liveRecEnd();
+    openCustomRecorder();
+  });
+  $('deRecordCustom').addEventListener('click', startLiveRecord);
+  $('deCustomStart').addEventListener('click', startCustomCapture);
+  $('deCustomCancel').addEventListener('click', () => {
+    closeCustomRecorder();
+    setMsg('已取消录制自定义动作。');
+  });
+  $('deCustomStop').addEventListener('click', () => {
+    if (!customRec) return;
+    const events = customRec.events;
+    closeCustomRecorder();
+    finishCustomRecording(events);
   });
   window.addEventListener('resize', () => {
     if (!$('deCustomRecorder').hidden) customStageScale();

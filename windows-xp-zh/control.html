@@ -69,9 +69,9 @@
       <button type="button" class="de-add-seg" id="deAddSeg" title="在最后加一个空分段">＋ 新增分段</button>
       <p class="de-col-title de-left-title"><span>②</span> 增加动作 <small>点一下插到选中条后面</small></p>
       <div class="de-add-grid" id="deAddGrid" aria-label="添加动作"></div>
-      <p class="de-col-title de-left-title"><span>✦</span> 自定义动作 <small>自己操作一遍录下来</small></p>
+      <p class="de-col-title de-left-title"><span>✦</span> 自定义动作 <small>在当前 XP 界面操作一遍录下来</small></p>
       <button type="button" class="de-record-custom" id="deRecordCustom"
-        title="打开 XP 预览，你自己用鼠标键盘操作桌面，过程会被录成一条自定义动作">⏺ 录制自定义动作</button>
+        title="在当前开着的 XP 界面上录：照常操作桌面和窗口，过程会被录成一条自定义动作；没开 XP 页时改用预览">⏺ 录制自定义动作</button>
       <div id="deCustomList" class="de-custom-list"></div>
       <p class="de-col-title de-left-title"><span>③</span> 当前动作参数 <small>点右边一条来改</small></p>
       <div id="deInspector" class="de-inspector"></div>
@@ -382,6 +382,12 @@
     <span>🎯 正在当前 XP 界面上取坐标：切到 XP 页点一下位置就填回来，Esc 取消。</span>
     <button type="button" id="deLivePickCancel">取消取坐标</button>
     <button type="button" id="deLivePickPreview">改用预览取坐标</button>
+  </div>
+  <div class="de-live-pick-bar" id="deLiveRecBar" hidden role="status">
+    <span>⏺ 正在当前 XP 界面上录制：切到 XP 页照常操作，录完点停止。</span>
+    <button type="button" id="deLiveRecStop">停止并保存</button>
+    <button type="button" id="deLiveRecCancel">取消录制</button>
+    <button type="button" id="deLiveRecPreview">改用预览录制</button>
   </div>
   <div class="de-coord-picker" id="deCoordPicker" hidden role="dialog" aria-label="取坐标">
     <div class="de-coord-box">
@@ -887,6 +893,6 @@ renderLog();
 })();
 </script>
 
-<script src="js/director-editor.js?v=12"></script>
+<script src="js/director-editor.js?v=13"></script>
 </body>
 </html>

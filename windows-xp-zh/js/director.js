@@ -676,6 +676,7 @@
       return;
     }
     endPick('cancelled'); // 播放开始先收起取坐标捕获层
+    endRecord('cancelled'); // 录制中开始播放则丢弃这段录制
     const tk = ++token; // 新播放先停旧的
     playing = true;
     pos = {x: 512, y: 384};
@@ -866,7 +867,7 @@
         const m = e.data || {};
         if (m.kind === 'pick-request' && m.id) {
           if (!pickEligible()) return;
-          if (playing) {
+          if (playing || activeRecord) {
             pickSay({kind: 'pick-ack', id: m.id,
               instance: pickInstance, busy: true});
             return;
@@ -898,6 +899,136 @@
         }
       };
     } catch { pickBc = null; }
+  }
+
+  // ---------- 在当前 XP 界面录自定义动作（control.html -> 本页） ----------
+  // 与取坐标同一频道握手。录制时只监听不拦截：老大在真实桌面/窗口
+  // 上操作，窗口真的打开、按钮真的按下，鼠标/滚轮/键盘事件同时按
+  // 1024×768 逻辑坐标记录（格式与预览录制一致，回放同一套）。
+  // 悬浮小条显示计时和事件数，点「停止并保存」或导演台那边停止；
+  // 小条自身的点击不录进去。取消则整段丢弃。
+  let pendingRecord = null;
+  let activeRecord = null;
+  function endRecord(status) {
+    if (!activeRecord) return;
+    const rec = activeRecord;
+    activeRecord = null;
+    clearInterval(rec.timer);
+    rec.detach.forEach(fn => { try { fn(); } catch {} });
+    rec.bar.remove();
+    pickSay({kind: 'record-result', id: rec.id, instance: pickInstance,
+      status, events: status === 'done' ? rec.events : [],
+      duration: rec.events.at(-1)?.t || 0});
+  }
+  function openRecord(id) {
+    if (activePick) endPick('cancelled');
+    if (activeRecord) endRecord('cancelled');
+    const bar = document.createElement('div');
+    bar.className = 'xp-director-rec-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML =
+      '<span class="xp-director-rec-dot">● 录制中</span>' +
+      '<span class="xp-director-rec-state">00:00 · 0 个事件</span>' +
+      '<button type="button" data-rec-stop>停止并保存</button>' +
+      '<button type="button" data-rec-cancel>取消</button>';
+    document.documentElement.appendChild(bar);
+    const stateEl = bar.querySelector('.xp-director-rec-state');
+    const events = [];
+    const startedAt = performance.now();
+    const detach = [];
+    let lastMove = 0, lastPos = null;
+    const now = () => Math.round(performance.now() - startedAt);
+    const push = ev => { if (events.length < 8000) events.push(ev); };
+    const inBar = e => e.target?.closest?.('.xp-director-rec-bar');
+    const on = (type, fn, opts) => {
+      document.addEventListener(type, fn, opts);
+      detach.push(() => document.removeEventListener(type, fn, opts));
+    };
+    on('mousemove', e => {
+      if (inBar(e)) return;
+      const t = now();
+      if (t - lastMove < 40) return;
+      const p = pickLogical(e.clientX, e.clientY);
+      if (lastPos && Math.hypot(p.x - lastPos.x, p.y - lastPos.y) < 3) return;
+      lastMove = t; lastPos = p;
+      push({t, k: 'm', ...p});
+    }, true);
+    const mouse = k => e => {
+      if (inBar(e)) return;
+      push({t: now(), k, ...pickLogical(e.clientX, e.clientY),
+        b: clamp(e.button, 0, 2)});
+    };
+    on('mousedown', mouse('d'), true);
+    on('mouseup', mouse('u'), true);
+    on('click', mouse('c'), true);
+    on('dblclick', mouse('dc'), true);
+    on('contextmenu', mouse('ctx'), true);
+    on('wheel', e => {
+      if (inBar(e)) return;
+      push({t: now(), k: 'w', ...pickLogical(e.clientX, e.clientY),
+        dy: Math.round(clamp(e.deltaY *
+          (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 600 : 1),
+          -5000, 5000))});
+    }, {capture: true, passive: true});
+    const modBits = e => (e.shiftKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) |
+      (e.altKey ? 4 : 0) | (e.metaKey ? 8 : 0);
+    on('keydown', e => push({t: now(), k: 'kd', key: e.key,
+      code: e.code, mod: modBits(e)}), true);
+    on('keyup', e => push({t: now(), k: 'ku', key: e.key,
+      code: e.code, mod: modBits(e)}), true);
+    bar.querySelector('[data-rec-stop]')
+      .addEventListener('click', () => endRecord('done'));
+    bar.querySelector('[data-rec-cancel]')
+      .addEventListener('click', () => endRecord('cancelled'));
+    const timer = setInterval(() => {
+      const sec = Math.floor((performance.now() - startedAt) / 1000);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(sec % 60).padStart(2, '0');
+      stateEl.textContent = `${mm}:${ss} · ${events.length} 个事件`;
+      if (sec >= 600) endRecord('done'); // 上限 10 分钟
+    }, 200);
+    activeRecord = {id, bar, events, detach, timer};
+    try { window.focus(); } catch {}
+  }
+  if (pickBc) {
+    const prevOnMessage = pickBc.onmessage;
+    pickBc.onmessage = e => {
+      const m = e.data || {};
+      if (m.kind === 'record-request' && m.id) {
+        if (!pickEligible()) return;
+        if (playing || activeRecord) {
+          pickSay({kind: 'record-ack', id: m.id,
+            instance: pickInstance, busy: true});
+          return;
+        }
+        clearTimeout(pendingRecord?.timer);
+        pendingRecord = {id: m.id,
+          timer: setTimeout(() => { pendingRecord = null; }, 6000)};
+        pickSay({kind: 'record-ack', id: m.id, instance: pickInstance});
+        return;
+      }
+      if (m.kind === 'record-go' && m.id) {
+        if (m.instance === pickInstance && pendingRecord?.id === m.id) {
+          clearTimeout(pendingRecord.timer);
+          pendingRecord = null;
+          openRecord(m.id);
+        } else if (pendingRecord?.id === m.id) {
+          clearTimeout(pendingRecord.timer);
+          pendingRecord = null;
+        }
+        return;
+      }
+      if ((m.kind === 'record-stop' || m.kind === 'record-cancel') && m.id) {
+        if (pendingRecord?.id === m.id) {
+          clearTimeout(pendingRecord.timer);
+          pendingRecord = null;
+        }
+        if (activeRecord?.id === m.id)
+          endRecord(m.kind === 'record-stop' ? 'done' : 'cancelled');
+        return;
+      }
+      prevOnMessage?.(e);
+    };
   }
 
   // ---------- 副屏遥控打字（黄金矿工 -> remote.html） ----------
@@ -988,5 +1119,6 @@
   window.__xpDirectorPlayer = {play, stop, segmentText, playCustom, fireRules, loadRules,
     remoteInstance, pickLogical, get playing() { return playing; },
     get picking() { return !!activePick; },
+    get recording() { return !!activeRecord; },
     get remoteTyping() { return remoteTyping; }};
 })();

@@ -3,12 +3,12 @@
    版式照用户截图，logo 为文字排版，无官方图片资产。数据存 state.mail。 */
 (() => {
   const {esc, webPages: pages, state, persist} = XP;
-  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认雪美）
+  // 主人昵称与 QQ 主面板同步（换头像面板里改，存 q0-profile，默认*～雪～*）
   const ownerNick = () => {
     try {
       const n = (JSON.parse(localStorage.getItem('q0-profile') || '{}') || {}).nick;
-      return typeof n === 'string' && n.trim() ? n.trim() : '雪美';
-    } catch { return '雪美'; }
+      return typeof n === 'string' && n.trim() ? n.trim() : '*～雪～*';
+    } catch { return '*～雪～*'; }
   };
   const displayNick = s => String(s.account) === '836198725' ? ownerNick() : (s.nick || s.account);
 

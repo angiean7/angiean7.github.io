@@ -196,6 +196,30 @@ test('取坐标（当前界面）：导演台请求、XP 当前界面捕获层�
   assert.ok(editor.includes('在当前 XP 界面上点位置'));
 });
 
+test('自定义动作当前界面录制：XP 真实操作录制、悬浮条停止、回退预览', () => {
+  const control = read('control.html');
+  const editor = read('js/director-editor.js');
+  const player = read('js/director.js');
+  const playerCss = read('director.css');
+  for (const kind of ['record-request', 'record-ack', 'record-go',
+    'record-result', 'record-stop', 'record-cancel'])
+    assert.ok(editor.includes(kind) && player.includes(kind), kind);
+  // XP 端悬浮小条停止/取消，小条自身点击不录，事件格式与预览一致
+  assert.ok(player.includes('xp-director-rec-bar'));
+  assert.ok(player.includes('data-rec-stop'));
+  assert.ok(player.includes("closest?.('.xp-director-rec-bar')"));
+  assert.ok(playerCss.includes('.xp-director-rec-bar {'));
+  for (const k of ["k: 'm'", "mouse('d')", "mouse('dc')", "mouse('ctx')",
+    "k: 'w'", "k: 'kd'", "k: 'ku'"])
+    assert.ok(player.includes(k), k);
+  // 导演台默认当前界面录，找不到 XP 页回退预览，录完共用保存
+  assert.ok(control.includes('id="deLiveRecBar"'));
+  assert.ok(editor.includes('startLiveRecord'));
+  assert.ok(editor.includes('finishCustomRecording'));
+  assert.ok(editor.includes("addEventListener('click', startLiveRecord)"));
+  assert.ok(control.includes('在当前开着的 XP 界面上录'));
+});
+
 test('打字速度整体提速：慢速=原熟练档，逐级加快', () => {
   const player = read('js/director.js');
   const editor = read('js/director-editor.js');
@@ -306,6 +330,6 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
-  assert.ok(index.includes('js/director.js?v=11'));
+  assert.ok(index.includes('js/director.js?v=12'));
   assert.ok(index.includes('js/start.js?v=99'));
 });
