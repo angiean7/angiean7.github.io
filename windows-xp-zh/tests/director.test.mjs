@@ -316,7 +316,7 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   const index = read('index.html');
   assert.ok(start.includes("fake:'remote'")); // 黄金矿工不再是静默假图标
   assert.ok(start.includes("window.open('','xp-remote-type'")); // 同名复用已开面板不重导航
-  assert.ok(start.includes("'remote.html?v=4'"));
+  assert.ok(start.includes("'remote.html?v=5'"));
   // Alt+T 唤醒面板，记住原聚焦元素，收起时精确还回（如 QQ 输入框）
   assert.ok(start.includes("e.altKey") && start.includes("wakeRemote"));
   assert.ok(start.includes('remoteReturnEl') && start.includes("'xp-remote-return'"));
@@ -334,10 +334,12 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(remote.includes('回车执行')); // 输入框回车执行
   assert.ok(remote.includes('presetLines')); // 预设台词上下键选、回车执行
   assert.ok(remote.includes('xp-remote-preset-v1')); // 台词 txt 导入后持久化
+  assert.ok(remote.includes('focusLinesOrText')); // Alt+T 唤醒焦点落台词列表，全键盘不用鼠标
+  assert.ok(start.includes('showFakeCaret') && start.includes('xp-fake-caret')); // 唤醒后主屏假光标继续闪
   assert.ok(player.includes("'xp-remote-type-v1'"));
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个
   assert.ok(player.includes('await typeText({text: job.text')); // 复用拼音打字模拟
   assert.ok(index.includes('js/director.js?v=12'));
-  assert.ok(index.includes('js/start.js?v=101'));
+  assert.ok(index.includes('js/start.js?v=102'));
 });

@@ -30,6 +30,99 @@ let bootGeneration=0,startupPending=false;
 function desktopItems(){return [...baseIcons.filter(i=>XP.zhEdition||!['ttplayer','q0','vicecity','pvz','goldminer','pps','xunlei','qqspeed','cs16','richman','sayonara'].includes(i.id)).map(i=>({...i,label:i.id==='paint'?(XP.zhEdition?'画图':'Paint'):t(i.label),icon:i.id==='recycle'?XP.recycleIcon():i.icon})),...state.files.filter(f=>f.parent==='desktop'&&!f.deleted&&(XP.zhEdition||(!/^(photo|txt|zip)-/.test(f.id)&&f.id!=='folder-mojibake'&&f.target!=='exe-mojibake'))).map(f=>({id:f.id,label:f.id==='folder-games'?t('text_games'):f.name,icon:XP.fileIcon(f),file:f.id,shortcut:f.type==='shortcut'}))];}
 let fakeErrorWin=null;
 let remoteWin=null,remoteReturnEl=null,remoteReturnSel=null,remoteReturnRange=null,remoteReturnSelector=null;
+// 假光标：Alt+T 唤醒遥控面板后焦点去了副屏，主屏输入框真光标会停闪，
+// 拍出来像没在输入。焦点离开时在原光标位置留一个同位置、Windows 节奏
+// （约 530ms 半周期）闪烁的假光标覆盖层；每帧跟随原元素（窗口移动/
+// 滚动/遥控打字上屏都跟得上），原窗口关掉/最小化/被别的窗口盖住就藏，
+// Alt+T 焦点还回来时撤掉，真光标接管不重影。
+let fakeCaretEl=null,fakeCaretTarget=null,fakeCaretRaf=0;
+function caretRectOf(el){
+ const er=el.getBoundingClientRect();
+ if(!er.width||!er.height)return null;
+ const cs=getComputedStyle(el);
+ if(cs.display==='none'||cs.visibility==='hidden')return null;
+ const scale=el.offsetWidth?er.width/el.offsetWidth:1;
+ let x,y,h=parseFloat(cs.fontSize)*scale||14;
+ if(el.isContentEditable){
+  const sel=getSelection();
+  let range=null;
+  if(sel.rangeCount&&el.contains(sel.anchorNode)){
+   range=sel.getRangeAt(0).cloneRange();range.collapse(true);
+  }else if(remoteReturnRange&&el.contains(remoteReturnRange.startContainer)){
+   range=remoteReturnRange.cloneRange();range.collapse(true);
+  }
+  if(range){
+   const r=range.getClientRects()[0]||range.getBoundingClientRect();
+   x=r.left;y=r.top;if(r.height)h=r.height;
+   if(!r.height&&!r.width){x=er.left+parseFloat(cs.paddingLeft)*scale;y=er.top+parseFloat(cs.paddingTop)*scale;}
+  }else{x=er.left+parseFloat(cs.paddingLeft)*scale;y=er.top+parseFloat(cs.paddingTop)*scale;}
+ }else if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){
+  // 镜像 div 量光标前文字的宽高（input 单行、textarea 按行折）
+  const pos=el.selectionStart??el.value.length;
+  const mirror=document.createElement('div');
+  const props=['fontFamily','fontSize','fontWeight','fontStyle','letterSpacing','lineHeight','textTransform','wordSpacing','textIndent'];
+  mirror.style.cssText='position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;word-wrap:break-word;overflow:hidden';
+  for(const p of props)mirror.style[p]=cs[p];
+  const padL=parseFloat(cs.paddingLeft),padR=parseFloat(cs.paddingRight);
+  mirror.style.width=(el.clientWidth-padL-padR)+'px';
+  mirror.textContent=el.value.slice(0,pos);
+  const marker=document.createElement('span');marker.textContent='​';
+  mirror.append(marker);document.body.append(mirror);
+  const mr=mirror.getBoundingClientRect(),kr=marker.getBoundingClientRect();
+  mirror.remove();
+  x=er.left+(parseFloat(cs.borderLeftWidth)+padL+(kr.left-mr.left)-el.scrollLeft)*scale;
+  y=er.top+(parseFloat(cs.borderTopWidth)+parseFloat(cs.paddingTop)+(kr.top-mr.top)-el.scrollTop)*scale;
+  if(kr.height)h=kr.height*scale;
+ }else return null;
+ // 光标滚出输入框可视区就不画；被别的窗口盖住也不画（防穿帮透视）
+ if(x<er.left-1||x>er.right+1||y+h<er.top||y>er.bottom)return null;
+ const top=document.elementFromPoint(Math.min(x+1,innerWidth-1),Math.min(y+h/2,innerHeight-1));
+ if(top&&top!==el&&!el.contains(top)&&top!==fakeCaretEl)return null;
+ return{x,y,h};
+}
+function fakeCaretTick(){
+ fakeCaretRaf=0;
+ const el=fakeCaretTarget;
+ if(!el||!fakeCaretEl)return;
+ if(!el.isConnected){hideFakeCaret();return;}
+ const r=caretRectOf(el);
+ if(r){
+  fakeCaretEl.style.display='block';
+  fakeCaretEl.style.left=r.x+'px';
+  fakeCaretEl.style.top=r.y+'px';
+  fakeCaretEl.style.height=r.h+'px';
+ }else fakeCaretEl.style.display='none';
+ fakeCaretRaf=requestAnimationFrame(fakeCaretTick);
+}
+function showFakeCaret(el){
+ if(!el||!(el.isContentEditable||el.tagName==='INPUT'||el.tagName==='TEXTAREA'))return;
+ if(el.tagName==='INPUT'&&['checkbox','radio','button','submit','file','hidden'].includes(el.type))return;
+ if(!fakeCaretEl){
+  const st=document.createElement('style');
+  st.textContent='@keyframes xp-fake-caret-blink{0%,49%{opacity:1}50%,100%{opacity:0}}'
+   +'#xp-fake-caret{position:fixed;width:2px;background:#000;z-index:2147483000;pointer-events:none;animation:xp-fake-caret-blink 1.06s step-end infinite}';
+  document.head.append(st);
+  fakeCaretEl=document.createElement('div');fakeCaretEl.id='xp-fake-caret';
+  document.body.append(fakeCaretEl);
+ }
+ fakeCaretTarget=el;
+ // 重新起闪：先亮着，和真光标刚离开时衔接
+ fakeCaretEl.style.animation='none';void fakeCaretEl.offsetWidth;fakeCaretEl.style.animation='';
+ if(!fakeCaretRaf)fakeCaretRaf=requestAnimationFrame(fakeCaretTick);
+}
+function hideFakeCaret(){
+ fakeCaretTarget=null;
+ if(fakeCaretRaf)cancelAnimationFrame(fakeCaretRaf);
+ fakeCaretRaf=0;
+ if(fakeCaretEl)fakeCaretEl.style.display='none';
+}
+// 老大真人回到主屏（点/敲 XP 页、窗口重新聚焦）就撤假光标；
+// 导演台合成事件 isTrusted=false，不误撤，遥控打字期间光标照常闪。
+document.addEventListener('pointerdown',e=>{if(e.isTrusted)hideFakeCaret();},true);
+document.addEventListener('keydown',e=>{
+ if(e.isTrusted&&!(e.altKey&&e.key.toLowerCase()==='t'))hideFakeCaret();
+},true);
+window.addEventListener('focus',()=>hideFakeCaret());
 // 遥控打字面板（remote.html 小窗）唤醒：已开着就只聚焦+让它聚焦输入框，
 // 不重新导航（保住已打的字/台词选中行）；没开才新开。同名窗口复用，
 // XP 页刷新后丢了引用也能靠名字找回已开的那个。唤醒前记住当前聚焦的
@@ -51,6 +144,7 @@ function wakeRemote(){
    if(sel.rangeCount&&ae.contains(sel.anchorNode))
     remoteReturnRange=sel.getRangeAt(0).cloneRange();
   }catch{}
+  showFakeCaret(ae); // 焦点去副屏后主屏光标继续闪（拍视频不穿帮）
  }
  try{
   if(remoteWin&&!remoteWin.closed){
@@ -67,7 +161,7 @@ function wakeRemote(){
    rw.focus();
    rw.postMessage({kind:'xp-remote-focus'},location.origin);
   }else{
-   rw.location.href='remote.html?v=4';
+   rw.location.href='remote.html?v=5';
    rw.focus();
   }
  }catch{/* 弹窗被拦截时不影响桌面 */}
@@ -83,6 +177,7 @@ document.addEventListener('keydown',e=>{
 // 面板收起时把焦点还给唤醒前那个元素（窗口已被关掉就什么都不做）
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||e.data?.kind!=='xp-remote-return')return;
+ hideFakeCaret(); // 真光标接管，假的先撤不重影
  let el=remoteReturnEl;
  if(el&&!el.isConnected&&remoteReturnSelector){
   const cands=[...document.querySelectorAll(remoteReturnSelector)]

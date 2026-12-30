@@ -195,7 +195,7 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(start,/fakeErrorWin/);
  assert.match(start,/无法启动此程序。缺少文件 vorbisFile\.dll/);
  assert.match(start,/createWindow\(\{title:item\.label,icon:'vice-city',app:'vicecity'/);
- assert.match(html,/js\/start\.js\?v=101/);
+ assert.match(html,/js\/start\.js\?v=102/);
  // 祖玛/7-Zip 已删：图标表与箭头规则无残留，默认格位排齐填满空位（第二列上移补位、迅雷补第二列底、第三列上移）
  assert.doesNotMatch(start,/'7zip'|'zuma'/);
  assert.doesNotMatch(read('styles.css'),/data-icon-id="(?:7zip|zuma)"/);
@@ -256,9 +256,10 @@ test('QQ2009 desktop shortcut is Chinese-edition only and opens the login window
  assert.match(core,/:'notepad-file';/);
  assert.match(start,/photo\|txt\|zip/);
  assert.doesNotMatch(start,/thumb:true/); assert.doesNotMatch(read('styles.css'),/thumb-icon/); assert.match(core,/file\.type==='image'\?'image-file'/);
- assert.match(html,/js\/core\.js\?v=79/);
+ assert.match(html,/js\/core\.js\?v=80/);
  // XP 时钟可控：双击任务栏时钟开日期时间属性，设定后 XP.now/nowMs 按设定走（任务栏/文件时间/存档槽位），可恢复真实时间
  assert.match(core,/const nowMs=\(\)=>Date\.now\(\)\+\(Number\(state\.clockOffset\)\|\|0\)/);
+ assert.match(core,/new Date\(2009,8,15,20,0,0\)/); // 中文版默认日期 2009/9/15 20:00，拨过的存档优先
  assert.match(core,/modified:nowMs\(\)/);assert.match(read('js/sayonara-game.js'),/time: XP\.nowMs\(\)/);
  assert.match(read('js/utilities.js'),/data-real-time/);assert.match(read('js/utilities.js'),/draft\.time\.length===5/);
  assert.match(read('lang/zh.js'),/text_restore_real_time/);
@@ -1208,5 +1209,5 @@ test('Mojibake translator zip extract exe shortcut flow',()=>{
  assert.match(moji,/剩余时间/);
  assert.match(moji,/icon: 'mojibake'/); // exe/面板用行书「JIS解码器」图标 assets/icons/mojibake.png（无边框无装饰透明底）
  assert.match(core,/file\.type==='program'\?\(file\.icon\|\|'windows'\)/);
- assert.match(html,/js\/core\.js\?v=79/);
+ assert.match(html,/js\/core\.js\?v=80/);
 });

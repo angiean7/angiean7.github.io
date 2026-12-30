@@ -28,7 +28,7 @@ body{background:#3a6ea5;font:12px/1.5 "Fusion Pixel Latin","WinXP SimSun Pixel",
 .xp-dot.busy{background:#e8a13a}
 fieldset{border:1px solid #d0d0bf;border-radius:3px;margin:0 0 10px;padding:10px}
 legend{color:#0046d5;padding:0 4px}
-textarea{width:100%;height:96px;resize:vertical;border:1px solid #7f9db9;background:#fff;padding:6px;font:inherit;font-size:14px}
+textarea{width:100%;height:96px;resize:vertical;border:1px solid #7f9db9;background:#fff;padding:6px;font:inherit;font-size:14px;caret-color:#000}
 textarea:focus{outline:none;border-color:#316ac5}
 .xp-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:9px}
 .xp-row label{display:flex;align-items:center;gap:4px}
@@ -96,7 +96,7 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
       <ul class="xp-history" id="remoteHistory"></ul>
       <p class="xp-note" id="remoteHistoryEmpty">还没有记录。</p>
     </fieldset>
-    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。回车执行；预设台词上下键选、回车执行，执行后自动跳到下一句。主屏 XP 页按 Alt+T 唤醒这个窗口并聚焦输入框；在这里再按 Alt+T 或 Esc，焦点回到主屏。</p>
+    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。回车执行；预设台词上下键选、回车执行，执行后自动跳到下一句。主屏 XP 页按 Alt+T 唤醒这个窗口，焦点直接落预设台词列表，上下键选、回车执行，不用碰鼠标（Tab 切输入框手动打字）；在这里再按 Alt+T 或 Esc，焦点回到主屏。唤醒期间主屏输入框光标照常闪。</p>
   </div>
   <footer class="xp-statusbar" id="remoteFoot">BroadcastChannel 同机通讯，不用服务器</footer>
 </main>
@@ -237,7 +237,10 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     sel = 0; renderLines();
   });
   presetLines.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (e.key === 'Tab') { // 手动打字路径：Tab 切到输入框，不用鼠标
+      e.preventDefault();
+      textEl.focus();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       sel = Math.max(0, Math.min(lines.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1)));
       renderLines();
@@ -258,14 +261,22 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     e.target.value = '';
   });
   renderLines();
-  // Alt+T 唤醒/收起：XP 页按 Alt+T 把本窗叫到前面并聚焦输入框；
+  // Alt+T 唤醒/收起：XP 页按 Alt+T 把本窗叫到前面，焦点直接落预设
+  // 台词列表（选中行保持上次进度、不重置），上下键选、回车执行，
+  // 全程不用鼠标；没台词才落输入框。Tab 可切输入框手动打字。
   // 本窗里再按 Alt+T 或 Esc 把焦点还回 XP 页（窗口不关，字不丢）。
   // 捕获阶段拦下，输入框打字时也管用；拼音组词中的 Esc 先让给输入法。
   let returnWin = null; // 这次是谁唤醒的（XP 页或导演台），收起就还给谁
+  function focusLinesOrText() {
+    if (lines.length) {
+      presetLines.focus();
+      presetLines.children[sel]?.scrollIntoView({block: 'nearest'});
+    } else textEl.focus();
+  }
   window.addEventListener('message', e => {
     if (e.origin === location.origin && e.data?.kind === 'xp-remote-focus') {
       returnWin = e.source;
-      textEl.focus();
+      focusLinesOrText();
     }
   });
   document.addEventListener('keydown', e => {
@@ -284,7 +295,7 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     busy = false;
     setStatus(instance ? 'on' : 'off', '已发送停止。');
   };
-  textEl.focus();
+  focusLinesOrText();
 })();
 </script>
 </body>
