@@ -639,8 +639,6 @@
         r.parts, r.from === 'me', r.time || undefined, r.kind,
         {restore: true, deferScroll: true}));
       scrollBottom(msgs); // 打开滚到底看最新，往上滚看旧记录
-    } else {
-      appendMsg(friend.nick, '很高兴和你做朋友', false);
     }
     // 导演来消息入口：开着直达，未读 pending 打开时补上（见 receiveMsg）。
     msgHandlers.set(friend.id, (text, atTime, kind, opts) =>
@@ -841,10 +839,6 @@
   // 主面板据返回值/事件做群头像跳+托盘群头像闪。收到必响 msg.mp3。----
   const openGroupChats = new Map();
   const groupMsgHandlers = new Map(); // groupId -> (member, text) => append
-  const groupReplyQueues = new Map(); // groupId -> Promise 链尾（排队不刷屏）
-  const GROUP_DAILY = ['哈哈哈笑死', '顶一个！', '我刚上线，聊啥呢', '沙发！',
-    '顶楼上', '这个我知道，我空间转了', '晚上一起偷菜啊', '潜水党冒个泡',
-    '作业写完了吗你们', '群主发个公告呗'];
   const groupKey = group => 'group:' + group.id;
   const playMsgSound = () => {
     try { new Audio('assets/q02008/sounds-qq2006/msg.mp3').play().catch(() => {}); }
@@ -884,41 +878,6 @@
     savePending();
     return 'pending';
   }
-  // 自己发群消息后的成员延时回复：群里有测试 pattern 成员（秒回/话痨/慢回，
-  // 在线）按各自 pattern 逐个排队回复；没有则随机一位在线普通成员延时
-  // 日常回复一句。群窗标题不显示谁正在输入（老大定，私聊保留）；
-  // 回复到达窗关/最小化存
-  // pending 并发 q0-incoming（friendId=group:<id>）让主面板群头像跳+托盘闪。
-  function queueGroupReplies(group, userText) {
-    const testers = group.members.filter(m =>
-      ['fast', 'pig', 'slow'].includes(m.pattern) && m.status === 'online');
-    let plans;
-    if (testers.length) {
-      plans = testers.map(m => ({member: m, plan: planReply(m, userText)}))
-        .filter(x => x.plan);
-    } else {
-      const pool = group.members.filter(m => m.status === 'online' && !m.pattern);
-      if (!pool.length) return;
-      const member = pool[Math.floor(Math.random() * pool.length)];
-      plans = [{member, plan: {delay: 1800 + Math.floor(Math.random() * 1500), gap: 0,
-        typing: true, texts: [keywordReply(userText) || rotate('group', GROUP_DAILY)]}}];
-    }
-    const run = async () => {
-      for (const {member, plan} of plans) {
-        await sleepMs(plan.delay);
-        for (let i = 0; i < plan.texts.length; i++) {
-          if (i > 0) await sleepMs(plan.gap);
-          const result = receiveGroup(group, member, plan.texts[i]);
-          if (result === 'pending')
-            window.dispatchEvent(new CustomEvent('q0-incoming',
-              {detail: {friendId: groupKey(group)}}));
-        }
-      }
-    };
-    const tail = (groupReplyQueues.get(group.id) || Promise.resolve()).then(run, run);
-    groupReplyQueues.set(group.id, tail);
-  }
-
   function openGroup(group) {
     if (!XP.zhEdition || !group) return null;
     const existing = openGroupChats.get(group.id);
@@ -1098,27 +1057,6 @@
       });
       scrollBottom(msgs);
     }
-    const owner = group.members.find(m => m.id === group.ownerId) || group.members[0];
-    const talkers = [owner, ...group.members.filter(m =>
-      m !== owner && m.status === 'online')].filter(Boolean);
-    const seedLines = isDisc
-      ? ['周六下午补番说好了啊，谁迟到谁请汽水', '我带薯片，上次那包辣条味的绝了',
-         '先把作业写完，不然我妈不让开电脑', '行，我写完在群里喊一声']
-      : ['有人在吗，刚换了新头像，好看不', '好看是好看，就是我红钻又快到期了，续不续啊',
-         '先别续了，省下钱周末去吃麻辣烫', '哈哈哈行，青春就这么点零花钱，得花在刀刃上'];
-    if (!groupHistory.length) seedLines.forEach((line, i) => {
-      const m = talkers[i % talkers.length];
-      if (!m) return;
-      if (i === 3) { // 末条带个经典表情GIF混排
-        const frag = document.createDocumentFragment();
-        frag.append(document.createTextNode(line + ' '));
-        const im = document.createElement('img');
-        im.className = 'q0c-emo'; im.src = 'assets/q0-emoticons/old/0.gif';
-        im.alt = '[表情0]'; im.draggable = false;
-        frag.appendChild(im);
-        appendGroupMsg(m, frag, false);
-      } else appendGroupMsg(m, line, false);
-    });
     drainGroupPending(group, true);
     scrollBottom(msgs); // 打开群窗滚到底看最新
 
@@ -1201,12 +1139,10 @@
     const inputEmpty = () => !input.querySelector('img') && !input.textContent.trim();
     const send = () => {
       if (inputEmpty()) { input.focus(); return; }
-      const plain = input.textContent.trim();
       const frag = document.createDocumentFragment();
       while (input.firstChild) frag.appendChild(input.firstChild);
       appendGroupMsg(null, frag, true);
       input.focus();
-      queueGroupReplies(group, plain);
     };
     $('.q0c-send-btn').onclick = send;
     input.addEventListener('keydown', e => {

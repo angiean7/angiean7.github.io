@@ -263,7 +263,7 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   const start = read('js/start.js');
   const index = read('index.html');
   assert.ok(start.includes("fake:'remote'")); // 黄金矿工不再是静默假图标
-  assert.ok(start.includes("window.open('remote.html','xp-remote-type'"));
+  assert.ok(start.includes("window.open('remote.html?v=2','xp-remote-type'"));
   for (const id of ['remoteText', 'remoteSpeed', 'remoteSend', 'remoteTypo',
     'remoteGo', 'remoteStop', 'remoteClear', 'remoteStatus', 'remoteHistory'])
     assert.ok(remote.includes(`id="${id}"`), id);
@@ -272,8 +272,8 @@ test('副屏遥控打字：黄金矿工入口/remote 页/BroadcastChannel/XP 端
   assert.ok(remote.includes("'xp-remote-type-v1'"));
   assert.ok(remote.includes("kind: 'type'") && remote.includes("kind: 'ping'"));
   assert.ok(remote.includes('xp-remote-history-v1')); // 最近打过可回填
-  assert.ok(remote.includes('Ctrl+Shift+Enter')); // 执行快捷键，浏览器不抢
-  assert.match(remote, /e\.key === 'Enter' && e\.ctrlKey && e\.shiftKey/);
+  assert.ok(remote.includes('快捷键 F8 执行')); // 执行快捷键，浏览器不抢
+  assert.match(remote, /e\.key === 'F8'/);
   assert.ok(player.includes("'xp-remote-type-v1'"));
   assert.ok(player.includes('remotePump')); // 排队顺序打
   assert.ok(player.includes('remoteInstance')); // 多 XP 页锁定一个

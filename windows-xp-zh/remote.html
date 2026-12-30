@@ -82,7 +82,7 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
       <ul class="xp-history" id="remoteHistory"></ul>
       <p class="xp-note" id="remoteHistoryEmpty">还没有记录。</p>
     </fieldset>
-    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。快捷键 Ctrl+Shift+Enter 执行。</p>
+    <p class="xp-note">用法：把这个窗口拖到副屏。主屏同一浏览器开着 XP 中文版，先点一下 QQ 聊天输入框；之后在这边输入、点执行，主屏光标不用动，就会走拼音输入法一字一字打出来。快捷键 F8 执行。</p>
   </div>
   <footer class="xp-statusbar" id="remoteFoot">BroadcastChannel 同机通讯，不用服务器</footer>
 </main>
@@ -186,9 +186,9 @@ select{font:inherit;border:1px solid #7f9db9;background:#fff;height:23px}
     textEl.select();
   }
   goBtn.onclick = go;
-  // 快捷键 Ctrl+Shift+Enter 执行（浏览器不抢这个组合）
+  // 快捷键 F8 执行：浏览器、Windows、输入法都不占用，不会撞
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.ctrlKey && e.shiftKey) {
+    if (e.key === 'F8') {
       e.preventDefault();
       if (!e.repeat) go();
     }

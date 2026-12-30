@@ -38,7 +38,7 @@ function activateIcon(item){
  if(item.fake==='remote'){
   // 黄金矿工是副屏遥控打字入口：双击弹出 remote.html 小窗口（同名复用），
   // 拖到副屏输入一句话点执行，主屏 QQ 输入框自动走拼音打字，光标不用动
-  try{const rw=window.open('remote.html','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');if(rw)rw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
+  try{const rw=window.open('remote.html?v=2','xp-remote-type','width=470,height=620,menubar=no,toolbar=no,location=no,status=no');if(rw)rw.focus();}catch{/* 弹窗被拦截时不影响桌面 */}
   return;
  }
  if(item.fake==='silent'){
