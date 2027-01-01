@@ -57,6 +57,14 @@
     90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
   ];
   const openChats = new Map();
+  // 本人昵称读主面板 profile（默认 *～雪～*），聊天/记录里自己那行跟随
+  const ownNick = () => {
+    try {
+      const p = JSON.parse(localStorage.getItem('q0-profile') || '{}');
+      if (typeof p.nick === 'string' && p.nick.trim()) return p.nick;
+    } catch {}
+    return '*～雪～*';
+  };
   // 导演控制台来消息：聊天窗开着（未最小化）直接进窗口；没开/最小化先存
   // pending，双击打开（或还原聚焦）时在种子消息后依次补上。主面板据
   // receive 返回值决定头像跳不跳（'open'=不跳，'pending'=跳）。
@@ -115,6 +123,7 @@
           senderId: typeof r.senderId === 'string' ? r.senderId : undefined,
           parts: cleanParts(r.parts),
           time: typeof r.time === 'string' ? r.time : '',
+          date: typeof r.date === 'string' ? r.date : '',
           kind: r.kind === 'auto' ? 'auto' : undefined}))
         .filter(r => r.parts.length);
     } catch { return []; }
@@ -122,12 +131,136 @@
   const saveHistory = (conv, rec) => {
     try {
       const list = loadHistory(conv);
-      list.push({...rec, parts: cleanParts(rec.parts)});
+      const d = XP.now();
+      list.push({...rec, parts: cleanParts(rec.parts),
+        date: rec.date || `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`});
       localStorage.setItem(HISTORY_PREFIX + conv,
         JSON.stringify(list.slice(-HISTORY_MAX)));
       if (rec.from === 'me') document.dispatchEvent(new CustomEvent('xp-qq-sent',
         {detail: {conv, text: cleanParts(rec.parts).filter(p => p.t === 'text').map(p => p.v).join('')}}));
     } catch { /* 存储满/禁用忽略，不挡聊天 */ }
+  };
+  // 消息记录面板：点「消息记录」后右侧 QQ秀/成员栏消失、换成记录框（比 QQ秀宽），
+  // 不是单独窗口；记录按日期分组，底部搜索栏带放大镜，关键词命中高亮只显示命中条。
+  const buildHistoryPanel = (w, conv, nameOf) => {
+    const root = document.createElement('div');
+    root.className = 'q0h-panel';
+    root.hidden = true;
+    root.innerHTML = `<div class="q0h-head">消息记录<span class="q0h-count"></span></div>
+      <div class="q0h-list-wrap"><div class="q0h-list"></div>
+      <div class="q0c-scrollbar" aria-label="记录滚动条">
+      <button type="button" class="q0c-scroll-btn q0c-scroll-up" title="向上滚动" aria-label="向上滚动"><span></span></button>
+      <div class="q0c-scroll-track"><div class="q0c-scroll-thumb"></div></div>
+      <button type="button" class="q0c-scroll-btn q0c-scroll-down" title="向下滚动" aria-label="向下滚动"><span></span></button>
+      </div></div>
+      <div class="q0h-bar"><span class="q0h-mag" aria-hidden="true"></span>
+        <input class="q0h-search" type="text" placeholder="搜索聊天记录"></div>`;
+    const listEl = root.querySelector('.q0h-list');
+    const searchEl = root.querySelector('.q0h-search');
+    const countEl = root.querySelector('.q0h-count');
+    const textOf = r => r.parts.filter(p => p.t === 'text').map(p => p.v).join('');
+    function render() {
+      const kw = searchEl.value.trim();
+      const all = loadHistory(conv);
+      const rows = kw ? all.filter(r => textOf(r).includes(kw)) : all;
+      countEl.textContent = kw ? `${rows.length} 条` : `共 ${all.length} 条`;
+      listEl.replaceChildren();
+      if (!rows.length) {
+        const e = document.createElement('div');
+        e.className = 'q0h-empty';
+        e.textContent = kw ? '没有找到相关记录。' : '还没有聊天记录。';
+        listEl.append(e);
+        return;
+      }
+      let lastDate = '';
+      for (const r of rows) {
+        const recIndex = all.indexOf(r);
+        if (r.date && r.date !== lastDate) {
+          lastDate = r.date;
+          const dh = document.createElement('div');
+          dh.className = 'q0h-date';
+          dh.textContent = r.date;
+          listEl.append(dh);
+        }
+        const box = document.createElement('div');
+        box.className = 'q0h-msg' + (r.from === 'me' ? ' own' : '');
+        const head = document.createElement('div');
+        head.className = 'q0h-head';
+        head.textContent = `${nameOf(r)} ${r.time || ''}`;
+        const body = document.createElement('div');
+        body.className = 'q0h-text';
+        const text = textOf(r);
+        if (kw && text.includes(kw)) {
+          text.split(kw).forEach((seg, i, arr) => {
+            body.append(document.createTextNode(seg));
+            if (i < arr.length - 1) {
+              const m = document.createElement('mark');
+              m.textContent = kw;
+              body.append(m);
+            }
+          });
+        } else body.textContent = text;
+        box.append(head, body);
+        box.dataset.recIndex = recIndex;
+        if (kw) {
+          box.classList.add('q0h-hit');
+          box.title = '点击跳到这条记录的位置';
+          box.addEventListener('click', () => {
+            searchEl.value = '';
+            render();
+            const target = listEl.querySelector(
+              `[data-rec-index="${recIndex}"]`);
+            if (target) {
+              listEl.scrollTop = target.offsetTop - listEl.clientHeight / 2 + target.offsetHeight / 2;
+              target.classList.add('q0h-flash');
+              setTimeout(() => target.classList.remove('q0h-flash'), 1600);
+            }
+          });
+        }
+        listEl.append(box);
+      }
+      listEl.scrollTop = kw ? 0 : listEl.scrollHeight;
+    }
+    searchEl.addEventListener('input', render);
+    root._renderHistory = render;
+    root._focusSearch = () => searchEl.focus();
+    return root;
+  };
+  // 切换记录面板：开则藏 QQ秀/成员栏，关则恢复
+  const wireHistoryPanel = (w, conv, nameOf) => {
+    const panel = buildHistoryPanel(w, conv, nameOf);
+    w.body.querySelector('.q0c-body').append(panel);
+    attachMsgScrollbar(w, panel.querySelector('.q0h-list'));
+    const btn = w.body.querySelector('.q0c-history');
+    btn.addEventListener('click', () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      w.body.querySelector('.q0c').classList.toggle('history-open', open);
+      // 左侧聊天/输入区宽度不变：窗体向右加宽记录框多出的 108 设计px（按当前缩放）
+      if (!w.maximized) {
+        const stage = w.body.querySelector('.q0c-stage');
+        const scale = Math.min(stage.clientHeight / 540, 1) || 0.9;
+        const delta = Math.round(108 * scale) * (open ? 1 : -1);
+        const desktop = document.querySelector('#desktop');
+        const dw = desktop ? desktop.clientWidth : 1024;
+        let width = w.el.offsetWidth + delta;
+        let left = w.el.offsetLeft;
+        if (left + width > dw - 4) left = Math.max(0, dw - 4 - width);
+        w.el.style.width = width + 'px';
+        w.el.style.left = left + 'px';
+      }
+      btn.classList.toggle('sel', open);
+      if (open) {
+        // 记录框上边与左边白色区（提示条）齐平，下边到底，搜索栏与关闭/发送行对齐
+        const body = w.body.querySelector('.q0c-body');
+        const notice = w.body.querySelector('.q0c-notice') || w.body.querySelector('.q0c-msgs');
+        const br = body.getBoundingClientRect(), nr = notice.getBoundingClientRect();
+        const scale = br.height / body.offsetHeight || 1;
+        panel.style.marginTop = Math.max(0, (nr.top - br.top) / scale) + 'px';
+        panel.style.marginBottom = '0px';
+        panel._renderHistory(); panel._focusSearch();
+      }
+    });
   };
   // 内容归一化为 parts：字符串/输入区fragment（文字+换行+表情img）/parts数组
   const toParts = content => {
@@ -568,7 +701,7 @@
 
     // 窗口放大/最大化时 620×540 面板等比缩放居中，还原原样。
     const fit = () => {
-      const s = Math.min(stage.clientWidth / 620, stage.clientHeight / 540);
+      const s = Math.min(stage.clientWidth / panel.offsetWidth, stage.clientHeight / 540);
       panel.style.transform = s && Math.abs(s - 1) > 0.001 ? `scale(${s})` : '';
     };
     if (window.ResizeObserver) {
@@ -635,9 +768,15 @@
       if (!opts.deferScroll && (own || opts.forceScroll || wasNear))
         scrollBottom(msgs);
     };
+    // 小玉预制记录：首次打开种入（已有记录不覆盖，删空后刷新会重新种入）
+    if (friend.id === 'c0' && !loadHistory('c0').length &&
+        Array.isArray(window.Q0_SEED_HISTORY_C0)) {
+      try { localStorage.setItem(HISTORY_PREFIX + 'c0',
+        JSON.stringify(window.Q0_SEED_HISTORY_C0)); } catch {}
+    }
     const history = loadHistory(friend.id);
     if (history.length) {
-      history.forEach(r => appendMsg(r.from === 'me' ? '雪美' : friend.nick,
+      history.forEach(r => appendMsg(r.from === 'me' ? ownNick() : friend.nick,
         r.parts, r.from === 'me', r.time || undefined, r.kind,
         {restore: true, deferScroll: true}));
       scrollBottom(msgs); // 打开滚到底看最新，往上滚看旧记录
@@ -664,7 +803,7 @@
       const plain = input.textContent.trim();
       const frag = document.createDocumentFragment();
       while (input.firstChild) frag.appendChild(input.firstChild);
-      appendMsg('雪美', frag, true);
+      appendMsg(ownNick(), frag, true);
       input.focus();
       if (friend.pattern && friend.pattern !== 'away-test') {
         queueReply(friend, planReply(friend, plain));
@@ -722,8 +861,10 @@
       pop.hidden = false;
       pop.style.left = ''; pop.style.top = ''; pop.style.transform = ''; // 回到聊天窗居中
     };
+    wireHistoryPanel(w, friend.id,
+      r => r.from === 'me' ? ownNick() : friend.nick);
     iconBtns.forEach(btn => {
-      if (btn === faceBtn) return; // 表情图标走表情面板，不弹不支持窗
+      if (btn === faceBtn || btn.classList.contains('q0c-history')) return;
       btn.addEventListener('click', () => {
         iconBtns.forEach(b => b.classList.toggle('sel', b === btn));
         showPop(`${btn.title}暂不支持这个功能。`);
@@ -973,7 +1114,7 @@
     const dynBody = $('.q0g-dynamic-body');
     if (dynBody) dynBody.textContent = `群公告：${group.announcement}`;
     const fit = () => {
-      const s = Math.min(stage.clientWidth / 680, stage.clientHeight / 540);
+      const s = Math.min(stage.clientWidth / panel.offsetWidth, stage.clientHeight / 540);
       panel.style.transform = s && Math.abs(s - 1) > 0.001 ? `scale(${s})` : '';
     };
     if (window.ResizeObserver) {
@@ -1019,7 +1160,7 @@
       const hd = document.createElement('div');
       hd.className = 'q0c-msg-head';
       const name = document.createElement('span');
-      name.textContent = own ? '雪美' : member.nick;
+      name.textContent = own ? ownNick() : member.nick;
       hd.appendChild(name);
       if (!own && member) {
         const account = document.createElement('span');
@@ -1181,8 +1322,11 @@
       pop.hidden = false;
       pop.style.left = ''; pop.style.top = ''; pop.style.transform = '';
     };
+    wireHistoryPanel(w, groupKey(group),
+      r => r.from === 'me' ? ownNick()
+        : (group.members.find(x => x.id === r.senderId)?.nick || '群成员'));
     iconBtns.forEach(btn => {
-      if (btn === faceBtn) return;
+      if (btn === faceBtn || btn.classList.contains('q0c-history')) return;
       btn.addEventListener('click', () => {
         iconBtns.forEach(b => b.classList.toggle('sel', b === btn));
         showPop(`${btn.title}暂不支持这个功能。`);
