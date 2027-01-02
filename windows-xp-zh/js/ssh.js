@@ -11,13 +11,22 @@
   const KEY = 'xp-ssh-server-v1';
   const HOME = '/home/guest';
 
-  // 服务器上只有一个文件：default.rar（52.4MB，日期 1980-01-01，
-  // 压缩包格式的起始年份；第一集里登服务器看到的就是它）
+  // 服务器：default.rar（52.4MB，日期 1980-01-01）+ photos 文件夹
+  // （小玉的照片素材 50 张，文件夹与文件名全英文，2009 年夏天拍摄）
+  const PHOTO_NAMES = Array.from({length: 50}, (_, i) =>
+    'IMG_' + String(1024 + i * 3));
+  const photoFiles = () => PHOTO_NAMES.map((n, i) => ({
+    name: n + '.jpg', dir: HOME + '/photos',
+    size: 1800000 + ((i * 137913) % 2200000),
+    date: '2009-09-01',
+  }));
   const seed = () => ({
-    dirs: [HOME],
+    dirs: [HOME, HOME + '/photos'],
     defaultRarV1: true,
+    photosV1: true,
     files: [
       {name: 'default.rar', dir: HOME, size: 54958182, date: '1980-01-01'},
+      ...photoFiles(),
     ],
   });
   const saveServer = srv => {
@@ -28,11 +37,24 @@
       const raw = JSON.parse(localStorage.getItem(KEY));
       if (raw && Array.isArray(raw.files) && Array.isArray(raw.dirs)) {
         // 老存档迁移：服务器清空，只留 default.rar（老大 2026-12-30 定）
+        let changed = false;
         if (!raw.defaultRarV1) {
           const fresh = seed();
           raw.dirs = fresh.dirs; raw.files = fresh.files;
-          raw.defaultRarV1 = true; changed = true;
+          raw.defaultRarV1 = true; raw.photosV1 = true; changed = true;
         }
+        if (!raw.photosV1) {
+          if (!raw.dirs.includes(HOME + '/photos')) raw.dirs.push(HOME + '/photos');
+          raw.files.push(...photoFiles());
+          raw.photosV1 = true; changed = true;
+        }
+        let photoIdx = 0;
+        for (const f of raw.files)
+          if (f.dir === HOME + '/photos') {
+            const want = PHOTO_NAMES[photoIdx++] + '.jpg';
+            if (f.name !== want) { f.name = want; changed = true; }
+            if (f.date !== '2009-09-01') { f.date = '2009-09-01'; changed = true; }
+          }
         if (changed) saveServer(raw);
         return raw;
       }

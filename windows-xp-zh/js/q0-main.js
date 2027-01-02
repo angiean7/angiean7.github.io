@@ -163,19 +163,34 @@
       else XP.open('ie', 'mail.qq.com');
     };
 
-    // 本人头像/签名：双击头像开选头像窗（默认头像+全部17张QQ经典旧头像），
+    // 本人头像/签名：双击头像开选头像窗（默认头像+QQ经典头像原包96张），
     // 点选即应用；签名点击原地输入，回车/失焦保存，Esc取消。存 localStorage。
     const PROFILE_KEY = 'q0-profile';
+    const AVATAR_GROUPS = [['qq', 3, '企鹅'], ['girl', 26, '女生'],
+      ['boy', 29, '男生'], ['animal', 38, '动物']];
     const AVATAR_CHOICES = [{file: 'default', src: BASE + 'profile_avatar.png', label: '默认头像'}]
-      .concat(Array.from({length: 17}, (_, i) => {
-        const file = 'avatar-' + String(i + 1).padStart(2, '0') + '.jpg';
-        return {file, src: 'assets/q02008/avatars-classic/' + file, label: '经典头像' + (i + 1)};
-      }));
+      .concat(AVATAR_GROUPS.flatMap(([prefix, count, label]) =>
+        Array.from({length: count}, (_, i) => {
+          const file = prefix + '-' + String(i + 1).padStart(2, '0') + '.jpg';
+          return {file, src: 'assets/q02008/avatars-classic/full/' + file,
+            label: label + '头像' + (i + 1)};
+        })));
+    // 旧17张编号→原包编号（老存档头像迁移，图是同一张）
+    const LEGACY_AVATAR = {'avatar-01.jpg': 'girl-25.jpg', 'avatar-02.jpg': 'boy-02.jpg',
+      'avatar-03.jpg': 'girl-09.jpg', 'avatar-04.jpg': 'girl-12.jpg',
+      'avatar-05.jpg': 'animal-06.jpg', 'avatar-06.jpg': 'boy-25.jpg',
+      'avatar-07.jpg': 'girl-04.jpg', 'avatar-08.jpg': 'boy-16.jpg',
+      'avatar-09.jpg': 'boy-13.jpg', 'avatar-10.jpg': 'animal-17.jpg',
+      'avatar-11.jpg': 'boy-05.jpg', 'avatar-12.jpg': 'girl-07.jpg',
+      'avatar-13.jpg': 'boy-18.jpg', 'avatar-14.jpg': 'girl-02.jpg',
+      'avatar-15.jpg': 'boy-03.jpg', 'avatar-16.jpg': 'animal-37.jpg',
+      'avatar-17.jpg': 'qq-01.jpg'};
     const profile = (() => {
       try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') || {}; }
       catch { return {}; }
     })();
-    if (!AVATAR_CHOICES.some(a => a.file === profile.avatar)) profile.avatar = 'avatar-12.jpg'; // 默认紫头发女孩
+    if (LEGACY_AVATAR[profile.avatar]) profile.avatar = LEGACY_AVATAR[profile.avatar];
+    if (!AVATAR_CHOICES.some(a => a.file === profile.avatar)) profile.avatar = 'girl-07.jpg'; // 默认紫头发女孩
     if (typeof profile.nick !== 'string' || !profile.nick.trim()) profile.nick = '*～雪～*';
     if (typeof profile.sig !== 'string') profile.sig = '每天都是晴天＜（＾－＾）＞';
     const saveProfile = () => {
